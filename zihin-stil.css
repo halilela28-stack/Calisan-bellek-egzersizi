@@ -967,6 +967,8 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
   #categoryScreen.cat-v2 .category-card:not(.open)::before{display:none}
   #categoryScreen.cat-v2 .category-card:not(.open){grid-template-rows:minmax(0,1fr) auto;padding-top:4px}
 }
+/* KURAL (Aile / Uzman sayfası tek ekrana sığar, 2026-11-28; kullanıcı isteği — "Düzenle"): dikeyde sayfa birkaç satır taşıyorsa alan satırları inceltilir (en az 40 px), aralıklar daralır; yazılar küçülmez. Yalnız bu sayede sığıyorsa uygulanır (za-sig) */
+@media (orientation:portrait){#categoryScreen.cat-v2.za-sig .category-card:not(.open){min-height:40px;padding-top:4px;padding-bottom:4px}#categoryScreen.cat-v2.za-sig .category-list{gap:4px;padding-bottom:6px}#categoryScreen.cat-v2.za-sig .family-home{margin-bottom:4px;padding-bottom:8px}#categoryScreen.cat-v2.za-sig #catTop{padding-top:6px;padding-bottom:4px}}
 
 /* ===== ZİHİN ADALARI · tek blok ===== */
 /* KURAL (Zihin Adaları stilleri tek blokta, 2026-11-27; toparlama 3): Zihin Adaları haritasının ve ada durakları sayfasının (#islandScreen, #islandStopsScreen: üst satır, sekmeler, adalar, adacıklar, rota kartı, duraklar, yatay telefon düzeni A1) bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları, satır içi rengi ezmesi gereken kurallar ve ortak sınıfları ezen birkaç kuraldır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları (en sonda yatay telefon düzeni A1). */
