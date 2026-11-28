@@ -485,6 +485,12 @@ html.ins-xs .sdmt-pair > div{width:36px;height:36px;padding:4px}   /* küçük t
 
 @keyframes tsInfoIn{from{opacity:0;transform:translateY(-6px) scaleY(.96)}to{opacity:1;transform:none}}
 
+/* ===== 40 · dönüş (2026-11-28) ===== */
+/* KURAL (dönüşte tek hareket, 2026-11-28): zaRotSync dönüş sürerken za-rot koyar — sayfa gizlenir, geçişler durur; bitince za-rot-in ile tek seferde yumuşakça görünür */
+html.za-rot body > *:not(#zaSplash){opacity:0 !important}
+html.za-rot *,html.za-rot *::before,html.za-rot *::after{transition:none !important}
+html.za-rot-in body > *:not(#zaSplash){transition:opacity .22s ease-out !important}
+
 /* ===== ANA SAYFA · tek blok ===== */
 /* KURAL (ana sayfa stilleri tek blokta, 2026-11-27; toparlama 1): ana sayfanın (#whoScreen, kişi seçme listesi, .hc / .ha- / .hm- / .hp- sınıfları) bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde ana sayfa kuralı yazılmaz. Ana sayfayla ilgili her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 15 tanesi basılı / üstünde gibi durum kurallarına aittir). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Bu blok dosyanın son bölümüdür. */
 #whoScreen{position:fixed;inset:0;display:none;justify-content:center;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));z-index:300;background:linear-gradient(180deg,#CFEFEA 0%,#E4F5F2 22%,#F0F5FB 48%)}
@@ -1615,6 +1621,7 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
 @media (orientation:landscape) and (max-height:520px){
   html.game-mode.za-running #mainApp > #gameBar{display:none}
   html.za-testing.game-mode.za-running #ttClockRun{display:inline-flex;flex:0 0 auto;height:26px;margin:0 6px}
+  html:not(.game-mode) #mainApp.app,html.game-mode.za-running #mainApp.app{padding-top:14px;padding-bottom:2px}html:not(.game-mode) #mainApp > .ls-bar,html.game-mode.za-running #mainApp > .ls-bar,html:not(.game-mode) #mainApp > #lsInstructionBox,html.game-mode.za-running #mainApp > #lsInstructionBox{margin-bottom:2px}   /* KURAL (yatayda üst kenara düğme konmaz, 2026-11-28; kullanıcı bildirimi — yatayda Bitir 3. – 4. dokunuşta algılanıyordu): iPhone ana ekran uygulamasında yatayda ekranın en üst şeridine yapılan dokunuşlar çoğu zaman uygulamaya ulaşmaz (iOS hatası); etkinlik sayfasında ve oyunda şerit gizliyken en üstteki satır (Bitir, Başlat, Önceki / Sonraki) yatayda en az 13 px aşağıdan başlar, öteki sayfalardaki gibi (14 – 15 px); tahta küçülmesin diye alt boşluk ve satır araları daraltılır */
 }
 @media (orientation:portrait) and (max-height:700px){
   html.game-mode.za-running #mainApp > #gameBar{display:none}

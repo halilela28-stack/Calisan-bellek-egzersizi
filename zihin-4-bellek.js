@@ -3212,8 +3212,8 @@ body = dots + grid(tr.opts, (x, i, c) => pic(x, i, c, st.found[i] ? "ok" : st.ba
 const tr = st.trials[ti];
 if(st.phase === "listen") return { info:"<b>Dinle…</b>", body: dots + SPEAKER_HTML(true) };
 info = st.reveal ? `Yönerge: <b>${tr.text}</b>` : "<b>Duyduğun gibi</b> dokun";
-body = dots + grid(tr.items, (x, i, c) => { const mk = st.marks[i] || (st.reveal && tr.ord.includes(i) ? "ok" : "");
-const num = st.reveal && tr.ord.includes(i) ? `<span class="num">${tr.ord.indexOf(i) + 1}</span>` : "";
+body = dots + grid(tr.items, (x, i, c) => { const mk = st.marks[i] || "";   /* KURAL (Duyduğun gibi dokunda yanlıştan sonra kalanlar yanmaz, 2026-11-28; kullanıcı isteği — Hayvanları Sırayla Bul ile aynı): sırayla dokunulan oyunlarda yanlışa basılınca yalnız o ana kadar doğru basılanlar (yeşil) ve yanlış olan (kırmızı) görünür; sıranın kalan resimleri doğru gibi yeşil yanmaz, sıra numarası da gösterilmez */ 
+const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${c}px;height:${c}px;">${x.img ? `<img src="${x.img}" alt="" style="width:100%;height:100%;object-fit:contain">` : shapeSVG(x.s.k === "circle" ? "circle" : x.s.k, x.c.hex)}${num}</div>`; }, 80);
 } else if(st.kind === "miss" || st.kind === "chg"){
 const tr = st.trials[ti];

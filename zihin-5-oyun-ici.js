@@ -137,7 +137,7 @@ const id = currentExercise().id, t = currentCombo().t, pre = isPre();
 mtClear();
 if(id === "corsi" || id === "corsi-verbal" || id === "ar-corsi"){   /* Ardıl İşlemleme uyarlamaları kuralı */
 const cv = corsiLevel(pre, Math.min(t, 2), stIx() === 1), N = cv.N;
-mtState = { kind: id === "ar-corsi" ? "corsi" : id, win: id === "ar-corsi", N, blocks: null, len: cv.len, len0: cv.len, maxLen: cv.len, tries: 0, okAtLen: 0, okN: 0, best: 0, wrong:0, phase:"idle", back: stIx() === 1, seq:[], pos:0, trials:0, maxTrials: cv.trials, manual: id === "corsi-verbal" };   /* uzmanla: sabit uzunluk, "Sonraki" + Hata sayısı */
+mtState = { kind: id === "ar-corsi" ? "corsi" : id, win: id === "ar-corsi", N, blocks: null, len: cv.len, len0: cv.len, maxLen: cv.len, tries: 0, okAtLen: 0, okN: 0, best: 0, wrong:0, phase:"idle", back: stIx() === 1, seq:[], pos:0, trials:0, maxTrials: id === "ar-corsi" ? 5 : cv.trials, manual: id === "corsi-verbal" };   /* KURAL (Işıklı Pencereler 5 deneme, 2026-11-28; kullanıcı isteği): Işıklı Pencereler'de her düzeyde ve her aşamada (İleri, Geri) 5 dizi gelir; öteki Corsi çalışmalarının dizi sayısı değişmez */   /* uzmanla: sabit uzunluk, "Sonraki" + Hata sayısı */
 return Array.from({length: 12}, () => ({}));
 }
 if(id === "span-touch"){
@@ -446,7 +446,7 @@ if(st.kind === "lns-touch") return lnsAnswer(items, st.sorted);
 if(st.kind === "picseq" || st.kind === "picsay") return items.slice();
 return items.filter(x => x.g === "a").concat(items.filter(x => x.g === "f"));
 }
-function seqTap(i){
+/* KURAL (yanlıştan sonra doğrular yanmaz, 2026-11-28; kullanıcı isteği — Hayvanları Sırayla Bul): sırayla dokunulan oyunlarda yanlışa basılınca yalnız o ana kadar doğru basılanlar (yeşil) ve yanlış olan (kırmızı) görünür; sıranın kalan resimleri doğru gibi yeşil yanmaz, sıra numarası da gösterilmez */ function seqTap(i){
 const st = mtState; if(st.phase !== "input") return;
 const items = st.trials[st.ti], want = seqTarget()[st.pos], got = items[i];
 const same = st.kind === "lns-touch" ? got === want : got === want;
@@ -494,8 +494,8 @@ info = `<b>Gördüğün resimlere sırayla dokun</b> · ${st.pos}/${set.items.le
 const d = wmGridDims(st.options.length, W, H, 96);
 const order = set.items.map(x => x.b);
 body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.options.map((b, i) => {
-const mk = st.marks[i] || (st.reveal && order.includes(b) ? "ok" : "");
-const num = st.reveal && order.includes(b) ? `<span class="num">${order.indexOf(b) + 1}</span>` : "";
+const mk = st.marks[i] || "";
+const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag(b.img())}${num}</div>`; }).join("") + `</div>`;
 } else {
 info = `Cümle ${st.ii + 1} / ${set.items.length} · <b>doğru mu?</b>`;
@@ -548,8 +548,8 @@ else {
 info = st.L === 1 ? `<b>Son</b> resme dokun · ${st.pos}/1` : `<b>Son ${st.L}</b> resme sırayla dokun · ${st.pos}/${st.L}`;
 const d = wmGridDims(st.options.length, W, isLs ? H - 30 : H, 96);
 body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.options.map((o, i) => {
-const inT = st.target.indexOf(o), mk = st.marks[i] || (st.reveal && inT >= 0 ? "ok" : "");
-return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag(o.src)}${st.reveal && inT >= 0 ? `<span class="num">${inT + 1}</span>` : ""}</div>`; }).join("") + `</div>`;
+const mk = st.marks[i] || "";
+return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag(o.src)}</div>`; }).join("") + `</div>`;
 }
 } else if(st.kind === "wp-touch"){
 ({ info, body } = wpRender(st, W, H, isLs));   /* Kelime Çiftleri dokunmalı kuralı */
@@ -602,8 +602,8 @@ const tgt = seqTarget();
 info = isL ? (st.sorted ? "Önce sayılar <b>küçükten büyüğe</b>, sonra harfler <b>alfabe sırasıyla</b>" : "Önce <b>sayılara</b>, sonra <b>harflere</b> dokun (duyduğun sırayla)") : st.kind === "picseq" ? (st.nums ? AR_ND_INFO : "Resimlere <b>duyduğun sırayla</b> dokun") : "Önce <b>hayvanlara</b>, sonra <b>meyvelere</b> dokun (gördüğün sırayla)";
 const d = wmGridDims(items.length, W, isLs ? H - 45 : H, isL ? 84 : 100);
 body = dots + `<div class="wm-info">${st.pos}/${items.length}</div><div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.keys.map(i => {
-const mk = st.marks[i] || (st.reveal ? "ok" : "");
-const num = st.reveal ? `<span class="num">${tgt.indexOf(items[i]) + 1}</span>` : "";
+const mk = st.marks[i] || "";
+const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${face(items[i])}${num}</div>`; }).join("") + `</div>`;
 }
 }
@@ -644,8 +644,8 @@ info = `<b>Gördüğün resimlere sırayla dokun</b> · ${st.pos}/${set.items.le
 const d = wmGridDims(st.options.length, W, H, 96);
 const order = set.items.map(x => x.b);
 body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.options.map((b, i) => {
-const mk = st.marks[i] || (st.reveal && order.includes(b) ? "ok" : "");
-const num = st.reveal && order.includes(b) ? `<span class="num">${order.indexOf(b) + 1}</span>` : "";
+const mk = st.marks[i] || "";
+const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag(b.img())}${num}</div>`; }).join("") + `</div>`;
 } else {
 info = `Cümle ${st.ii + 1} / ${set.items.length} · <b>doğru mu?</b>`;
@@ -698,8 +698,8 @@ else {
 info = st.L === 1 ? `<b>Son</b> resme dokun · ${st.pos}/1` : `<b>Son ${st.L}</b> resme sırayla dokun · ${st.pos}/${st.L}`;
 const d = wmGridDims(st.options.length, W, isLs ? H - 30 : H, 96);
 body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.options.map((o, i) => {
-const inT = st.target.indexOf(o), mk = st.marks[i] || (st.reveal && inT >= 0 ? "ok" : "");
-return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag(o.src)}${st.reveal && inT >= 0 ? `<span class="num">${inT + 1}</span>` : ""}</div>`; }).join("") + `</div>`;
+const mk = st.marks[i] || "";
+return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag(o.src)}</div>`; }).join("") + `</div>`;
 }
 } else if(st.kind === "wp-touch"){
 ({ info, body } = wpRender(st, W, H, isLs));   /* Kelime Çiftleri dokunmalı kuralı */
@@ -752,8 +752,8 @@ const tgt = seqTarget();
 info = isL ? (st.sorted ? "Önce sayılar <b>küçükten büyüğe</b>, sonra harfler <b>alfabe sırasıyla</b>" : "Önce <b>sayılara</b>, sonra <b>harflere</b> dokun (duyduğun sırayla)") : st.kind === "picseq" ? (st.nums ? AR_ND_INFO : "Resimlere <b>duyduğun sırayla</b> dokun") : "Önce <b>hayvanlara</b>, sonra <b>meyvelere</b> dokun (gördüğün sırayla)";
 const d = wmGridDims(items.length, W, isLs ? H - 45 : H, isL ? 84 : 100);
 body = dots + `<div class="wm-info">${st.pos}/${items.length}</div><div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.keys.map(i => {
-const mk = st.marks[i] || (st.reveal ? "ok" : "");
-const num = st.reveal ? `<span class="num">${tgt.indexOf(items[i]) + 1}</span>` : "";
+const mk = st.marks[i] || "";
+const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${face(items[i])}${num}</div>`; }).join("") + `</div>`;
 }
 }

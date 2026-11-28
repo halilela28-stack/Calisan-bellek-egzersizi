@@ -1886,6 +1886,18 @@ function zaPageFit(el){ try{ if(!el || el.__zfBusy) return; el.__zfBusy = true; 
   window.addEventListener("resize", () => setTimeout(hepsi, 120)); window.addEventListener("orientationchange", () => setTimeout(hepsi, 300)); if(document.fonts && document.fonts.ready) document.fonts.ready.then(hepsi);
 }catch(e){} })();
 
+/* KURAL (dönüşte tek hareket, 2026-11-28; kullanıcı isteği — dönerken parçalar farklı yönlere kayıyor gibiydi): telefon dikeyden yataya (ya da tersi) dönerken sayfa kısa bir an (en çok ~0,4 sn, sınır 1,3 sn) gizlenir, geçiş animasyonları durur; tahta, üst çubuk, sayfa sığdırma ve adalar yeni yöne göre arka planda bir kez yerleşir, sonra sayfa tek seferde, yumuşakça görünür. Böylece döndükten sonra parçalar ayrı ayrı kaymaz, büyüyüp küçülmez */
+(function zaRotSync(){ try{
+  const H = document.documentElement, mq = window.matchMedia ? matchMedia("(orientation: landscape)") : null;
+  if(navigator.webdriver && !/[?&]rot=1/.test(location.search)) return;   /* denetim tarayıcısında ekran ölçüleri anında değişir; ?rot=1 ile denenir */
+  let t = 0, t2 = 0, on = false, t0 = 0;
+  const end = () => { on = false; H.classList.remove("za-rot"); H.classList.add("za-rot-in"); clearTimeout(t2); t2 = setTimeout(() => H.classList.remove("za-rot-in"), 260); };
+  const start = () => { if(!on){ on = true; t0 = Date.now(); H.classList.remove("za-rot-in"); H.classList.add("za-rot"); } clearTimeout(t); t = setTimeout(end, Math.max(0, Math.min(420, 1300 - (Date.now() - t0)))); };
+  if(mq){ if(mq.addEventListener) mq.addEventListener("change", start); else if(mq.addListener) mq.addListener(start); }
+  addEventListener("orientationchange", start);
+  addEventListener("resize", () => { if(on) start(); });
+  window.__zaRotStart = start;
+}catch(e){} })();
 window.__zaReady = true;
 /* açılış tamamlandı: dosyanın sonuna kadar hatasız çalıştı (boş ekran yardımı için) */
 window.__zaBooted = true;
