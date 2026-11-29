@@ -1836,9 +1836,12 @@ function stopButtonsHTML(){ const D = stopDirs(), b = (d) => `<button type="butt
   return `<div class="wm-btns" style="margin:6px auto 0;grid-template-columns:1fr 1fr 1fr;grid-template-areas:'. u .' 'l d r'">${D.map(d => b(d).replace('style="', `style="grid-area:${d};`)).join("")}</div>`; }
 
 /* Sırayla Dokun: BAŞLA/BİTİŞ etiketi için boş yer (üst, alt, sağ, sol); yoksa null */
-function trlTagSlot(P, i, node, W, H){ const p0 = P[i], tw = 64, th = 16, g = 2, hw = p0.w / 2, hh = node / 2; const free = (x1, y1, x2, y2) => x1 >= -2 && y1 >= -2 && x2 <= W + 2 && y2 <= H + 2 && !P.some((q, j) => j !== i && q.x + q.w / 2 > x1 && q.x - q.w / 2 < x2 && q.y + node / 2 > y1 && q.y - node / 2 < y2);
+function trlTagSlot(P, i, node, W, H, force){ const p0 = P[i], tw = 64, th = 16, g = 2, hw = p0.w / 2, hh = node / 2; const free = (x1, y1, x2, y2) => x1 >= -2 && y1 >= -2 && x2 <= W + 2 && y2 <= H + 2 && !P.some((q, j) => j !== i && q.x + q.w / 2 > x1 && q.x - q.w / 2 < x2 && q.y + node / 2 > y1 && q.y - node / 2 < y2);
   const opts = [ [p0.x - tw / 2, p0.y - hh - th - g, p0.x + tw / 2, p0.y - hh - g, ""], [p0.x - tw / 2, p0.y + hh + g, p0.x + tw / 2, p0.y + hh + th + g, "top:auto;bottom:-15px;"], [p0.x + hw + g, p0.y - th / 2, p0.x + hw + g + tw, p0.y + th / 2, "top:50%;left:100%;transform:translate(3px,-50%);"], [p0.x - hw - g - tw, p0.y - th / 2, p0.x - hw - g, p0.y + th / 2, "top:50%;left:auto;right:100%;transform:translate(-3px,-50%);"] ];
-  const ok = opts.find(o => free(o[0], o[1], o[2], o[3])); return ok ? ok[4] : null; }
+  const ok = opts.find(o => free(o[0], o[1], o[2], o[3])); if(ok) return ok[4]; if(!force) return null;
+  /* KURAL (BAŞLA/BİTİŞ sayının üstüne binmez, 2026-11-29; kullanıcı bildirimi — Sayılara Sırayla Dokun'da BAŞLA "1"in, BİTİŞ "25"in üstünü kapatıyordu): boş yer yoksa etiket yine düğmenin dışına, komşulara en az binen ve tahtanın içinde kalan yana konur; düğmenin içine (sayının üstüne) hiç konmaz */
+  const ar = (o) => { const x1 = Math.max(o[0], 0), y1 = Math.max(o[1], 0), x2 = Math.min(o[2], W), y2 = Math.min(o[3], H); let a = (Math.max(0, o[0] < -2 ? 99 : 0) + Math.max(0, o[1] < -2 ? 99 : 0) + Math.max(0, o[2] > W + 2 ? 99 : 0) + Math.max(0, o[3] > H + 2 ? 99 : 0)) * 1000; P.forEach((q, j) => { if(j === i) return; const w = Math.min(x2, q.x + q.w / 2) - Math.max(x1, q.x - q.w / 2), h = Math.min(y2, q.y + node / 2) - Math.max(y1, q.y - node / 2); if(w > 0 && h > 0) a += w * h; }); return a; };
+  return opts.slice().sort((a, b) => ar(a) - ar(b))[0][4]; }
 
 function fluUnit(){ const id = currentExercise().id; return id === "alt-uses" ? "fikir" : id === "flu-verb" ? "eylem" : "kelime"; }   /* akıcılık sayacının birimi */
 

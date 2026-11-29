@@ -209,7 +209,7 @@ button, input, select, textarea, option{ font-family:inherit; }
 
 /* Değerlendirme turu sonuç ekranı: tek ekrana sığan özet (2026.10.17) */
 #placeScreen{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
-.place-done{ max-width:420px; margin:0 auto; padding-top:calc(6px + env(safe-area-inset-top)); padding-bottom:calc(8px + var(--hb, 0px) + env(safe-area-inset-bottom)); }
+.place-done{ max-width:420px; margin:0 auto; padding-top:calc(6px + var(--sat)); padding-bottom:calc(8px + var(--hb, 0px) + env(safe-area-inset-bottom)); }
 .place-done-top{ display:flex; align-items:center; justify-content:center; gap:12px; margin:4px 0 10px; }
 .place-sum{ display:flex; flex-direction:column; gap:8px; text-align:left; }
 .place-grp{ background:#FFFFFF; border-radius:16px; padding:6px 12px 4px; border:1.5px solid #E3ECEA; }
@@ -488,17 +488,20 @@ html.ins-xs .sdmt-pair > div{width:36px;height:36px;padding:4px}   /* küçük t
 /* ===== 40 · dönüş (2026-11-28) ===== */
 /* KURAL (dönüşte geçişler durur, 2026-11-29; dönüşte tek hareket kuralının stili): zaRotSync dönüş sürerken za-rot koyar — sayfa gizlenmez (beyaz ekran yok), yalnız geçiş animasyonları durur; bekleyen yerleşimler dönüşte beklemeden yapılır (zaRotD) */
 html.za-rot *,html.za-rot *::before,html.za-rot *::after{transition:none !important}
+/* KURAL (dönüşte sayfa aşağıdan kaymaz, 2026-11-29; kullanıcı bildirimi — dikeyden yataya çevirince sayfa önce aşağıda duruyor, sonra hızla yukarı kayıp oturuyordu): üst güvenli alan payı tek değişkenden (--sat) okunur; yatay telefonda üst güvenli alan her zaman 0'dır, iOS'un dönüşten sonra geç güncellediği dikey çentik payı (~50 px) yatay sayfanın üstüne eklenmez */
+:root{--sat:env(safe-area-inset-top, 0px)}
+@media (orientation:landscape) and (max-height:520px){:root{--sat:0px}}
 
 /* ===== ANA SAYFA · tek blok ===== */
 /* KURAL (ana sayfa stilleri tek blokta, 2026-11-27; toparlama 1): ana sayfanın (#whoScreen, kişi seçme listesi, .hc / .ha- / .hm- / .hp- sınıfları) bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde ana sayfa kuralı yazılmaz. Ana sayfayla ilgili her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 15 tanesi basılı / üstünde gibi durum kurallarına aittir). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Bu blok dosyanın son bölümüdür. */
-#whoScreen{position:fixed;inset:0;display:none;justify-content:center;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));z-index:300;background:linear-gradient(180deg,#CFEFEA 0%,#E4F5F2 22%,#F0F5FB 48%)}
+#whoScreen{position:fixed;inset:0;display:none;justify-content:center;overflow-y:auto;padding:calc(14px + var(--sat)) 14px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));z-index:300;background:linear-gradient(180deg,#CFEFEA 0%,#E4F5F2 22%,#F0F5FB 48%)}
 .hm-wrap{width:min(520px,100%);display:flex;flex-direction:column;padding-bottom:20px;gap:14px}
 .hm-set{width:42px;height:42px;border-radius:14px;border:2px solid #DDE6EE;background:#fff;color:#0A847E;font-size:20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:0}
 #hmEtk{padding:16px;background:#fff;border:2px solid #DDE6EE;border-bottom-width:4px;box-shadow:none;height:clamp(200px, calc((100dvh - 330px) / 2), 300px) !important;min-height:0;flex:0 0 auto;display:flex;flex-direction:column;padding-top:14px;padding-bottom:16px}
 html.text-lg .hm-wrap,html.text-xl .hm-wrap{gap:10px}
 html.text-lg #hmEtk,html.text-lg #hmGame,html.text-xl #hmEtk,html.text-xl #hmGame{padding:12px}
 #hmGame{background:#fff;border:2px solid #DDE6EE;border-bottom-width:4px;box-shadow:none;padding:16px;height:clamp(200px, calc((100dvh - 330px) / 2), 300px) !important;min-height:0;flex:0 0 auto}
-#whoScreen .hm-wrap{gap:10px;padding-top:calc(8px + env(safe-area-inset-top, 0px))}
+#whoScreen .hm-wrap{gap:10px;padding-top:calc(8px + var(--sat))}
 #hmEtk:active,#hmGame:active{transform:none !important;filter:none !important}
 .ha-person{display:flex;align-items:center;gap:8px;margin:12px 0 10px;background:#fff;border:2px solid #d8eceb;border-bottom-width:5px;border-radius:18px;padding:8px 10px}
 .ha-person .avatar-chip{flex:0 0 auto}
@@ -631,7 +634,7 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 .hc .ha-big .ha-bbt{min-width:0;max-width:100%}
 .hc #hmEtk .ha-big i{display:none}
 .hc #hmEtk .ha-grid > *{min-height:0}
-html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((100vw - 28px) / var(--tabZ,1)));height:calc((100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--tabZ,1))}
+html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((100vw - 28px) / var(--tabZ,1)));height:calc((100dvh - 22px - var(--sat) - env(safe-area-inset-bottom)) / var(--tabZ,1))}
 /* KURAL (ana sayfa dikey · başlıksız, 2026-11-27; kullanıcı isteği): dikeyde "Zihin Atölyesi / Merhaba!" yazıları yoktur; en üstte kişi kartı ile ayarlar düğmesi tek satırdadır. Üç bölme kalan yüksekliği dengeli paylaşır (Bilişsel Etkinlik ≈ Bilişsel Oyun > Testler), aralıklar eşittir, mod notu en altta ve ilk ekrandadır */
 .hc .hc-prow{display:flex;align-items:stretch;gap:8px;min-width:0}
 .hc .hc-prow .ha-person{flex:1 1 auto;min-width:0;margin:0}
@@ -713,14 +716,14 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-all .hc-art{flex:0 0 auto;width:36px;height:36px;max-width:none}
   .hc .hc-all .hc-gt b{font-size:15px;white-space:nowrap}
   .hc .hc-all .hc-gt small{white-space:normal;font-size:11px}
-  #whoScreen:has(.hc){padding-top:calc(6px + env(safe-area-inset-top))}
+  #whoScreen:has(.hc){padding-top:calc(6px + var(--sat))}
   .hc .hm-mode-note{padding-top:5px;padding-bottom:5px}
   .hc .hc-prow .ha-person{padding:5px 8px}
   .hc .hc-prow .hc-pset{min-height:44px;width:46px}
 }
 @media (orientation:landscape) and (min-width:600px){
-  #whoScreen{padding:calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));align-items:flex-start}
-  html #whoScreen .hm-wrap.hc{zoom:1;width:min(1240px,100%);max-width:none;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,2.2vh,16px);padding:0;margin:0 auto;height:calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  #whoScreen{padding:calc(8px + var(--sat)) max(14px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));align-items:flex-start}
+  html #whoScreen .hm-wrap.hc{zoom:1;width:min(1240px,100%);max-width:none;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,2.2vh,16px);padding:0;margin:0 auto;height:calc(100dvh - 22px - var(--sat) - env(safe-area-inset-bottom))}
   .hc .ha-person{display:none}
   .hc .hc-bar{display:flex;align-items:center;gap:6px;min-width:0}
   .hc .hc-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(10px,1.6vw,18px);min-height:0}
@@ -756,7 +759,7 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-all .hc-art{max-width:260px}
   .hc .hc-prow{display:none}
   /* KURAL (yatay üst çubuk üst kenara dayanmaz, 2026-11-27): yatay telefonda ana sayfanın üst çubuğu (kişi, +, ayarlar) ekranın üst kenarından en az 14 px aşağıda başlar; iPhone ana ekran uygulamasında yatayda en üstteki birkaç piksel dokunuşu almadığı için düğmeler oraya dayanmaz */
-  #whoScreen:has(.hc){padding-top:calc(14px + env(safe-area-inset-top))}
+  #whoScreen:has(.hc){padding-top:calc(14px + var(--sat))}
 }
 @media (orientation:landscape) and (min-width:600px) and (max-width:720px){
   .hc #hmEtk .ha-grid .ha-bt{font-size:12px}
@@ -810,7 +813,7 @@ html.text-lg .category-card-sub{font-size:14px}
 html.text-xl .category-card-title{font-size:21px}
 html.text-xl .category-card-sub{font-size:16px}
 .category-badge-soon{background:#FDECC8;color:#8A5A00}
-.flow-info-btn{position:absolute;top:calc(14px + env(safe-area-inset-top, 0px));right:14px;width:36px;height:36px;border:2px solid var(--teal-dark);background:var(--panel);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--teal-dark);z-index:5}
+.flow-info-btn{position:absolute;top:calc(14px + var(--sat));right:14px;width:36px;height:36px;border:2px solid var(--teal-dark);background:var(--panel);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--teal-dark);z-index:5}
 .flow-info-btn svg{width:22px;height:22px}
 .family-home{width:100%;display:flex;flex-direction:column;gap:10px;margin:0 0 18px}
 .fh-today{width:100%;text-align:left;background:linear-gradient(135deg, #0F9A92, #09827C);color:#fff;border:none;border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 5px 0 var(--teal-dark);cursor:pointer;font-family:inherit}
@@ -894,7 +897,7 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #categoryScreen.cat-v2{padding:0 12px;background:linear-gradient(180deg,#DDF1EC 0%,#EEF5FA 40%,#F1F6FC 100%)}
 #categoryScreen.cat-v2>.flow-back-btn,#categoryScreen.cat-v2>.flow-info-btn,#categoryScreen.cat-v2 .category-inner>h2,#categoryScreen.cat-v2 .category-sub,#categoryScreen.cat-v2 .home-title,#categoryScreen.cat-v2 .fh-grid{display:none}
 #categoryScreen.cat-v2 .category-inner{display:flex;flex-direction:column;min-height:100%;max-width:520px}
-#catTop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0 -12px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px)}
+#catTop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0 -12px;padding:calc(10px + var(--sat)) 12px 8px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px)}
 #catTop .ct-btn{border:0;width:40px;height:40px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.08),0 3px 0 #C9D6E2,0 6px 0 rgba(10,40,80,.12),0 13px 14px rgba(8,40,90,.18)}
 #catTop .ct-i{width:34px;height:34px;border-radius:50%}
 #catTop .ct-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
@@ -1116,7 +1119,7 @@ html:not(.calm) .isl-play:active{transform:translateY(3px) scale(.985);box-shado
 #islandScreen.isl-v2 .isl-map{position:relative;z-index:1}
 #islandScreen.isl-v2 .isl-path{z-index:0}
 #islandScreen.isl-v2 .isl-island{z-index:2;scroll-margin-top:calc(var(--islTopH,170px) + 8px)}
-#islTop{position:sticky;top:0;z-index:30;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 8px;background:#fff;border-radius:0 0 24px 24px;align-self:stretch;box-shadow:0 4px 14px rgba(16,42,67,.15);display:flex;flex-direction:column;gap:7px;transition:padding .2s}
+#islTop{position:sticky;top:0;z-index:30;padding:calc(6px + var(--sat)) 12px 8px;background:#fff;border-radius:0 0 24px 24px;align-self:stretch;box-shadow:0 4px 14px rgba(16,42,67,.15);display:flex;flex-direction:column;gap:7px;transition:padding .2s}
 #islTop .it-row{transition:max-height .2s,opacity .2s;max-height:60px;overflow:hidden}
 #islTop.mini .it-row{max-height:0;opacity:0;margin:0}
 #islTop.mini{gap:0}
@@ -2004,7 +2007,7 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 /* KURAL (yazı boyu, 2026-11-25): yeni sayfalarda iPhone yazıları kendiliğinden büyütmez (Testler'deki açıklama iPhone'da iri görünüyordu) */
 .za-scr{position:fixed;inset:0;z-index:310;overflow-y:auto;display:none;font-family:inherit;-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #allGamesScreen{background:linear-gradient(180deg,#FFE7C2 0%,#FFF6EA 40%,#F1F6FC 100%)}
-.ag-wrap,.ts-wrap{width:min(1180px,100%);margin:0 auto;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+.ag-wrap,.ts-wrap{width:min(1180px,100%);margin:0 auto;box-sizing:border-box;padding:calc(10px + var(--sat)) max(14px, env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
 .ag-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ag-home{width:46px;height:46px;border-radius:14px;border:0;background:#fff;box-shadow:0 3px 0 #E2C9A4;color:#C07020;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .ag-home svg{width:24px;height:24px}

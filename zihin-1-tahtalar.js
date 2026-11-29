@@ -1503,7 +1503,7 @@ return tryStep(0) ? P : null;
 };
 const tagSlot = (P, i) => trlTagSlot(P, i, node, W, H);
 let best = null, fallback = null;
-for(let k = 0; k < 8 && !best; k++){ const b = build(); if(!b) continue; if(!fallback) fallback = b; if(tagSlot(b, 0) !== null && tagSlot(b, b.length - 1) !== null) best = b; }   /* başlangıç/bitiş etiketine yer kalan yerleşim seçilir */
+for(let k = 0; k < 24 && !best; k++){ const b = build(); if(!b) continue; if(!fallback) fallback = b; if(tagSlot(b, 0) !== null && tagSlot(b, b.length - 1) !== null) best = b; }   /* başlangıç/bitiş etiketine yer kalan yerleşim seçilir */
 if(!best) best = fallback;
 if(!best){
 best = placeWith(trailState.perm, currentGrid.map(it => [it.jx, it.jy]));
@@ -1514,7 +1514,7 @@ pos = best;
 }
 let lines = "";
 for(let i = 1; i < trailState.next; i++) lines += `<line x1="${pos[i-1].x}" y1="${pos[i-1].y}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="#1FA463" stroke-width="3" stroke-linecap="round"/>`;
-const tagStyle = (i) => { const sl = trlTagSlot(pos, i, node, W, H); return sl !== null ? sl : "top:2px;transform:translateX(-50%) scale(.82);"; };   /* yer yoksa etiket düğmenin içinde, üst kenarda (komşuya binmez) */   /* BAŞLA/BİTİŞ etiketi: boş yer (üst, alt, sağ, sol) */
+const tagStyle = (i) => trlTagSlot(pos, i, node, W, H, true);   /* yer yoksa etiket yine dışarıda, komşulara en az binen yanda (BAŞLA/BİTİŞ sayının üstüne binmez kuralı) */   /* BAŞLA/BİTİŞ etiketi: boş yer (üst, alt, sağ, sol) */
 const nodes = currentGrid.map((it, i) => {
 const tag = i === 0 ? `<span class="tag" style="${tagStyle(i)}">BAŞLA</span>` : (i === n - 1 ? `<span class="tag" style="${tagStyle(i)}background:#5B6B78">BİTİŞ</span>` : "");
 return `<div class="trl-node${i < trailState.next ? " done" : ""}" data-o="${i}" style="left:${pos[i].x}px;top:${pos[i].y}px;width:${pos[i].w}px;height:${node}px;font-size:${Math.max(11, it.long ? Math.round(fs*0.66) : fs)}px;">${trlFace(it)}${tag}</div>` /* KURAL (iz sürme, 2026-11-04): düğümdeki yazı (ay adı gibi uzun sözcükler dahil) dar telefonda da 11 px'ten küçük olmaz */;
