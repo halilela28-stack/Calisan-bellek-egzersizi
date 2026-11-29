@@ -203,10 +203,10 @@ const board = document.getElementById("board");
 try{ const exX = currentExercise(); if(landscapeMQ.matches || !board || !currentGrid.length || !boardIsPic() || ZA_BOARD.isSpecial(exX.id) || exX.isMotion || exX.isAuditory || exX.isSeqRows || exX.isFlanker || exX.isSort || exX.isTrail || exX.isPlan || exX.isSearch || exX.isWm || exX.isChoice || exX.isRt || exX.isMt) { const fx = insXsFixed(exX); document.documentElement.classList.toggle("ins-xs", fx); document.documentElement.classList.toggle("ins-dfl", fx); } else document.documentElement.classList.remove("ins-dfl"); }catch(e){}   /* küçük telefonda tek ekran kuralı: sıkı yönerge resimli/şekilli ızgara tahtada (gerekirse) ve çok kısa ekranda Desen Akıcılığı'nda, dikeyde */
 if(!board || !currentGrid.length) return;
 if(currentExercise().isMotion || currentExercise().isAuditory || currentExercise().isSeqRows || currentExercise().isFlanker || currentExercise().isSort || currentExercise().isTrail || currentExercise().isPlan || currentExercise().isSearch || currentExercise().isWm || currentExercise().isChoice || currentExercise().isRt || currentExercise().isMt) return;
-if(document.documentElement.classList.contains("run-focus") && window._zaLaidGrid === currentGrid && board.style.gridTemplateRows) return; /* tek ekran: çalışırken aynı tahta yeniden boyutlanmaz (Başlat'ta yerinden oynamaz) */
+if(document.documentElement.classList.contains("run-focus") && window._zaLaidGrid === currentGrid && window._zaLaidOri === landscapeMQ.matches && board.style.gridTemplateRows) return;   /* KURAL (çalışırken dönünce tahta yeni yöne göre dizilir, 2026-11-29; kullanıcı bildirimi — Kelime Listesi'nde dikeyden yataya dönünce kelimeler alt alta kalıp ekrandan taşıyordu): çalışırken aynı yönde tahta yeniden boyutlanmaz, ama telefon dönünce tahta yeni yöne göre bir kez yeniden dizilir */ /* tek ekran: çalışırken aynı tahta yeniden boyutlanmaz (Başlat'ta yerinden oynamaz) */
 applyingBoardLayout = true;
 try{
-window._zaLaidGrid = currentGrid;
+window._zaLaidGrid = currentGrid; window._zaLaidOri = landscapeMQ.matches;
 let {rows, cols} = currentTier();
 let track = "1fr", colTrack = null, rowTrack = null, rgGap = 0;
 board.classList.remove("rg-tight");
@@ -1814,7 +1814,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.11.28-h";
+const APP_VERSION = "2026.11.29-i";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

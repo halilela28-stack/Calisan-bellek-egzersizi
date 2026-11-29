@@ -524,6 +524,8 @@ html.text-lg #hmEtk,html.text-lg #hmGame,html.text-xl #hmEtk,html.text-xl #hmGam
 .ha-bbt{display:flex;flex-direction:column}
 .ha-bbt b{font-size:21px;line-height:1.15;color:#0b5f5a}
 .ha-bbt small{font-size:13px;color:#3d6f6b;font-weight:700;margin-top:2px}
+/* KURAL (ana sayfada Etkinlik raporları, 2026-11-29): Alanlar'ın üstünde küçük "Uzman / Aile çalışma sayfaları" yazısı */
+.ha-bbt .ha-pre{display:block;font-style:normal;font-size:13px;line-height:1.2;font-weight:800;color:#0F8C84;margin-bottom:3px;white-space:normal;overflow-wrap:break-word;max-width:100%}
 .ha-big i{font-style:normal;font-size:26px;font-weight:900;align-self:flex-end;line-height:1}
 html.tabui #whoScreen .hm-wrap{zoom:var(--tabZ,1)}
 html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:auto;width:min(720px,100%)}
@@ -1517,7 +1519,8 @@ html.game-mode .app{background:linear-gradient(180deg, #E8F6FC, var(--bg) 220px)
   .ls-bar .error-stepper{gap:6px}
   .ls-bar .error-btn{width:28px;height:28px}
   .ls-bar .save-result-btn{width:auto;margin:0;padding:9px 12px;font-size:12px;flex:0 0 auto;white-space:nowrap;border-radius:10px}
-  .ls-bar .save-hint{display:none}
+  .ls-bar .save-hint{position:fixed;top:calc(var(--ls-bar) + 4px);left:calc(12px + env(safe-area-inset-left, 0px));right:calc(12px + env(safe-area-inset-right, 0px));z-index:89;min-height:32px;box-sizing:border-box;margin:0;padding:6px 14px;text-align:center;border-radius:12px;background:#FFF7ED;border:1.5px solid #F3C892;font-size:13px;line-height:1.3;box-shadow:0 4px 12px rgba(0,0,0,.12);white-space:normal}   /* KURAL (yatayda durdurma uyarısı sığar, 2026-11-29; kullanıcı bildirimi — Kelime Listesi'nde turuncu uyarı üst çubuğa sığmıyor, Önceki / Sonraki ekrandan taşıyordu): yatay telefonda "Çalışma tamamlanmadan durduruldu…" gibi uyarılar üst çubuğun içinde değil, hemen altında yönerge satırının üstünde tek bir şerit olarak görünür; üst çubuk ekrana sığar. Başlat'a basınca kalkar */
+  #mainApp:has(.ls-bar .save-hint[style*="block"]) > #lsInstructionBox{visibility:hidden}
   .ls-bar .level-flash{position:fixed;top:calc(var(--ls-bar) + 4px);left:50%;transform:translateX(-50%);z-index:90;margin:0;padding:8px 16px;max-width:80vw;box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .ls-bar .controls{position:static;transform:none;width:auto;max-width:none;margin-left:auto;padding:0;gap:5px;flex:0 0 auto;background:transparent;border:none}
 }
@@ -1968,14 +1971,14 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 .ag-search{display:flex;align-items:center;gap:6px;height:44px;flex:1 1 220px;max-width:360px;padding:0 12px;box-sizing:border-box;border-radius:999px;background:#fff;box-shadow:0 3px 0 #E2C9A4;color:#8A5A2B}
 .ag-search svg{width:18px;height:18px;flex:0 0 auto}
 .ag-search input{border:0;outline:0;background:transparent;font-family:inherit;font-weight:700;font-size:16px;color:#1C2B39;width:100%;min-width:0}
-.ag-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.ag-chips{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding-bottom:4px;scrollbar-width:none}
 .ag-chips::-webkit-scrollbar{display:none}
 .ag-chip{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:2px solid #F1D5AE;background:#fff;color:#8A5A2B;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
 .ag-chip.on{border-color:#F3A64A;background:#F3A64A;color:#fff;box-shadow:0 3px 0 #C07020}
 .ag-sec h2{display:flex;align-items:baseline;gap:8px;margin:6px 0 6px;font-size:18px;font-weight:900;color:#1C2B39}
 .ag-sec h2 small{font-size:12px;font-weight:800;color:#8A5A2B}
 .ag-allbtn{margin-left:auto;border:0;background:none;color:#B04F00;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;padding:6px 4px;min-height:36px}
-.ag-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+.ag-row{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:2px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity}   /* KURAL (yana kayan satır dikey kaydırmayı yutmaz, 2026-11-29; kullanıcı bildirimi — Tüm Oyunlar'da sayfa bazen aşağı yukarı kaymıyordu): yana kayan oyun satırları yalnız yana kayar; parmak dikey sürüklenince sayfa kayar (önceden satır kendi içinde birkaç piksel dikey kayabildiği için dikey sürükleme satıra gidiyordu) */
 .ag-row::-webkit-scrollbar{display:none}
 .ag-card{flex:0 0 140px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:16px;border:0;background:#fff;box-shadow:0 4px 0 #E2C9A4;font-family:inherit;text-align:left;cursor:pointer;min-width:0}
 .ag-card:active{transform:translateY(3px);box-shadow:0 1px 0 #E2C9A4}
