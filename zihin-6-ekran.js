@@ -1349,6 +1349,7 @@ renderHistory();
 }
 function closeHistoryScreen(){
 document.getElementById("historyScreen").style.display = "none";
+if(window.__histFromHome){ window.__histFromHome = false; try{ showWho(); }catch(e){ console.error(e); } }   /* KURAL (raporlar kapanınca ana sayfa, 2026-11-29): ana sayfadan açılan raporlar kapanınca ana sayfaya dönülür */
 }
 /* KURAL: Etkinlik Raporları çalışma sayfasında değil, Uzman ve Aile sayfalarında büyük kartın hemen altındaki aynı boydaki düğmeden açılır */
 document.getElementById("closeHistoryBtn").addEventListener("click", closeHistoryScreen);
@@ -1814,7 +1815,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.11.29-i";
+const APP_VERSION = "2026.11.29-k";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

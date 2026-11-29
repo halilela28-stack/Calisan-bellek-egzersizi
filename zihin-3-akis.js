@@ -506,7 +506,7 @@ function rcFit(box){ try{ if(!box || !box.open) return; const g = box.querySelec
   if(over()) box.classList.add("rc-tight");   /* yine sığmıyorsa: açıklama satırı gizlenir, yazılı kutular alçalır */
   if(pic && over()) shrink(44, 36);   /* resimli kutular ancak bundan sonra 36 px'e kadar küçülür */
   if(over()){ const d = box.getBoundingClientRect().bottom - (window.innerHeight - 8), bar = document.getElementById("dsBar"), top = (bar && timerRunning ? bar : box).getBoundingClientRect().top; pageScroller().scrollBy(0, Math.max(0, Math.min(d, top - 8))); } }catch(e){} }   /* liste çubuğu (Sonraki liste) da görünür kalır */
-window.addEventListener("resize", () => setTimeout(() => { try{ rcFit(document.getElementById("recallCheck")); }catch(e){} }, 120));
+window.addEventListener("resize", () => setTimeout(() => { try{ rcFit(document.getElementById("recallCheck")); }catch(e){} }, zaRotD(120)));
 function hideRecallItems(){
 const board = document.getElementById("board");
 if(!board) return;
@@ -566,7 +566,7 @@ setInterval(() => { try{ ensureInteractiveStop(); }catch(e){} }, 400);
 /* KURAL (yaşam döngüsü, 2026-11-09): sayfa olayları tek yerden geçer — ZA_LIFE.freshAttempt (yeni deneme), ZA_LIFE.rebuild/clear/resetBoard (sıfırlama ve yarım kalan deneme), ZA_LIFE.leave (sayfadan/oyundan çıkış), ZA_LIFE.afterRender (sayfa çizildi). Çalışma türüne özel sıfırlama kuralları yalnız bu tabloda yazılır; startTimer, stopTimer, resetTimer ve gezinti fonksiyonları buraya çağrı yapar. Yeni bir çalışma türü eklenirken sıfırlaması buraya eklenir (mühendislik borcu 2. adım) */
 /* KURAL (yatay çubuk sığdırma, 2026-11-09): telefon yatayında üst çubuk ekrana sığmazsa önce hata etiketi ("Hata sayısı") gizlenir, yine sığmazsa Önceki/Sonraki yalnız okla gösterilir; hiçbir düğme kesilmez. Ölçüm gerçek yazı tipiyle yapılır (yazı tipi yüklenince, ekran dönünce, sayfa çizilince, Başlat/Bitir'de yinelenir). Önceden iPhone'da gerçek yazı tipi daha geniş olduğu için Sonraki düğmesinin ucu kesiliyordu */
 function zaFitLsBar(){ try{ const bar = document.querySelector(".ls-bar"); if(!bar) return; bar.classList.remove("t1", "t2", "t3"); if(!(window.matchMedia && matchMedia("(orientation: landscape) and (max-height: 520px)").matches)) return; const host = bar.parentElement; if(!host) return; const over = () => { const hr = host.getBoundingClientRect(); const lim = Math.min(hr.right - (parseFloat(getComputedStyle(host).paddingRight) || 0), document.documentElement.clientWidth) + 0.5; let mx = 0; bar.querySelectorAll(":scope > *, button, .timer-display, .error-count").forEach(e => { if(getComputedStyle(e).display === "none") return; const r = e.getBoundingClientRect(); if(r.width) mx = Math.max(mx, r.right); }); return mx > lim; }; /* düğmeler kapsayıcısından taşabilir: her düğmenin sağ kenarı ölçülür */ if(over()){ bar.classList.add("t1"); if(over()){ bar.classList.add("t2"); if(over()) bar.classList.add("t3"); } } }catch(e){} } /* kademeler: t1 hata etiketi küçülür, t2 Önceki/Sonraki yalnız ok, t3 hata etiketi gizlenir — etiket, kendini anlatan oklardan önce korunur */
-try{ window.addEventListener("resize", () => setTimeout(zaFitLsBar, 60)); window.addEventListener("orientationchange", () => setTimeout(zaFitLsBar, 250)); if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(zaFitLsBar, 30)); const __lb = document.querySelector(".ls-bar"); if(__lb && window.MutationObserver){ let __lt = null; new MutationObserver((ms) => { if(ms.every(m => m.target && m.target.closest ? m.target.closest(".timer-display") : (m.target.parentElement && m.target.parentElement.closest(".timer-display")))) return; clearTimeout(__lt); __lt = setTimeout(zaFitLsBar, 40); }).observe(__lb, { childList:true, subtree:true, characterData:true }); /* süre yazısı her 0,1 sn değişir: yeniden ölçüm tetiklemez */ } }catch(e){}
+try{ window.addEventListener("resize", () => setTimeout(zaFitLsBar, zaRotD(60))); window.addEventListener("orientationchange", () => setTimeout(zaFitLsBar, zaRotD(250))); if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(zaFitLsBar, 30)); const __lb = document.querySelector(".ls-bar"); if(__lb && window.MutationObserver){ let __lt = null; new MutationObserver((ms) => { if(ms.every(m => m.target && m.target.closest ? m.target.closest(".timer-display") : (m.target.parentElement && m.target.parentElement.closest(".timer-display")))) return; clearTimeout(__lt); __lt = setTimeout(zaFitLsBar, 40); }).observe(__lb, { childList:true, subtree:true, characterData:true }); /* süre yazısı her 0,1 sn değişir: yeniden ölçüm tetiklemez */ } }catch(e){}
 /* KURAL (yazı tipi sonrası yerleşim, 2026-11-09): yazı tipi geç yüklenince ya da yönerge/üst çubuk yüksekliği değişince (yönerge iki satıra inince) tahtalar ekran dönmüş gibi yeniden ölçülür; tahta ekranın altına taşmaz. Önceden yerleşim yazı tipi yüklenmeden hesaplanıyor, iPhone'da yönerge iki satır olunca tahtanın altı ekran dışında kalıyordu */
 (function(){ try{ let t = null; const kick = () => { clearTimeout(t); t = setTimeout(() => { try{ window.__zaRelayout = true; window.dispatchEvent(new Event("resize")); }finally{ window.__zaRelayout = false; } }, 120); }; if(document.fonts && document.fonts.ready) document.fonts.ready.then(kick); if(window.ResizeObserver){ const hs = new WeakMap(); const ro = new ResizeObserver((es) => { let ch = false; es.forEach(e => { const h = Math.round(e.contentRect.height); const p = hs.get(e.target); hs.set(e.target, h); if(p !== undefined && Math.abs(p - h) > 2) ch = true; }); if(ch) kick(); }); const go = () => { ["instructionBox", "exHead", "lsInstructionBox", "gameBar"].forEach(id => { const e = document.getElementById(id); if(e) ro.observe(e); }); const lb = document.querySelector(".ls-bar"); if(lb) ro.observe(lb); };   /* KURAL (tahta büyüyünce yeniden çizilmez, 2026-11-28; kullanıcı bildirimi — Zihni'nin Eşyaları'nda ilk resim iki kez geliyordu): yalnız tahtanın ÜSTÜNDEKİ satırların (başlık, yönerge, süre satırı, oyun şeridi) yüksekliği izlenir. Önceden bu satırların kabı (sayfanın tamamı) izleniyordu; tahtanın kendi boyu değişince (resim eklenince, büyütme uygulanınca) sayfa da uzadığı için tahta 0,3 sn sonra baştan çiziliyor, düşme / belirme canlandırması ikinci kez oynuyordu */ if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); } }catch(e){} })();
 const ZA_LIFE = {
@@ -1082,7 +1082,7 @@ function ptTick(){ try{ if(!ptRun || !timerRunning || !ptActive()) return;
   const pts = ptPoints(); if(ptRun.shown >= pts.length || elapsedMs < pts[ptRun.shown] * 1000) return;
   ptShow(ptRun.shown); ptRun.shown++; try{ beep(660, 990, 180, 0.14); }catch(e){} try{ vibrate(40); }catch(e){} }catch(e){} }
 document.addEventListener("click", (ev) => { try{ if(ev.target.closest("#ptBig")){ ev.stopPropagation(); ptHide(); } }catch(e){} }, true);
-window.addEventListener("resize", () => { setTimeout(() => { try{ ptPlace(); }catch(e){} }, 220); });
+window.addEventListener("resize", () => { setTimeout(() => { try{ ptPlace(); }catch(e){} }, zaRotD(220)); });
 
 
 let wmState = null, wmTimers = [];
@@ -1285,7 +1285,7 @@ else if(b.dataset.pic !== undefined) wmSeqTap(Number(b.dataset.pic));
 else wmWhereTap(Number(b.dataset.box));
 }
 document.getElementById("board").addEventListener("click", (ev) => { if(zaFastSeen(ev)) return; handleWmTap(ev); });
-window.addEventListener("resize", () => { clearTimeout(window._wmResizeT); window._wmResizeT = setTimeout(() => { try{ if(currentExercise().isWm) renderWmBoard(); }catch(e){} }, 150); });
+window.addEventListener("resize", () => { clearTimeout(window._wmResizeT); window._wmResizeT = setTimeout(() => { try{ if(currentExercise().isWm) renderWmBoard(); }catch(e){} }, zaRotD(150)); });
 
 
 
@@ -1417,7 +1417,7 @@ if(!timerRunning){ showLevelFlash("Önce ▶ Başlat'a basın.", "down"); return
 chAnswer(b.dataset.ch);
 }
 document.getElementById("board").addEventListener("click", (ev) => { if(zaFastSeen(ev)) return; handleChoiceTap(ev); });
-window.addEventListener("resize", () => { clearTimeout(window._chResizeT); window._chResizeT = setTimeout(() => { try{ if(currentExercise().isChoice) renderChoiceBoard(); }catch(e){} }, 150); });
+window.addEventListener("resize", () => { clearTimeout(window._chResizeT); window._chResizeT = setTimeout(() => { try{ if(currentExercise().isChoice) renderChoiceBoard(); }catch(e){} }, zaRotD(150)); });
 const imgFill = (src, flip) => `<img src="${src}" alt="" style="width:82%;height:82%;object-fit:contain;display:block;${flip ? "transform:scaleX(-1);" : ""}">`;
 
 CHOICE["sdmt-touch"] = {
@@ -1828,7 +1828,7 @@ if(!timerRunning){ showLevelFlash("Önce ▶ Başlat'a basın.", "down"); return
 rtTap(Number(b.dataset.rt));
 }
 document.getElementById("board").addEventListener("click", (ev) => { if(zaFastSeen(ev)) return; handleRtTap(ev); });
-window.addEventListener("resize", () => { clearTimeout(window._rtResizeT); window._rtResizeT = setTimeout(() => { try{ if(currentExercise().isRt) renderRtBoard(); }catch(e){} }, 150); });
+window.addEventListener("resize", () => { clearTimeout(window._rtResizeT); window._rtResizeT = setTimeout(() => { try{ if(currentExercise().isRt) renderRtBoard(); }catch(e){} }, zaRotD(150)); });
 
 
 const SPAN_BANK = [

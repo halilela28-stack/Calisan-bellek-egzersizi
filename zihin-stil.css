@@ -486,10 +486,8 @@ html.ins-xs .sdmt-pair > div{width:36px;height:36px;padding:4px}   /* küçük t
 @keyframes tsInfoIn{from{opacity:0;transform:translateY(-6px) scaleY(.96)}to{opacity:1;transform:none}}
 
 /* ===== 40 · dönüş (2026-11-28) ===== */
-/* KURAL (dönüşte tek hareket, 2026-11-28): zaRotSync dönüş sürerken za-rot koyar — sayfa gizlenir, geçişler durur; bitince za-rot-in ile tek seferde yumuşakça görünür */
-html.za-rot body > *:not(#zaSplash){opacity:0 !important}
+/* KURAL (dönüşte geçişler durur, 2026-11-29; dönüşte tek hareket kuralının stili): zaRotSync dönüş sürerken za-rot koyar — sayfa gizlenmez (beyaz ekran yok), yalnız geçiş animasyonları durur; bekleyen yerleşimler dönüşte beklemeden yapılır (zaRotD) */
 html.za-rot *,html.za-rot *::before,html.za-rot *::after{transition:none !important}
-html.za-rot-in body > *:not(#zaSplash){transition:opacity .22s ease-out !important}
 
 /* ===== ANA SAYFA · tek blok ===== */
 /* KURAL (ana sayfa stilleri tek blokta, 2026-11-27; toparlama 1): ana sayfanın (#whoScreen, kişi seçme listesi, .hc / .ha- / .hm- / .hp- sınıfları) bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde ana sayfa kuralı yazılmaz. Ana sayfayla ilgili her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 15 tanesi basılı / üstünde gibi durum kurallarına aittir). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Bu blok dosyanın son bölümüdür. */
@@ -526,6 +524,7 @@ html.text-lg #hmEtk,html.text-lg #hmGame,html.text-xl #hmEtk,html.text-xl #hmGam
 .ha-bbt small{font-size:13px;color:#3d6f6b;font-weight:700;margin-top:2px}
 /* KURAL (ana sayfada Etkinlik raporları, 2026-11-29): Alanlar'ın üstünde küçük "Uzman / Aile çalışma sayfaları" yazısı */
 .ha-bbt .ha-pre{display:block;font-style:normal;font-size:13px;line-height:1.2;font-weight:800;color:#0F8C84;margin-bottom:3px;white-space:normal;overflow-wrap:break-word;max-width:100%}
+@media (orientation:portrait) and (max-height:600px){.ha-bbt .ha-pre{font-size:11px;margin-bottom:0;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hc .hc-gs .hc-stat{height:18px;padding:0 6px 0 5px}.hc .hc-gs .hc-stat b{font-size:12px}.hc .hc-gs .hc-stat svg{width:12px;height:12px}.hc #hmGamePanel .hc-lbl{line-height:1.05}.hc #hmGamePanel.hc-p{padding-top:8px;padding-bottom:8px}.hc #hmEtkBtn .ha-pre + b + small{display:none}}   /* çok kısa telefonda (320×548) "… çalışma sayfaları" tek satır, "11 alan · etkinlikler" satırı gizlenir; sayfa ilk ekrana sığar */
 .ha-big i{font-style:normal;font-size:26px;font-weight:900;align-self:flex-end;line-height:1}
 html.tabui #whoScreen .hm-wrap{zoom:var(--tabZ,1)}
 html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:auto;width:min(720px,100%)}
@@ -590,7 +589,31 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 .hc .hc-t .hc-art{width:40px;height:40px}
 .hc .hc-t b{font-size:13px;font-weight:900;color:#2B3A8C}
 .hc .hc-foot{display:flex;flex-direction:column;gap:10px}
-.hc .hc-foot .hc-cont{display:none}
+/* KURAL (dikey ana sayfa puan ve devam stili, 2026-11-29; kullanıcının seçtiği taslak B): dikeyde "Kaldığın Yerden Devam Et" en altta, mod notunun üstünde tam genişlikte; puanlar Bilişsel Oyun başlığının yanında küçük yuvarlak etiketler (yatayda puanlar üst şeritte kalır) */
+.hc .hc-foot .hc-cont{display:flex;order:-1;width:100%;box-sizing:border-box;justify-content:space-between;padding:6px 8px 6px 18px;min-height:50px}
+.hc .hc-foot .hc-cont .hc-ct{display:flex;flex-direction:column;min-width:0;text-align:left}
+.hc #hmGamePanel .hc-lbl{flex-wrap:nowrap}
+.hc .hc-gs{display:flex;gap:6px;margin-left:auto;flex:0 1 auto;min-width:0;letter-spacing:0}
+.hc .hc-gs .hc-stat{display:flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 6px;border-radius:999px;background:rgba(255,255,255,.82);box-shadow:0 2px 0 rgba(160,90,0,.25);border:0;min-height:0}
+.hc .hc-gs .hc-stat svg{width:14px;height:14px;flex:0 0 auto}
+.hc .hc-gs .hc-stat b{font-size:13px;font-weight:900;color:#6B3A00;line-height:1.15}
+.hc .hc-gs .hc-stat small{display:none}
+@media (orientation:portrait){
+  #whoScreen .hm-wrap.hc.hc-has-cont{gap:clamp(6px,1.1vh,12px)}
+  .hc.hc-has-cont .hc-panels{gap:clamp(7px,1.1vh,12px)}
+  .hc.hc-has-cont .hc-p{padding:9px 12px;gap:6px}
+  .hc.hc-has-cont .ha-big .hc-art{width:clamp(40px,6.4vh,64px);height:clamp(40px,6.4vh,64px)}
+  .hc.hc-has-cont .hc-t{min-height:0;padding:6px 4px}
+  .hc.hc-has-cont .hc-t .hc-art{width:clamp(28px,4.4vh,40px);height:clamp(28px,4.4vh,40px)}
+  .hc.hc-has-cont .hc-foot{gap:8px}
+  .hc.hc-has-cont .hm-mode-note{padding-top:6px;padding-bottom:6px}
+}
+@media (orientation:portrait) and (max-height:700px){
+  .hc .hc-foot .hc-cont{min-height:42px;padding:4px 6px 4px 16px}
+  .hc .hc-foot .hc-cont .hc-ct b{font-size:15px}
+  .hc .hc-foot .hc-cont .hc-cplay{width:32px;height:32px}
+  .hc.hc-has-cont .hc-p{padding:7px 10px}
+}
 .hc-chip{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 12px;border-radius:999px;background:#fff;border:0;box-shadow:0 3px 0 #CFD8E3;font-family:inherit;color:#1C2B39;white-space:nowrap;flex:0 0 auto}
 .hc-chip b{font-size:15px;font-weight:900}
 .hc-chip small{font-size:11px;font-weight:700;color:#56677A}
@@ -721,7 +744,8 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-tg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));flex:1 1 auto;min-height:0}
   .hc .hc-t{min-height:0}
   .hc .hc-foot{flex-direction:row;align-items:center;justify-content:space-between}
-  .hc .hc-foot .hc-cont{display:flex;margin-left:auto}
+  .hc .hc-foot .hc-cont{display:flex;margin-left:auto;order:0;width:auto;min-height:48px;padding:6px 8px 6px 20px}
+  .hc .hc-gs{display:none}
   .hc .hm-mode-note{padding:6px 8px 6px 10px;margin:0;flex:0 1 auto;min-width:0}
   .hc .hm-mode-note .hm-bang{width:26px;height:26px;font-size:15px}
   .hc .hm-mn-tx{font-size:12px}
@@ -880,6 +904,7 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #catTop .ct-tag.a{background:#FDE7CC;color:#9A5A12}
 #catTop .ct-tag.u{background:#E0F2EF;color:#0A847E}
 #categoryScreen.cat-v2 .family-home{margin:0 -12px 8px;padding:2px 12px 12px;background:rgba(255,255,255,.94);border-radius:0 0 22px 22px;box-shadow:0 6px 14px rgba(16,42,67,.10);gap:8px !important}
+@media (orientation:portrait){#categoryScreen.cat-v2 .family-home{width:auto;box-sizing:border-box}}   /* KURAL (etkinlik sayfasında üst kart ortada, 2026-11-29; kullanıcı isteği): Aile sayfasındaki "Bugünün etkinlikleri" ve Uzman sayfasındaki "Etkinlik Raporları" kartı dikeyde (telefon, tablet) sayfaya ortalanır; beyaz panel iki yana eşit uzanır */
 #categoryScreen.cat-v2 .fh-today{margin:0;min-height:0;padding:8px 10px 8px 12px}
 #categoryScreen.cat-v2 .fh-today .fh-t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #categoryScreen.cat-v2 .fh-today .fh-tx{min-width:0;flex:1}

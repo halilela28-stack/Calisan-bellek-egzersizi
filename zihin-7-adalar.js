@@ -59,7 +59,7 @@ function hideGameScreens(){ ZA_LIFE.leave();
 }
 /* KURAL (oyunlarda tahta başlamadan önce de ekrana sığar, 2026-11-27; kullanıcı isteği): Zihin Adaları, Tüm Oyunlar ve Testler'den açılan oyunda dikey ekranda tahta, Başlat'tan önce de çalışırkenki sığdırma düzeniyle kurulur — tahtanın tamamı ekranda görünür, sayfa aşağı yukarı kaymaz; Başlat'a basınca tahta yer ve boy değiştirmez. Yatayda sayfa zaten ekran boyuna göre kurulur */
 function zaGamePreFit(){ try{ if(typeof gameMode === "undefined" || !gameMode || timerRunning) return; const h = document.documentElement, ma = document.getElementById("mainApp"); if(!ma || getComputedStyle(ma).display === "none") return; if(landscapeMQ.matches){ if(h.classList.contains("run-focus")) runFocusOff(); return; } if(!h.classList.contains("run-focus")) runFocusOn(); else { runFocusSize(); runFocusFit(); } }catch(e){} }
-window.addEventListener("resize", () => { try{ if(typeof gameMode !== "undefined" && gameMode && !timerRunning) setTimeout(zaGamePreFit, 80); }catch(e){} });
+window.addEventListener("resize", () => { try{ if(typeof gameMode !== "undefined" && gameMode && !timerRunning) setTimeout(zaGamePreFit, zaRotD(80)); }catch(e){} });
 function exitGameMode(){ ZA_LIFE.leave(); try{ if(!timerRunning) runFocusOff(); }catch(e){} 
 gameMode = false;
 document.documentElement.classList.remove("game-mode");
@@ -159,7 +159,7 @@ try{ scheduleTour("islands", "islandScreen"); }catch(e){}
 /* KURAL (Zihin Adaları ana ekranı, 2026-11-02 tasarımı): harita ve ada içi tek ekranda. Üstte tek çubuk — kişi (gün halkalı avatar), yıldız · ışık · gün · kalan dk kutuları ve Bugünün Rotası şeridi; altta sekmeler (Harita, Rota, Dolap, Çıkış). Normal bir adaya dokununca ada yerinde açılır: altında lagün ve adanın etkinlikleri küçük adacıklar olarak aynı noktalı yolda sıralanır (yıldız halkası, ✓, sıradaki oynat); sonraki adalar aşağı kayar; aynı anda tek ada açık; açıkken altta derin mavi "Sıradaki" düğmesi. Kilitli ve özel adalar eski davranışla açılır. */
 window.islOpenId = window.islOpenId || null;
 function islYatay(){ try{ return window.matchMedia("(orientation: landscape) and (max-height: 520px) and (min-width: 600px)").matches; }catch(e){ return false; } }
-(function(){ const redo = () => { try{ const sc = document.getElementById("islandScreen"); if(!sc || getComputedStyle(sc).display === "none") return; const d = window.__islDraw || {}, ls = islYatay(); if(d.ls === ls && (!ls || (Math.abs((d.h || 0) - window.innerHeight) < 5 && Math.abs((d.w || 0) - window.innerWidth) < 5))) return; clearTimeout(window.__islRz); window.__islRz = setTimeout(() => { try{ const s2 = document.getElementById("islandScreen"); if(!s2 || getComputedStyle(s2).display === "none") return; window.__islSoft = true; try{ showIslandMap(); } finally { window.__islSoft = false; } }catch(e){} }, 140); }catch(e){} }; window.addEventListener("resize", redo); window.addEventListener("orientationchange", () => setTimeout(redo, 200)); })();
+(function(){ const redo = () => { try{ const sc = document.getElementById("islandScreen"); if(!sc || getComputedStyle(sc).display === "none") return; const d = window.__islDraw || {}, ls = islYatay(); if(d.ls === ls && (!ls || (Math.abs((d.h || 0) - window.innerHeight) < 5 && Math.abs((d.w || 0) - window.innerWidth) < 5))) return; clearTimeout(window.__islRz); window.__islRz = setTimeout(() => { try{ const s2 = document.getElementById("islandScreen"); if(!s2 || getComputedStyle(s2).display === "none") return; window.__islSoft = true; try{ showIslandMap(); } finally { window.__islSoft = false; } }catch(e){} }, zaRotD(140)); }catch(e){} }; window.addEventListener("resize", redo); window.addEventListener("orientationchange", () => setTimeout(redo, zaRotD(200))); })();
 function islLagPlan(){ const id = window.islOpenId; if(!id) return null; const idx = GAME_ISLANDS.findIndex(x => x.id === id); const isl = GAME_ISLANDS[idx]; if(!isl || isl.legacy || isl.special || isl.mola || isl.adv || gameIslandLocked(isl)) { window.islOpenId = null; return null; } const stops = gameIslandStops(isl); if(!stops.length) return null; const STEP = 92; const pos = stops.map((sid, k) => ({ id: sid, cx: k % 2 === 0 ? 66 : 34, y: 14 + k * STEP })); return { idx, isl, stops, pos, h: 70 + stops.length * STEP + 30, top: 0 }; }
 function islLagHTML(L){ const cur = L.stops.find(x => gameStars(x) < 3) || null; const segs = (n) => ["M30 6 A24 24 0 0 1 50.8 42", "M48 47 A24 24 0 0 1 12 47", "M9.2 42 A24 24 0 0 1 30 6"].map((d, k) => `<path d="${d}" fill="none" stroke="${k < n ? "#FFC23A" : "rgba(255,255,255,.65)"}" stroke-width="6" stroke-linecap="round"/>`).join(""); const base = gimg("isl_base");
   const items = L.pos.map((q, k) => { const ex = exerciseById(q.id), st = gameStars(q.id), isCur = q.id === cur, done = st >= 3; const coinCls = isCur ? "cur" : done ? "done" : st > 0 ? "part" : "new"; const inner = isCur ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : done ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : `<b>${k + 1}</b>`;
@@ -529,7 +529,7 @@ document.getElementById("gameStopTitle").textContent = gameChildLabel(ex);
 document.getElementById("gameStopStars").innerHTML = gameRecord(exId).stars.map(GAME_STAR_SVG).join("");
 renderGameWho();
 const rr = gameRecord(exId), tt = currentCombo().t, hint = gxHintFor(exId);
-const needHint = !!hint && rr.fails && ((rr.fails[tt] || 0) >= 1 || (rr.fails[tt + 1] || 0) >= 2);
+const needHint = false && !!hint && rr.fails && ((rr.fails[tt] || 0) >= 1 || (rr.fails[tt + 1] || 0) >= 2);   /* KURAL (ipucu yazısı yok, 2026-11-29; kullanıcı isteği): oyunlarda "💡 İpucu: …" şeridi hiç gösterilmez; "ipucunu kullandın" ışığı da verilmez */
 gameStop.hinted = needHint;
 const hb = document.getElementById("gameHint"); hb.style.display = needHint ? "" : "none"; hb.textContent = needHint ? "💡 İpucu: " + hint : "";
 window.scrollTo(0, 0);
@@ -596,8 +596,10 @@ showGameReward({ ex, t, good, newStar, faster, r, gx });
 }
 function showGameReward({ ex, t, good, newStar, faster, r, gx }){
 const isl = GAME_ISLANDS.find(x => x.id === (gameStop && gameStop.islandId));
-document.getElementById("grWhere").textContent = `${isl ? isl.name + " · " : ""}${gameChildLabel(ex)}`;
-document.getElementById("grTitle").textContent = good ? "Durak tamam!" : "Az kaldı!";
+const agEnd = window.gxReturnTo === "all"; let agCat = null; try{ if(agEnd){ const g0 = zaAllGamesList().find(g => g.id === ex.id); const ck = g0 ? g0.isl : (isl && isl.id); agCat = ZA_AG_CATS[ck] ? ZA_AG_CATS[ck][0] : null; } }catch(e){}   /* KURAL (Tüm Oyunlar oyun sonu kendi adıyla, 2026-11-29; kullanıcı bildirimi — Tüm Oyunlar'daki oyunun sonu Zihin Adaları gibi "Hız Adası · Durak tamam!" diyordu): Tüm Oyunlar'dan açılan oyunun sonunda üst yazı Tüm Oyunlar kategori adını ("Hız Oyunları · …") ve başlık "Oyun tamam!" gösterir; ekran ag-rw sınıfını alır. Ada adı ve "Durak tamam!" yalnız Zihin Adaları'ndan girilince */
+document.getElementById("gameReward").classList.toggle("ag-rw", agEnd);
+document.getElementById("grWhere").textContent = agEnd ? `${agCat ? agCat + " · " : ""}${gameChildLabel(ex)}` : `${isl ? isl.name + " · " : ""}${gameChildLabel(ex)}`;
+document.getElementById("grTitle").textContent = good ? (agEnd ? "Oyun tamam!" : "Durak tamam!") : "Az kaldı!";
 document.getElementById("grTitle").classList.toggle("soft", !good);
 document.getElementById("grMascot").innerHTML = zihniSVG(good ? "cheer" : "encourage");
 document.querySelector("#gameReward .gr-rays").style.display = good ? "" : "none";
@@ -625,14 +627,15 @@ const I_SP = '<path d="M12 3l2 5.6 5.6 2-5.6 2L12 18.2l-2-5.6-5.6-2 5.6-2z"/>';
 document.getElementById("grCard").innerHTML = lines.join("");
 document.getElementById("gameReward").classList.toggle("many", lines.length > 4);
 const over = gxOver();
-let nxt = over ? null : gxRouteNext(); if(nxt && nxt.id === ex.id) nxt = null;
-if(!nxt && !over){ try{ const isl = GAME_ISLANDS.find(i => i.id === gameStop.islandId); if(isl && !isl.special){ const ids = gameIslandStops(isl), k = ids.indexOf(ex.id); const order = ids.slice(k + 1).concat(ids.slice(0, Math.max(0, k)));
+const agCtx = window.gxReturnTo === "all";   /* KURAL (Tüm Oyunlar'da sıradaki oyun, 2026-11-29; kullanıcı bildirimi — Tüm Oyunlar'dan girilen oyunun sonunda "Sıradaki durak"a basınca Zihin Adaları'na geçiliyordu): Tüm Oyunlar'dan açılan oyunun sonunda düğme "Sıradaki oyun: …" olur ve aynı kategorideki bir sonraki oyunu açar (Tüm Oyunlar'daki sırayla, en sondaysa baştan); oyun Tüm Oyunlar bağlamında kalır, "Oyunlara dön" Tüm Oyunlar'a döner. Zihin Adaları rotası (Bugünün Rotası) yalnız adalardan girilince önerilir */
+let nxt = over ? null : (agCtx ? (() => { try{ const all = zaAllGamesList(), cur = all.find(g => g.id === ex.id); const cat = cur ? cur.isl : gameStop.islandId; const L = all.filter(g => g.isl === cat), k = L.findIndex(g => g.id === ex.id); const ord = L.slice(k + 1).concat(L.slice(0, Math.max(0, k))).filter(g => g.id !== ex.id); return ord.length ? { id: ord[0].id, isl: ord[0].isl, ag: true } : null; }catch(e){ return null; } })() : gxRouteNext()); if(nxt && nxt.id === ex.id) nxt = null;
+if(!nxt && !over && !agCtx){ try{ const isl = GAME_ISLANDS.find(i => i.id === gameStop.islandId); if(isl && !isl.special){ const ids = gameIslandStops(isl), k = ids.indexOf(ex.id); const order = ids.slice(k + 1).concat(ids.slice(0, Math.max(0, k)));
 const nid = order.find(id => gameStars(id) < 3) || null; if(nid) nxt = { id: nid, isl: isl.id }; } }catch(e){} }
 const rb = document.getElementById("grRouteBtn"); rb.style.display = nxt ? "" : "none";
-if(nxt){ rb.dataset.play = nxt.id; rb.dataset.isl = nxt.isl; const nx = exerciseById(nxt.id); rb.innerHTML = `<span class="gr-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C8.9 3.9 8 4.4 8 5.2z" fill="currentColor"/></svg></span><span>Sıradaki durak: ${nx ? escHTML(gameChildLabel(nx)) : ""}</span>`; rb.classList.add("gr-primary"); /* KURAL (ödül ekranı, 2026-11-06): "Sıradaki durak" düğmesi Haritaya dön · Bir daha satırının hemen üstündedir; başlama üçgeni beyaz yuvarlak içinde belirgin */ { const row = document.querySelector("#gameReward .gr-btns"); if(row && row.firstElementChild !== rb) row.insertBefore(rb, row.firstChild); } /* alttaki sabit (yapışık) düğme alanının içinde, iki düğmenin üstünde tam genişlik */ }
+if(nxt){ rb.dataset.play = nxt.id; rb.dataset.isl = nxt.isl; rb.dataset.ret = nxt.ag ? "all" : "map"; const nx = exerciseById(nxt.id); rb.innerHTML = `<span class="gr-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C8.9 3.9 8 4.4 8 5.2z" fill="currentColor"/></svg></span><span>${nxt.ag ? "Sıradaki oyun" : "Sıradaki durak"}: ${nx ? escHTML(gameChildLabel(nx)) : ""}</span>`; rb.classList.add("gr-primary"); /* KURAL (ödül ekranı, 2026-11-06): "Sıradaki durak" düğmesi Haritaya dön · Bir daha satırının hemen üstündedir; başlama üçgeni beyaz yuvarlak içinde belirgin */ { const row = document.querySelector("#gameReward .gr-btns"); if(row && row.firstElementChild !== rb) row.insertBefore(rb, row.firstChild); } /* alttaki sabit (yapışık) düğme alanının içinde, iki düğmenin üstünde tam genişlik */ }
 const leftSec = (() => { try{ return gxAllowedSec() - gxUsedSec(); }catch(e){ return 9999; } })();
 let mb = document.getElementById("grMolaNear"); if(mb) mb.remove();
-if(!over && leftSec > 0 && leftSec <= 180){ lines.push(L(I_SP, "#2E7D5B", "Son bir durak daha, sonra Mola Adası'nda dinlenelim 🌿").replace('class="gr-line"', 'class="gr-line gx"'));
+if(!over && !agCtx && leftSec > 0 && leftSec <= 180){ lines.push(L(I_SP, "#2E7D5B", "Son bir durak daha, sonra Mola Adası'nda dinlenelim 🌿").replace('class="gr-line"', 'class="gr-line gx"'));
 document.getElementById("grCard").innerHTML = lines.join("");
 mb = document.createElement("button"); mb.type = "button"; mb.id = "grMolaNear"; mb.className = rb.className.replace("gr-primary", "").trim(); mb.textContent = "🌿 Mola Adası"; rb.parentNode.insertBefore(mb, rb.nextSibling);
 mb.onclick = () => { document.getElementById("gameReward").style.display = "none"; try{ exitGameMode(); showMola(); }catch(e){ showIslandMap(); } }; }
@@ -762,7 +765,8 @@ if(gameIsland && window.gxReturnTo !== "map") showIslandStops(gameIsland); else 
 /* KURAL (tek hoparlör, 2026-11-09): Zihin Adaları sayfalarında başlıktaki oyun hoparlörü kaldırıldı; yönerge kutusundaki hoparlör yeterli */
 renderSpeakBtn();
 document.getElementById("grRouteBtn").addEventListener("click", (e) => {
-const b = e.currentTarget; document.getElementById("gameReward").style.display = "none"; resetTimer(); sfx("go"); window.gxReturnTo = "map";
+const b = e.currentTarget; document.getElementById("gameReward").style.display = "none"; resetTimer(); sfx("go"); const ag = b.dataset.ret === "all"; window.gxReturnTo = ag ? "all" : "map";
+if(ag){ try{ zaAgTouch(b.dataset.play); }catch(e){} let __t = null; try{ __t = zaAgTierGet(b.dataset.play); }catch(e){} startGameStop(b.dataset.play, b.dataset.isl, __t == null ? undefined : { tier: __t }); return; }
 startGameStop(b.dataset.play, b.dataset.isl);
 });
 document.getElementById("gsExitBtn").addEventListener("click", () => { document.getElementById("gameSleep").style.display = "none"; hideGameScreens(); exitGameMode(); showWho(); });
