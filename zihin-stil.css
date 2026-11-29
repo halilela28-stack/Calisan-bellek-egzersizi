@@ -1655,6 +1655,10 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html.game-mode.za-running #mainApp > #gameBar{display:none}
   html.za-testing.game-mode.za-running #ttClockRun{display:inline-flex;flex:0 0 auto;height:26px;margin:0 6px}
 }
+/* KURAL (oyunda sayfa kaymaz, 2026-11-29; kullanıcı kararı — Tüm Oyunlar ve Zihin Adaları'nda oyun çalışırken tahta ekranda tam görünür, sayfa boş alt boşluk yüzünden aşağı yukarı kaymaz): dikeyde ve yatay tablette oyun çalışırken sayfanın alt boşluğu ve tahtanın alt payı kaldırılır (etkinlik ekranındaki 90 px alt boşluk oyunda gerekmez; yatay telefonun kendi 2 px kuralı yerinde kalır) */
+@media (orientation:portrait),(min-height:521px){
+  html.game-mode.za-running #mainApp.app{padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px));--rfMb:0px}
+}
 
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, ebeveyn kilidi, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
@@ -1770,6 +1774,20 @@ html.calm .gr-stars svg{animation:none}
 #grRouteBtn.gr-primary{order:-1;flex:1 1 100%;grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0 0 4px}
 #grRouteBtn .gr-play{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#fff;color:#7a3f00;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.18), inset 0 0 0 2px rgba(122,63,0,.18)}
 #grRouteBtn .gr-play svg{width:22px;height:22px;margin-left:3px}
+/* KURAL (Tüm Oyunlar oyun sonu turkuaz, 2026-11-29; kullanıcının seçtiği R1 taslağı): Tüm Oyunlar'dan açılan oyunun sonu (ag-rw) Zihin Adaları'nın turuncu güneşinden ayrılır — turkuaz ışınlar, nane–turkuaz başlık, sarı yıldızlar, turkuaz düzey çipi, kart ve düğmeler; Zihin Adaları oyun sonu turuncu kalır */
+#gameReward.ag-rw{background:radial-gradient(600px 320px at 50% 0%,#BDEFE4,transparent 70%),linear-gradient(180deg,#E9FBF7,#F1F6FC)}
+#gameReward.ag-rw .gr-rays{background:repeating-conic-gradient(from 0deg,rgba(18,170,150,.22) 0deg 10deg,rgba(18,170,150,0) 10deg 22deg)}
+#gameReward.ag-rw .gr-title{background:linear-gradient(180deg,#8FF5DF 10%,#0C9A8C 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #04524C;filter:drop-shadow(0 4px 0 rgba(4,82,76,.3))}
+#gameReward.ag-rw .gr-where{color:#05625D}
+#gameReward.ag-rw .gr-stars svg path[fill="#E39B2D"]{fill:#F5B92E;stroke:#D98F12}
+#gameReward.ag-rw .gr-stars svg{filter:drop-shadow(0 4px 0 rgba(4,98,93,.28))}
+#gameReward.ag-rw .gr-burst i{background:#2CC7AE}
+#gameReward.ag-rw .gr-chip.on{--teal-tint:#0A847E;--teal-dark:#fff}
+#gameReward.ag-rw .gr-card{border-color:#BFE6DE;box-shadow:0 4px 0 #BFE6DE}
+#gameReward.ag-rw #grRouteBtn.gr-primary{--grb1:#18A79D;--grb2:#0A847E;box-shadow:0 5px 0 #05524D;-webkit-text-fill-color:#fff}
+#gameReward.ag-rw #grRouteBtn .gr-play{color:#05524D}
+#gameReward.ag-rw .gr-btns{background:linear-gradient(transparent,#EEF7F8 35%)}
+#gameReward.ag-rw #grAgainBtn{--grb1:#EDFAF7;--grb2:#DDF3EE;box-shadow:0 5px 0 #9ED8CD;border:2px solid #9ED8CD;-webkit-text-fill-color:#05524D;text-shadow:none}#gameReward.ag-rw #grAgainBtn::before{display:none}#gameReward.ag-rw .gr-note{background:#E9F8F5;border-color:#BFE6DE;color:#2F5B57}#gameReward.ag-rw .gr-line.gx{color:#05625D}#gameReward.ag-rw .gr-line.gx svg{stroke:#0A9C8E}
 html.kb-open #whoSheet,html.kb-open #zaDlg{align-items:flex-start !important;padding-top:10px !important}
 html.kb-open #whoSheet .mola-card{padding-top:16px}
 html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);max-height:calc((var(--vvh,100vh) - 24px) / var(--tabZ,1));max-width:calc((100vw - 32px) / var(--tabZ,1))}

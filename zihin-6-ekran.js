@@ -1815,7 +1815,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.11.29-k";
+const APP_VERSION = "2026.11.29-l";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -2019,20 +2019,19 @@ const days = l.program && l.program.days && l.program.days.length ? l.program.da
 const done = l.weekKey === weekKey() ? (l.weekDays || []) : [];
 return { html: days.map(d => `<i class="${done.includes(d) ? "on" : ""}"></i>`).join(""), n: days.filter(d => done.includes(d)).length, total: days.length };
 }
+/* KURAL (Danışanlarım haftalık çizelge, 2026-11-29; kullanıcının seçtiği L5 taslağı): danışan listesi tek kartta haftalık çizelgedir — üstte Pt…Pz, her danışan bir satır: renkli baş harf (yolunda turkuaz, geride turuncu, kod bekleyen gri), ad, 7 gün kutusu (çerçeveli: programda, dolu ve tikli: yapıldı), altında durum · hedef alan rozeti; satıra dokununca danışan sayfası açılır */
+function exStat(l){ const b = weekBars(l); return !l.familyUid ? ["Kod bekleniyor", "wait"] : !l.program ? ["Program yok", "bad"] : b.n >= Math.ceil(b.total * 0.6) ? ["Yolunda", "ok"] : ["Geride", "bad"]; }
 function renderExpertList(){
-const w = document.getElementById("expertWrap");
-const rows = expertLinks.map(l => {
-const b = weekBars(l);
-const st = !l.familyUid ? ["Kod bekleniyor", "var(--ink-soft)"] : !l.program ? ["Program yok", "#9A5A12"] : b.n >= Math.ceil(b.total * 0.6) ? ["Yolunda", "var(--teal-dark)"] : ["Geride", "#9A5A12"];
-return `<button type="button" class="ex-client" data-code="${l.id}"><span class="ex-av">${String(l.childName || "?").charAt(0).toLocaleUpperCase("tr-TR")}</span>
-<span class="ex-tx"><div class="ex-t1">${escHTML(l.childName)}</div><div class="ex-t2">${l.level === "pre" ? "Okul Öncesi" : "Okul Sonrası"}${l.program ? " · " + famCatName(l.program.target) : ""}</div>${l.familyUid ? `<div class="ex-bars">${b.html}</div>` : ""}</span>
-<span class="ex-status" style="color:${st[1]}">${st[0]}</span></button>`;
-}).join("");
+const w = document.getElementById("expertWrap"); const DN = ["Pt","Sa","Ça","Pe","Cu","Ct","Pz"], td = todayDayIdx(), wk = weekKey();
+const rows = expertLinks.map(l => { const st = exStat(l), prog = l.program && Array.isArray(l.program.days) ? l.program.days : [], done = l.familyUid && l.weekKey === wk ? (l.weekDays || []) : [];
+return `<button type="button" class="ex-wrow c-${st[1]}" data-code="${l.id}"><span class="ex-wn"><span class="ex-av">${String(l.childName || "?").charAt(0).toLocaleUpperCase("tr-TR")}</span><b>${escHTML(l.childName)}</b></span>
+<span class="ex-wd">${DN.map((n, i) => `<i class="${done.includes(i) ? "on" : prog.includes(i) ? "pr" : ""}">${done.includes(i) ? I_CHECK : ""}</i>`).join("")}</span>
+<span class="ex-pill">${st[0]}${l.program ? " · " + famCatName(l.program.target) : ""}</span></button>`; }).join("");
 w.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h2 class="fam-h">Danışanlarım</h2><div class="fam-sub">Uzman paneli</div></div>
 <button type="button" class="fam-cta" id="exNewBtn" style="width:auto;height:48px;padding:0 16px;font-size:15px">+ Danışan</button></div>
 ${fbOk() ? "" : needCloudHtml()}
-${rows || `<div class="fam-card"><div style="font-weight:900">Henüz danışan yok</div><div class="fam-sub" style="font-weight:600;margin-top:4px">“+ Danışan” ile ekleyin; uygulama aileye vereceğiniz bir kod üretir.</div></div>`}
-<div class="fam-note">Çubuk: bu haftaki programdan tamamlanan günler.</div>`;
+${rows ? `<div class="ex-week"><div class="ex-whd"><span class="ex-wn"></span><span class="ex-wd">${DN.map((n, i) => `<i class="${i === td ? "td" : ""}">${n}</i>`).join("")}</span></div>${rows}</div>
+<div class="fam-note" style="text-align:center">Çerçeveli gün: programda · dolu gün: yapıldı</div>` : `<div class="fam-card"><div style="font-weight:900">Henüz danışan yok</div><div class="fam-sub" style="font-weight:600;margin-top:4px">“+ Danışan” ile ekleyin; uygulama aileye vereceğiniz bir kod üretir.</div></div>`}`;
 document.getElementById("exNewBtn").onclick = () => showExpert("new");
 w.querySelectorAll("[data-code]").forEach(b => b.onclick = () => showExpert("client", b.dataset.code));
 }
@@ -2096,17 +2095,30 @@ const p = Object.assign({ target: targets[0] ? targets[0].id : "islemleme-hizi",
 if(!Array.isArray(p.games)) p.games = []; if(!Array.isArray(p.hw)) p.hw = [];
 const hwSel = new Set();
 const mainsOf = (t) => { famNameOverride = l.childName || null; try{ return famExIds(t); } finally{ famNameOverride = null; } };   /* danışanın kategori kademeleri */
-let gamesOpen = null;
+let gamesOpen = null, exTab = "ozet", diffOpen = false;
 const draw = () => {
 readingLevel = l.level || "post";
 const exs = mainsOf(p.target);
 const b = weekBars(l);
-w.innerHTML = `<div style="display:flex;align-items:flex-start;gap:10px"><h2 class="fam-h" style="flex:1">${escHTML(l.childName || "Danışan")}</h2><button type="button" class="fam-chip" id="exRenameBtn" style="flex:none">Adı düzenle</button></div><div><div class="fam-sub">${l.level === "pre" ? "Okul Öncesi" : "Okul Sonrası"} · ${l.familyUid ? "aile bağlı" : "aile henüz bağlanmadı"}</div>${(() => { try{ const diff = CATEGORIES.filter(c => !c.hidden).map(c => [c, catLevelInfo(c.id, l.childName)]).filter(([c, i]) => i.by !== "genel" && i.lvl !== (l.level || "post")); return diff.length ? `<div class="fam-sub" style="margin-top:4px">Okul dönemi farklı alanlar: ${diff.map(([c, i]) => escHTML(c.label) + " (" + (i.lvl === "pre" ? "Okul Öncesi" : "Okul Sonrası") + ")").join(", ")}</div>` : ""; }catch(e){ return ""; } })()}</div>
-${(l.childName || "").trim() ? `<div class="fam-card" style="display:flex;flex-direction:column;gap:6px"><button type="button" class="fam-cta" id="exStartBtn">▶ ${escHTML(l.childName.trim())} ile oturum başlat</button><div class="fam-sub" style="font-weight:600">Çalışmalar bu cihazda <b>${escHTML(l.childName.trim())}</b> adıyla kaydedilir; ödevlendirme bu kayıtları kullanır.</div></div>` : ""}
+const st = exStat(l), nm0 = (l.childName || "").trim(), DN = ["Pt","Sa","Ça","Pe","Cu","Ct","Pz"], wk = weekKey(), prog = l.program && Array.isArray(l.program.days) ? l.program.days : [], done = l.weekKey === wk ? (l.weekDays || []) : [];
+const diff = (() => { try{ return CATEGORIES.filter(c => !c.hidden).map(c => [c, catLevelInfo(c.id, l.childName)]).filter(([c, i]) => i.by !== "genel" && i.lvl !== (l.level || "post")); }catch(e){ return []; } })();
+const lastTx = (() => { if(!l.lastActivityAt) return ""; const d0 = new Date(); d0.setHours(0,0,0,0); const d1 = new Date(l.lastActivityAt); d1.setHours(0,0,0,0); const k = Math.round((d0 - d1) / 864e5); return k <= 0 ? "bugün" : k === 1 ? "dün" : k < 7 ? k + " gün önce" : new Date(l.lastActivityAt).toLocaleDateString("tr-TR", { day:"numeric", month:"long" }); })();
+const tab = (k) => ` data-xpanel="${k}"${exTab === k ? "" : ` style="display:none"`}`;
+/* KURAL (Danışan sayfası üst kart ve sekmeler, 2026-11-29; kullanıcının seçtiği D1 taslağı): danışan sayfasının üstünde tek kart — renkli baş harf, ad ve kalem (adı düzenle), dönem · aile bağı, durum rozeti, farklı dönemdeki alanlar kısa düğme (dokununca açılır), büyük "X ile oturum başlat"; altında Özet · Ödev · Program · Ayarlar sekmeleri. Özet: bağlantı kodu (aile bağlanmadıysa), Bu hafta günleri, son etkinlik ve hedef, son sonuçlar; Ödev: ödevlendirme ve önerilen çalışmalar; Program: haftalık program; Ayarlar: kayıt notu ve silme. Bütün bölümler sayfada kalır, yalnız seçili sekme görünür */
+w.innerHTML = `<div class="fam-card exc c-${st[1]}"><div class="exc-top"><span class="ex-av">${(nm0 || "?").charAt(0).toLocaleUpperCase("tr-TR")}</span><div class="exc-tx"><div class="exc-nm"><h2 class="fam-h exc-h">${escHTML(l.childName || "Danışan")}</h2><button type="button" class="exc-pen" id="exRenameBtn" aria-label="Adı düzenle" title="Adı düzenle"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div><div class="fam-sub">${l.level === "pre" ? "Okul Öncesi" : "Okul Sonrası"} · ${l.familyUid ? "aile bağlı" : "aile henüz bağlanmadı"}</div></div><span class="ex-pill">${st[0]}</span></div>
+${diff.length ? `<button type="button" class="fam-chip exc-diff" id="exDiffBtn">${diff.length} alanda farklı dönem ${diffOpen ? "▾" : "▸"}</button><div class="fam-sub" id="exDiffTx"${diffOpen ? "" : ` style="display:none"`}>${diff.map(([c, i]) => escHTML(c.label) + " (" + (i.lvl === "pre" ? "Okul Öncesi" : "Okul Sonrası") + ")").join(", ")}</div>` : ""}
+${nm0 ? `<button type="button" class="fam-cta" id="exStartBtn">▶ ${escHTML(nm0)} ile oturum başlat</button>` : ""}</div>
+<div class="ex-tabs" role="tablist">${[["ozet","Özet"],["odev","Ödev"],["prog","Program"],["ayar","Ayarlar"]].map(([k, t]) => `<button type="button" role="tab" data-xtab="${k}" class="${exTab === k ? "on" : ""}" aria-selected="${exTab === k}">${t}</button>`).join("")}</div>
+<div class="ex-panel"${tab("ozet")}>
 ${!l.familyUid ? `<div class="fam-card" style="display:flex;flex-direction:column;gap:10px"><div style="font-weight:900">Bağlantı kodu</div><div class="ex-code">${fmtCode(code)}</div>
 <div class="fam-sub" style="font-weight:600">Aile, uygulamada <b>Bilişsel Etkinlik → Aile → Uzmana bağlan</b> bölümüne bu kodu girer.</div>
 <button type="button" class="fam-cta ghost" id="exShareBtn">Kodu paylaş</button></div>` : ""}
-${l.familyUid ? `<div class="fam-card"><div style="font-weight:900;font-size:16px">Son sonuçlar</div><div id="exResults"><div class="fam-sub" style="font-weight:600;margin-top:6px">Yükleniyor…</div></div></div>` : ""}
+${l.familyUid ? `<div class="fam-card"><div style="font-weight:900;font-size:16px;margin-bottom:10px">Bu hafta · ${prog.filter(d => done.includes(d)).length}/${prog.length || 0} gün</div>
+<div class="ex-wd big">${DN.map((n, i) => `<span><i class="${done.includes(i) ? "on" : prog.includes(i) ? "pr" : ""}">${done.includes(i) ? I_CHECK : ""}</i>${n}</span>`).join("")}</div>
+<div class="fam-sub" style="font-weight:600;margin-top:10px">${lastTx ? "Son etkinlik: " + lastTx : "Henüz etkinlik yok"}${l.program ? " · Hedef: " + famCatName(l.program.target) : " · program henüz gönderilmedi"}</div></div>
+<div class="fam-card"><div style="font-weight:900;font-size:16px">Son sonuçlar</div><div id="exResults"><div class="fam-sub" style="font-weight:600;margin-top:6px">Yükleniyor…</div></div></div>` : ""}
+</div>
+<div class="ex-panel"${tab("odev")}>
 ${(() => { const W = hwWeakPages(l.childName); try{ window.__hwDrawn = { code, sig: W.list.map(x => x.id).join(",") + "|" + W.total }; }catch(e){} const lv = readingLevel;
 return `<div class="fam-card" style="display:flex;flex-direction:column;gap:10px"><div style="font-weight:900;font-size:16px">Ödevlendirme</div>
 <div class="fam-sub" style="font-weight:600">Bu cihazda <b>${escHTML(l.childName || "danışan")}</b> adıyla yaptığınız son 45 günlük oturumlara göre zorlandığı sayfalar (son 3 denemenin yarısından fazlasında 2+ hata ya da son denemede 3+ hata).</div>
@@ -2116,6 +2128,8 @@ ${W.list.length ? `<div>${W.list.slice(0, 8).map(x => `<div class="ex-row" data-
 <div class="fam-sub" style="font-weight:600">Otomatik: en çok zorlandığı 4 sayfa ödev olur. Manuel: listeden işaretlediklerinizi ekler. En fazla 4 ödev; aile bunları günlük oturumda öncelikli yapar.</div>`
 : `<div class="fam-sub" style="font-weight:700;color:var(--ink)">${W.total ? "Zorlandığı sayfa görünmüyor; son oturumlar başarılı. 👍" : "Bu danışan için henüz kayıt yok: ailenin evden gönderdiği sonuç da, bu cihazda yapılmış oturum da bulunmuyor. Aile çalıştıkça ya da siz Etkinlikte “Kim çalışıyor?” bölümünden danışanın adını seçerek çalıştıkça burada zorlandığı sayfalar görünür."}</div>`}</div>`; })()}
 <div class="fam-card" id="exDevCard" style="display:flex;flex-direction:column;gap:10px"></div>
+</div>
+<div class="ex-panel"${tab("prog")}>
 <div class="fam-card" style="display:flex;flex-direction:column;gap:14px">
 <div style="font-weight:900;font-size:16px">Haftalık program</div>
 <div class="ex-field"><label>Hedef alan</label><div class="fam-chips">${targets.map(c => `<button type="button" class="fam-chip${c.id === p.target ? " on" : ""}" data-t="${c.id}">${famCatName(c.id)}</button>`).join("")}</div></div>
@@ -2130,10 +2144,12 @@ return `<details class="ex-isl" data-isl="${i.id}"${gamesOpen === i.id ? " open"
 <div class="ex-err" id="exProgErr"></div>
 <button type="button" class="fam-cta" id="exSendBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5-7.5-4z"/></svg> ${l.program ? "Programı güncelle" : "Aileye gönder"}</button>
 </div>
-${l.familyUid ? `<div class="fam-card"><div style="font-weight:900;font-size:16px;margin-bottom:10px">Bu hafta</div>
-<div class="fam-days">${DAY_SHORT.map((n, i) => { const on = l.weekKey === weekKey() && (l.weekDays || []).includes(i); return `<div class="fam-day${on ? " on" : ""}${i === todayDayIdx() ? " today" : ""}"><span>${on ? I_CHECK : ""}</span>${n}</div>`; }).join("")}</div>
-<div class="fam-sub" style="font-weight:600;margin-top:10px">Programdan tamamlanan gün: <b style="color:var(--ink)">${b.n}/${b.total}</b>${l.lastActivityAt ? ` · son etkinlik: ${new Date(l.lastActivityAt).toLocaleDateString("tr-TR", { day:"numeric", month:"long" })}` : ""}</div></div>` : ""}
-<button type="button" class="ex-danger" id="exDeleteBtn">Danışanı ve bağlantıyı sil</button>`;
+</div>
+<div class="ex-panel"${tab("ayar")}>
+${nm0 ? `<div class="fam-card"><div style="font-weight:900;font-size:16px">Kayıtlar</div><div class="fam-sub" style="font-weight:600;margin-top:6px">Oturumlar bu cihazda <b>${escHTML(nm0)}</b> adıyla kaydedilir; ödevlendirme bu kayıtları ve ailenin gönderdiği sonuçları kullanır.</div></div>` : ""}
+<button type="button" class="ex-danger" id="exDeleteBtn">Danışanı ve bağlantıyı sil</button></div>`;
+w.querySelectorAll("[data-xtab]").forEach(x => x.onclick = () => { exTab = x.dataset.xtab; w.querySelectorAll("[data-xtab]").forEach(y => { y.classList.toggle("on", y === x); y.setAttribute("aria-selected", y === x); }); w.querySelectorAll("[data-xpanel]").forEach(pn => pn.style.display = pn.dataset.xpanel === exTab ? "" : "none"); });
+{ const db0 = document.getElementById("exDiffBtn"); if(db0) db0.onclick = () => { diffOpen = !diffOpen; const t = document.getElementById("exDiffTx"); if(t) t.style.display = diffOpen ? "" : "none"; db0.textContent = `${diff.length} alanda farklı dönem ${diffOpen ? "▾" : "▸"}`; }; }
 readingLevel = lvlSave;
 w.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { p.target = x.dataset.t; p.mains = []; draw(); });
 { const sb = document.getElementById("exStartBtn"); if(sb) sb.onclick = () => { const nm = cleanPersonName(l.childName || ""); if(!nm) return; const lv = l.level === "pre" ? "pre" : "post";
@@ -2214,8 +2230,10 @@ expertResultsUnsub = onSnapshot(collection(db, "links", code, "results"), snap =
 const allR = snap.docs.map(d => d.data()); expertDevPlan = allR.filter(r => r && r.kind === "devplan").sort((a, b) => b.t - a.t)[0] || null; expertResults = allR.filter(r => !r || r.kind !== "devplan").sort((a, b) => b.t - a.t); try{ const dc = document.getElementById("exDevCard"); if(dc && typeof window.__exDevDraw === "function") window.__exDevDraw(); }catch(e){} try{ const hd = window.__hwDrawn; if(hd && hd.code === code && expertView && expertView.code === code && document.getElementById("expertScreen") && document.getElementById("expertScreen").style.display !== "none"){ const l0 = (expertLinks || []).find(x => x.id === code); if(l0){ const W2 = hwWeakPages(l0.childName); const sig2 = W2.list.map(x => x.id).join(",") + "|" + W2.total; if(sig2 !== hd.sig && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){ hd.sig = sig2; setTimeout(() => { try{ if(expertView.code === code) renderExpertClient(code); }catch(e){} }, 0); } } } }catch(e){}   /* ailenin sonuçları gelince zorlandığı sayfalar kartı yenilenir */
 const box = document.getElementById("exResults"); if(!box) return;
 const short = (l) => { const i = String(l).indexOf(": "); return i >= 0 ? l.slice(i + 2) : l; };
-box.innerHTML = expertResults.length ? expertResults.slice(0, 12).map(r => `<div class="ex-row"><div class="tx"><div class="t1">${escHTML(short(String(r.exerciseLabel || "")))}</div>
-<div class="t2">${r.player ? escHTML(String(r.player)) + " · " : ""}${new Date(Number(r.t) || 0).toLocaleDateString("tr-TR", { day:"numeric", month:"short" })} · ${escHTML(String(r.tier || ""))} · ${((Number(r.ms) || 0) / 1000).toFixed(1)} sn · ${Number(r.errors) || 0} hata${r.fromSession ? " · oturum" : ""}</div></div></div>`).join("")
+const rowF = (r) => `<div class="ex-row"><div class="tx"><div class="t1">${escHTML(short(String(r.exerciseLabel || "")))}</div>
+<div class="t2">${r.player ? escHTML(String(r.player)) + " · " : ""}${new Date(Number(r.t) || 0).toLocaleDateString("tr-TR", { day:"numeric", month:"short" })} · ${escHTML(String(r.tier || ""))} · ${((Number(r.ms) || 0) / 1000).toFixed(1)} sn · ${Number(r.errors) || 0} hata${r.fromSession ? " · oturum" : ""}</div></div></div>`;
+const tile = (r) => { const e = Number(r.errors) || 0; return `<div class="ex-rt${e <= 1 ? " ok" : e >= 3 ? " bad" : ""}"><b>${e} hata</b><span>${escHTML(short(String(r.exerciseLabel || "")))}</span><small>${new Date(Number(r.t) || 0).toLocaleDateString("tr-TR", { day:"numeric", month:"short" })} · ${Math.round((Number(r.ms) || 0) / 1000)} sn</small></div>`; };
+box.innerHTML = expertResults.length ? `<div class="ex-rts">${expertResults.slice(0, 3).map(tile).join("")}</div>${expertResults.length > 3 ? `<details class="ex-more"><summary>Tüm sonuçlar (${Math.min(12, expertResults.length)})</summary>${expertResults.slice(0, 12).map(rowF).join("")}</details>` : ""}`
 : `<div class="fam-sub" style="font-weight:600;margin-top:6px">Henüz sonuç yok.</div>`;
 }, e => console.error("Sonuçlar okunamadı:", e));
 }

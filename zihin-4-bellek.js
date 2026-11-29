@@ -2309,7 +2309,8 @@ function chSideNote(txt){ const st = chState; if(!st || st.phase !== "feedback" 
 (function tabletFit(){ try{
   let k = 1, key = "", busy = false;
   const isTab = () => Math.min(innerWidth, innerHeight) >= 600 && Math.max(innerWidth, innerHeight) >= 960;
-  const eligible = () => { try{ const ex = currentExercise(); if(!ex) return false; if(ex.isMotion || /^eye-/.test(ex.id)) return false; return !!(ex.isMt || ex.isRt || ex.isWm) && !ex.isChoice; }catch(e){ return false; } };
+  const eligible = () => { try{ const ex = currentExercise(); if(!ex) return false; if(ex.isMotion || /^eye-/.test(ex.id)) return false; if(ex.isMt && typeof mtState !== "undefined" && mtState && mtState.kind === "parr") return false;   /* KURAL (sıralama tahtası tablette büyütülmez, 2026-11-29; Tüm Oyunlar'da tahta ekrana tam sığar): Resimleri Sırala ve Adım Adım Sırala kutularını tahtaya kalan yere göre kendisi büyütür; üstüne tablet büyütmesi binince dikey tablette kutular tahtanın 1000 px altına iniyordu */
+    return !!(ex.isMt || ex.isRt || ex.isWm) && !ex.isChoice; }catch(e){ return false; } };
   const apply = () => { if(busy) return; const b = document.getElementById("board"); if(!b) return; busy = true; try{
     let w = b.querySelector(":scope > .tab-fit"); const want = isTab() && eligible();
     if(!want){ if(w){ while(w.firstChild) b.insertBefore(w.firstChild, w); w.remove(); } return; }
@@ -2320,6 +2321,7 @@ function chSideNote(txt){ const st = chState; if(!st || st.phase !== "feedback" 
     w.style.zoom = k; w.style.width = (100 / k) + "%"; w.style.margin = "0 auto";   /* yakınlaştırılmış kutu yine tahta genişliğinde kalır */
     if(k > 1){ const br = b.getBoundingClientRect(); let bad = b.scrollWidth > b.clientWidth + 2; if(!bad) w.querySelectorAll("*").forEach(e => { if(bad || e.children.length) return; const r = e.getBoundingClientRect(); if(r.width > 1 && (r.right > br.right + 2 || r.left < br.left - 2)) bad = true; });
       if(bad){ k = 1; w.style.zoom = 1; w.style.width = "100%"; } }   /* KURAL: büyütme hiçbir zaman taşmaya yol açmaz; taşarsa o sayfada büyütme kapanır */
+    for(let it = 0; it < 3 && k > 1 && b.scrollHeight > b.clientHeight + 2; it++){ const nk = Math.max(1, +(k * (b.clientHeight - 4) / b.scrollHeight).toFixed(3)); if(nk >= k) break; k = nk; w.style.zoom = k; w.style.width = (100 / k) + "%"; }   /* KURAL (tablet büyütmesi tahtayı taşırmaz, 2026-11-29; Tüm Oyunlar'da tahta ekrana tam sığar): ölçek sayfanın ilk (Başlat öncesi) çiziminden bulunur; oyun başlayınca içerik büyüyüp tahtadan taşarsa ölçek yalnız sığacak kadar küçülür (1'in altına inmez) — önceden Görsel Eksik Bul'da yatay tablette tahta 800 px kayıyordu */
   } finally { busy = false; } };
   const start = () => { const b = document.getElementById("board"); if(!b){ setTimeout(start, 400); return; } new MutationObserver(() => { if(!busy) requestAnimationFrame(apply); }).observe(b, { childList: true }); addEventListener("resize", () => { key = ""; apply(); }); };
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
@@ -3410,7 +3412,7 @@ if(st.phase === "show"){ const x = tr.seq[st.si], sz = Math.min(isLs ? H - 50 : 
 else { const d = wmGridDims(tr.opts.length, W, isLs ? H - 40 : H - 60, 110); info = st.reveal ? "Sıra şöyleydi" : `Gördüğün <b>sırayla</b> dokun · ${st.pos}/${tr.seq.length}`;
 body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">${tr.opts.map((x, i) => { const k = tr.seq.indexOf(x), done = k >= 0 && k < st.pos; return `<div class="wm-pic${done ? " ok" : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;padding:5px;position:relative"><img src="${x.src}" alt="" style="width:100%;height:100%;object-fit:contain">${(done || st.reveal) && k >= 0 ? `<span class="num">${k + 1}</span>` : ""}</div>`; }).join("")}</div>`; }
 } else if(st.kind === "ftrace"){
-const tr = st.trials[ti], ah = isLs ? H - 30 : Math.min(H - 30, 420);
+const tr = st.trials[ti], rfA = (!isLs && document.documentElement.classList.contains("run-focus") && window._rfMax) ? window._rfMax - 92 : 9999, ah = isLs ? H - 30 : Math.max(200, Math.min(H - 30, 420, rfA));   /* KURAL (Parmakla İzle alanı tahtaya sığar, 2026-11-29): dikeyde çalışırken top alanı tahtaya ayrılan yüksekliği aşmaz — tahta kendi içinde kaymaz, alanın alt kenarı görünür */
 info = st.phase === "fb" ? `İzleme: <b>%${Math.round((st.last || 0) * 100)}</b> ${st.last >= 0.7 ? "· harika!" : "· biraz daha yakından izle"}` : `Parmağını <b>topun üstünde tut</b>, top nereye giderse onunla git · ${ti + 1}/${st.trials.length}`;
 body = `<div id="ftArea" style="position:relative;width:100%;height:${ah}px;background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none"><div id="ftDot" class="ft-dot" style="left:${(ftPos(tr.p, 0)[0] * W) - 18}px;top:${ftPos(tr.p, 0)[1] * ah - 18}px"></div></div>`;
 } else if(st.kind === "ecount"){
