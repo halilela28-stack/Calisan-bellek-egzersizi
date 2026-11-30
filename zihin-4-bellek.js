@@ -2137,6 +2137,8 @@ else if(h === 0){ if(R.step <= 0){ done = true; res = 0; } else if(R.dir === 1){
 else { done = true; res = R.step; } /* 1/2: bu basamak */
 if(done) R.res[d.k] = Math.max(0, Math.min(PLACE_STEPS - 1, res)); placeRotate(R, done); setTimeout(placeNext, done ? 550 : 450); };
 R._answer = answer;   /* test kancası (otomatik denetim) */
+/* KURAL (turda alanın kendi oyunu, 2026-12-01; El–Göz "Çizgiler Arasında Çiz"): alan kind:"fn" ise kendi çizicisini (run) çağırır; çizici soruyu ekrana koyar ve sonucu answer(doğru mu) ile bildirir */
+if(d.kind === "fn" && typeof d.run === "function"){ R.cur = { fn: d.k }; d.run({ el, head, answer, TT, pre, alive: () => placeRun === R && R.item === myItem }); return; }
 if(d.kind === "qz"){ const tr2 = R.visits >= 1 && d.q2 ? placeQz(d.q2, TT, R.name) : null; const tr = tr2 || placeQz(d.q, TT, R.name);   /* 2. turda alanın ikinci çalışma türü (çeşitlilik) */ R.cur = tr; const LIM = tr2 ? d.lim2 : d.lim; let t0 = performance.now(); const lim = LIM ? LIM[pre ? 0 : 1] : null;   /* KURAL: süre sınırı alanın hız çalışmasına aittir; ikinci çalışma türü kendi sınırını (ya da sınırsız) kullanır */
 const qzShow = () => { t0 = performance.now();
 const cell = Math.min(tr.cell || 104, (window.innerWidth - 60) / placeOptCols(tr.opts.length));   /* tablette büyütmeyi sayfa ölçeği (tabUi) yapar */
