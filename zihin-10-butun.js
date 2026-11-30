@@ -388,3 +388,36 @@ if(!BT_HIDDEN && !GAME_ISLANDS.some(i => i.id === "butun")){ const zi = GAME_ISL
 PROG_UNLOCK.butun = 36;
 ZA_AG_CATS.butun = ["Bütün Oyunları","Bütün"]; ZA_AG_TONE.butun = "#7E57C2"; ZA_AG_INK.butun = "#4A2C8A";
 GAME_ISLAND_ICONS.butun = '<svg viewBox="0 0 24 24" fill="none" stroke="#4A2C8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6" fill="#E4DAF6"/><circle cx="15" cy="12" r="6"/></svg>';
+
+/* ===================== DEĞERLENDİRME TURU: ŞEKİL BELLEĞİ ===================== */
+/* KURAL (Eşzamanlı İşlemleme değerlendirme oyunu, 2026-11-30; kullanıcı kararı — her alana genel bilinen çalışmalardan, değerlendirme amaçlı sınırlı sorulu ayrı oyun):
+   Şekil Belleği (CAS Şekil Belleği tarzında, kendi maddeleriyle). 3 × 3 noktalı zeminde çizgilerden bir şekil birkaç saniye gösterilir ve kapanır; sonra karmaşık çizimler gelir.
+   Şekil, doğru çizimin içinde aynı yerde ve aynı yönde saklıdır (üstüne fazladan çizgiler eklenmiş); öteki çizimlerde şeklin bir çizgisi değişmiş ya da aynalanmış hâli saklıdır, asıl şekil hiçbirinde yoktur.
+   Basamaklar: şekil 2 → 5 çizgi, fazladan çizgi 1 → 4, seçenek 2 → 4, bakma süresi 4–5 sn. Alıştırma sayfası değildir: Bilişsel Etkinlik'te ve oyunlarda görünmez */
+const BT_FM_P = [[15, 15], [50, 15], [85, 15], [15, 50], [50, 50], [85, 50], [15, 85], [50, 85], [85, 85]];
+const BT_FM_S = (() => { const out = []; for(let a = 0; a < 9; a++) for(let b = a + 1; b < 9; b++){ const dx = Math.abs(a % 3 - b % 3), dy = Math.abs(Math.floor(a / 3) - Math.floor(b / 3)); if(dx <= 1 && dy <= 1) out.push(a + "-" + b); } return out; })();   /* 20 kısa çizgi: yatay, dikey, çapraz */
+const BT_FM = { pre:{ m:[2, 3, 3], x:[1, 2, 2], k:[2, 3, 4], ms:[4000, 4500, 5000] }, post:{ m:[3, 4, 5], x:[2, 3, 4], k:[4, 4, 4], ms:[4500, 5000, 5000] } };
+const btFmEnds = (sg) => sg.split("-").map(Number), btFmTouch = (set, sg) => { const [a, b] = btFmEnds(sg); return set.some(x => { const [c, d] = btFmEnds(x); return a === c || a === d || b === c || b === d; }); };
+const btFmFlip = (set) => set.map(sg => btFmEnds(sg).map(p => Math.floor(p / 3) * 3 + (2 - p % 3)).sort((u, v) => u - v).join("-"));
+const btFmSvg = (set, sz) => `<svg viewBox="0 0 100 100" style="width:${sz};height:${sz};display:block;margin:auto">${BT_FM_P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#B8C4D0"/>`).join("")}${set.map(sg => { const [a, b] = btFmEnds(sg); return `<line x1="${BT_FM_P[a][0]}" y1="${BT_FM_P[a][1]}" x2="${BT_FM_P[b][0]}" y2="${BT_FM_P[b][1]}" stroke="#1F3A5C" stroke-width="6" stroke-linecap="round"/>`; }).join("")}</svg>`;
+function btFmGrow(m, base){ const f = base ? base.slice() : [randomItem(BT_FM_S)]; for(let z = 0; z < 60 && f.length < m; z++){ const c = randomItem(BT_FM_S.filter(sg => !f.includes(sg) && btFmTouch(f, sg))); if(c) f.push(c); } return f.length === m ? f : null; }
+function btFmTrials(){ const t = yzT(), c = BT_FM[isPre() ? "pre" : "post"], m = c.m[t], X = c.x[t], K = c.k[t], out = [], sig = new Set(), key = (a) => a.slice().sort().join(), has = (big, sm) => sm.every(sg => big.includes(sg));
+  for(let g = 0; g < 400 && out.length < 12; g++){ const F = btFmGrow(m); if(!F) continue; const fk = key(F); if(sig.has(fk)) continue;
+    const addX = (fig) => { const o = fig.slice(); for(let z = 0; z < 60 && o.length < fig.length + X; z++){ const cnd = BT_FM_S.filter(sg => !o.includes(sg) && (t === 0 || btFmTouch(o, sg))); const pick = randomItem(cnd); if(pick) o.push(pick); } return o; };
+    const right = addX(F); if(right.length !== m + X) continue;
+    const near = new Map(), fl = btFmFlip(F); if(key(fl) !== fk) near.set(key(fl), fl);
+    for(let z = 0; z < 40; z++){ const i = Math.floor(Math.random() * m), rest = F.filter((_, j) => j !== i), alt = randomItem(BT_FM_S.filter(sg => !F.includes(sg) && btFmTouch(rest, sg))); if(!alt) continue; const v = rest.concat([alt]); if(key(v) !== fk) near.set(key(v), v); }
+    const dis = []; for(const v of shuffleArray([...near.values()])){ if(dis.length >= K - 1) break; const o = addX(v); if(has(o, F) || o.length !== m + X) continue; if(dis.some(d => key(d) === key(o)) || key(o) === key(right)) continue; dis.push(o); }
+    if(dis.length < K - 1) continue; sig.add(fk);
+    out.push(qzMake("", [right].concat(dis).map(a => btFmSvg(a, "92%")), 0, { memo: `<div style="width:min(56vw, 190px);margin:0 auto" class="wm-card">${btFmSvg(F, "100%")}</div>`, memoMs: c.ms[t], prompt:"Gördüğün şekil <b>hangi çizimin içinde</b> saklı?", say:"Gördüğün şekil hangi çizimin içinde saklı?", replay:true, btAns: fk })); }
+  return out; }
+QZ["bt-figmem"] = () => btFmTrials();
+if(!BT_HIDDEN && !PLACE_DOMS.some(d => d.k === "butun")){ PLACE_DOMS.push({ k:"butun", nm:"Eşzamanlı işlemleme", cats:[BT_CAT], kind:"qz", q:"bt-figmem" }); PLACE_TASK.butun = "şekil belleği"; }
+
+/* ===================== TESTLER ===================== */
+/* KURAL (testlerde Bütün Adası, 2026-11-30): Görsel Test'e Bütün Adası'nın oyunları da girer. Bütüncül Test yedi beceriden sırayla oyun getirir:
+   Hafıza, Hız, Görsel, Akıl yürütme, Dil, Sıra ve Plan, Bütüncül düşünme; sonuçta yedi çubuklu beceri profili */
+(() => { const G = ZA_TESTS.find(t => t.id === "gorsel"); if(G && !BT_HIDDEN && !G.isl.includes("butun")) G.isl.push("butun");
+  const B = ZA_TESTS.find(t => t.id === "butuncul"); if(B && !BT_HIDDEN && B.areas.length < 7){
+    B.areas = [["Hafıza",["bellek","resim"]],["Hız",["hiz","dikkat"]],["Görsel",["bulmaca"]],["Akıl yürütme",["mantik"]],["Dil",["soz","kavram"]],["Sıra ve Plan",["zaman","ardil","plan"]],["Bütüncül düşünme",["butun"]]];
+    B.isl = [...new Set(B.areas.flatMap(a => a[1]))]; B.desc = "Yedi beceriden sırayla oyunlar; genel puan ve beceri profili"; } })();
