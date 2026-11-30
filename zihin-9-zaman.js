@@ -1,8 +1,7 @@
 /* Zihin Atölyesi — zihin-9-zaman.js (10/10): Sıra ve Zaman alanı. Dosyalar zihin-atolyesi.html'de sırayla yüklenir; bu dosya en sondadır ve önceki dosyalardaki tablolara (EXERCISES, CATEGORIES, NEW_MT, GAME_ISLANDS …) ekleme yapar. */
 /* KURAL (Sıra ve Zaman alanı, 2026-11-30; kullanıcı kararı — yeni alanlar planı, 1. alan): Sıralı Düşünme grubunda, Ardıl İşlemleme'den sonra 12. alan. Hiçbir sayfası başka alanla ortak değildir;
    uyarlamalar aynı oyun mantığıyla ama bu alana özel içerik ve yönergeyle kurulur (aynı oyun tarzı en fazla bir kez uyarlanır). Dört bölüm: Olay Sırası · Zaman Kavramı · Yönerge ve Anlatı · Yön ve Kod.
-   Hedef 24 sayfa; 30 Kasım 2026 d sürümünden beri 20 sayfa var (c: Sonra Ne Olur?, d: Hikâyenin Sonu ve Resimlerle Hikâye Anlat alanın sonuna eklendi) — kalan 4 sayfa (Büyüme Sırasıyla Dokun, Önce Sonra Aynı Anda,
-   Kim Önce Geldi?, Yön Tarifi) görselleri gelince alanın sonuna eklenir. Saat Okuma, Bağlacı Seç ve Kodu Kısalt okul öncesinde yoktur.
+   Hedef 24 sayfa; 30 Kasım 2026 e sürümünden beri 22 sayfa var (c: Sonra Ne Olur?, d: Hikâyenin Sonu ve Resimlerle Hikâye Anlat, e: Kim Önce Geldi? ve Yön Tarifi alanın sonuna eklendi) — kalan 2 sayfa (Büyüme Sırasıyla Dokun, Önce Sonra Aynı Anda) görselleri gelince alanın sonuna eklenir. Saat Okuma, Bağlacı Seç ve Kodu Kısalt okul öncesinde yoktur.
    Bütün sayfalar dokunmalıdır, kendiliğinden puanlanır; Tüm Oyunlar'da "Zaman Oyunları" satırı ve Zihin Adaları'nda Zaman Adası olarak da yer alır. Resimler zihin-gorsel-7.js (SZ_IMAGES). */
 
 const SZ_CAT = "sira-zaman";
@@ -283,6 +282,57 @@ function szTellRender(items){ const it = items && items[0]; if(!it) return `<div
       return `<div style="display:grid;grid-template-columns:repeat(${ls ? n : 2}, minmax(0, 1fr));gap:8px;max-width:${ls ? `min(100%, calc((100vh - 190px) * ${n} + ${8 * (n - 1)}px))` : "min(440px, 100%)"};margin:6px auto">${cells}</div>`; })()}
     <div class="aud-note">Hikâye: <b>${it.st.ad}</b>${order ? ` · Doğru sıra: <b>${order}</b>` : ""}</div></div>`; }
 
+/* --- Kim Önce Geldi? (30 Kasım 2026 e sürümü): Ali, Ayşe, Can ve Elif'in geliş sırasını dinle; kim önce, kim en son geldi? Okul öncesi Kolay iki çocuk; Orta sırayla anlatım;
+   Zor ve okul sonrası "X, Y'den önce/sonra geldi" ilişkileri karışık sırayla söylenir — yan yana gelenlerin ilişkileri verildiği için sıra her zaman tek türlüdür --- */
+const SZ_KID = [ { k:"kid_ali", n:"Ali", abl:"Ali'den" }, { k:"kid_ayse", n:"Ayşe", abl:"Ayşe'den" }, { k:"kid_can", n:"Can", abl:"Can'dan" }, { k:"kid_elif", n:"Elif", abl:"Elif'ten" } ];
+const SZ_ORDW = ["ilk","ikinci","üçüncü","dördüncü","beşinci","altıncı"];
+const SZ_WHO = { pre:{ n:[2, 3, 3], mode:["rel","seq","rel"] }, post:{ n:[3, 4, 4], mode:["rel","rel","rel2"] } };
+function szWhoTrials(){ const t = yzT(), pre = isPre(), c = SZ_WHO[pre ? "pre" : "post"], n = c.n[t], mode = c.mode[t], N = YZ_N(), out = [], sig = new Set(); if(!SZ_KID.every(x => szSrc(x.k))) return out;
+  for(let g = 0; g < 300 && out.length < N; g++){ const ord = shuffleArray(SZ_KID.slice()).slice(0, n); let sent;
+    if(mode === "seq") sent = ord.map((k, i) => i === 0 ? `Önce ${k.n} geldi.` : i === n - 1 ? `En son ${k.n} geldi.` : `Sonra ${k.n} geldi.`);
+    else sent = shuffleArray(ord.slice(1).map((k, i) => Math.random() < 0.5 ? `${ord[i].n}, ${k.abl} önce geldi.` : `${k.n}, ${ord[i].abl} sonra geldi.`));
+    let q, ans;
+    if(mode === "rel2" && Math.random() < 0.6){ if(Math.random() < 0.5){ const i = 1 + Math.floor(Math.random() * (n - 2)); q = `Kim <b>${SZ_ORDW[i]}</b> geldi?`; ans = i; } else { const i = Math.floor(Math.random() * (n - 1)); q = `<b>${ord[i].abl} hemen sonra</b> kim geldi?`; ans = i + 1; } }
+    else if(mode === "seq" && Math.random() < 0.4){ const i = Math.floor(Math.random() * (n - 1)); q = `<b>${ord[i].abl} sonra</b> kim geldi?`; ans = i + 1; }
+    else { const first = Math.random() < 0.5; q = n === 2 ? `Kim <b>${first ? "önce" : "sonra"}</b> geldi?` : `Kim <b>${first ? "ilk" : "en son"}</b> geldi?`; ans = first ? 0 : n - 1; }
+    const tx = "Çocuklar parka geliyor. " + sent.join(" "), key = tx + q; if(sig.has(key)) continue; sig.add(key);
+    const opts = shuffleArray(ord.slice()), a = opts.indexOf(ord[ans]);
+    out.push(qzMake(skTxt(tx), opts.map(k => szLblPic(szSrc(k.k), k.n)), a, { prompt: q, say: `${tx} ${q.replace(/<[^>]+>/g, "")}`, replay:true, raw:true, fixed:true, cell:100, szAns: ord[ans].n })); }
+  return out; }
+
+/* --- Yön Tarifi (Yön Bulma mantığından uyarlama, 30 Kasım 2026 e sürümü): bir sokakta yan yana binalar; Zihni soldan sağa yürür. Tarifi dinle ve varılan binaya haritada dokun.
+   Sorular: kaçıncı bina, X'ten hemen sonra/önce, X'in sağında/solunda, X'e kadar yürü ve bir/iki bina daha ilerle; okul sonrası Zor'da sokağın iki yakası: X'in karşısı, karşıya geçip yürümek --- */
+const SZ_BLD = [ { k:"b_ev", n:"ev", abl:"evden", gen:"evin", dat:"eve" }, { k:"b_okul", n:"okul", abl:"okuldan", gen:"okulun", dat:"okula" }, { k:"b_market", n:"market", abl:"marketten", gen:"marketin", dat:"markete" },
+  { k:"b_firin", n:"fırın", abl:"fırından", gen:"fırının", dat:"fırına" }, { k:"b_eczane", n:"eczane", abl:"eczaneden", gen:"eczanenin", dat:"eczaneye" }, { k:"b_kutup", n:"kütüphane", abl:"kütüphaneden", gen:"kütüphanenin", dat:"kütüphaneye" },
+  { k:"b_hastane", n:"hastane", abl:"hastaneden", gen:"hastanenin", dat:"hastaneye" }, { k:"b_itfaiye", n:"itfaiye", abl:"itfaiyeden", gen:"itfaiyenin", dat:"itfaiyeye" } ];
+const SZ_MAPC = { pre:{ L:[3, 4, 4], rows:[1, 1, 1], q:[["ord","next"], ["ord","right","left","prev"], ["multi","right","left"]] }, post:{ L:[4, 5, 4], rows:[1, 1, 2], q:[["ord","next","prev","right","left"], ["multi","multi","right","left","ord"], ["kar","karw","multi"]] } };
+function szMapTrials(){ const t = yzT(), pre = isPre(), c = SZ_MAPC[pre ? "pre" : "post"], L = c.L[t], R = c.rows[t], qc = mkCycle(c.q[t]), N = YZ_N(), out = [], sig = new Set(); if(!SZ_BLD.every(b => szSrc(b.k))) return out;
+  for(let g = 0; g < 400 && out.length < N; g++){ const bl = shuffleArray(SZ_BLD.slice()).slice(0, L * R), at = (r, i) => bl[r * L + i], kind = qc(); let q, ans;
+    const i = Math.floor(Math.random() * L), r = R > 1 ? Math.floor(Math.random() * 2) : 0, B = at(r, i);
+    if(kind === "ord"){ q = `Zihni sağa doğru yürüyor. Geçtiği <b>${SZ_ORDW[i] === "ilk" ? "ilk" : SZ_ORDW[i]}</b> bina hangisi?`; ans = i; }
+    else if(kind === "next"){ if(i >= L - 1) continue; q = `<b>${szCap(B.abl)} hemen sonra</b> hangi bina var?`; ans = r * L + i + 1; }
+    else if(kind === "prev"){ if(i < 1) continue; q = `<b>${szCap(B.abl)} hemen önce</b> hangi bina var?`; ans = r * L + i - 1; }
+    else if(kind === "right"){ if(i >= L - 1) continue; q = `<b>${szCap(B.gen)} sağındaki</b> bina hangisi?`; ans = r * L + i + 1; }
+    else if(kind === "left"){ if(i < 1) continue; q = `<b>${szCap(B.gen)} solundaki</b> bina hangisi?`; ans = r * L + i - 1; }
+    else if(kind === "multi"){ const k = pre ? 1 : 1 + Math.floor(Math.random() * 2); if(i + k > L - 1) continue; q = `<b>${szCap(B.dat)} kadar</b> yürü, sonra <b>${k === 1 ? "bir" : "iki"} bina daha</b> ilerle. Nereye vardın?`; ans = r * L + i + k; }
+    else if(kind === "kar"){ q = `<b>${szCap(B.gen)} karşısındaki</b> bina hangisi?`; ans = (1 - r) * L + i; }
+    else { const d = Math.random() < 0.5 ? 1 : -1; if(i + d < 0 || i + d > L - 1) continue; q = `<b>${szCap(B.gen)} karşısına</b> geç, sonra bir bina <b>${d > 0 ? "sağa" : "sola"}</b> yürü. Nereye vardın?`; ans = (1 - r) * L + i + d; }
+    const key = bl.map(b => b.n).join() + q; if(sig.has(key)) continue; sig.add(key);
+    out.push({ L, R, bl, ans, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: true }); }
+  return out; }
+function szMapRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), L = tr.L, R = tr.R, Hh = yzFit(isLs, H), g = 6, zw = isLs ? 44 : 34, lab = 16;
+  /* KURAL (Yön Tarifi yerleşimi, 2026-11-30): dikeyde tarif haritanın üstünde, yatayda solunda (harita yüksekliği binalara kalır) */
+  const top = isLs ? 0 : 70, road = R > 1 ? 30 : 12, mapW = isLs ? W * 0.62 : W, cell = Math.floor(Math.max(54, Math.min((mapW - zw - 8 - (L - 1) * g) / L, (Hh - top - road - R * (lab + 8) - 14) / R, 130 * tabletScale())));
+  const bcell = (r, i) => { const j = r * L + i, b = tr.bl[j], mk = st.phase === "fb" ? (j === tr.ans ? " ok" : j === st.pick ? " bad" : "") : "";
+    return `<div class="wm-pic${mk}" data-mt="${j}" style="width:${cell}px;height:${cell + lab}px;padding:2px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center"><div style="width:${cell - 6}px;height:${cell - 6}px">${szPic(b.k)}</div><b style="font-size:12px;line-height:${lab}px;white-space:nowrap">${szCap(b.n)}</b></div>`; };
+  const row = (r) => `<div style="display:flex;gap:${g}px">${Array.from({length: L}, (_, i) => bcell(r, i)).join("")}</div>`;
+  const z = `<div style="width:${zw}px;height:${zw}px;flex:0 0 auto">${szZihni()}</div>`, arrow = `<div style="font-size:18px;font-weight:900;color:#1F3A5C;line-height:1">→</div>`;
+  const street = `<div style="height:${road}px;background:#C9CFD6;border-radius:6px;position:relative;margin:4px 0">${R > 1 ? `<div style="position:absolute;left:8px;right:8px;top:50%;border-top:3px dashed #fff"></div>` : ""}</div>`;
+  const map = `<div style="display:flex;align-items:${R > 1 ? "center" : "flex-end"};gap:6px;justify-content:center"><div style="display:flex;flex-direction:column;align-items:center">${z}${arrow}</div><div>${R > 1 ? row(0) + street + row(1) : row(0) + street}</div></div>`;
+  const q = `<div style="display:flex;align-items:center;gap:8px;justify-content:center;margin:0 auto 8px;max-width:560px"><div style="font-size:17px;font-weight:700;line-height:1.3;text-align:center">${tr.prompt}</div>${tr.replay ? `<button type="button" class="wm-btn diff" data-mtbtn="qz-replay" style="flex:0 0 auto;width:44px;height:44px;padding:0;margin:0">🔊</button>` : ""}</div>`;
+  const info = st.phase === "fb" ? (st.pick === tr.ans ? "<b>Buldun!</b>" : "Doğrusu yeşil olan bina") : "Tarifi dinle, varılan binaya <b>dokun</b>";
+  return { info, body: dots + (isLs ? `<div style="display:flex;align-items:center;gap:12px;justify-content:center"><div style="flex:0 1 ${Math.round(W * 0.33)}px">${q}</div>${map}</div>` : q + map) }; }
+
 /* ===================== YÖN VE KOD ===================== */
 const szIn = (n, x, y) => x >= 0 && y >= 0 && x < n && y < n;
 const SZ_STAR = `<svg viewBox="0 0 100 100" style="width:78%;height:78%;display:block;margin:auto"><polygon points="50,6 61,37 94,37 67,57 77,90 50,70 23,90 33,57 6,37 39,37" fill="#FFC21A" stroke="#B37A00" stroke-width="4" stroke-linejoin="round"/></svg>`;
@@ -381,7 +431,7 @@ function szShortTrials(){ const t = yzT(), N = YZ_N(), K = [3, 4, 4][t], out = [
   return out; }
 
 /* ===================== KAYIT ===================== */
-const SZ_QUIZ = { "sz-first": szFirstTrials, "sz-after": szAfterTrials, "sz-end": szEndTrials, "sz-missing": szMissTrials, "sz-longer": szDurTrials, "sz-dayparts": szPartTrials, "sz-dby": szDbyTrials, "sz-week": szWeekTrials, "sz-season": szSeaTrials, "sz-clock": szClockTrials, "sz-conj": szConjTrials, "sz-when": szWhenTrials, "sz-short": szShortTrials };
+const SZ_QUIZ = { "sz-first": szFirstTrials, "sz-after": szAfterTrials, "sz-end": szEndTrials, "sz-who": szWhoTrials, "sz-missing": szMissTrials, "sz-longer": szDurTrials, "sz-dayparts": szPartTrials, "sz-dby": szDbyTrials, "sz-week": szWeekTrials, "sz-season": szSeaTrials, "sz-clock": szClockTrials, "sz-conj": szConjTrials, "sz-when": szWhenTrials, "sz-short": szShortTrials };
 ["sz-short","sz-clock"].forEach(id => QZ_SPREAD_SKIP.add(id));
 Object.assign(QZ, Object.fromEntries(Object.entries(SZ_QUIZ).map(([id, f]) => [id, () => f()])));
 Object.assign(NEW_MT.build, Object.fromEntries(Object.entries(SZ_QUIZ).map(([id, f]) => [id, () => { mtState = { kind:"quiz", qid:id, trials: f(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }])));
@@ -391,26 +441,28 @@ Object.assign(NEW_MT.build, {
   "sz-repeat": () => { mtState = { kind:"szrep", trials: szRepTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
   "sz-run": () => { mtState = { kind:"szrun", trials: szRunTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
   "sz-bug": () => { mtState = { kind:"szbug", trials: szBugTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
+  "sz-map": () => { mtState = { kind:"szmap", trials: szMapTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
   "sz-write": () => { mtState = { kind:"szwrite", trials: szWriteTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; } });
-const SZ_KINDS = ["szstrip","szrep","szrun","szbug","szwrite"];
+const SZ_KINDS = ["szstrip","szrep","szrun","szbug","szwrite","szmap"];
 SZ_KINDS.forEach(k => { if(!NEW_MT_KINDS.includes(k)) NEW_MT_KINDS.push(k); });
-["sz-wrongpos","sz-recipe","sz-repeat","sz-run","sz-bug","sz-write"].forEach(id => { if(!MT_UNIQ_IDS.includes(id)) MT_UNIQ_IDS.push(id); });
+["sz-wrongpos","sz-recipe","sz-repeat","sz-run","sz-bug","sz-write","sz-map"].forEach(id => { if(!MT_UNIQ_IDS.includes(id)) MT_UNIQ_IDS.push(id); });
 Object.assign(NEW_MT.start, {
   szstrip(){ const st = mtState; st.phase = "ask"; st.pick = null; renderMtBoard(); },
   szrep(){ const st = mtState; st.phase = "ask"; st.pick = null; renderMtBoard(); },
   szbug(){ const st = mtState; st.phase = "ask"; st.pick = null; renderMtBoard(); },
+  szmap(){ const st = mtState; st.phase = "ask"; st.pick = null; renderMtBoard(); qzSay(st.trials[st.ti]); },
   szrun(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "input"; st.k = 0; st.pos = tr.start; st.trail = [tr.start]; st.bad = null; renderMtBoard(); },
   szwrite(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "input"; st.code = []; st.k = 0; st.pos = tr.start; st.crash = null; st.msg = ""; renderMtBoard(); } });
 const szPickTap = (ansOf) => function(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; const ok = i === ansOf(tr); if(ok) gameSfx("correct"); else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, ok ? 700 : 1600); };
 Object.assign(NEW_MT.tap, {
-  szstrip: szPickTap(tr => tr.bad), szrep: szPickTap(tr => tr.end), szbug: szPickTap(tr => tr.bad),
+  szstrip: szPickTap(tr => tr.bad), szmap: szPickTap(tr => tr.ans), szrep: szPickTap(tr => tr.end), szbug: szPickTap(tr => tr.bad),
   szrun(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; const n = tr.n, d = tr.mv[st.k], want = (Math.floor(st.pos / n) + ZP_D[d][1]) * n + (st.pos % n + ZP_D[d][0]);
     if(i === want){ st.pos = want; st.trail.push(want); st.k++; st.bad = null; gameSfx("correct"); if(st.k >= tr.mv.length){ st.phase = "fb"; renderMtBoard(); mtLater(NEW_MT.next, 900); } else renderMtBoard(); }
     else { mtErr(); st.bad = i; renderMtBoard(); const ti = st.ti; mtLater(() => { if(mtState === st && st.ti === ti && st.bad === i){ st.bad = null; renderMtBoard(); } }, 700); } } });
 const szwAdd = (d) => () => { const st = mtState; if(!st || st.kind !== "szwrite" || st.phase !== "input") return; const tr = st.trials[st.ti]; st.msg = ""; if(st.code.length >= tr.max){ st.msg = `Kod en çok <b>${tr.max}</b> ok olabilir`; renderMtBoard(); return; } st.code.push(d); renderMtBoard(); };
 Object.assign(NEW_MT.btn, { "szw-l": szwAdd("l"), "szw-u": szwAdd("u"), "szw-r": szwAdd("r"), "szw-d": szwAdd("d"),
   "szw-del": () => { const st = mtState; if(!st || st.kind !== "szwrite" || st.phase !== "input") return; st.code.pop(); st.msg = ""; renderMtBoard(); }, "szw-go": () => szWriteRun() });
-const SZ_RENDER = { szstrip: szWpRender, szrep: szRepRender, szrun: szRunRender, szbug: szBugRender, szwrite: szWriteRender };
+const SZ_RENDER = { szmap: szMapRender, szstrip: szWpRender, szrep: szRepRender, szrun: szRunRender, szbug: szBugRender, szwrite: szWriteRender };
 const _szRender0 = NEW_MT.render;
 NEW_MT.render = function(st, W, H, isLs){ const R = SZ_RENDER[st && st.kind]; if(R){ if(st.phase === "idle" || !st.trials || !st.trials[st.ti]) return { info: st.phase === "done" ? "Bitti!" : "▶ Başlat'a bas", body: yzDots(st) }; if(st.phase === "done") return { info:"Bitti!", body: yzDots(st) }; return R(st, W, H, isLs); } return _szRender0.call(NEW_MT, st, W, H, isLs); };
 
@@ -420,7 +472,7 @@ const SZ_EX = [
   ["sz-longer", "Hangisi Daha Uzun Sürer?", "Süreleri Karşılaştır", 7], ["sz-dayparts", "Günün Bölümleri", "Ne Zaman Olur?", 7], ["sz-dby", "Dün, Bugün, Yarın", "Günleri Dinle", 10],
   ["sz-week", "Haftanın Günleri", "Takvimi Oku", 10], ["sz-season", "Mevsimler ve Aylar", "Mevsimi Bul", 7], ["sz-clock", "Saat Okuma", "Saati Oku", 8, true],
   ["sz-recipe", "Tarif Sırası", "Adımları Diz", 10], ["sz-conj", "Bağlacı Seç", "Boşluğu Doldur", 9, true], ["sz-when", "Ne Zaman Yaparız?", "Zamanı Bil", 8],
-  ["sz-repeat", "Tekrar Kodu", "Sayı Kadar Git", 9], ["sz-run", "Kodla Yürüt", "Adım Adım Yürü", 10], ["sz-bug", "Hatalı Kodu Bul", "Yanlış Oku Bul", 9], ["sz-write", "Kodu Sen Yaz", "Kodu Yaz", 14], ["sz-short", "Kodu Kısalt", "Kısa Yaz", 9, true], ["sz-after", "Sonra Ne Olur?", "Sonrasını Bul", 7], ["sz-end", "Hikâyenin Sonu", "Sonu Bul", 8] ];
+  ["sz-repeat", "Tekrar Kodu", "Sayı Kadar Git", 9], ["sz-run", "Kodla Yürüt", "Adım Adım Yürü", 10], ["sz-bug", "Hatalı Kodu Bul", "Yanlış Oku Bul", 9], ["sz-write", "Kodu Sen Yaz", "Kodu Yaz", 14], ["sz-short", "Kodu Kısalt", "Kısa Yaz", 9, true], ["sz-after", "Sonra Ne Olur?", "Sonrasını Bul", 7], ["sz-end", "Hikâyenin Sonu", "Sonu Bul", 8], ["sz-who", "Kim Önce Geldi?", "Sırayı Dinle", 9], ["sz-map", "Yön Tarifi", "Tarifi İzle", 9] ];
 SZ_EX.forEach(([id, label, st, sf, postOnly]) => { if(EXERCISES.some(e => e.id === id)) return;
   EXERCISES.push({ id, readingLevel: postOnly ? ["post"] : ["pre","post"], label, isMt: true, attrs: [], speedFactor: sf,   /* yeni çalışma (2026-11-30, Sıra ve Zaman) */
     isDone: () => !!mtState && mtState.phase === "done", randomItem: () => ({}), stages: [ { label: st, instruction: () => ``, example: () => `` } ] }); });
@@ -434,8 +486,8 @@ if(!CATEGORIES.some(c => c.id === SZ_CAT)) CATEGORIES.push({
   id: SZ_CAT, readingLevel:["pre","post"], label:"Sıra ve Zaman", sub:"Olay Sırası · Zaman Kavramı · Yönerge ve Anlatı · Yön ve Kod",
   purpose:"Olayları zaman içinde sıraya koyma ve zaman kavramlarını kullanma becerisini çalıştırır: günün akışında önce–sonra, eksik ve yanlış yerdeki an, süre karşılaştırma, günün bölümleri, dün–bugün–yarın, haftanın günleri, mevsimler ve aylar, saat okuma; tarif adımları ve zaman sözcükleri; adım adım kod yürütme, kodda hata bulma, kod yazma ve kısaltma.",
   color:"#1E8AA0", group:"Sıralı Düşünme",
-  exerciseIds:["sz-week","sz-first","sz-repeat","sz-dayparts","sz-recipe","sz-missing","sz-bug","sz-longer","sz-conj","sz-after","sz-tell","sz-dby","sz-run","sz-wrongpos","sz-season","sz-end","sz-when","sz-write","sz-clock","sz-short"],
-  exerciseGroups:[["Olay Sırası", ["sz-first","sz-missing","sz-wrongpos","sz-after"]], ["Zaman Kavramı", ["sz-longer","sz-dayparts","sz-dby","sz-week","sz-season","sz-clock"]], ["Yönerge ve Anlatı", ["sz-recipe","sz-conj","sz-when","sz-end","sz-tell"]], ["Yön ve Kod", ["sz-repeat","sz-run","sz-bug","sz-write","sz-short"]]] });
+  exerciseIds:["sz-week","sz-first","sz-repeat","sz-dayparts","sz-recipe","sz-missing","sz-bug","sz-longer","sz-conj","sz-after","sz-tell","sz-dby","sz-run","sz-wrongpos","sz-season","sz-end","sz-when","sz-map","sz-write","sz-who","sz-clock","sz-short"],
+  exerciseGroups:[["Olay Sırası", ["sz-first","sz-missing","sz-wrongpos","sz-after"]], ["Zaman Kavramı", ["sz-longer","sz-dayparts","sz-dby","sz-week","sz-season","sz-clock"]], ["Yönerge ve Anlatı", ["sz-recipe","sz-conj","sz-when","sz-end","sz-tell","sz-who"]], ["Yön ve Kod", ["sz-repeat","sz-run","sz-bug","sz-write","sz-short","sz-map"]]] });
 CATEGORY_IMPACT[SZ_CAT] = { good:"Olayları doğru sırayla anlatır; dün–bugün–yarın, günler, mevsimler ve saat gibi zaman kavramlarını yerinde kullanır, adım adım yönergeleri izler.",
   watch:"Olayların sırasını, günleri ya da mevsimleri karıştırabilir; ne kadar süre kaldığını, ne zaman ne yapılacağını kestirmekte ve adım adım yönergeleri izlemekte zorlanabilir." };
 DEV_REASON[SZ_CAT] = "Olayları sıraya koymayı ve zamanı anlamayı destekler";
@@ -449,6 +501,8 @@ Object.assign(INSTR_SHORT, {
   "sz-missing":  [() => Q("Üstte Zihni'nin günü soldan sağa sıralı; bir kare boş. Boş kareye uyan resmi aşağıda bul ve ona dokun.")],
   "sz-after":    [() => Q(isPre() ? "Büyük resimde bir şey oluyor. Soruyu dinle: sonra ne olur, ya da bundan önce ne oldu? Doğru resme dokun." : "Büyük resme bak ve soruyu oku: sonra ne olur, bundan önce ne oldu ya da bu neden oldu? Doğru cevaba dokun.")],
   "sz-tell":     [() => Q(currentCombo().t >= 2 ? "Resimler karışık duruyor. Önce hangisi ilk, hangisi son, bul; sonra hikâyeyi sırasıyla anlat." : "Resimlere sırayla bak ve hikâyeyi anlat: önce ne oldu, sonra ne oldu, en sonunda ne oldu?")],
+  "sz-who":      [() => Q("Çocukların parka geliş sırasını dinle. Soruyu dinle ve doğru çocuğun resmine dokun.")],
+  "sz-map":      [() => Q(isPre() ? "Zihni sokağın başında. Tarifi dinle; Zihni'nin varacağı binayı bul ve ona dokun." : "Zihni sokağın başında, soldan sağa yürüyor. Tarifi oku; varılan binayı haritada bul ve ona dokun.")],
   "sz-end":      [() => Q(currentCombo().t >= 2 && !isPre() ? "Üstte bir hikâyenin resimleri var. Hikâye nasıl biter, ya da hikâyenin adı ne olabilir? Doğru cevaba dokun." : "Üstte bir hikâyenin ilk resimleri var, son kare boş. Hikâye nasıl biter? Son resmi bul ve ona dokun.")],
   "sz-wrongpos": [() => Q("Resimler Zihni'nin gününü soldan sağa sırayla anlatıyor ama biri yanlış yerde. Yanlış yerdeki resme dokun.")],
   "sz-longer":   [() => Q(isPre() ? "Resimlere bak ve soruyu dinle. Hangisi daha uzun ya da daha kısa sürer? Ona dokun." : "Soruyu oku. Hangisi daha uzun ya da daha kısa sürer? Ona dokun.")],
@@ -467,7 +521,7 @@ Object.assign(INSTR_SHORT, {
   "sz-short":    [() => Q("Üstte uzun bir kod var. Aynı kodun sayıyla kısa yazılmış hâlini bul ve ona dokun.")] });
 Object.assign(STRATEGIES, {
   "sz-first":[0, "Günü Baştan Düşün", "Sabah uyandığın andan başla; resimdekiler günün neresinde?"], "sz-missing":[0, "Arayı Düşün", "Boşluğun önündeki ve arkasındaki resme bak: arada ne olur?"],
-  "sz-after":[0, "Ne Olacak?", "Resimdekini düşün: biraz bekleyince ne değişir?"], "sz-tell":[0, "Önce, Sonra, En Sonunda", "Her resim için bir cümle kur; cümlelere önce, sonra, en sonunda diye başla."], "sz-end":[0, "Hikâyeyi Anlat", "Resimleri içinden anlat: en sonunda ne olur?"], "sz-wrongpos":[0, "Sırayla Anlat", "Resimleri soldan sağa içinden anlat; takıldığın yer yanlıştır."], "sz-longer":[0, "Kafanda Yap", "İkisini de kafanda yapıyormuş gibi düşün: hangisi daha çok bekletir?"],
+  "sz-after":[0, "Ne Olacak?", "Resimdekini düşün: biraz bekleyince ne değişir?"], "sz-tell":[0, "Önce, Sonra, En Sonunda", "Her resim için bir cümle kur; cümlelere önce, sonra, en sonunda diye başla."], "sz-who":[0, "Sıraya Diz", "Her cümlede iki çocuğu kafanda yan yana koy; sonra hepsini bir sıraya diz."], "sz-map":[0, "Parmağınla Yürü", "Parmağını Zihni'nin yanına koy ve tarifi adım adım izle."], "sz-end":[0, "Hikâyeyi Anlat", "Resimleri içinden anlat: en sonunda ne olur?"], "sz-wrongpos":[0, "Sırayla Anlat", "Resimleri soldan sağa içinden anlat; takıldığın yer yanlıştır."], "sz-longer":[0, "Kafanda Yap", "İkisini de kafanda yapıyormuş gibi düşün: hangisi daha çok bekletir?"],
   "sz-dayparts":[0, "Gökyüzüne Bak", "Güneşe ve gökyüzüne bak: güneş mi var, ay mı?"], "sz-dby":[0, "Fiile Kulak Ver", "Oynadı geçmiş, oynuyor şimdi, oynayacak gelecek."],
   "sz-week":[0, "Parmağınla Say", "Günleri parmağınla tek tek say: pazartesi, salı, çarşamba…"], "sz-season":[0, "Havayı Düşün", "Kar mı, çiçek mi, sıcak mı, dökülen yaprak mı? O mevsimi düşün."],
   "sz-clock":[0, "Önce Kısa Ok", "Önce kısa oka bak, saati bul; sonra uzun oka bak."], "sz-recipe":[0, "İlk Adımı Bul", "Önce en başta yapılacak adımı bul, sonra sıradakini."],
@@ -477,7 +531,7 @@ Object.assign(STRATEGIES, {
   "sz-short":[0, "Grupla", "Aynı okları grupla ve say."] });
 
 /* --- Bilişsel Oyun: Tüm Oyunlar satırı ve Zaman Adası --- */
-const SZ_ISL_IDS = ["sz-first","sz-dayparts","sz-season","sz-repeat","sz-missing","sz-longer","sz-week","sz-run","sz-wrongpos","sz-dby","sz-when","sz-bug","sz-recipe","sz-clock","sz-write","sz-conj","sz-short","sz-after","sz-end"];
+const SZ_ISL_IDS = ["sz-first","sz-dayparts","sz-season","sz-repeat","sz-missing","sz-longer","sz-week","sz-run","sz-wrongpos","sz-dby","sz-when","sz-bug","sz-recipe","sz-clock","sz-write","sz-conj","sz-short","sz-after","sz-end","sz-who","sz-map"];
 if(!GAME_ISLANDS.some(i => i.id === "zaman")){ const ai = GAME_ISLANDS.findIndex(i => i.id === "ardil");   /* KURAL (Zaman Adası, 2026-11-30): Sıra ve Zaman alanının 17 dokunmalı çalışması (okul öncesi 14) Sıra Adası'ndan sonra; 32 yıldızda açılır; Tüm Oyunlar'da "Zaman Oyunları" satırı */
   GAME_ISLANDS.splice(ai + 1, 0, { id:"zaman", name:"Zaman Adası", color:"#9FD8E6", ids: SZ_ISL_IDS }); }
 PROG_UNLOCK.zaman = 32;
@@ -493,6 +547,8 @@ const SZ_ICONS = {
   "sz-wrongpos": `<rect x="10" y="36" width="22" height="28" rx="5" fill="#9FD8E6" ${SZ_IC_S}/><rect x="39" y="30" width="22" height="28" rx="5" fill="#FF8A80" ${SZ_IC_S} transform="rotate(-14 50 44)"/><rect x="68" y="36" width="22" height="28" rx="5" fill="#9FD8E6" ${SZ_IC_S}/><path d="M42 72 L58 86 M58 72 L42 86" ${SZ_IC_S} stroke="#E5484D" stroke-width="5"/>`,
   "sz-after": `<rect x="10" y="30" width="32" height="40" rx="7" fill="#FFC21A" ${SZ_IC_S}/>${szIcArrow(50, 50, 0)}<rect x="58" y="30" width="32" height="40" rx="7" fill="#9FD8E6" ${SZ_IC_S}/><path d="M66 44 L82 56 M82 44 L66 56" ${SZ_IC_S} stroke="#E5484D" stroke-width="4"/>`,
   "sz-end": `<rect x="8" y="34" width="20" height="28" rx="5" fill="#9FD8E6" ${SZ_IC_S}/><rect x="31" y="34" width="20" height="28" rx="5" fill="#9FD8E6" ${SZ_IC_S}/><rect x="54" y="34" width="20" height="28" rx="5" fill="#9FD8E6" ${SZ_IC_S}/><rect x="77" y="30" width="17" height="36" rx="5" fill="#FFC21A" ${SZ_IC_S}/><path d="M80 48 l4 4 l7 -8" fill="none" ${SZ_IC_S}/>`,
+  "sz-who": `<circle cx="28" cy="40" r="11" fill="#FFC21A" ${SZ_IC_S}/><circle cx="50" cy="40" r="11" fill="#E5484D" ${SZ_IC_S}/><circle cx="72" cy="40" r="11" fill="#5CB85C" ${SZ_IC_S}/><text x="28" y="78" text-anchor="middle" font-size="18" font-weight="900" fill="#2A2340">1</text><text x="50" y="78" text-anchor="middle" font-size="18" font-weight="900" fill="#2A2340">2</text><text x="72" y="78" text-anchor="middle" font-size="18" font-weight="900" fill="#2A2340">3</text>`,
+  "sz-map": `<rect x="8" y="58" width="84" height="16" rx="4" fill="#C9CFD6" ${SZ_IC_S}/><path d="M14 52 V34 L24 26 L34 34 V52 Z" fill="#FFC21A" ${SZ_IC_S}/><path d="M40 52 V30 H60 V52 Z" fill="#9FD8E6" ${SZ_IC_S}/><path d="M66 52 V36 L76 28 L86 36 V52 Z" fill="#FF8A80" ${SZ_IC_S}/>${szIcArrow(50, 86, 0)}`,
   "sz-longer": `<path d="M32 16 H68 M32 84 H68 M36 16 C36 38 64 40 64 50 C64 60 36 62 36 84 M64 16 C64 38 36 40 36 50 C36 60 64 62 64 84" fill="none" ${SZ_IC_S}/><path d="M42 78 Q50 66 58 78 Z" fill="#FFC21A" ${SZ_IC_S}/><path d="M44 26 H56 L50 36 Z" fill="#FFC21A" ${SZ_IC_S}/>`,
   "sz-dayparts": `<path d="M50 18 A32 32 0 0 0 50 82 Z" fill="#FFC21A" ${SZ_IC_S}/><path d="M50 18 A32 32 0 0 1 50 82 Z" fill="#3A4A8C" ${SZ_IC_S}/><circle cx="64" cy="42" r="3" fill="#fff"/><circle cx="70" cy="60" r="2.5" fill="#fff"/>`,
   "sz-dby": `<rect x="8" y="34" width="24" height="32" rx="6" fill="#D9D3EC" ${SZ_IC_S}/><rect x="38" y="28" width="24" height="44" rx="6" fill="#FFC21A" ${SZ_IC_S}/><rect x="68" y="34" width="24" height="32" rx="6" fill="#9FD8E6" ${SZ_IC_S}/>`,
