@@ -538,6 +538,37 @@ PROG_UNLOCK.zaman = 32;
 ZA_AG_CATS.zaman = ["Zaman Oyunları","Zaman"]; ZA_AG_TONE.zaman = "#1E9AB0"; ZA_AG_INK.zaman = "#0B5566";
 GAME_ISLAND_ICONS.zaman = '<svg viewBox="0 0 24 24" fill="none" stroke="#0B5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#D2F0F6"/><path d="M12 7v5l3.5 2.5"/></svg>';
 
+/* ===================== DEĞERLENDİRME TURU: RESİM DÜZENLEME ===================== */
+/* KURAL (Sıra ve Zaman değerlendirme oyunu, 30 Kasım 2026 f sürümü; kullanıcı kararı — her alana genel bilinen çalışmalardan, değerlendirme amaçlı sınırlı sorulu ayrı oyun):
+   Resim Düzenleme (WISC Resim Düzenleme tarzında, kendi maddeleriyle). Karışık duran kareler renkli rozetlerle işaretlidir (kırmızı, mavi, sarı, yeşil — okuma gerektirmez);
+   çocuk doğru sırayı gösteren renk dizisini seçer. Basamaklar: okul öncesi 3 kare / 2 seçenek → 3 kare / 4 seçenek → 4 kare / 4 seçenek; okul sonrası 4 kare / 4 seçenek → yakın ve uzak karışık → yalnız yakın seçenekler (yan yana iki karesi yer değiştirmiş diziler).
+   Maddeler hikâyelerden ve günlük akıştan; çeldirici diziler doğru sıradan farklıdır, ikisi aynı olmaz. Alıştırma sayfası değildir: Bilişsel Etkinlik'te ve oyunlarda görünmez */
+const SZ_ARR_COL = [["#E5484D","kırmızı"], ["#2F6FDE","mavi"], ["#F5B700","sarı"], ["#2E9E4F","yeşil"]];
+const SZ_ARR = { pre:{ L:[3, 3, 4], K:[2, 4, 4], near:[false, false, false] }, post:{ L:[4, 4, 4], K:[4, 4, 4], near:[false, "mix", true] } };   /* seçenek sayısı çift: turun yazılı seçenekleri iki sütuna dizilir, yatayda da sığar */
+const szDot = (c) => `<span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:${SZ_ARR_COL[c][0]};border:2px solid rgba(0,0,0,.25);vertical-align:middle"></span>`;
+function szArrTrials(){ const t = yzT(), pre = isPre(), c = SZ_ARR[pre ? "pre" : "post"], L = c.L[t], K = c.K[t], out = [], sig = new Set(), S = szStoryOk();
+  const srcC = mkCycle(S.length ? ["s","r","s"] : ["r"]);
+  for(let g = 0; g < 300 && out.length < 12; g++){ const src = srcC(), SP = src === "s" ? szStoryPick(L) : null, seq = SP ? SP.items.map(x => x.k) : szRoutinePick(L, L === 3 ? 2 : 1).map(r => r.k);
+    let lay; do { lay = shuffleArray(seq.map((_, i) => i)); } while(lay.every((v, i) => v === i));   /* lay[j] = j. rozetteki karenin doğru sıradaki yeri */
+    const right = seq.map((_, i) => lay.indexOf(i)), key = seq.join() + lay.join(); if(sig.has(key)) continue; sig.add(key);   /* right: doğru sırada rozet renkleri */
+    const perms = new Map(); const add = (a) => { const k = a.join(); if(k !== right.join() && !perms.has(k)) perms.set(k, a); };
+    for(let i = 0; i < L - 1; i++){ const a = right.slice(); [a[i], a[i + 1]] = [a[i + 1], a[i]]; add(a); }
+    const nearAll = [...perms.values()]; if(c.near[t] !== true){ add(right.slice().reverse()); for(let k = 0; k < 20; k++) add(shuffleArray(right.slice())); }
+    if(c.near[t] === "mix"){ const far = [...perms.values()].filter(a => !nearAll.includes(a)); perms.clear(); shuffleArray(nearAll).slice(0, 2).concat(shuffleArray(far)).forEach(add); }
+    const dis = (c.near[t] === "mix" ? [...perms.values()] : shuffleArray([...perms.values()])).slice(0, K - 1); if(dis.length < K - 1) continue;
+    const stim = `<div style="display:flex;gap:6px;justify-content:center;max-width:470px;margin:0 auto">${lay.map((p, j) => `<div class="wm-card" style="flex:0 1 96px;aspect-ratio:1/1;min-width:0;padding:3px;box-sizing:border-box;position:relative">${szPic(seq[p])}<span style="position:absolute;left:5px;top:5px;width:22px;height:22px;border-radius:50%;background:${SZ_ARR_COL[j][0]};border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)"></span></div>`).join("")}</div>`;
+    const optHtml = (a) => `<span style="display:inline-flex;gap:6px;align-items:center">${a.map(szDot).join(`<b style="color:#7A8CA0">›</b>`)}</span>`;
+    out.push(qzMake(stim, [right].concat(dis).map(optHtml), 0, { prompt:"Resimler karışık. <b>Doğru sıra</b> hangisi?", say:"Resimler karışık. Hangi renk sırası hikâyeyi doğru anlatır?", replay:true, raw:true, text:true, szAns: right.join() })); }
+  return out; }
+QZ["sz-arrange"] = () => szArrTrials();
+if(!PLACE_DOMS.some(d => d.k === "zaman")){ PLACE_DOMS.push({ k:"zaman", nm:"Sıra ve zaman", cats:[SZ_CAT], kind:"qz", q:"sz-arrange" }); PLACE_TASK.zaman = "resim düzenleme"; }
+
+/* ===================== TESTLER: SIRA VE PLAN TESTİ ===================== */
+/* KURAL (Sıra ve Plan Testi, 30 Kasım 2026 f sürümü; kullanıcı kararı — yeni testler): Zaman, Sıra ve Plan adalarının oyunlarından süre boyunca oyunlar gelir (Çözüm Adası kurulunca eklenecek).
+   Testler sayfasında beşinci kart; ana sayfanın Testler kutusu şimdilik dört testle kalır (yeni testlerin ana sayfada nasıl görüneceği kullanıcıya sorulacak) */
+if(!ZA_TESTS.some(t => t.id === "siraplan")) ZA_TESTS.push({ id:"siraplan", name:"Sıra ve Plan Testi", short:"Sıra ve Plan", desc:"Olayları sıraya koyma, zamanı anlama, adım adım plan yapma", isl:["zaman","ardil","plan"], col:"#1E9AB0", home:false });
+ZA_ART["t_siraplan"] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="26" fill="#fff" stroke="#1F3A5C" stroke-width="5"/><path d="M50 24 V40 L62 48" fill="none" stroke="#1E9AB0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="74" width="20" height="16" rx="4" fill="#FFC21A" stroke="#1F3A5C" stroke-width="4"/><rect x="40" y="74" width="20" height="16" rx="4" fill="#9FD8E6" stroke="#1F3A5C" stroke-width="4"/><rect x="66" y="74" width="20" height="16" rx="4" fill="#FF8A80" stroke="#1F3A5C" stroke-width="4"/></svg>';
+
 /* --- Tüm Oyunlar oyun görselleri (kalın kontur; ızgara dosyasında olmayan oyunlar için) --- */
 const SZ_IC_BG = '<rect x="2" y="2" width="96" height="96" rx="22" fill="#FFF6E5" stroke="#2A2340" stroke-width="3"/>', SZ_IC_S = 'stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const szIcArrow = (x, y, rot, c) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-11 0 H7" ${SZ_IC_S} fill="none" stroke-width="5" stroke="${c || "#2A2340"}"/><path d="M1 -8 L11 0 L1 8" ${SZ_IC_S} fill="none" stroke-width="5" stroke="${c || "#2A2340"}"/></g>`;

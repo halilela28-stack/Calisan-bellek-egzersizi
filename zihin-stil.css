@@ -2057,6 +2057,7 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 .ts-card[data-tcol="hiz"] .ts-art{background:#FFEEDD}
 .ts-card[data-tcol="gorsel"] .ts-art{background:#F0EBFF}
 .ts-card[data-tcol="butuncul"] .ts-art{background:#E3F7F4}
+.ts-card[data-tcol="siraplan"] .ts-art{background:#DFF3F7}
 .ts-in{flex:1;display:flex;flex-direction:column;gap:5px;padding:10px 12px 12px}
 .ts-in h2{margin:0;font-size:17px;font-weight:900;color:#1C2B39}
 .ts-in p{margin:0;font-size:13px;font-weight:700;line-height:1.3;color:#56677A;flex:1}
