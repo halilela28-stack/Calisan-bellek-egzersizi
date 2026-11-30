@@ -101,7 +101,7 @@ const hereIsl = GAME_ISLANDS.find(isl => !isl.legacy && !isl.special && !gameIsl
 if(LSM && islLag){ const ST = 118, t1 = 28, t2 = Math.max(96, YH - 126); islLag.w = islLag.stops.length * ST + 40; islLag.yatay = true; islLag.YH = YH; islLagY = islLag; islLagY.px = islLag.stops.map((sid, k) => ({ id: sid, x: 150 + k * ST, y: k % 2 === 0 ? t2 : t1 })); }
 const pts = [];
 const html = GAME_ISLANDS.map((isl, i) => {
-const left = LSM ? yX(i) : (i % 2 === 0 ? 2 : 50), top = LSM ? yY(i) : 34 + i * H + (islLag && i > islLag.idx ? islLag.h : 0);
+const left = LSM ? yX(i) : (i % 2 === 0 ? 2 : 50), top = LSM ? yY(i) : 34 + i * H + (islLag && i > islLag.idx ? islLag.h : 0) + (ySp > 0 && i >= ySp ? 56 : 0);   /* KURAL (Özel Adalar arası, 2026-11-30): dikeyde özel adalardan önce 56 px boşluk; "Özel Adalar" yazısı bu boşlukta durur, üstteki adanın kartına binmez */
 if(LSM){ pts.push([left + 66, top + 54]); if(islLag && i === islLag.idx){ islLag.x0 = left; islLag.px.forEach(q => pts.push([left + q.x + 62, q.y + 40])); } }
 else { pts.push([left + 24, top + 66]); if(islLag && i === islLag.idx){ islLag.top = top + 250; pts.push([left + 24, top + 214]); islLag.pos.forEach(q => pts.push([q.cx, islLag.top + q.y + 46])); } }
 const posCss = LSM ? `left:${left}px;top:${top}px;` : `left:${left}%;top:${top}px;`;
@@ -119,7 +119,7 @@ if(art) return `<button type="button" class="isl-island has-art${locked ? " lock
 return `<button type="button" class="isl-island${locked ? " locked" : ""}" data-isl="${isl.id}" style="${posCss}background:${isl.color};">${palms}<span class="ico">${GAME_ISLAND_ICONS[isl.id] || ""}</span>${lock}<span class="nm">${isl.name}</span>${stars}${extra}${here}${grow}</button>`;
 }).join("");
 if(LSM){ map.style.width = (yX(GAME_ISLANDS.length - 1) + 132 + 24) + "px"; } else { map.style.width = ""; }
-const mapW = LSM ? (yX(GAME_ISLANDS.length - 1) + 132 + 24) : (map.clientWidth || 360), mapH = LSM ? YH : GAME_ISLANDS.length * H + 40 + (islLag ? islLag.h : 0);
+const mapW = LSM ? (yX(GAME_ISLANDS.length - 1) + 132 + 24) : (map.clientWidth || 360), mapH = LSM ? YH : GAME_ISLANDS.length * H + 40 + (islLag ? islLag.h : 0) + (ySp > 0 ? 56 : 0);
 const P = LSM ? pts.map(p => [p[0], p[1]]) : pts.map(p => [p[0] / 100 * mapW, p[1]]);
 let pathD = "";
 for(let i = 1; i < P.length; i++){
@@ -133,7 +133,7 @@ pathD += (pathD ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
 }
 }
 map.style.height = mapH + "px";
-const spIdx = GAME_ISLANDS.findIndex(x => x.special), spLabel = spIdx > 0 ? (LSM ? `<div class="isl-section" style="left:${yX(spIdx) - 24}px;top:${Math.round(YH / 2)}px">Özel Adalar</div>` : `<div class="isl-section" style="top:${34 + spIdx * H - 34 + (islLag && spIdx > islLag.idx ? islLag.h : 0)}px">Özel Adalar</div>`) : "";   /* KURAL: harita üstündeki her konumlu öğe (bölüm başlıkları dahil) açık lagün kadar aşağı kayar */
+const spIdx = GAME_ISLANDS.findIndex(x => x.special), spLabel = spIdx > 0 ? (LSM ? `<div class="isl-section" style="left:${yX(spIdx) - 24}px;top:${Math.round(YH / 2)}px">Özel Adalar</div>` : `<div class="isl-section" style="top:${spIdx * H + 40 + (islLag && spIdx > islLag.idx ? islLag.h : 0)}px">Özel Adalar</div>`) : "";   /* KURAL: harita üstündeki her konumlu öğe (bölüm başlıkları dahil) açık lagün kadar aşağı kayar */
 map.innerHTML = `<svg class="isl-path" viewBox="0 0 ${mapW} ${mapH}" preserveAspectRatio="none" aria-hidden="true">` +
 `<path d="${pathD}" fill="none" stroke="rgba(8,70,120,.25)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,3)"/>` +
 `<path d="${pathD}" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="1 13" stroke-linecap="round" stroke-linejoin="round"/></svg>` + spLabel + html + (islLag ? islLagHTML(islLag) : "") +

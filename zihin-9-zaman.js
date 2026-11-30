@@ -100,7 +100,7 @@ function szGrowTrials(){ const t = Math.min(2, currentCombo().t), pre = isPre(),
 
 /* --- Önce, Sonra, Aynı Anda (30 Kasım 2026 g sürümü): okul öncesi bir resme bakıp sonra / aynı anda / önce olanı seçer; okul sonrası iki resimdeki olayın zamanını karşılaştırır (önce, sonra, aynı anda).
    Aynı anda çiftleri: radyo çalar – çocuk dans eder; horoz öter – güneş doğar. Önce–sonra çiftleri: çorap – ayakkabı, balon şişirme – balonla oynama ve hikâye kareleri --- */
-const SZ_OSA_SEQ = [["corap","ayakkabi"],["balon_sisir","balon_oyna"],["kale_1","kale_bitti"],["ucurtma_1","ucurtma_2"],["balik_1","balik_4"]], SZ_OSA_SAME = [["radyo","dans"],["horoz","gunes_dogus"]];
+const SZ_OSA_SEQ = [["corap","ayakkabi"],["balon_sisir","balon_oyna"],["kale_1","kale_bitti"],["ucurtma_1","ucurtma_2"],["balik_1","balik_4"],["dg_balon","dg_ye"]], SZ_OSA_SAME = [["radyo","dans"],["horoz","gunes_dogus"]];
 const SZ_OSAC = { pre:{ k:[2, 3, 3], ask:[["sonra"], ["sonra","ayni"], ["once","ayni","sonra"]] }, post:{ k:[3, 3, 3] } };
 function szOsaTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], sig = new Set(), ok = (p) => p.every(k => szSrc(k)), SEQ = SZ_OSA_SEQ.filter(ok), SAME = SZ_OSA_SAME.filter(ok); if(SEQ.length < 3 || !SAME.length) return out;
   if(pre){ const c = SZ_OSAC.pre, K = c.k[t], ac = mkCycle(c.ask[t]);
@@ -577,6 +577,9 @@ if(!GAME_ISLANDS.some(i => i.id === "zaman")){ const ai = GAME_ISLANDS.findIndex
   GAME_ISLANDS.splice(ai + 1, 0, { id:"zaman", name:"Zaman Adası", color:"#9FD8E6", ids: SZ_ISL_IDS }); }
 PROG_UNLOCK.zaman = 32;
 ZA_AG_CATS.zaman = ["Zaman Oyunları","Zaman"]; ZA_AG_TONE.zaman = "#1E9AB0"; ZA_AG_INK.zaman = "#0B5566";
+/* KURAL (Zaman Adası görseli, 30 Kasım 2026 h sürümü; kullanıcının ürettiği 3B ada): görsel Sıra ve Zaman paketinde (SZ_IMAGES.isl_zaman, arka planı ayıklanmış, saydam); adalar onu gimg("isl_zaman") ile alır, paket yüklenmemişse ortak ada görseli */
+const _szGimg0 = gimg;
+gimg = function(n){ if(n === "isl_zaman"){ const u = szSrc("isl_zaman"); if(u) return u; } return _szGimg0(n); };
 GAME_ISLAND_ICONS.zaman = '<svg viewBox="0 0 24 24" fill="none" stroke="#0B5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#D2F0F6"/><path d="M12 7v5l3.5 2.5"/></svg>';
 
 /* ===================== DEĞERLENDİRME TURU: RESİM DÜZENLEME ===================== */
