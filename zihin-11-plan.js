@@ -358,6 +358,38 @@ function ppHalfTrials(){ const t = yzT(), c = PP_HF[isPre() ? "pre" : "post"], L
     out.push(qzMake(stim, [ans].concat(dis.slice(0, K - 1)).map(x => ppBead(x, "62%")), 0, { raw:true, prompt: q, say: "Plana bak. Nerede kaldın? Sıradaki boncuk hangisi?", replay: isPre(), ppAns: key })); }
   return out; }
 
+/* --- Sürahi Bulmacası (okul öncesinde yok; kullanıcı kararı 2026-11-30: eski Su Kapları silinmişti, planla yeniden ve yeni biçimde yapıldı). İki sürahi (ör. 3 ve 5 litre); musluktan doldur, lavaboya boşalt, birinden ötekine dök.
+   Sürahilerden birinde tam hedef kadar su kalınca biter. Kolay 2–3, Orta 4–5, Zor 6–8 en az hamle. Dolu sürahiyi doldurmak, boş sürahiyi boşaltmak ya da boş sürahiden dökmek hata sayar;
+   en az hamleden fazlasıyla bitirmek de bir hata sayar; en az + 4 hamlede bitmezse soru geçer --- */
+const PP_JUG_CAPS = [[3, 5], [2, 5], [3, 7], [4, 9], [2, 7], [3, 8], [5, 8], [4, 7], [5, 7]], PP_JUG = [[2, 3], [4, 5], [6, 8]];
+function ppJugMoves(s, caps){ const out = []; s.forEach((v, i) => { if(v < caps[i]) out.push({ a:["f", i], s: s.map((x, k) => k === i ? caps[i] : x) }); if(v > 0) out.push({ a:["e", i], s: s.map((x, k) => k === i ? 0 : x) });
+  s.forEach((w, j) => { if(i === j || v === 0 || w === caps[j]) return; const m = Math.min(v, caps[j] - w); out.push({ a:["p", i, j], s: s.map((x, k) => k === i ? x - m : k === j ? x + m : x) }); }); }); return out; }
+function ppJugSolve(s, caps, T){ if(s.includes(T)) return null; const first = new Map([[s.join(), null]]), Q = [s];   /* en kısa çözümün ilk hamlesi (ipucu ve test için) */
+  while(Q.length){ const x = Q.shift(), fx = first.get(x.join()); for(const y of ppJugMoves(x, caps)){ const k = y.s.join(); if(first.has(k)) continue; const f = fx || y.a; if(y.s.includes(T)) return f; first.set(k, f); Q.push(y.s); } } return null; }
+function ppJugDist(caps, T){ const seen = new Set(["0,0"]); let fr = [[0, 0]], d = 0; while(fr.length){ if(fr.some(x => x.includes(T))) return d; const nx = []; fr.forEach(x => ppJugMoves(x, caps).forEach(y => { const k = y.s.join(); if(!seen.has(k)){ seen.add(k); nx.push(y.s); } })); fr = nx; d++; } return -1; }
+function ppJugTrials(){ const t = yzT(), [lo, hi] = PP_JUG[t], N = Math.min(YZ_N(), 5), cand = [];
+  PP_JUG_CAPS.forEach(caps => { for(let T = 1; T < caps[1]; T++){ if(caps.includes(T)) continue; const d = ppJugDist(caps, T); if(d >= lo && d <= hi) cand.push({ caps, T, opt: d }); } });
+  return shuffleArray(cand).slice(0, N).map(c => Object.assign({ lim: c.opt + 4 }, c)); }
+function ppJugSvg(cap, v, maxCap, h, sel){ const W = 92, H = h, top = 8, bot = H - 6, inner = bot - top, lvl = bot - inner * v / maxCap, capY = bot - inner * cap / maxCap, ln = sel ? "#F5A524" : "#1F3A5C", lw = sel ? 4 : 2.5;
+  let ticks = ""; for(let i = 1; i < cap; i++){ const y = bot - inner * i / maxCap; ticks += `<path d="M14 ${y}H24" stroke="#5B7A99" stroke-width="1.6"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px;display:block;margin:auto"><path d="M10 ${capY - 4}V${bot - 5}Q10 ${bot} 16 ${bot}H64Q70 ${bot} 70 ${bot - 5}V${capY - 4}" fill="#F2F8FC" stroke="${ln}" stroke-width="${lw}"/>${v > 0 ? `<path d="M12 ${lvl}H68V${bot - 5}Q68 ${bot - 2} 64 ${bot - 2}H16Q12 ${bot - 2} 12 ${bot - 5}Z" fill="#4FA3E0" opacity=".85"/>` : ""}${ticks}<path d="M70 ${capY + 8}Q88 ${capY + 14} 70 ${capY + 34}" fill="none" stroke="${ln}" stroke-width="${lw + 1}"/></svg>`; }
+function ppJugRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), Hh = yzFit(isLs, H), maxCap = Math.max(...tr.caps), h = Math.round(Math.max(110, Math.min(isLs ? Hh - 120 : Hh - 260, 200 * tabletScale())));
+  const jug = (i) => { const v = st.cur[i], c = tr.caps[i], done = st.phase === "fb" && st.okk && v === tr.T;
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><button type="button" class="wm-pic${st.bad === i ? " bad" : done ? " ok" : ""}" data-mt="${i}" style="width:auto;height:auto;padding:6px 10px;background:#fff;${st.sel === i ? "box-shadow:0 0 0 4px #F5A524;" : ""}"><div style="display:flex;flex-direction:column;align-items:center;gap:2px">${ppJugSvg(c, v, maxCap, h, st.sel === i)}<div style="font-weight:900;font-size:16px;color:#1F3A5C">${v} / ${c} L</div></div></button>
+      <div style="display:flex;gap:4px"><button type="button" class="wm-btn diff" data-mtbtn="ppj-f-${i}" style="min-width:0;padding:6px 8px;font-size:13px">🚰 Doldur</button><button type="button" class="wm-btn diff" data-mtbtn="ppj-e-${i}" style="min-width:0;padding:6px 8px;font-size:13px">Boşalt</button></div></div>`; };
+  const goal = `<div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:14px;background:#FFF4D6;border:3px solid #F5A524;font-weight:900;color:#1F3A5C">🎯 Hedef <span style="font-size:22px;color:#1E6FB8;white-space:nowrap">${tr.T} litre</span></div>`;
+  const info = st.phase === "fb" ? (st.okk ? (st.mv > tr.opt ? `Oldu! <b>${st.mv}</b> hamlede; <b>${tr.opt}</b> hamle de yeterdi` : `<b>Harika!</b> En az hamlede (${st.mv})`) : "Bu soru geçti") : st.sel != null ? "Suyu hangi sürahiye dökeceksin? Ona dokun" : `Hamle: <b>${st.mv}</b> · en az <b>${tr.opt}</b> · dökmek için önce sürahiye dokun`;
+  return { info, body: dots + `<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div>${goal}</div><div style="display:flex;gap:${isLs ? 24 : 14}px;justify-content:center;align-items:flex-end">${tr.caps.map((_, i) => jug(i)).join("")}</div></div>` }; }
+function ppJugAfter(st, tr){ st.mv++; if(st.cur.includes(tr.T)){ st.phase = "fb"; st.okk = true; st.sel = null; if(st.mv > tr.opt) mtErr(); else gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, st.mv > tr.opt ? 1500 : 1000); return; }
+  if(st.mv >= tr.lim){ mtErr(); st.phase = "fb"; st.okk = false; renderMtBoard(); mtLater(NEW_MT.next, 1600); return; } renderMtBoard(); }
+function ppJugBad(st, i){ mtErr(); st.bad = i; st.sel = null; renderMtBoard(); const ti = st.ti; mtLater(() => { if(mtState === st && st.ti === ti && st.bad === i){ st.bad = null; renderMtBoard(); } }, 650); }
+function ppJugTap(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return;
+  if(st.sel == null){ if(st.cur[i] === 0) return ppJugBad(st, i); st.sel = i; renderMtBoard(); return; }
+  if(st.sel === i){ st.sel = null; renderMtBoard(); return; }
+  const a = st.sel, b = i; if(st.cur[b] >= tr.caps[b]) return ppJugBad(st, b); const m = Math.min(st.cur[a], tr.caps[b] - st.cur[b]); st.cur[a] -= m; st.cur[b] += m; st.sel = null; ppJugAfter(st, tr); }
+const ppJugBtn = (kind, i) => () => { const st = mtState; if(!st || st.kind !== "ppjug" || st.phase !== "input") return; const tr = st.trials[st.ti]; st.sel = null;
+  if(kind === "f"){ if(st.cur[i] >= tr.caps[i]) return ppJugBad(st, i); st.cur[i] = tr.caps[i]; } else { if(st.cur[i] === 0) return ppJugBad(st, i); st.cur[i] = 0; } ppJugAfter(st, tr); };
+
 /* ===================== KAYIT ===================== */
 const PP_QUIZ = { "pp-visit": ppVsTrials, "pp-bag": ppBagTrials, "pp-day": ppDayTrials, "pp-time": ppTimeTrials, "pp-strat": ppStratTrials, "pp-half": ppHalfTrials, "pp-door": ppDoorTrials, "pp-missing": ppMisTrials, "pp-road": ppRoadTrials, "pp-logic": ppLgTrials, "pp-frog": ppFrogTrials, "pp-rule": ppRuleTrials, "pp-maze2": ppMzTrials, "pp-route": ppRtTrials };
 Object.assign(QZ, Object.fromEntries(Object.entries(PP_QUIZ).map(([id, f]) => [id, () => f()])));
@@ -366,7 +398,11 @@ if(!NEW_MT_KINDS.includes("ppbook")) NEW_MT_KINDS.push("ppbook"); if(!MT_UNIQ_ID
 NEW_MT.build["pp-books"] = () => { mtState = { kind:"ppbook", trials: ppBkTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
 NEW_MT.start.ppbook = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "input"; st.cur = tr.start.map(r => r.slice()); st.sel = null; st.mv = 0; st.bad = null; st.okk = false; renderMtBoard(); };
 NEW_MT.tap.ppbook = ppBkTap; SZ_RENDER.ppbook = ppBkRender;
-const PP_EX = [ ["pp-books", "Kitapları Diz", "Rafları Düzenle", 10], ["pp-visit", "Hepsine Bir Kez", "Yolu Planla", 9], ["pp-bag", "Çantayı Hazırla", "Hazır Çantayı Bul", 7], ["pp-day", "Günü Planla", "Saati Hesapla", 9, true],
+if(!NEW_MT_KINDS.includes("ppjug")) NEW_MT_KINDS.push("ppjug"); if(!MT_UNIQ_IDS.includes("pp-jugs")) MT_UNIQ_IDS.push("pp-jugs");
+NEW_MT.build["pp-jugs"] = () => { mtState = { kind:"ppjug", trials: ppJugTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
+NEW_MT.start.ppjug = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "input"; st.cur = tr.caps.map(() => 0); st.sel = null; st.mv = 0; st.bad = null; st.okk = false; renderMtBoard(); };
+NEW_MT.tap.ppjug = ppJugTap; SZ_RENDER.ppjug = ppJugRender; [0, 1, 2].forEach(i => { NEW_MT.btn["ppj-f-" + i] = ppJugBtn("f", i); NEW_MT.btn["ppj-e-" + i] = ppJugBtn("e", i); });
+const PP_EX = [ ["pp-books", "Kitapları Diz", "Rafları Düzenle", 10], ["pp-jugs", "Sürahi Bulmacası", "Suyu Ölç", 10, true], ["pp-visit", "Hepsine Bir Kez", "Yolu Planla", 9], ["pp-bag", "Çantayı Hazırla", "Hazır Çantayı Bul", 7], ["pp-day", "Günü Planla", "Saati Hesapla", 9, true],
   ["pp-time", "Süre Kontrolü", "Süreye Sığdır", 8], ["pp-strat", "Strateji Seç", "En İyi Yolu Seç", 7, true], ["pp-half", "Yarım İşi Bitir", "Kaldığın Yeri Bul", 7], ["pp-maze2", "İki Hedefli Labirent", "Yolu Seç", 8], ["pp-route", "Alışveriş Rotası", "Sırayı Planla", 9], ["pp-door", "Hangi Kapının Arkasında?", "İpuçlarını Birleştir", 9], ["pp-missing", "Eksik Malzeme", "Eksiği Bul", 7],
   ["pp-road", "Yol Kapalı", "Açık Yolu Bul", 8], ["pp-logic", "Mantık Kapıları", "Kapıyı Aç", 9, true], ["pp-frog", "Kaç Hamlede Biter?", "Önceden Hesapla", 8], ["pp-rule", "Kuralı Koru", "Kuralı Denetle", 8] ];
 PP_EX.forEach(([id, label, st, sf, postOnly]) => { if(EXERCISES.some(e => e.id === id)) return;
@@ -376,8 +412,8 @@ if(!CATEGORIES.some(c => c.id === PP_CAT)) CATEGORIES.push({
   id: PP_CAT, readingLevel:["pre","post"], label:"Planlama ve Problem Çözme", sub:"Planlama · Problem Çözme · Kendini Denetleme", hidden: PP_HIDDEN,
   purpose:"Bir işe başlamadan önce adımları sıraya koyma, en kısa ve doğru yolu seçme, ipuçlarını birleştirerek sorun çözme ve yaptığı işin kurala uyup uymadığını kendi kendine denetleme becerisini çalıştırır.",
   color:"#E07B2A", group:"Planlama",
-  exerciseIds:["pp-door","pp-books","pp-maze2","pp-time","pp-frog","pp-missing","pp-visit","pp-route","pp-half","pp-rule","pp-bag","pp-road","pp-strat","pp-day","pp-logic"],
-  exerciseGroups:[["Planlama", ["pp-books","pp-maze2","pp-visit","pp-route","pp-bag","pp-day"]], ["Problem Çözme", ["pp-door","pp-missing","pp-road","pp-logic"]], ["Kendini Denetleme", ["pp-time","pp-frog","pp-half","pp-rule","pp-strat"]]] });
+  exerciseIds:["pp-door","pp-books","pp-maze2","pp-time","pp-frog","pp-missing","pp-visit","pp-route","pp-half","pp-rule","pp-bag","pp-road","pp-strat","pp-day","pp-logic","pp-jugs"],
+  exerciseGroups:[["Planlama", ["pp-books","pp-maze2","pp-visit","pp-route","pp-bag","pp-day","pp-jugs"]], ["Problem Çözme", ["pp-door","pp-missing","pp-road","pp-logic"]], ["Kendini Denetleme", ["pp-time","pp-frog","pp-half","pp-rule","pp-strat"]]] });
 CATEGORY_IMPACT[PP_CAT] = { good:"Bir işe başlamadan önce düşünür, adımları sıraya koyar; sorun çıktığında başka yol arar ve işini kendi kendine denetler.",
   watch:"Düşünmeden başlayıp yarıda kalabilir, sorun çıkınca başka yol bulmakta ya da yaptığı işteki hatayı fark etmekte zorlanabilir." };
 DEV_REASON[PP_CAT] = "Planlı ve denetimli çalışmayı destekler";
@@ -386,6 +422,7 @@ categoryIconSVG = function(id, color){ if(id === PP_CAT){ const s = `stroke="${c
   return `<svg viewBox="0 0 100 100"><path d="M18 84C18 60 46 66 46 48S74 34 74 20" ${s}/><circle cx="18" cy="84" r="7" fill="${color}"/><path d="M74 20V6M74 6L90 12L74 18" ${s} fill="${color}33"/></svg>`; } return _ppCatIcon0(id, color); };
 const PQ = (s) => s;
 Object.assign(INSTR_SHORT, {
+  "pp-jugs":   [() => PQ("Musluktan doldur, lavaboya boşalt ya da bir sürahiden ötekine dök (önce dökeceğin sürahiye, sonra öbürüne dokun). Bir sürahide tam hedef kadar su kalsın.")],
   "pp-books":  [() => PQ("Üstteki örneğe bak. Yalnız en sağdaki kitabı alabilirsin: önce kitabın rafına, sonra götüreceğin rafa dokun. Örnekteki dizilişi en az hamlede kur.")],
   "pp-visit":  [() => PQ("Postacı bütün evlere uğramalı, hiçbirine iki kez girmemeli. Yolları incele, doğru yola dokun.")],
   "pp-bag":    [() => PQ("Nereye gidiyoruz? Gereken her şey içinde olan, fazlası ya da eksiği olmayan çantayı bul.")],
@@ -402,6 +439,7 @@ Object.assign(INSTR_SHORT, {
   "pp-frog":   [() => PQ("Kurbağa her seferinde aynı sayıda taş atlar. Çiçeğe kaç zıplamada varır? Önce hesapla, sonra dokun.")],
   "pp-rule":   [() => PQ("Kuralı oku. Sıraları tek tek denetle ve kurala uyan sırayı seç.")] });
 Object.assign(STRATEGIES, {
+  "pp-jugs":[0, "Küçüğü Kullan", "Büyük sürahiyi doldur, küçüğe dök; büyükte kalan suya bak."],
   "pp-books":[0, "Önce Düşün", "Kitaplara dokunmadan önce hangi kitabın nereye gideceğini kafanda dene."], "pp-visit":[0, "Evleri Say", "Yolun geçtiği evleri say; her ev bir kez sayılmalı."],
   "pp-bag":[0, "Tek Tek Bak", "Gereken her eşyayı çantada ara; fazlası ya da eksiği olmasın."], "pp-day":[0, "Saati İlerlet", "Başlama saatinden işin süresi kadar ileri say."],
   "pp-time":[0, "Kareleri Say", "İşlerin karelerini topla; zamanın karelerinden fazla olmamalı."], "pp-strat":[0, "Sonucu Düşün", "Her yolu seçersen ne olur? En az sorun çıkaranı seç."],
@@ -411,6 +449,7 @@ Object.assign(STRATEGIES, {
   "pp-road":[0, "Kapalıyı İzle", "Her renkli yolu parmağınla izle; bariyerden geçiyorsa o yol olmaz."], "pp-logic":[0, "Koşulu Oku", "VE iki anahtar ister, YA DA biri yeter, OLMADAN o anahtar olmamalı."],
   "pp-frog":[0, "Atlayarak Say", "Kurbağanın atladığı taşları gruplar hâlinde say."], "pp-rule":[0, "Yan Yana Denetle", "Her iki komşu daire kurala uyuyor mu? Tek tek bak."] });
 Object.assign(SZ_ICONS, {
+  "pp-jugs": `<path d="M16 30V80Q16 86 22 86H40Q46 86 46 80V30" fill="#F2F8FC" ${SZ_IC_S}/><path d="M18 60H44V80Q44 84 40 84H22Q18 84 18 80Z" fill="#4FA3E0"/><path d="M56 46V80Q56 86 62 86H80Q86 86 86 80V46" fill="#F2F8FC" ${SZ_IC_S}/><path d="M58 72H84V80Q84 84 80 84H62Q58 84 58 80Z" fill="#4FA3E0"/><path d="M40 20Q52 10 62 30" fill="none" stroke="#4FA3E0" stroke-width="4" stroke-dasharray="4 4"/>`,
   "pp-books": `<path d="M10 80H90" ${SZ_IC_S} stroke-width="6"/><rect x="16" y="34" width="13" height="44" rx="2" fill="#E5484D" ${SZ_IC_S} stroke-width="2"/><rect x="32" y="34" width="13" height="44" rx="2" fill="#2F6FDE" ${SZ_IC_S} stroke-width="2"/><rect x="66" y="20" width="13" height="44" rx="2" fill="#F5B700" ${SZ_IC_S} stroke-width="2"/><path d="M56 42Q62 30 70 20" fill="none" ${SZ_IC_S} stroke-dasharray="4 3"/>`,
   "pp-visit": `<rect x="12" y="12" width="76" height="76" rx="6" fill="#F4FAEF" ${SZ_IC_S}/><path d="M26 74V50H50V26H74" fill="none" stroke="#E5487B" stroke-width="5" stroke-linejoin="round"/><circle cx="26" cy="74" r="7" fill="#2F6FDE"/><path d="M42 54L50 46L58 54V62H42Z" fill="#F28C28" ${SZ_IC_S} stroke-width="2"/><path d="M66 30L74 22L82 30V38H66Z" fill="#F28C28" ${SZ_IC_S} stroke-width="2"/>`,
   "pp-bag": `<path d="M38 26Q38 14 50 14Q62 14 62 26" fill="none" ${SZ_IC_S} stroke-width="5"/><rect x="22" y="26" width="56" height="58" rx="12" fill="#FCE9C8" ${SZ_IC_S}/><path d="M40 52L48 60L62 44" fill="none" stroke="#2E9E4F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
