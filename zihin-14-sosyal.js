@@ -210,7 +210,8 @@ const SO_EX = [ ["so-face", "Yüzdeki Duygu", "Duyguyu Bul", 6], ["so-same", "Ay
   ["so-sally", "O Nerede Arar?", "Hikâyeyi İzle", 9], ["so-box", "Kutuda Ne Var Sanır?", "Ne Sanır?", 8], ["so-know", "Kim Biliyor?", "Kim Gördü?", 7], ["so-want", "Ne İster?", "Onun Gözünden", 7], ["so-gift", "Hediye Seç", "Ona Göre Seç", 7], ["so-2nd", "Onun Bildiğini O Bilir mi?", "Düşüneni Düşün", 10, true],
   ["so-reply", "Uygun Cevap", "Cevabı Seç", 8], ["so-beh", "Doğru Davranış mı?", "Karar Ver", 6], ["so-joke", "Şaka mı Gerçek mi?", "Şakayı Anla", 6, true], ["so-mean", "Ne Demek İstiyor?", "Asıl Anlam", 8, true], ["so-turn", "Konuşma Sırası", "Sırayı Bil", 7],
   ["so-help", "Nasıl Yardım Edersin?", "Yardımı Seç", 8], ["so-hurt", "Kırıcı Söz", "Kırıcı Sözü Bul", 8, true], ["so-pol", "Nezaket Sözleri", "Kibar Söz", 6],
-  ["so-change", "Yüz Değişti mi?", "Aynı mı?", 5], ["so-int", "Duygu Şiddeti", "Ne Kadar?", 5] ];   /* 2026-12-01 h */
+  ["so-change", "Yüz Değişti mi?", "Aynı mı?", 5], ["so-int", "Duygu Şiddeti", "Ne Kadar?", 5],   /* 2026-12-01 h */
+  ["so-eyes", "Gözlerden Duygu", "Gözlere Bak", 5, true], ["so-body", "Beden Dili", "Duruşa Bak", 6], ["so-look", "Neye Bakıyor?", "Bakışı İzle", 5] ];   /* 2026-12-01 i */   /* 2026-12-01 h */
 SO_EX.forEach(([id, label, st, sf, postOnly]) => { if(EXERCISES.some(e => e.id === id)) return;
   EXERCISES.push({ id, readingLevel: postOnly ? ["post"] : ["pre","post"], label, isMt: true, attrs: [], speedFactor: sf,   /* yeni çalışma (2026-11-30, Sosyal Biliş) */
     isDone: () => !!mtState && mtState.phase === "done", randomItem: () => ({}), stages: [ { label: st, instruction: () => ``, example: () => `` } ] }); });
@@ -218,8 +219,8 @@ if(!CATEGORIES.some(c => c.id === SO_CAT)) CATEGORIES.push({
   id: SO_CAT, readingLevel:["pre","post"], label:"Sosyal Biliş", sub:"Duygu Tanıma · Bakış Açısı · Sosyal Çıkarım", hidden: SO_HIDDEN,
   purpose:"Başkalarını anlama becerisini çalıştırır: yüzlerden ve olaylardan duyguları tanıma, başkasının ne bildiğini, ne sandığını ve ne istediğini düşünme, sözlerin asıl anlamını ve duruma uygun davranışı seçme.",
   color:"#7E3FA8", group:"Sosyal Biliş",
-  exerciseIds:["so-story","so-sally","so-pol","so-face","so-know","so-beh","so-same","so-want","so-reply","so-box","so-turn","so-help","so-gift","so-mix","so-joke","so-2nd","so-mean","so-hurt","so-change","so-int"],
-  exerciseGroups:[["Duygu Tanıma", ["so-face","so-change","so-same","so-int","so-story","so-mix"]], ["Bakış Açısı", ["so-sally","so-box","so-know","so-want","so-gift","so-2nd"]], ["Sosyal Çıkarım", ["so-reply","so-beh","so-joke","so-mean","so-turn","so-help","so-hurt","so-pol"]]] });
+  exerciseIds:["so-story","so-sally","so-pol","so-face","so-know","so-beh","so-same","so-want","so-reply","so-box","so-turn","so-help","so-gift","so-mix","so-joke","so-2nd","so-mean","so-hurt","so-change","so-int","so-eyes","so-body","so-look"],
+  exerciseGroups:[["Duygu Tanıma", ["so-face","so-change","so-body","so-same","so-int","so-story","so-eyes","so-mix"]], ["Bakış Açısı", ["so-look","so-sally","so-box","so-know","so-want","so-gift","so-2nd"]], ["Sosyal Çıkarım", ["so-reply","so-beh","so-joke","so-mean","so-turn","so-help","so-hurt","so-pol"]]] });
 CATEGORY_IMPACT[SO_CAT] = { good:"Başkalarının duygularını ve düşüncelerini anlar; durumlara uygun söz ve davranışı seçer, şakayı ve dolaylı sözleri fark eder.",
   watch:"Duyguları tanımakta, başkasının bildiğinin kendi bildiğinden farklı olabileceğini düşünmekte ya da sözlerin asıl anlamını çıkarmakta zorlanabilir." };
 DEV_REASON[SO_CAT] = "Başkalarını anlamayı ve uygun sosyal davranışı destekler";
@@ -268,20 +269,27 @@ Object.assign(SZ_ICONS, {
 /* KURAL (Yüz Değişti mi?, 2026-12-01 h): yüz kısa süre görünür, kaybolur, yeniden görünür: aynı mı, değişti mi? Kolay'da uzak yüzler (hiç gülmüyor ↔ çok seviniyor), Orta'da biraz gülümseyen de, Zor'da yakın yüzler ve kısa süre.
    Yanlışta iki yüz yan yana gösterilir */
 const soYuz = (k) => { try{ return (typeof SO_IMAGES !== "undefined" && SO_IMAGES && SO_IMAGES[k]) || ""; }catch(e){ return ""; } };
-const SO_YZ = ["yuz_notr", "yuz_az", "yuz_cok"];
+const SO_YZ = ["yuz_notr", "yuz_az", "yuz_cok"];   /* mutlu takımı; kızgın, üzgün, korkmuş, şaşırmış yüzler SO_INT_SET ve SO_CHG_PAIRS içinde */
 const soYuzImg = (k) => `<img src="${soYuz(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none">`;
-const SO_INT_ST = [ [0, "Ece otobüs durağında bekliyor; ne sevinçli ne üzgün."], [0, "Can sırada sessizce bekliyor."], [1, "Ali'ye arkadaşı günaydın dedi; biraz sevindi."], [1, "Zeynep'e küçük bir çıkartma verdiler; biraz sevindi."],
-  [2, "Mert'in doğum günü partisi var; çok çok sevindi."], [2, "Elif lunaparka gidiyor; çok sevindi, yerinde duramıyor."] ];
-function soIntTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = []; if(!SO_YZ.every(soYuz)) return out; const two = pre && t === 0, pool = two ? [0, 2] : [0, 1, 2];
-  const Q = [[2, "Hangisi <b>en çok</b> seviniyor?"], [0, "Hangisi <b>hiç gülmüyor</b>?"]].concat(two ? [] : [[1, "Hangisi <b>biraz</b> gülümsüyor?"]]).concat(!pre && t >= 1 ? [[0, "Hangisi <b>en az</b> seviniyor?"]] : []);
-  const St = shuffleArray(SO_INT_ST.filter(([v]) => pool.includes(v)));
-  for(let i = 0; i < N; i++){ const opts = shuffleArray(pool.slice());
-    if(i % 2 === 0 || !St.length){ const [v, q] = Q[(i / 2 | 0) % Q.length]; out.push(qzMake("", opts.map(k => soYuzImg(SO_YZ[k])), opts.indexOf(v), { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: pre, soAns: "q" + v + i })); }
-    else { const [v, s] = St.shift(); out.push(qzMake(soStory(s), opts.map(k => soYuzImg(SO_YZ[k])), opts.indexOf(v), { raw:true, prompt:"Bu çocuğun yüzü <b>nasıl</b>?", say: s + " Bu çocuğun yüzü nasıl?", replay:true, soAns: s })); } }
+/* 2026-12-01 i: kızgın ve üzgün takımları geldi — Duygu Şiddeti üç duyguyla, Yüz Değişti mi? daha çok yüzle */
+const SO_INT_SET = { mutlu: { f:["yuz_notr","yuz_az","yuz_cok"], q:["Hangisi <b>hiç gülmüyor</b>?","Hangisi <b>biraz</b> gülümsüyor?","Hangisi <b>en çok</b> seviniyor?"],
+    st:[[0, "Ece otobüs durağında bekliyor; ne sevinçli ne üzgün."], [1, "Ali'ye arkadaşı günaydın dedi; biraz sevindi."], [1, "Zeynep'e küçük bir çıkartma verdiler; biraz sevindi."], [2, "Mert'in doğum günü partisi var; çok çok sevindi."], [2, "Elif lunaparka gidiyor; çok sevindi, yerinde duramıyor."]] },
+  kizgin: { f:["yuz_notr","yuz_kiz_az","yuz_kiz_cok"], q:["Hangisi <b>hiç kızgın değil</b>?","Hangisi <b>biraz</b> kızgın?","Hangisi <b>en çok</b> kızgın?"],
+    st:[[1, "Can'ın kalemini arkadaşı sormadan aldı; biraz kızdı."], [2, "Can'ın yaptığı kuleyi biri bile bile yıktı; çok çok kızdı."], [0, "Can sırada sakin sakin bekliyor."]] },
+  uzgun: { f:["yuz_notr","yuz_uz_az","yuz_uz_cok"], q:["Hangisi <b>hiç üzgün değil</b>?","Hangisi <b>biraz</b> üzgün?","Hangisi <b>en çok</b> üzgün?"],
+    st:[[1, "Deniz'in dondurması biraz eridi; biraz üzüldü."], [2, "Deniz'in sevdiği oyuncağı kırıldı; çok üzüldü, ağlıyor."], [0, "Deniz pencereden dışarı bakıyor; ne üzgün ne sevinçli."]] } };
+const SO_INT_ST = SO_INT_SET.mutlu.st;
+function soIntTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = []; const sets = (pre ? [["mutlu"], ["mutlu","kizgin"], ["mutlu","kizgin","uzgun"]][t] : ["mutlu","kizgin","uzgun"]).filter(k => SO_INT_SET[k].f.every(soYuz)); if(!sets.length) return out;
+  const two = pre && t === 0, pool = two ? [0, 2] : [0, 1, 2], St = shuffleArray([].concat(...sets.map(k => SO_INT_SET[k].st.filter(([v]) => pool.includes(v)).map(x => [k].concat(x)))));
+  for(let i = 0; i < N; i++){ const k = sets[i % sets.length], S = SO_INT_SET[k], opts = shuffleArray(pool.slice());
+    if(i % 2 === 0 || !St.length){ const v = pool[(i / 2 | 0) % pool.length], q = S.q[v]; out.push(qzMake("", opts.map(x => soYuzImg(S.f[x])), opts.indexOf(v), { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: pre, soAns: k + v + i })); }
+    else { const [kk, v, st] = St.shift(), S2 = SO_INT_SET[kk]; out.push(qzMake(soStory(st), opts.map(x => soYuzImg(S2.f[x])), opts.indexOf(v), { raw:true, prompt:"Bu çocuğun yüzü <b>nasıl</b>?", say: st + " Bu çocuğun yüzü nasıl?", replay:true, soAns: st })); } }
   return out; }
-function soChgTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), lvl = pre ? t : Math.min(2, t + 1); if(!SO_YZ.every(soYuz)) return [];
-  const diff = [[0, 2]].concat(lvl >= 1 ? [[1, 2]] : []).concat(lvl >= 2 ? [[0, 1]] : []), seq = shuffleArray(Array.from({length: N}, (_, i) => i % 2 === 0));
-  return seq.map((same, i) => { const [a, b] = shuffleArray(randomItem(diff).slice()); return { a: SO_YZ[a], b: SO_YZ[same ? a : b], same, ms: [2000, 1600, 1200][t] }; }); }
+const SO_CHG_PAIRS = [ [["yuz_notr","yuz_cok"], ["yuz_notr","yuz_kiz_cok"], ["yuz_notr","yuz_uz_cok"], ["yuz_cok","yuz_uz_cok"]], [["yuz_az","yuz_cok"], ["yuz_kiz_az","yuz_kiz_cok"], ["yuz_uz_az","yuz_uz_cok"], ["yuz_korku","yuz_sasir"]], [["yuz_notr","yuz_az"], ["yuz_notr","yuz_kiz_az"], ["yuz_notr","yuz_uz_az"]] ];
+function soChgTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), lvl = pre ? t : Math.min(2, t + 1);
+  const diff = [].concat(...SO_CHG_PAIRS.slice(0, lvl + 1)).filter(p => p.every(soYuz)); if(!diff.length) return [];
+  const seq = shuffleArray(Array.from({length: N}, (_, i) => i % 2 === 0));
+  return seq.map(same => { const [a, b] = shuffleArray(randomItem(diff).slice()); return { a, b: same ? a : b, same, ms: [2000, 1600, 1200][t] }; }); }
 function soChgRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), Hh = yzFit(isLs, H), ts = tabletScale(), fz = Math.floor(Math.max(120, Math.min(isLs ? Hh - 30 : Hh - 120, isLs ? (W - 60) * .5 : W - 60, 240 * ts)));
   const box = (k, w) => `<div style="width:${w}px;height:${w}px;border:3px solid #7E3FA8;border-radius:16px;overflow:hidden;background:#fff;flex:0 0 auto">${k ? soYuzImg(k) : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:${Math.round(w * .3)}px;color:#C9B6DE;font-weight:900">?</div>`}</div>`;
   let face; if(st.phase === "fb" && !st.okk){ const w = Math.floor(Math.min(fz, (isLs ? (W - 80) * .5 : W - 50) / 2)); face = `<div style="display:flex;gap:10px;justify-content:center">${box(tr.a, w)}${box(tr.b, w)}</div>`; }
@@ -300,6 +308,61 @@ Object.assign(INSTR_SHORT, { "so-int":[() => "Üç yüz aynı çocuğun. Sorulan
 Object.assign(STRATEGIES, { "so-int":[0, "Ağza Bak", "Ağız kapalı mı, biraz mı gülüyor, kocaman mı açık?"], "so-change":[0, "Ağzı Hatırla", "Yüze bakarken ağzın ve gözlerin nasıl olduğunu aklında tut."] });
 Object.assign(SZ_ICONS, { "so-int": `${[0, 1, 2].map(i => `<circle cx="${20 + i * 30}" cy="50" r="13" fill="#FFE0B8" ${SZ_IC_S} stroke-width="2"/><path d="M${14 + i * 30} ${54 - i} Q${20 + i * 30} ${54 + i * 4} ${26 + i * 30} ${54 - i}" fill="none" ${SZ_IC_S} stroke-width="2"/>`).join("")}<path d="M10 78H90" ${SZ_IC_S}/><path d="M80 72L90 78L80 84" fill="none" ${SZ_IC_S}/>`,
   "so-change": `<circle cx="28" cy="48" r="18" fill="#FFE0B8" ${SZ_IC_S}/><path d="M20 54H36" ${SZ_IC_S}/><circle cx="72" cy="48" r="18" fill="#FFE0B8" ${SZ_IC_S}/><path d="M64 52Q72 62 80 52" fill="none" ${SZ_IC_S}/><text x="50" y="86" text-anchor="middle" font-size="18" font-weight="900" fill="#7E3FA8">?</text>` });
+
+/* ===================== GÖZLERDEN DUYGU, BEDEN DİLİ, NEYE BAKIYOR? (2026-12-01 i; kullanıcının gönderdiği yüz, beden ve bakış takımları) ===================== */
+/* KURAL (Gözlerden Duygu, 2026-12-01 i): yalnız okul sonrası. Yalnız göz ve kaş bölgesi gösterilir (aynı çocuğun yüzlerinden kesildi); duygunun adı seçilir. Kolay 3 seçenek belirgin gözler, Orta 4, Zor'da birbirine yakın duygular (korkmuş, şaşırmış, üzgün) ve tersine "Hangi gözler korkmuş?" */
+const SO_EYE = [ ["goz_mutlu","mutlu",0], ["goz_kiz","kızgın",0], ["goz_uz_cok","üzgün",0], ["goz_korku","korkmuş",0], ["goz_sasir","şaşırmış",0], ["goz_notr","sakin",0], ["goz_kiz_az","kızgın",1], ["goz_uz","üzgün",1] ];
+const soEyeImg = (k) => `<img src="${soYuz(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none">`;
+function soEyeTrials(){ const t = yzT(), N = YZ_N(), K = [3, 4, 4][t], E = SO_EYE.filter(e => soYuz(e[0]) && (t > 0 || !e[2])), out = []; if(E.length < 4) return out; const names = [...new Set(E.map(e => e[1]))];
+  const close = { "korkmuş":["şaşırmış","üzgün"], "şaşırmış":["korkmuş","sakin"], "üzgün":["korkmuş","sakin"], "kızgın":["üzgün","sakin"], "mutlu":["sakin","şaşırmış"], "sakin":["mutlu","üzgün"] };
+  const seq = shuffleArray(E.slice()); for(let i = 0; i < N; i++){ const [k, nm] = seq[i % seq.length], rev = t === 2 && i % 3 === 2;
+    let dis = t === 2 ? close[nm].slice() : []; dis = dis.concat(shuffleArray(names.filter(x => x !== nm && !dis.includes(x)))).slice(0, K - 1);
+    if(!rev) out.push(qzMake(`<div style="width:min(80vw, 34vh, 340px);aspect-ratio:2/1;margin:0 auto;border:3px solid #7E3FA8;border-radius:14px;overflow:hidden">${soEyeImg(k)}</div>`, [nm].concat(dis).map(x => `<b style="font-size:20px">${x}</b>`), 0, { raw:true, text:true, prompt:"Bu gözler <b>nasıl hissediyor</b>?", say:"Bu gözler nasıl hissediyor?", soAns: k + i }));
+    else { const pics = dis.map(d => (E.find(e => e[1] === d && !e[2]) || E.find(e => e[1] === d))[0]); out.push(qzMake("", [k].concat(pics).map(soEyeImg), 0, { raw:true, prompt:`Hangi gözler <b>${nm}</b>?`, say:`Hangi gözler ${nm}?`, soAns: "r" + k + i })); } }
+  return out; }
+/* KURAL (Beden Dili, 2026-12-01 i): aynı çocuk boydan; çok mutlu (zıplıyor), üzgün (başı önde), kızgın (kollar bağlı, ayak vuruyor), yorgun (esniyor), utanmış (yüzünü kapatmış), gururlu (eller belde).
+   "Hangi çocuk kızgın?" (beden resimleri), "Bu çocuk nasıl hissediyor?" (numaralı, sesle okunan seçenekler) ve kısa hikâyeye uyan beden. Birbirine karışabilen üzgün ve utanmış aynı soruda yer almaz */
+const SO_BODY = [ ["bd_mutlu","çok mutlu","Çok mutlu"], ["bd_uzgun","üzgün","Üzgün"], ["bd_kizgin","kızgın","Kızgın"], ["bd_yorgun","yorgun","Yorgun, uykusu var"], ["bd_utanc","utanmış","Utanmış"], ["bd_gurur","gururlu","Gururlu"] ];
+const SO_BODY_ST = [ ["bd_mutlu","Ali'nin takımı maçı kazandı."], ["bd_uzgun","Ali'nin balonu uçup gitti."], ["bd_kizgin","Ali'nin kulesini kardeşi bile bile yıktı."], ["bd_yorgun","Ali bütün gün koştu, akşam oldu."], ["bd_gurur","Ali resim yarışmasında birinci oldu."], ["bd_utanc","Ali sınıfın önünde yanlışlıkla düştü, herkes ona baktı."] ];
+const soBodyImg = (k) => `<img src="${soYuz(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">`;
+const soBodyOk = (a, b) => !((a === "bd_uzgun" && b === "bd_utanc") || (a === "bd_utanc" && b === "bd_uzgun"));
+function soBodyTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t], B = SO_BODY.filter(b => soYuz(b[0])), out = []; if(B.length < 4) return out;
+  const easy = pre && t === 0 ? B.filter(b => ["bd_mutlu","bd_uzgun","bd_kizgin","bd_yorgun"].includes(b[0])) : B, seq = shuffleArray(easy.slice());
+  for(let i = 0; i < N; i++){ const [k, nm, cap] = seq[i % seq.length], dis = shuffleArray(easy.filter(b => b[0] !== k && soBodyOk(k, b[0]))).slice(0, K - 1), typ = i % 3;
+    if(typ === 0) out.push(qzMake("", [k].concat(dis.map(d => d[0])).map(soBodyImg), 0, { raw:true, prompt:`Hangi çocuk <b>${nm}</b>?`, say:`Hangi çocuk ${nm}?`, replay: pre, soAns: "b" + k + i }));
+    else if(typ === 1) out.push(soTextQ(`<div style="width:min(34vw, 22vh, 140px);aspect-ratio:3/4;margin:0 auto">${soBodyImg(k)}</div>`, "Bu çocuk nasıl hissediyor?", [cap].concat(dis.map(d => d[2])), 0, { prompt:"Bu çocuk <b>nasıl hissediyor</b>?", soAns: "t" + k + i }));
+    else { const st = (SO_BODY_ST.find(x => x[0] === k) || [k, ""])[1]; if(!st){ i--; continue; } out.push(qzMake(soStory(st), [k].concat(dis.map(d => d[0])).map(soBodyImg), 0, { raw:true, prompt:"Bu durumda çocuk <b>nasıl durur</b>?", say: st + " Bu durumda çocuk nasıl durur?", replay:true, soAns: "s" + k + i })); } }
+  return out; }
+/* KURAL (Neye Bakıyor?, 2026-12-01 i; plandaki "Zihni Neye Bakıyor?" — Zihni'nin bakışı resim programıyla üretilemedi, yerine başını çeviren çocuk): çocuk ortada, çevresinde eşyalar; başının ve gözlerinin döndüğü yöndeki eşyaya dokunulur.
+   Sağa bakan resimler sola bakanların aynalanmışıdır. Okul öncesi Kolay'da 4 yön ve 4 eşya, Orta'da 4 yön ve 8 eşya, Zor'da 8 yön; okul sonrası Kolay 4 yön 8 eşya, sonra 8 yön. Yanlış dokunuş hata sayar, doğruyu bulana kadar devam edilir */
+const SO_LOOK_DIR = { "sol":["bak_sol",false,3], "sağ":["bak_sol",true,5], "yukarı":["bak_yukari",false,1], "aşağı":["bak_asagi",false,7], "sol üst":["bak_sol_ust",false,0], "sağ üst":["bak_sol_ust",true,2], "sol alt":["bak_sol_alt",false,6], "sağ alt":["bak_sol_alt",true,8] };
+const SO_LOOK_OBJ = ["elma","top","araba","ayıcık","bebek","muz","çilek","tren","uçurtma","davul","portakal","üzüm","havuç","yapboz"];
+function soLookTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), all8 = pre ? t === 2 : t >= 1, objs8 = !(pre && t === 0), out = [];
+  if(!Object.values(SO_LOOK_DIR).every(d => soYuz(d[0])) || typeof btObjSrc !== "function") return out; const O = SO_LOOK_OBJ.filter(btObjSrc); if(O.length < 8) return out;
+  const dirs = all8 ? Object.keys(SO_LOOK_DIR) : ["sol","sağ","yukarı","aşağı"]; let last = "";
+  for(let i = 0; i < N; i++){ let d; for(let g = 0; g < 20; g++){ d = randomItem(dirs); if(d !== last) break; } last = d; const cells = Array(9).fill(null), pick = shuffleArray(O.slice()); let j = 0;
+    [0, 1, 2, 3, 5, 6, 7, 8].forEach(c => { if(objs8 || [1, 3, 5, 7].includes(c)) cells[c] = pick[j++]; }); out.push({ dir: d, cells, ans: SO_LOOK_DIR[d][2] }); }
+  return out; }
+function soLookRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), Hh = yzFit(isLs, H), ts = tabletScale(), cs = Math.floor(Math.max(70, Math.min((W - 40) / 3, (Hh - 30) / 3, 130 * ts))), [hk, fl] = SO_LOOK_DIR[tr.dir];
+  const cell = (c) => { if(c === 4) return `<div style="width:${cs}px;height:${cs}px;border:3px solid #7E3FA8;border-radius:50%;overflow:hidden;background:#fff"><img src="${soYuz(hk)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;${fl ? "transform:scaleX(-1);" : ""}pointer-events:none"></div>`;
+    const o = tr.cells[c]; if(!o) return `<div style="width:${cs}px;height:${cs}px"></div>`; const mk = st.phase === "fb" && c === tr.ans ? "box-shadow:0 0 0 4px #1E9E5A;" : st.bad === c ? "box-shadow:0 0 0 4px #E5484D;" : "";
+    return `<div data-mt="${c}" class="wm-pic" style="width:${cs}px;height:${cs}px;padding:6px;${mk}"><img src="${btObjSrc(o)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none"></div>`; };
+  const info = st.phase === "fb" ? "<b>Doğru!</b> Gözleri oraya bakıyor" : st.bad != null ? "Gözlerine ve başına bir daha bak" : "Çocuk <b>neye bakıyor</b>? Ona dokun";
+  return { info, body: dots + `<div style="display:grid;grid-template-columns:repeat(3, ${cs}px);gap:6px;justify-content:center">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(cell).join("")}</div>` }; }
+function soLookTap(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask" || !tr.cells[i]) return; if(i === tr.ans){ st.phase = "fb"; st.bad = null; gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, 1000); } else { st.bad = i; mtErr(); renderMtBoard(); } }
+if(!NEW_MT_KINDS.includes("solook")) NEW_MT_KINDS.push("solook"); if(typeof MT_UNIQ_IDS !== "undefined" && !MT_UNIQ_IDS.includes("so-look")) MT_UNIQ_IDS.push("so-look");
+NEW_MT.build["so-look"] = () => { mtState = { kind:"solook", trials: soLookTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
+NEW_MT.start.solook = function(){ const st = mtState; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ speakText("Çocuk neye bakıyor? Ona dokun."); }catch(e){} };
+NEW_MT.tap.solook = soLookTap; SZ_RENDER.solook = soLookRender;
+QZ["so-eyes"] = () => soEyeTrials(); NEW_MT.build["so-eyes"] = () => { mtState = { kind:"quiz", qid:"so-eyes", trials: soEyeTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
+QZ["so-body"] = () => soBodyTrials(); NEW_MT.build["so-body"] = () => { mtState = { kind:"quiz", qid:"so-body", trials: soBodyTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }; QZ_SPREAD_SKIP.add("so-body");   /* numaralı sözlü seçenekler okunduğu sırada kalır */
+Object.assign(INSTR_SHORT, { "so-eyes":[() => "Yalnız gözlere ve kaşlara bak. Bu gözler nasıl hissediyor? Doğru duyguyu seç."], "so-body":[() => "Çocuğun duruşuna bak: kolları, başı, ayakları ne yapıyor? Nasıl hissettiğini bul."], "so-look":[() => "Çocuğun başına ve gözlerine bak. Hangi eşyaya bakıyor? Ona dokun."] });
+Object.assign(STRATEGIES, { "so-eyes":[0, "Kaşlara Bak", "Kaşlar çatık mı, kalkık mı, aşağı mı inmiş? Gözler kocaman mı?"], "so-body":[0, "Duruşu Taklit Et", "Çocuk gibi dur: kendini nasıl hissediyorsun?"], "so-look":[0, "Burnunu İzle", "Burnu ve gözleri hangi yöne dönük? O yöndeki eşyayı bul."] });
+Object.assign(SZ_ICONS, { "so-eyes": `<rect x="10" y="30" width="80" height="40" rx="12" fill="#FFE0B8" ${SZ_IC_S}/><path d="M22 40L40 44M78 40L60 44" ${SZ_IC_S} stroke-width="4"/><ellipse cx="34" cy="54" rx="9" ry="7" fill="#fff" ${SZ_IC_S} stroke-width="2"/><ellipse cx="66" cy="54" rx="9" ry="7" fill="#fff" ${SZ_IC_S} stroke-width="2"/><circle cx="34" cy="54" r="4" fill="#2A2340"/><circle cx="66" cy="54" r="4" fill="#2A2340"/>`,
+  "so-body": `<circle cx="50" cy="20" r="11" fill="#FFE0B8" ${SZ_IC_S} stroke-width="2"/><rect x="38" y="34" width="24" height="28" rx="6" fill="#2E6FD8" ${SZ_IC_S} stroke-width="2"/><path d="M38 40L20 22M62 40L80 22M44 62L36 88M56 62L64 88" ${SZ_IC_S} stroke-width="5"/>`,
+  "so-look": `${[0, 1, 2, 3, 5, 6, 7, 8].map(c => `<rect x="${8 + (c % 3) * 30}" y="${8 + Math.floor(c / 3) * 30}" width="24" height="24" rx="5" fill="${c === 2 ? "#F5B700" : "#fff"}" ${SZ_IC_S} stroke-width="2"/>`).join("")}<circle cx="50" cy="50" r="12" fill="#FFE0B8" ${SZ_IC_S} stroke-width="2"/><path d="M56 44L70 30" stroke="#7E3FA8" stroke-width="3" stroke-dasharray="3 2"/>` });
+/* KURAL (Duygu Adası görseli, 2026-12-01 i; kullanıcının ürettiği 3B ada): SO_IMAGES.isl_duygu (beyaz arka plan ayıklandı, saydam) gimg("isl_duygu") ile; paket yüklenmemişse ortak ada görseli */
+const _soGimg0 = gimg; gimg = function(n){ if(n === "isl_duygu"){ const u = soYuz("isl_duygu"); if(u) return u; } return _soGimg0(n); };
 /* --- Bilişsel Oyun: Tüm Oyunlar satırı ve Duygu Adası (plan: adalar Zaman, Bütün, Çözüm, Ses, Sayı, Duygu, El) --- */
 /* KURAL (Duygu Adası, 2026-11-30): Sosyal Biliş'in bütün dokunmalı çalışmaları Sayı Adası'ndan sonra; 52 yıldızda açılır; Tüm Oyunlar'da "Duygu Oyunları" satırı. Ada görseli (isl_duygu) gelene kadar ortak ada görseli */
 const SO_ISL_IDS = CATEGORIES.find(c => c.id === SO_CAT).exerciseIds.slice();
