@@ -188,10 +188,100 @@ const PH_QUIZ = { "ph-sylodd": phSylOddTrials, "ph-mid": phMidTrials, "ph-rhyme"
 Object.keys(PH_QUIZ).forEach(id => QZ_SPREAD_SKIP.add(id));   /* seçenek sırası anlamlı ya da adlar gösterilen sırayla okunur: karıştırma yalnız soru üretilirken */
 Object.assign(QZ, Object.fromEntries(Object.entries(PH_QUIZ).map(([id, f]) => [id, () => f()])));
 Object.assign(NEW_MT.build, Object.fromEntries(Object.entries(PH_QUIZ).map(([id, f]) => [id, () => { mtState = { kind:"quiz", qid:id, trials: f(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }])));
+/* ===================== RESİM BEKLEMEYEN 5 SAYFA (2026-12-01 e) ===================== */
+/* KURAL (Fonolojik, sözlü sayfalar, 2026-12-01 e): Uydurma Kelime Birleştir, Hece ve Ses Çıkar, Harf Sesleri (OÖ yok), Şimşek Heceler (OÖ yok) sözlüdür: çocuk sesli söyler,
+   yetişkin "✓ Doğru / ✗ Yanlış" düğmesiyle değerlendirir (Yanlış bir hata sayar); beklenen cevap yetişkine küçük yazıyla görünür. Yetişkinin değerlendirdiği bu dört sayfa Ses Adası'na ve testlere girmez.
+   Hece Kartları Yarışı dokunmalıdır: duyulan heceye dokunulur (okul öncesinde o heceyle başlayan resme). Tek tek sesler (fonem) sesle okunmaz; sesli okuma hep hece ve kelimedir */
+const PH_CONS = ["b","d","k","l","m","n","p","r","s","t","y","z"], PH_VOW = ["a","e","i","o","u"];
+const PH_NW_BAN = new Set(["baba","dede","kaka","meme","popo","pipi","masa","kasa","para","yara","sara","kara","dama","lale","kale","bala","sala","tava","kaza","kuzu","dere","tere","bere","kova","sopa","topa","dana","pasa","yama","sima","kira","sere","teze","kese","pire","koro","tepe","sepe","neme","yaya","nine","kedi","pala","mama","dayı","bebe","beze","sine","tuna","boya","toka","doku","biri","yedi","kuru","sulu","dolu","boru","yolu","sana","bana","pire","limon","balon","salon","takım","kalem","kalın"]);
+const phCV = () => randomItem(PH_CONS) + randomItem(PH_VOW);
+const phSayStim = (n) => `<div style="display:flex;gap:8px;justify-content:center">${Array.from({length: n}, () => `<span style="width:30px;height:30px;border-radius:50%;background:#F8BBD0;border:3px solid #C2185B;display:inline-block"></span>`).join("")}</div>`;
+function phNwTrials(){ const t = yzT(), pre = isPre(), n = pre ? [2, 2, 3][t] : [3, 3, 4][t], real = new Set(PH_W.map(x => x.w)), out = [], seen = new Set();
+  for(let g = 0; g < 400 && out.length < PH_N(); g++){ const S = Array.from({length: n}, phCV); if(!pre && t >= 1) S[n - 1] += randomItem(["n","r","l","m"]); const w = S.join("");
+    if(real.has(w) || PH_NW_BAN.has(w) || seen.has(w) || /(.)\1/.test(w)) continue; seen.add(w);
+    out.push({ show: phSayStim(n), sayParts: ["Uydurma bir kelime. Heceleri birleştir ve söyle."].concat(S), gap: t === 2 ? 650 : 450, key: S.join("-") + " → " + w, ask: "Heceleri <b>birleştir</b>, uydurma kelimeyi söyle" }); }
+  return out; }
+function phElideTrials(){ const t = yzT(), pre = isPre(), B = phBank().filter(x => !/\s/.test(x.w)), out = [], seen = new Set();
+  for(let g = 0; g < 500 && out.length < PH_N(); g++){ const x = randomItem(B), w = x.w, S = phSyl(w); if(seen.has(w)) continue;
+    if(pre || t === 0){ if(S.length < 2 || S.length > 3) continue; const i = pre && t < 2 ? 0 : Math.random() < .5 ? 0 : S.length - 1; if(S.filter(y => y === S[i]).length > 1) continue; const rest = S.filter((_, j) => j !== i).join(""); seen.add(w);
+      out.push({ show: `<div style="width:min(30vw, 110px);margin:0 auto">${phPic(x)}</div>`, sayParts: [w, `${w} kelimesini “${S[i]}” demeden söyle.`], gap: 450, key: rest, ask: `<b>${w}</b> · “<b>${S[i]}</b>” demeden söyle` }); }
+    else { if(w.length < 4) continue; const fin = t === 2 && Math.random() < .6, rest = fin ? w.slice(0, -1) : w.slice(1); seen.add(w);
+      const mark = (c) => `<span style="color:#C2185B;text-decoration:underline">${c}</span>`;
+      out.push({ show: `<div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:min(26vw, 96px)">${phPic(x)}</div><div style="font-size:30px;font-weight:900;letter-spacing:2px">${fin ? w.slice(0, -1) + mark(w.slice(-1)) : mark(w[0]) + w.slice(1)}</div></div>`,
+        sayParts: [w, `${w} kelimesini ${fin ? "sonundaki" : "baştaki"} sesi söylemeden söyle.`], gap: 450, key: rest, ask: `<b>${w}</b> · ${fin ? "sondaki" : "baştaki"} sesi söylemeden söyle` }); } }
+  return out; }
+function phLetTrials(){ const t = yzT(), L = [["a","m","s","t","e"], ["o","l","k","r","i","n"], ["b","d","p","e","a","u"]][t], n = [10, 15, 15][t], out = [];
+  for(let g = 0; g < Math.min(PH_N(), 6); g++){ const row = []; while(row.length < n){ const c = randomItem(L); if(row[row.length - 1] !== c) row.push(c); }
+    out.push({ show: `<div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:6px;width:min(86vw, 280px);margin:0 auto">${row.map(c => `<div style="font-size:28px;font-weight:900;text-align:center;background:#FFF1F7;border-radius:8px;line-height:40px">${c}</div>`).join("")}</div>`,
+      sayParts: ["Harflerin seslerini sırayla, hızlıca söyle."], gap: 300, key: row.join(" "), ask: "Harflerin <b>seslerini</b> satır satır, hızlıca söyle", timed: true }); }
+  return out; }
+function phFlashTrials(){ const t = yzT(), out = [], seen = new Set(), ms = [1000, 750, 550][t];
+  for(let g = 0; g < 300 && out.length < PH_N(); g++){ const s = t === 0 ? phCV() : t === 1 ? phCV() + randomItem(["n","r","l","m","k","t"]) : phCV() + phCV(); if(seen.has(s) || PH_NW_BAN.has(s)) continue; seen.add(s);
+    out.push({ show: `<div style="font-size:48px;font-weight:900;letter-spacing:2px;text-align:center">${s}</div>`, flash: ms, sayParts: ["Hazır ol."], gap: 300, key: s, ask: "Şimşek gibi geçen heceyi <b>oku</b>" }); }
+  return out; }
+const PH_JB = 'style="background:#E5484D;box-shadow:0 5px 0 #A9262B"';
+function phJudgeRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st);
+  const fl = tr.flash ? (st.fl === 1 ? tr.show : `<div style="font-size:48px;font-weight:900;color:#C2185B;text-align:center">${st.fl === 2 ? "?" : "•"}</div>`) : tr.show;
+  const stim = `<div style="min-height:${tr.flash ? 72 : 0}px;display:flex;align-items:center;justify-content:center">${fl}</div>`;
+  const tm = tr.timed ? `<div style="font-size:14px;font-weight:700;color:var(--ink-soft);text-align:center;margin-top:6px">süre: <b id="phT">${(((st.t1 || Date.now()) - (st.t0 || Date.now())) / 1000) | 0}</b> sn</div>` : "";
+  const can = st.phase === "ask" && (!tr.flash || st.fl === 2);
+  const adult = `<div class="aud-key" style="text-align:center;margin-top:10px">Yetişkin: beklenen “<b>${tr.key}</b>”. Çocuk doğru söyledi mi?</div><div class="wm-btns" style="margin:8px auto 0;display:flex;gap:10px;justify-content:center;position:static"><button type="button" class="wm-btn same" data-judge="1" ${can ? "" : "disabled"}>✓ Doğru</button><button type="button" class="wm-btn diff" ${PH_JB} data-judge="0" ${can ? "" : "disabled"}>✗ Yanlış</button>${tr.flash ? "" : `<button type="button" class="wm-btn diff" data-mtbtn="qz-replay" style="width:52px;padding:0">🔊</button>`}</div>`;
+  const info = st.phase === "fb" ? (st.okk ? "<b>Harika!</b>" : "Bir dahakine") : tr.ask;
+  const right = st.phase === "fb" ? "" : adult;
+  return { info, body: dots + (isLs ? `<div style="display:flex;align-items:center;gap:16px;justify-content:center"><div style="flex:0 1 auto">${stim}${tm}</div><div style="flex:0 1 300px">${right}</div></div>` : stim + tm + right) }; }
+function phJudgeStart(){ const st = mtState, tr = st.trials[st.ti], ti = st.ti, ok = () => mtState === st && st.ti === ti && st.phase === "ask"; st.phase = "ask"; st.fl = 0; st.t0 = Date.now(); st.t1 = 0; renderMtBoard(); qzSay(tr);
+  if(tr.flash){ mtLater(() => { if(ok()){ st.fl = 1; renderMtBoard(); mtLater(() => { if(ok()){ st.fl = 2; renderMtBoard(); } }, tr.flash); } }, 1300); }
+  if(tr.timed){ const tick = () => { if(!ok()) return; const e = document.getElementById("phT"); if(e) e.textContent = ((Date.now() - st.t0) / 1000) | 0; setTimeout(tick, 500); }; setTimeout(tick, 500); } }
+function phJudge(v){ const st = mtState; if(!st || st.phase !== "ask" || v === 9) return; const tr = st.trials[st.ti]; if(tr.flash && st.fl !== 2) return; st.t1 = Date.now(); st.okk = v === 1; st.phase = "fb"; if(st.okk) gameSfx("correct"); else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, st.okk ? 700 : 1000); }
+/* Hece Kartları Yarışı */
+function phCardTrials(){ const t = yzT(), pre = isPre(), B = phBank().filter(x => !/\s/.test(x.w)), out = [], seen = new Set();
+  if(pre){ const K = [2, 3, 4][t]; for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(B), s = phSyl(x.w)[0]; if(seen.has(s)) continue;
+      let pool = shuffleArray(B.filter(y => phSyl(y.w)[0] !== s)); if(t === 2) pool = pool.filter(y => y.w[0] === s[0]).concat(pool.filter(y => y.w[0] !== s[0]));
+      const dis = []; pool.forEach(y => { if(dis.length < K - 1 && !dis.some(z => phSyl(z.w)[0] === phSyl(y.w)[0])) dis.push(y); }); if(dis.length < K - 1) continue; seen.add(s);
+      out.push(phQ(phEar(), [x].concat(dis).map(phPic), 0, { raw:true, prompt:`Duyduğun hece ile <b>başlayan</b> resme hızla dokun`, replay:true, phAns: s, sayParts: [s, `${s} ile başlayan resme dokun.`], gap: 400 })); } return out; }
+  const K = [4, 6, 6][t]; for(let g = 0; g < 400 && out.length < PH_N(); g++){ const s = phCV() + (t === 2 && Math.random() < .5 ? randomItem(["n","r","l"]) : ""); if(seen.has(s)) continue; seen.add(s);
+    const pool = new Set(); for(let k = 0; k < 200 && pool.size < K - 1; k++){ const d = t === 0 ? phCV() : Math.random() < .5 ? randomItem(PH_CONS) + s.slice(1) : s[0] + randomItem(PH_VOW) + s.slice(2); if(d !== s) pool.add(d); } if(pool.size < K - 1) continue;
+    out.push(phQ(phEar(), [s].concat([...pool]).map(phBig), 0, { raw:true, text:true, prompt:"Duyduğun heceye <b>hızla</b> dokun", replay:true, phAns: s, sayParts: [s], gap: 300 })); }
+  return out; }
+const PH_JUDGE = { "ph-nwblend": phNwTrials, "ph-elide": phElideTrials, "ph-letters": phLetTrials, "ph-flash": phFlashTrials }, PH_SAY_IDS = new Set(Object.keys(PH_JUDGE));
+if(!NEW_MT_KINDS.includes("phjudge")) NEW_MT_KINDS.push("phjudge");
+Object.entries(PH_JUDGE).forEach(([id, f]) => { NEW_MT.build[id] = () => { mtState = { kind:"phjudge", trials: f(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }; });
+NEW_MT.start.phjudge = phJudgeStart; NEW_MT.tap.phjudge = () => {}; NEW_MT.judge.phjudge = phJudge; SZ_RENDER.phjudge = phJudgeRender;
+QZ["ph-cards"] = () => phCardTrials(); NEW_MT.build["ph-cards"] = () => { mtState = { kind:"quiz", qid:"ph-cards", trials: phCardTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
+/* ===================== BENZER SESLİ ÇİFTLER, SESİ DEĞİŞTİR (2026-12-01 g; kullanıcının gönderdiği dört çift resim) ===================== */
+/* KURAL (Benzer Sesli Çiftler, 2026-12-01 g): kaş–taş, bal–dal, kar–kaz, at–ot resimleri (SES_IMAGES, görsel paketi 9). Okunan kelimenin resmine dokunulur; kelime yazılmaz (yalnız işitsel ayırt etme).
+   Okul öncesi Kolay'da yalnız çiftin iki resmi, Orta'da 3, Zor'da 4 seçenek (iki çift birlikte); okul sonrasında 2 / 4 / 4 */
+/* KURAL (Sesi Değiştir, 2026-12-01 g): aynı çiftlerle kelimenin bir sesini değiştirince hangi kelime olur. Okul öncesinde değişiklik hece ya da ünlüyle söylenir ("ka yerine ta", "a yerine o", "ar yerine az"),
+   okul sonrasında harfle yazılır ve söylenir ("k yerine t"). Seçenekler: yeni kelime, kelimenin kendisi ve (Orta / Zor'da) başka bir resim. Okul öncesi Kolay'da yalnız baştaki değişiklik, Orta'da ünlü de, Zor'da sondaki de */
+const SES_PAIRS = [["kaş","taş"], ["bal","dal"], ["kar","kaz"], ["at","ot"], ["cam","çam"], ["fil","dil"], ["masa","kasa"], ["kuş","kış"]];   /* 2026-12-01 h: dört çift daha */
+const SES_KEY = { "kaş":"ses_kas", "taş":"ses_tas", "bal":"ses_bal", "dal":"ses_dal", "kar":"ses_kar", "kaz":"ses_kaz", "at":"ses_at", "ot":"ses_ot", "cam":"ses_cam", "çam":"ses_ccam", "fil":"ses_fil", "dil":"ses_dil", "masa":"ses_masa", "kasa":"ses_kasa", "kuş":"ses_kus", "kış":"ses_kis" };
+const sesSrc = (w) => { try{ return (typeof SES_IMAGES !== "undefined" && SES_IMAGES && SES_IMAGES[SES_KEY[w]]) || ""; }catch(e){ return ""; } };
+const sesImg = (w) => `<img src="${sesSrc(w)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">`;
+const SES_SWAP = [ { a:"kaş", b:"taş", pos:0, pre:["ka","ta"], post:["k","t"] }, { a:"taş", b:"kaş", pos:0, pre:["ta","ka"], post:["t","k"] }, { a:"bal", b:"dal", pos:0, pre:["ba","da"], post:["b","d"] }, { a:"dal", b:"bal", pos:0, pre:["da","ba"], post:["d","b"] },
+  { a:"at", b:"ot", pos:1, idx:0, pre:["a","o"], post:["a","o"] }, { a:"ot", b:"at", pos:1, idx:0, pre:["o","a"], post:["o","a"] }, { a:"kar", b:"kaz", pos:2, pre:["ar","az"], post:["r","z"] }, { a:"kaz", b:"kar", pos:2, pre:["az","ar"], post:["z","r"] },
+  { a:"cam", b:"çam", pos:0, pre:["ca","ça"], post:["c","ç"] }, { a:"çam", b:"cam", pos:0, pre:["ça","ca"], post:["ç","c"] }, { a:"fil", b:"dil", pos:0, pre:["fi","di"], post:["f","d"] }, { a:"dil", b:"fil", pos:0, pre:["di","fi"], post:["d","f"] },
+  { a:"masa", b:"kasa", pos:0, pre:["ma","ka"], post:["m","k"] }, { a:"kasa", b:"masa", pos:0, pre:["ka","ma"], post:["k","m"] }, { a:"kuş", b:"kış", pos:1, idx:1, pre:["u","ı"], post:["u","ı"] }, { a:"kış", b:"kuş", pos:1, idx:1, pre:["ı","u"], post:["ı","u"] } ];
+function phPairsTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 4][t] : [2, 4, 4][t], P = SES_PAIRS.filter(p => p.every(sesSrc)), out = []; if(P.length < 2) return out;
+  const words = shuffleArray(P.flat()); for(let g = 0; out.length < Math.min(PH_N(), words.length * 2); g++){ const w = words[g % words.length], pr = P.find(p => p.includes(w)), other = pr.find(x => x !== w), key = w + g;
+    const rest = shuffleArray(P.filter(p => p !== pr)), dis = [other].concat(K >= 4 ? shuffleArray(rest[0].slice()) : K === 3 ? [randomItem(rest[0])] : []).slice(0, K - 1);
+    out.push(phQ(phEar(), [w].concat(dis).map(sesImg), 0, { raw:true, prompt:"Duyduğun kelimenin <b>resmine</b> dokun", replay:true, phAns: w + key, sayParts:[w, `${w}. Bunun resmine dokun.`], gap: 450 })); }
+  return out; }
+function phSwapTrials(){ const t = yzT(), pre = isPre(), K = pre && t === 0 ? 2 : 3, maxPos = pre ? t : [1, 2, 2][t], S = shuffleArray(SES_SWAP.filter(s => s.pos <= maxPos && sesSrc(s.a) && sesSrc(s.b))), out = [];
+  for(let i = 0; i < Math.min(PH_N(), S.length * 2) && S.length; i++){ const s = S[i % S.length], other = shuffleArray(Object.keys(SES_KEY).filter(w => w !== s.a && w !== s.b && sesSrc(w)))[0];
+    const [x, y] = pre ? s.pre : s.post, li = s.idx != null ? s.idx : s.pos === 2 ? s.a.length - 1 : 0, where = li === 0 ? "baştaki" : li === s.a.length - 1 ? "sondaki" : "ortadaki";
+    const say = pre ? `${s.a}. ${s.a} kelimesinde ${x} yerine ${y} dersen ne olur?` : `${s.a}. ${s.a} kelimesinin ${where} ${x} harfi yerine ${y} gelirse hangi kelime olur?`;
+    const stim = `<div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:min(28vw, 15vh, 110px);aspect-ratio:1/1;border:3px solid #C2185B;border-radius:14px;overflow:hidden;background:#fff">${sesImg(s.a)}</div>${pre ? "" : `<div style="font-size:26px;font-weight:900;letter-spacing:2px">${[...s.a].map((c, j) => j === li ? `<span style="color:#C2185B;text-decoration:underline">${c}</span>` : c).join("")}</div><div style="font-size:18px;font-weight:900;color:#C2185B">${x} → ${y}</div>`}</div>`;
+    out.push(phQ(stim, [s.b, s.a].concat(K >= 3 && other ? [other] : []).map(sesImg), 0, { raw:true, prompt: pre ? `“<b>${x}</b>” yerine “<b>${y}</b>” dersen <b>ne olur</b>?` : `<b>${x}</b> yerine <b>${y}</b> gelirse <b>hangi kelime</b> olur?`, replay:true, phAns: s.a + s.b + i, sayParts:[say], gap: 300 })); }
+  return out; }
+QZ["ph-pairs"] = () => phPairsTrials(); QZ["ph-swap"] = () => phSwapTrials();
+NEW_MT.build["ph-pairs"] = () => { mtState = { kind:"quiz", qid:"ph-pairs", trials: phPairsTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
+NEW_MT.build["ph-swap"] = () => { mtState = { kind:"quiz", qid:"ph-swap", trials: phSwapTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
 const PH_EX = [ ["ph-sylodd", "Heceye Göre Grupla", "Farklı Olanı Bul", 7], ["ph-mid", "Ortadaki Ses", "Ortaya Kulak Ver", 8], ["ph-rhyme", "Kafiyeli Çifti Bul", "Kafiyeyi Bul", 7], ["ph-blend", "Heceleri Birleştir", "Dinle ve Birleştir", 7],
   ["ph-pos", "Sesin Yeri", "Yerini Bul", 7], ["ph-snd", "Ses Say", "Sesleri Say", 8, true], ["ph-real", "Gerçek mi Uydurma mı?", "Hızlı Karar Ver", 4], ["ph-wordpic", "Kelimeyi Resimle Eşle", "Oku ve Bul", 4, true], ["ph-hear", "Duyduğun Sesin Harfi", "Dinle ve Bul", 5, true],
   ["ph-same", "Aynı mı Duydun?", "Dinle ve Karşılaştır", 5], ["ph-odd", "Farklı Sesleneni Bul", "Farklıyı Bul", 6], ["ph-count", "Kaç Kez Duydun?", "Dinle ve Say", 8], ["ph-long", "Uzun mu Kısa mı?", "Süreyi Dinle", 6], ["ph-pitch", "İnce mi Kalın mı?", "Perdeyi Dinle", 6],
-  ["ph-noise", "Gürültüde Dinle", "Kelimeyi Seç", 6], ["ph-gap", "Eksik Ses", "Eksiği Tamamla", 6, true] ];
+  ["ph-noise", "Gürültüde Dinle", "Kelimeyi Seç", 6], ["ph-gap", "Eksik Ses", "Eksiği Tamamla", 6, true],
+  ["ph-nwblend", "Uydurma Kelime Birleştir", "Birleştir ve Söyle", 7], ["ph-elide", "Hece ve Ses Çıkar", "Çıkar ve Söyle", 7], ["ph-letters", "Harf Sesleri", "Hızlı Söyle", 8, true], ["ph-flash", "Şimşek Heceler", "Hızlı Oku", 6, true], ["ph-cards", "Hece Kartları Yarışı", "Heceye Dokun", 5],
+  ["ph-pairs", "Benzer Sesli Çiftler", "Doğru Resmi Bul", 5], ["ph-swap", "Sesi Değiştir", "Yeni Kelimeyi Bul", 7] ];   /* 2026-12-01 g */
 PH_EX.forEach(([id, label, st, sf, postOnly]) => { if(EXERCISES.some(e => e.id === id)) return;
   EXERCISES.push({ id, readingLevel: postOnly ? ["post"] : ["pre","post"], label, isMt: true, attrs: [], speedFactor: sf,   /* yeni çalışma (2026-11-30, Fonolojik İşlemleme) */
     isDone: () => !!mtState && mtState.phase === "done", randomItem: () => ({}), stages: [ { label: st, instruction: () => ``, example: () => `` } ] }); });
@@ -199,8 +289,8 @@ if(!CATEGORIES.some(c => c.id === PH_CAT)) CATEGORIES.push({
   id: PH_CAT, readingLevel:["pre","post"], label:"Fonolojik İşlemleme", sub:"Ses Farkındalığı · Hızlı İsimlendirme · İşitsel Ayırt Etme", hidden: PH_HIDDEN,
   purpose:"Okumanın temelindeki ses becerilerini çalıştırır: kelimeleri hecelerine ve seslerine ayırma, sesleri birleştirme, benzer sesleri ayırt etme ve duyduğunu hızla tanıyıp harfle eşleme.",
   color:"#D9468F", group:"Ses ve Okuma",
-  exerciseIds:["ph-blend","ph-same","ph-sylodd","ph-real","ph-long","ph-rhyme","ph-count","ph-pos","ph-wordpic","ph-noise","ph-mid","ph-pitch","ph-snd","ph-odd","ph-hear","ph-gap"],
-  exerciseGroups:[["Ses Farkındalığı", ["ph-sylodd","ph-mid","ph-rhyme","ph-blend","ph-pos","ph-snd"]], ["Hızlı İsimlendirme", ["ph-real","ph-wordpic","ph-hear"]], ["İşitsel Ayırt Etme", ["ph-same","ph-odd","ph-count","ph-long","ph-pitch","ph-noise","ph-gap"]]] });
+  exerciseIds:["ph-blend","ph-same","ph-sylodd","ph-real","ph-long","ph-rhyme","ph-count","ph-pos","ph-wordpic","ph-noise","ph-mid","ph-pitch","ph-snd","ph-odd","ph-hear","ph-gap","ph-nwblend","ph-elide","ph-letters","ph-flash","ph-cards","ph-pairs","ph-swap"],   /* yeni çalışmalar (2026-12-01 e, g) alanın sonunda */
+  exerciseGroups:[["Ses Farkındalığı", ["ph-sylodd","ph-mid","ph-nwblend","ph-rhyme","ph-blend","ph-elide","ph-pos","ph-swap","ph-snd"]], ["Hızlı İsimlendirme", ["ph-real","ph-cards","ph-wordpic","ph-letters","ph-hear","ph-flash"]], ["İşitsel Ayırt Etme", ["ph-same","ph-pairs","ph-odd","ph-count","ph-long","ph-pitch","ph-noise","ph-gap"]]] });
 CATEGORY_IMPACT[PH_CAT] = { good:"Kelimelerin hecelerini ve seslerini fark eder, sesleri birleştirir ve benzer sesleri ayırt eder; okumayı öğrenmeye hazırdır.",
   watch:"Heceleri ve sesleri ayırmakta, benzer sesleri (b–p, d–t) ayırt etmekte ya da duyduğunu harfle eşlemekte zorlanabilir; okuma ve yazmada bu zorluk görülebilir." };
 DEV_REASON[PH_CAT] = "Okumanın ses temellerini destekler";
@@ -223,14 +313,24 @@ Object.assign(INSTR_SHORT, {
   "ph-long":  [() => "Sesleri dinle. Hangisi daha uzun sürdü? Onun sırasına dokun."],
   "ph-pitch": [() => "Sesleri dinle. Hangisi daha ince? Onun sırasına dokun."],
   "ph-noise": [() => "Arkada gürültü olacak. Okunan kelimeyi dikkatle dinle ve resmine dokun."],
-  "ph-gap":   [() => "Kelimeyi dinle ve yazılışına bak. Boşluğa gelen sesi bul."] });
+  "ph-gap":   [() => "Kelimeyi dinle ve yazılışına bak. Boşluğa gelen sesi bul."],
+  "ph-nwblend":[() => "Uydurma bir kelimenin heceleri ayrı ayrı okunacak. Çocuk heceleri birleştirip kelimeyi sesli söyler; yetişkin Doğru ya da Yanlış'a basar."],
+  "ph-elide": [() => isPre() ? "Kelime okunacak. Çocuk kelimeyi söylenen heceyi söylemeden söyler (kalem → “ka” demeden: lem); yetişkin Doğru ya da Yanlış'a basar." : "Kelime okunacak. Çocuk kelimeyi baştaki ya da sondaki sesi söylemeden söyler (masa → asa); yetişkin Doğru ya da Yanlış'a basar."],
+  "ph-letters":[() => "Çocuk harflerin seslerini soldan sağa, satır satır, olabildiğince hızlı söyler. Süre görünür; yetişkin bitince Doğru ya da Yanlış'a basar."],
+  "ph-flash": [() => "Bir hece kısa bir süre görünüp kaybolacak. Çocuk heceyi sesli okur; yetişkin Doğru ya da Yanlış'a basar."],
+  "ph-cards": [() => isPre() ? "Bir hece okunacak. O heceyle başlayan resme hızla dokun." : "Bir hece okunacak. Onun yazılı olduğu karta hızla dokun."],
+  "ph-pairs": [() => "Bir kelime okunacak; sesleri birbirine çok benzeyen iki kelime var. Dikkatle dinle ve duyduğun kelimenin resmine dokun."],
+  "ph-swap":  [() => isPre() ? "Kelimeyi dinle. Bir parçasını değiştirince hangi kelime olur? Yeni kelimenin resmine dokun." : "Kelimeyi oku ve dinle. Bir harfini değiştirince hangi kelime olur? Yeni kelimenin resmine dokun."] });
 Object.assign(STRATEGIES, {
   "ph-sylodd":[0, "El Çırp", "Her resmin adını söylerken her hecede bir el çırp."], "ph-mid":[0, "Yavaşça Söyle", "Kelimeyi yavaşça söyle; ortadaki parçaya kulak ver."], "ph-rhyme":[0, "Sona Kulak Ver", "Kelimelerin başını değil, sonunu karşılaştır."],
   "ph-blend":[0, "Hızlıca Söyle", "Heceleri arka arkaya, gittikçe hızlı söyle."], "ph-pos":[0, "Parmağınla Göster", "Her hecede bir parmak aç; hece kaçıncı parmakta?"], "ph-snd":[0, "Harf Harf", "Kelimeyi çok yavaş söyle; her seste bir parmak aç."],
   "ph-real":[0, "Anlamı Var mı?", "Bu kelimeyi daha önce duydun mu? Bir şeyin adı mı?"], "ph-wordpic":[0, "İlk Harflere Bak", "Önce ilk harfleri oku, sonra sonuna bak."], "ph-hear":[0, "Sesi Tekrarla", "Duyduğun sesi içinden tekrar söyle, sonra harfe bak."],
   "ph-same":[0, "Her Sese Dikkat", "Kelimelerin başına, ortasına ve sonuna ayrı ayrı kulak ver."], "ph-odd":[0, "Say ve Hatırla", "Her kelimeyi duyduğunda içinden kaçıncı olduğunu söyle."], "ph-count":[0, "Parmakla Say", "Kelimeyi her duyduğunda bir parmak aç."],
   "ph-long":[0, "İçinden Say", "Ses sürerken içinden say: bir, iki… Uzun ses daha çok sayılır."], "ph-pitch":[0, "Kuş mu Ayı mı?", "İnce ses kuş gibi, kalın ses ayı gibidir."], "ph-noise":[0, "Sese Odaklan", "Hışırtıya değil, konuşan sese kulak ver."],
-  "ph-gap":[0, "Yavaş Söyle", "Kelimeyi yavaşça söyle; boşluğa gelen sesi bul."] });
+  "ph-gap":[0, "Yavaş Söyle", "Kelimeyi yavaşça söyle; boşluğa gelen sesi bul."],
+  "ph-nwblend":[0, "Hızlıca Söyle", "Heceleri arka arkaya söyle; her seferinde biraz daha hızlı."], "ph-elide":[0, "Parçayı Sakla", "Kelimeyi içinden söyle, çıkacak parçayı sakla, kalanı söyle."],
+  "ph-letters":[0, "Gözün Önden Gitsin", "Bir harfi söylerken gözün bir sonrakine geçsin."], "ph-flash":[0, "Tek Bakışta", "Heceye bütün olarak bak, harf harf değil."], "ph-cards":[0, "Başa Bak", "Önce kartların ilk harfine bak, sonra sesliye."],
+  "ph-pairs":[0, "Kulak Ver", "Kelimeleri içinden tekrar söyle: hangi seste ayrılıyorlar?"], "ph-swap":[0, "Yavaş Söyle", "Kelimeyi yavaşça söyle, değişen parçayı yerine koy, yeniden söyle."] });
 const PI = (inner) => inner;
 Object.assign(SZ_ICONS, {
   "ph-sylodd": `${[0, 1, 2].map(i => `<circle cx="${24 + i * 26}" cy="44" r="10" fill="#F8BBD0" ${SZ_IC_S} stroke-width="2"/>`).join("")}<circle cx="76" cy="44" r="10" fill="#C2185B" ${SZ_IC_S} stroke-width="2"/><path d="M24 70H52" ${SZ_IC_S} stroke-width="5"/>`,
@@ -248,11 +348,20 @@ Object.assign(SZ_ICONS, {
   "ph-long": `<rect x="12" y="30" width="20" height="14" rx="7" fill="#F8BBD0" ${SZ_IC_S} stroke-width="2"/><rect x="12" y="56" width="70" height="14" rx="7" fill="#C2185B" ${SZ_IC_S} stroke-width="2"/>`,
   "ph-pitch": `<path d="M10 70Q30 70 30 50T50 30T70 50T90 70" fill="none" stroke="#F8BBD0" stroke-width="5"/><path d="M10 50Q20 30 30 50T50 50T70 50T90 50" fill="none" stroke="#C2185B" stroke-width="4"/>`,
   "ph-noise": `${Array.from({length: 14}, (_, i) => `<path d="M${10 + i * 6} ${50 - (i % 3) * 8 - 6}V${50 + (i % 4) * 6 + 6}" stroke="#C9B6C0" stroke-width="3"/>`).join("")}<path d="M38 40H46L56 32V68L46 60H38Z" fill="#C2185B" ${SZ_IC_S} stroke-width="2"/>`,
-  "ph-gap": `<text x="22" y="62" font-size="30" font-weight="900" fill="#2A2340">k</text><rect x="42" y="64" width="18" height="5" fill="#C2185B"/><text x="64" y="62" font-size="30" font-weight="900" fill="#2A2340">p</text>` });
+  "ph-gap": `<text x="22" y="62" font-size="30" font-weight="900" fill="#2A2340">k</text><rect x="42" y="64" width="18" height="5" fill="#C2185B"/><text x="64" y="62" font-size="30" font-weight="900" fill="#2A2340">p</text>`,
+  "ph-nwblend": `<circle cx="18" cy="40" r="8" fill="#F8BBD0" ${SZ_IC_S} stroke-width="2"/><circle cx="38" cy="40" r="8" fill="#F8BBD0" ${SZ_IC_S} stroke-width="2"/><path d="M52 40H64M60 34L66 40L60 46" ${SZ_IC_S} stroke-width="4"/><path d="M70 28H90V48H80L74 54V48H70Z" fill="#C2185B" ${SZ_IC_S} stroke-width="2"/><text x="50" y="80" text-anchor="middle" font-size="18" font-weight="900" fill="#C2185B">?</text>`,
+  "ph-elide": `${[0, 1, 2].map(i => `<rect x="${12 + i * 26}" y="38" width="22" height="24" rx="5" fill="${i === 0 ? "#FFF" : "#F8BBD0"}" ${SZ_IC_S} stroke-width="2"/>`).join("")}<path d="M14 36L32 64M32 36L14 64" stroke="#C2185B" stroke-width="4" stroke-linecap="round"/>`,
+  "ph-letters": `${["a","m","s","t","e","k"].map((c, i) => `<text x="${22 + (i % 3) * 28}" y="${44 + Math.floor(i / 3) * 30}" text-anchor="middle" font-size="22" font-weight="900" fill="${i === 0 ? "#C2185B" : "#2A2340"}">${c}</text>`).join("")}<path d="M10 86H90" ${SZ_IC_S} stroke-width="3"/>`,
+  "ph-flash": `<path d="M54 10L30 54H48L40 90L70 40H52Z" fill="#FFD54F" ${SZ_IC_S} stroke-width="2"/><text x="78" y="78" text-anchor="middle" font-size="18" font-weight="900" fill="#C2185B">ba</text>`,
+  "ph-cards": `<rect x="10" y="30" width="24" height="34" rx="5" fill="#FFF" ${SZ_IC_S}/><rect x="38" y="30" width="24" height="34" rx="5" fill="#C2185B" ${SZ_IC_S}/><rect x="66" y="30" width="24" height="34" rx="5" fill="#FFF" ${SZ_IC_S}/><text x="50" y="53" text-anchor="middle" font-size="13" font-weight="900" fill="#FFF">ka</text>`,
+  "ph-pairs": `<rect x="8" y="26" width="38" height="44" rx="6" fill="#FFF1F7" ${SZ_IC_S}/><rect x="54" y="26" width="38" height="44" rx="6" fill="#C2185B" ${SZ_IC_S}/><text x="27" y="56" text-anchor="middle" font-size="16" font-weight="900" fill="#C2185B">bal</text><text x="73" y="56" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">dal</text>`,
+  "ph-swap": `<text x="22" y="46" text-anchor="middle" font-size="22" font-weight="900" fill="#2A2340">k</text><path d="M36 40H58M52 34L58 40L52 46" ${SZ_IC_S} stroke-width="4"/><text x="74" y="46" text-anchor="middle" font-size="22" font-weight="900" fill="#C2185B">t</text><text x="50" y="82" text-anchor="middle" font-size="18" font-weight="900" fill="#2A2340">aş</text>` });
 
 /* --- Bilişsel Oyun: Tüm Oyunlar satırı ve Ses Adası --- */
+/* KURAL (Ses Adası görseli, 2026-12-01 h; kullanıcının ürettiği 3B ada): SES_IMAGES.isl_ses (beyaz arka plan ayıklandı, saydam) gimg("isl_ses") ile; paket yüklenmemişse ortak ada görseli */
+const _phGimg0 = gimg; gimg = function(n){ if(n === "isl_ses"){ try{ const u = typeof SES_IMAGES !== "undefined" && SES_IMAGES.isl_ses; if(u) return u; }catch(e){} } return _phGimg0(n); };
 /* KURAL (Ses Adası, 2026-11-30): Fonolojik İşlemleme'nin bütün dokunmalı çalışmaları Çözüm Adası'ndan sonra; 44 yıldızda açılır; Tüm Oyunlar'da "Ses Oyunları" satırı. Ada görseli (isl_ses) gelene kadar ortak ada görseli */
-const PH_ISL_IDS = CATEGORIES.find(c => c.id === PH_CAT).exerciseIds.slice();
+const PH_ISL_IDS = CATEGORIES.find(c => c.id === PH_CAT).exerciseIds.filter(id => !PH_SAY_IDS.has(id));   /* yetişkinin değerlendirdiği sözlü sayfalar oyunlara girmez */
 if(!PH_HIDDEN && !GAME_ISLANDS.some(i => i.id === "ses")){ const ci = GAME_ISLANDS.findIndex(i => i.id === "cozum");
   GAME_ISLANDS.splice(ci >= 0 ? ci + 1 : GAME_ISLANDS.length, 0, { id:"ses", name:"Ses Adası", color:"#F4B6D2", ids: PH_ISL_IDS }); }
 PROG_UNLOCK.ses = 44;
