@@ -2,7 +2,7 @@
 /* KURAL (El–Göz alanı, 2026-12-01; kullanıcı onaylı yeni alanlar planı, 7. alan): yeni üst başlık "El–Göz" altında tek alan "Görsel-Motor Bütünleme"; üç bölüm: Kopyalama · İz Sürme · Hedefe Dokunma.
    Sayfalar parmakla çizilir, sürüklenir ya da dokunulur; hiçbir sayfası başka alanla ortak değildir, uyarlamalar plandaki kaynak oyundan yalnız bir kez yapılır. Çizim alanı tahtaya sığar, kaymaz
    (ZA_NOZOOM_KINDS: parmağın yeri ölçülür, tahta büyütülüp küçültülmez). Her yanlış (çizgi dışına çıkmak, yanlış noktaya / deliğe dokunmak, yanlış yere bırakmak, erken / geç dokunmak) bir hata sayar.
-   Resim isteyen iki sayfa (Kelebekleri Yakala, Doğru Deliğe Dokun) kelebek ve köstebek takımları gelince eklenir. Alan en az 15 sayfaya ulaşana kadar gizlidir (EL_HIDDEN) */
+   Resim isteyen iki sayfa (Kelebekleri Yakala, Doğru Deliğe Dokun) 2026-12-01 c sürümünde eklendi (24 sayfa). Alan en az 15 sayfaya ulaşana kadar gizlidir (EL_HIDDEN) */
 const EL_CAT = "elgoz", EL_HIDDEN = false;   /* 2026-12-01 q sürümü: 22 sayfa — alan açıldı */
 const EL_GREEN = "#1E9E5A", EL_RED = "#E5484D", EL_INK = "#2E6FD8", EL_LINE = "#1F3A5C", EL_ORANGE = "#F5A524";
 const EL_N = (long) => { const t = yzT(), p = isPre(); return long ? (p ? [2, 3, 3] : [3, 3, 4])[t] : (p ? [3, 4, 5] : [4, 5, 6])[t]; };
@@ -503,33 +503,90 @@ const elHoldH = { down(){ const st = mtState; if(!st || st.kind !== "elhold" || 
   up(){ const st = mtState; if(!st || st.kind !== "elhold" || !elOk(st) || !st.hold) return; st.hold = false; const tr = st.trials[st.ti], ok = Math.abs(st.lv - tr.line) <= tr.tol; if(!ok) mtErr(); elDone(st, ok, ok ? 900 : 1500); } };
 function elHoldStart(){ const st = mtState; st.lv = 0; st.hold = false; st.used = false; st.phase = "input"; renderMtBoard(); }
 
+/* ===================== RESİMLİ HEDEF OYUNLARI (2026-12-01 c; kullanıcının gönderdiği kelebek ve köstebek takımları, görsel paketi 8'de EL_IMAGES) ===================== */
+/* KURAL (Kelebekleri Yakala ve Doğru Deliğe Dokun, 2026-12-01 c): Kelebekleri Yakala — kelebekler kanat çırparak uçar, dokunan yakalar; Orta / Zor'da (okul sonrasında her düzeyde) yalnız söylenen renktekiler yakalanır,
+   başka renge ya da boşluğa dokunmak hata. Doğru Deliğe Dokun — deliklerden köstebek çıkar, kısa süre kalır; köstebeğe dokunulur, tavşana ve boş deliğe dokunmak hata (tavşan Orta'dan, okul sonrasında her düzeyde). Resimler yüklenmeden sayfa kurulmaz */
+const elImg = (k) => (typeof EL_IMAGES !== "undefined" && EL_IMAGES[k]) || "";
+const EL_IMG_AR = { kel_sari:206/300, kel_kirmizi:200/300, kel_mavi:193/300, kel_yesil:197/300, kel_mor:197/300, kos_bos:182/360, kos_kostebek:223/360, kos_tavsan:313/360 };
+const EL_KEL = [["kel_sari","sarı"], ["kel_kirmizi","kırmızı"], ["kel_mavi","mavi"], ["kel_yesil","yeşil"], ["kel_mor","mor"]];
+const elDefs = (keys) => `<defs>${keys.map(k => `<image id="elI_${k}" href="${elImg(k)}" width="100" height="${elF(100 * EL_IMG_AR[k])}" preserveAspectRatio="none"/>`).join("")}</defs>`;
+/* Kelebekleri Yakala (elfly) */
+function elFlyTrials(){ if(!EL_KEL.every(([k]) => elImg(k))) return []; const t = yzT(), pre = isPre(), col = pre ? t === 2 : true;
+  return Array.from({length: EL_N(true)}, () => ({ col: col ? randomItem(EL_KEL) : null, m: elTier([4, 5, 5], [5, 6, 7]), n: elTier([3, 4, 5], [4, 5, 6]), v: elTier([9, 13, 16], [13, 17, 22]), r: elTier([12, 10.5, 9.5], [10.5, 9, 7.5]) })); }
+function elFlyNew(tr, st, i){ const need = tr.col && !st.B.some((b, j) => j !== i && b && b.c === tr.col[0]), c = need || (tr.col && Math.random() < .45) ? tr.col[0] : randomItem(EL_KEL)[0], a = Math.random() * Math.PI * 2;
+  return { c, x: tr.r + Math.random() * (100 - 2 * tr.r), y: tr.r + Math.random() * (100 - 2 * tr.r), a, ph: Math.random() * 6 }; }
+function elFlyRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs);
+  let g = `<rect x="0" y="0" width="100" height="100" fill="#EAF7E4"/>` + elDefs(EL_KEL.map(k => k[0]));
+  (st.B || []).forEach((b, i) => { if(!b) return; const w = tr.r * 2, h = w * EL_IMG_AR[b.c]; g += `<g id="elBf${i}" transform="translate(${elF(b.x)} ${elF(b.y)})"><use href="#elI_${b.c}" transform="scale(${elF(w / 100)}) translate(-50 ${elF(-50 * EL_IMG_AR[b.c])})"/></g>`; });
+  g += `<g id="elMarks"></g>`;
+  const left = tr.m - (st.k || 0), info = st.phase === "fb" ? "<b>Harika!</b> Hepsini yakaladın" : tr.col ? `Yalnız <b>${tr.col[1]}</b> kelebekleri yakala · kalan ${left}` : `Uçan kelebeklere dokunarak <b>yakala</b> · kalan ${left}`;
+  if(st.phase === "input") elBind("elArea", elFlyH);
+  return { info, body: dots + elSvg("elArea", side, g) }; }
+const elFlyH = { down(p){ const st = mtState; if(!st || st.kind !== "elfly" || !elOk(st)) return; const tr = st.trials[st.ti]; let bi = -1, bd = 1e9;
+  st.B.forEach((b, i) => { if(!b) return; const d = elD(p, [b.x, b.y]); if(d < bd){ bd = d; bi = i; } });
+  if(bi < 0 || bd > tr.r * 1.05){ mtErr(); elMark(p, false); return; }
+  const b = st.B[bi]; if(tr.col && b.c !== tr.col[0]){ mtErr(); elMark(p, false); return; }
+  st.k++; st.B[bi] = null; gameSfx("pop"); elMark([b.x, b.y], true); if(st.k >= tr.m){ st.run = false; return elDone(st, true, 900); }
+  const e = document.getElementById("elBf" + bi); if(e) e.remove(); const ti = st.ti; setTimeout(() => { if(mtState === st && st.ti === ti && st.phase === "input"){ st.B[bi] = elFlyNew(tr, st, bi); renderMtBoard(); } }, 500 * (window.__wmSpeed || 1));
+  const inf = document.querySelector("#board .wm-info, #board .mt-info"); if(inf) inf.innerHTML = tr.col ? `Yalnız <b>${tr.col[1]}</b> kelebekleri yakala · kalan ${tr.m - st.k}` : `Uçan kelebeklere dokunarak <b>yakala</b> · kalan ${tr.m - st.k}`; } };
+function elFlyStart(){ const st = mtState, tr = st.trials[st.ti], my = st.ti; st.k = 0; st.B = []; for(let i = 0; i < tr.n; i++) st.B.push(elFlyNew(tr, st, i)); st.phase = "input"; renderMtBoard(); let last = performance.now();
+  const frame = (now) => { if(mtState !== st || st.ti !== my || st.phase !== "input") return; const dt = Math.max(0, Math.min(.05, (now - last) / 1000)) / (window.__wmSpeed || 1); last = now;
+    if(timerRunning) st.B.forEach((b, i) => { if(!b) return; b.a += (Math.random() - .5) * 2.4 * dt; b.x += Math.cos(b.a) * tr.v * dt; b.y += Math.sin(b.a) * tr.v * dt; b.ph += dt * 14;
+      if(b.x < tr.r){ b.x = tr.r; b.a = Math.PI - b.a; } if(b.x > 100 - tr.r){ b.x = 100 - tr.r; b.a = Math.PI - b.a; } if(b.y < tr.r){ b.y = tr.r; b.a = -b.a; } if(b.y > 100 - tr.r){ b.y = 100 - tr.r; b.a = -b.a; }
+      const e = document.getElementById("elBf" + i); if(e) e.setAttribute("transform", `translate(${elF(b.x)} ${elF(b.y)}) scale(${elF(.72 + .28 * Math.abs(Math.cos(b.ph)))} 1)`); });
+    requestAnimationFrame(frame); };
+  requestAnimationFrame(frame); }
+/* Doğru Deliğe Dokun (elmole) */
+function elMoleTrials(){ if(!["kos_bos","kos_kostebek","kos_tavsan"].every(elImg)) return []; const t = yzT(), pre = isPre();
+  return Array.from({length: EL_N(true)}, () => ({ n: elTier([4, 6, 6], [6, 9, 9]), m: elTier([5, 6, 6], [6, 7, 8]), up: elTier([1700, 1400, 1200], [1300, 1050, 850]), rab: elTier([0, .25, .3], [.25, .3, .35]) })); }
+const elMoleGrid = (n) => n === 4 ? [2, 2] : n === 6 ? [3, 2] : [3, 3];
+const elMolePos = (n, i) => { const [c, r] = elMoleGrid(n), cw = 100 / c, rh = 92 / r; return { x: cw * (i % c) + cw / 2, y: 6 + rh * (Math.floor(i / c) + 1) - 4, w: cw * .86 }; };
+function elMoleRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs);
+  let g = `<rect x="0" y="0" width="100" height="100" fill="#DDF0CF"/>` + elDefs(["kos_bos","kos_kostebek","kos_tavsan"]);
+  for(let i = 0; i < tr.n; i++){ const q = elMolePos(tr.n, i), k = st.cur && st.cur.h === i ? (st.cur.rab ? "kos_tavsan" : "kos_kostebek") : "kos_bos", h = q.w * EL_IMG_AR[k];
+    g += `<g id="elHole${i}"><use href="#elI_${k}" transform="translate(${elF(q.x - q.w / 2)} ${elF(q.y - h)}) scale(${elF(q.w / 100)})"/></g>`; }
+  g += `<g id="elMarks"></g>`;
+  const info = st.phase === "fb" ? "<b>Harika!</b> Köstebekleri yakaladın" : `Delikten çıkan <b>köstebeğe</b> dokun${tr.rab ? ", <b>tavşana dokunma</b>" : ""} · kalan ${tr.m - (st.k || 0)}`;
+  if(st.phase === "input") elBind("elArea", elMoleH);
+  return { info, body: dots + elSvg("elArea", side, g) }; }
+const elMoleHit = (tr, p) => { for(let i = 0; i < tr.n; i++){ const q = elMolePos(tr.n, i); if(Math.abs(p[0] - q.x) <= q.w / 2 && p[1] <= q.y + 2 && p[1] >= q.y - q.w * .9) return i; } return -1; };
+function elMoleNext(st){ const tr = st.trials[st.ti], my = st.ti, sp = window.__wmSpeed || 1; if(mtState !== st || st.ti !== my || st.phase !== "input") return;
+  let h; do{ h = Math.floor(Math.random() * tr.n); }while(st.cur && h === st.last && tr.n > 1);
+  const id = (st.pid || 0) + 1; st.pid = id; st.cur = { h, rab: Math.random() < tr.rab, id }; st.last = h; renderMtBoard();
+  setTimeout(() => { if(mtState !== st || st.ti !== my || st.phase !== "input" || !st.cur || st.cur.id !== id) return; st.cur = null; renderMtBoard(); setTimeout(() => elMoleNext(st), 380 * sp); }, tr.up * sp); }
+const elMoleH = { down(p){ const st = mtState; if(!st || st.kind !== "elmole" || !elOk(st)) return; const tr = st.trials[st.ti], i = elMoleHit(tr, p); if(i < 0) return;
+  if(!st.cur || st.cur.h !== i || st.cur.rab){ mtErr(); elMark(p, false); return; }
+  st.k++; st.cur = null; gameSfx("pop"); if(st.k >= tr.m) return elDone(st, true, 900); renderMtBoard(); setTimeout(() => elMoleNext(st), 380 * (window.__wmSpeed || 1)); } };
+function elMoleStart(){ const st = mtState; st.k = 0; st.cur = null; st.last = -1; st.phase = "input"; renderMtBoard(); const my = st.ti; mtLater(() => { if(mtState === st && st.ti === my) elMoleNext(st); }, 500); }
+
 /* ===================== KAYIT: sayfalar, türler, çiziciler ===================== */
 const EL_KINDS = { eltrace:[elTraceRender, elTraceStart], eldot:[elDotRender, elDotStart], elfree:[elFreeRender, elFreeStart], elnum:[elNumRender, elNumStart], elobst:[elObstRender, elObstStart], elpaint:[elPaintRender, elPaintStart],
-  elpair:[elPairRender, elPairStart], elscroll:[elScrollRender, elScrollStart], eltap:[elTapRender, elTapStart], eldrag:[elDragRender, elDragStart], eltwo:[elTwoRender, elTwoStart], elrot:[elRotRender, elRotStart], eltime:[elTimeRender, elTimeStart], elhold:[elHoldRender, elHoldStart] };
+  elpair:[elPairRender, elPairStart], elscroll:[elScrollRender, elScrollStart], eltap:[elTapRender, elTapStart], eldrag:[elDragRender, elDragStart], eltwo:[elTwoRender, elTwoStart], elrot:[elRotRender, elRotStart], eltime:[elTimeRender, elTimeStart], elhold:[elHoldRender, elHoldStart], elfly:[elFlyRender, elFlyStart], elmole:[elMoleRender, elMoleStart] };
 Object.entries(EL_KINDS).forEach(([k, [R, S]]) => { if(!NEW_MT_KINDS.includes(k)) NEW_MT_KINDS.push(k); SZ_RENDER[k] = R; NEW_MT.start[k] = S; NEW_MT.tap[k] = () => {}; ZA_NOZOOM_KINDS.add(k); });
 Object.assign(NEW_MT.btn, { "el-undo": elDotUndo, "el-done": () => { const st = mtState; if(st && st.kind === "elfree") elFreeDone(); else elDotDone(); }, "el-clear": elClear, "el-rot": elRotBtn });
 const EL_BUILD = { "el-dotcopy":["eldot", () => elDotTrials("el-dotcopy")], "el-symdraw":["eldot", () => elDotTrials("el-symdraw")], "el-memdraw":["eldot", () => elDotTrials("el-memdraw")], "el-sticks":["eldot", () => elDotTrials("el-sticks")],
   "el-connect":["elnum", elNumTrials], "el-shapecopy":["elfree", elFreeTrials], "el-letter":["eltrace", () => elTraceTrials("el-letter")], "el-missline":["eldot", () => elDotTrials("el-missline")],
   "el-slide":["elscroll", elScrollTrials], "el-path":["eltrace", () => elTraceTrials("el-path")], "el-dashed":["eltrace", () => elTraceTrials("el-dashed")], "el-obst":["elobst", elObstTrials], "el-spiral":["eltrace", () => elTraceTrials("el-spiral")],
   "el-paint":["elpaint", elPaintTrials], "el-pairs":["elpair", elPairTrials], "el-around":["eltrace", () => elTraceTrials("el-around")],
-  "el-shrink":["eltap", elTapTrials], "el-drag":["eldrag", elDragTrials], "el-two":["eltwo", elTwoTrials], "el-rotate":["elrot", elRotTrials], "el-timing":["eltime", elTimeTrials], "el-stopline":["elhold", elHoldTrials] };
+  "el-shrink":["eltap", elTapTrials], "el-drag":["eldrag", elDragTrials], "el-two":["eltwo", elTwoTrials], "el-rotate":["elrot", elRotTrials], "el-timing":["eltime", elTimeTrials], "el-stopline":["elhold", elHoldTrials], "el-butterfly":["elfly", elFlyTrials], "el-mole":["elmole", elMoleTrials] };
 Object.entries(EL_BUILD).forEach(([id, [kind, f]]) => { NEW_MT.build[id] = () => { mtState = { kind, trials: f(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }; });
 const EL_EX = [ ["el-dotcopy", "Noktalı Kâğıtta Kopyala", "Noktadan Noktaya", 16], ["el-symdraw", "Çizerek Simetri", "Aynasını Çiz", 16], ["el-memdraw", "Hafızadan Çiz", "Bak ve Çiz", 16], ["el-sticks", "Çubuklarla Kur", "Çubuk Koy", 16],
   ["el-connect", "Noktaları Birleştir", "Sırayla Birleştir", 18], ["el-shapecopy", "Şekli Çizerek Kopyala", "Kendin Çiz", 14], ["el-letter", "Harf ve Şekil Çiz", "Üstünden Çiz", 12], ["el-missline", "Eksik Çizgiyi Çiz", "Eksiği Bul", 14],
   ["el-slide", "Kayan Yolu İzle", "Yolda Kal", 12], ["el-path", "Yoldan Çıkma", "Yolun İçinden", 10], ["el-dashed", "Kesik Çizgiyi Geç", "Çizginin Üstünden", 10], ["el-obst", "Engellere Değme", "Taşlara Değme", 12],
   ["el-spiral", "Spiral", "Dönerek İçeri", 14], ["el-paint", "Taşırmadan Boya", "İçini Boya", 16], ["el-pairs", "Çiftleri Bağla", "Eşine Bağla", 10], ["el-around", "Şeklin Etrafından Geç", "Etrafında Dolaş", 12],
   ["el-shrink", "Küçülen Hedefler", "Ortasına Dokun", 8], ["el-drag", "Sürükle ve Bırak", "Deliğine Koy", 10], ["el-two", "İki Hedefe Birlikte", "İki Parmak", 6], ["el-rotate", "Döndür ve Yerleştir", "Çevir ve Koy", 12, true],
-  ["el-timing", "Tam Zamanında Dokun", "Zamanında Dokun", 6], ["el-stopline", "Çizgide Durdur", "Çizgide Bırak", 6] ];
+  ["el-timing", "Tam Zamanında Dokun", "Zamanında Dokun", 6], ["el-stopline", "Çizgide Durdur", "Çizgide Bırak", 6],
+  ["el-butterfly", "Kelebekleri Yakala", "Kelebek Yakala", 8], ["el-mole", "Doğru Deliğe Dokun", "Köstebeğe Dokun", 8] ];   /* 2026-12-01 c: kelebek ve köstebek resimleri geldi (24 sayfa) */
 EL_EX.forEach(([id, label, stg, sf, postOnly]) => { if(EXERCISES.some(e => e.id === id)) return;
   EXERCISES.push({ id, readingLevel: postOnly ? ["post"] : ["pre","post"], label, isMt: true, attrs: [], speedFactor: sf,   /* yeni çalışma (2026-12-01, El–Göz) */
     isDone: () => !!mtState && mtState.phase === "done", randomItem: () => ({}), stages: [ { label: stg, instruction: () => ``, example: () => `` } ] }); });
 const EL_GROUPS = [["Kopyalama", ["el-dotcopy","el-symdraw","el-memdraw","el-sticks","el-connect","el-shapecopy","el-letter","el-missline"]], ["İz Sürme", ["el-slide","el-path","el-dashed","el-obst","el-spiral","el-paint","el-pairs","el-around"]],
-  ["Hedefe Dokunma", ["el-shrink","el-drag","el-two","el-rotate","el-timing","el-stopline"]]];
+  ["Hedefe Dokunma", ["el-shrink","el-drag","el-two","el-rotate","el-timing","el-stopline","el-butterfly","el-mole"]]];
 if(!CATEGORIES.some(c => c.id === EL_CAT)) CATEGORIES.push({
   id: EL_CAT, readingLevel:["pre","post"], label:"Görsel-Motor Bütünleme", sub:"Kopyalama · İz Sürme · Hedefe Dokunma", hidden: EL_HIDDEN,
   purpose:"Gözün gördüğünü elin yapmasını çalıştırır: şekil ve çizgi kopyalama, çizgi ve yol izleme, taşırmadan boyama, hedefe tam ve zamanında dokunma, sürükleyip yerleştirme. Yazıya hazırlığı destekler.",
   color:"#12A4A9", group:"El–Göz",
-  exerciseIds:["el-path","el-dotcopy","el-shrink","el-paint","el-connect","el-two","el-letter","el-slide","el-symdraw","el-drag","el-spiral","el-shapecopy","el-timing","el-pairs","el-memdraw","el-obst","el-sticks","el-stopline","el-dashed","el-missline","el-rotate","el-around"],
+  exerciseIds:["el-path","el-dotcopy","el-shrink","el-paint","el-connect","el-two","el-letter","el-slide","el-symdraw","el-drag","el-spiral","el-shapecopy","el-timing","el-pairs","el-memdraw","el-obst","el-sticks","el-stopline","el-dashed","el-butterfly","el-missline","el-rotate","el-mole","el-around"],
   exerciseGroups: EL_GROUPS });
 CATEGORY_IMPACT[EL_CAT] = { good:"Gördüğünü kâğıda aktarır; çizgileri taşırmadan izler, şekil ve harfleri düzgün kopyalar, hedefe tam ve zamanında dokunur.",
   watch:"Şekil ve harf kopyalamakta, çizginin içinde kalmakta, kalemi ya da parmağı denetlemekte ve zamanlamada zorlanabilir; yazısı okunaksız ya da yavaş olabilir." };
@@ -548,7 +605,8 @@ Object.assign(INSTR_SHORT, {
   "el-pairs":[() => "Soldaki şekilden sağdaki eşine parmağınla çizgi çek."], "el-around":[() => "Şeklin etrafındaki şeridin içinden bir tur dolaş."],
   "el-shrink":[() => "Çıkan hedefin tam ortasına dokun. Hedefler gittikçe küçülür."], "el-drag":[() => "Her şekli parmağınla tutup aynı biçimli deliğe sürükle."],
   "el-two":[() => "İki parmağınla iki hedefe aynı anda dokun, halka dolana kadar bırakma."], "el-rotate":[() => "Döndür düğmesiyle parçayı deliğe uyacak hâle getir, sonra deliğe sürükle."],
-  "el-timing":[() => "Top gidip geliyor. Top kutunun içindeyken ekrana dokun."], "el-stopline":[() => "Bardağa basılı tut, su dolar. Su kırmızı çizgiye gelince parmağını kaldır."] });
+  "el-timing":[() => "Top gidip geliyor. Top kutunun içindeyken ekrana dokun."], "el-butterfly":[() => "Uçan kelebeklere dokunarak yakala. Renk söylenirse yalnız o renktekileri yakala."],
+  "el-mole":[() => "Delikten köstebek çıkınca hemen ona dokun. Tavşana ve boş deliğe dokunma."], "el-stopline":[() => "Bardağa basılı tut, su dolar. Su kırmızı çizgiye gelince parmağını kaldır."] });
 Object.assign(STRATEGIES, {
   "el-dotcopy":[0, "Noktaları Say", "Çizgi kaçıncı noktadan başlıyor? Sayarak bul."], "el-symdraw":[0, "Aynaya Uzaklık", "Her nokta aynaya ne kadar uzaksa öbür yanda da o kadar uzak."],
   "el-memdraw":[0, "Bir Cümleyle Söyle", "Çizgiyi aklında söyle: yukarı, sağa, aşağı…"], "el-sticks":[0, "Köşeden Başla", "Modelin bir köşesini seç, oradan çubuk çubuk ilerle."],
@@ -560,7 +618,8 @@ Object.assign(STRATEGIES, {
   "el-pairs":[0, "Önce Bul", "Önce eşini gözünle bul, sonra çizgiyi çek."], "el-around":[0, "Şeride Bak", "Şekle değil, şeridin ortasına bak."],
   "el-shrink":[0, "Ortaya Nişan", "Dokunmadan önce parmağını hedefin ortasına getir."], "el-drag":[0, "Biçime Bak", "Rengi değil, biçimi eşle."],
   "el-two":[0, "İki El", "İki elinin birer parmağını kullan."], "el-rotate":[0, "Kafanda Çevir", "Parçayı kafanda çevir, kaç kez döndürmen gerektiğini tahmin et."],
-  "el-timing":[0, "Ritmi Yakala", "Topun gidip gelişini bir kez izle, sonra dokun."], "el-stopline":[0, "Çizgiye Yaklaşınca", "Su çizgiye yaklaşırken parmağını kaldırmaya hazırlan."] });
+  "el-timing":[0, "Ritmi Yakala", "Topun gidip gelişini bir kez izle, sonra dokun."], "el-butterfly":[0, "Önüne Dokun", "Kelebeğin gittiği yere, biraz önüne dokun."],
+  "el-mole":[0, "Bütün Deliklere Bak", "Gözünü ortada tut; bütün delikleri birlikte gör."], "el-stopline":[0, "Çizgiye Yaklaşınca", "Su çizgiye yaklaşırken parmağını kaldırmaya hazırlan."] });
 Object.assign(SZ_ICONS, {
   "el-dotcopy": `<g fill="#5B7A99"><circle cx="25" cy="25" r="5"/><circle cx="50" cy="25" r="5"/><circle cx="75" cy="25" r="5"/><circle cx="25" cy="50" r="5"/><circle cx="50" cy="50" r="5"/><circle cx="75" cy="50" r="5"/><circle cx="25" cy="75" r="5"/><circle cx="50" cy="75" r="5"/><circle cx="75" cy="75" r="5"/></g><path d="M25 25H50V75H75" fill="none" ${SZ_IC_S} stroke-width="6"/>`,
   "el-symdraw": `<path d="M50 10V90" stroke="#E5484D" stroke-width="4" stroke-dasharray="6 5"/><path d="M42 24L20 50L42 76" fill="none" ${SZ_IC_S} stroke-width="6"/><path d="M58 24L80 50L58 76" fill="none" stroke="#12A4A9" stroke-width="6" stroke-dasharray="6 5" stroke-linecap="round"/>`,
@@ -583,6 +642,8 @@ Object.assign(SZ_ICONS, {
   "el-two": `<circle cx="26" cy="50" r="16" fill="#F2780C" ${SZ_IC_S}/><circle cx="74" cy="50" r="16" fill="#2E6FD8" ${SZ_IC_S}/><circle cx="26" cy="50" r="24" fill="none" stroke="#1E9E5A" stroke-width="4" stroke-dasharray="60 100"/><circle cx="74" cy="50" r="24" fill="none" stroke="#1E9E5A" stroke-width="4" stroke-dasharray="60 100"/>`,
   "el-rotate": `<path d="M20 20H40V60H60V80H20Z" fill="#8E4EC6" ${SZ_IC_S}/><path d="M74 30A20 20 0 1 1 56 18" fill="none" stroke="#12A4A9" stroke-width="5" stroke-linecap="round"/><path d="M52 10L58 18L50 24" fill="none" stroke="#12A4A9" stroke-width="5" stroke-linecap="round"/>`,
   "el-timing": `<rect x="8" y="40" width="84" height="20" rx="10" fill="#EEF2F6" ${SZ_IC_S} stroke-width="2"/><rect x="44" y="32" width="18" height="36" rx="3" fill="#FFF4D6" stroke="#C77800" stroke-width="3"/><circle cx="28" cy="50" r="8" fill="#2E6FD8"/>`,
+  "el-butterfly": `<path d="M50 50C30 20 8 24 12 44C14 56 30 58 50 52C30 60 18 74 28 84C40 92 48 70 50 54C52 70 60 92 72 84C82 74 70 60 50 52C70 58 86 56 88 44C92 24 70 20 50 50Z" fill="#F5B700" ${SZ_IC_S} stroke-width="3"/><path d="M50 40V70" ${SZ_IC_S} stroke-width="5"/>`,
+  "el-mole": `<ellipse cx="50" cy="76" rx="40" ry="14" fill="#B5652B" ${SZ_IC_S} stroke-width="3"/><path d="M30 74Q30 30 50 30T70 74" fill="#5A4A45" ${SZ_IC_S} stroke-width="3"/><circle cx="50" cy="50" r="5" fill="#F08A8A"/><circle cx="42" cy="42" r="3" fill="#fff"/><circle cx="58" cy="42" r="3" fill="#fff"/>`,
   "el-stopline": `<path d="M28 14L32 88H68L72 14" fill="#F2F8FC" ${SZ_IC_S}/><path d="M31 50H69L68 88H32Z" fill="#4FA3E0"/><path d="M20 44H80" stroke="#E5484D" stroke-width="4" stroke-dasharray="6 4"/>` });
 
 /* --- Bilişsel Oyun: Tüm Oyunlar satırı ve El Adası (plan: adalar Zaman, Bütün, Çözüm, Ses, Sayı, Duygu, El) --- */
@@ -592,6 +653,8 @@ if(!EL_HIDDEN && !GAME_ISLANDS.some(i => i.id === "el")){ const di = GAME_ISLAND
   GAME_ISLANDS.splice(di >= 0 ? di + 1 : GAME_ISLANDS.length, 0, { id:"el", name:"El Adası", color:"#BDEDEF", ids: EL_ISL_IDS }); }
 PROG_UNLOCK.el = 56;
 ZA_AG_CATS.el = ["El–Göz Oyunları","El–Göz"]; ZA_AG_TONE.el = "#12A4A9"; ZA_AG_INK.el = "#0B5E61";
+/* KURAL (El Adası görseli, 2026-12-01 c; kullanıcının ürettiği 3B ada): EL_IMAGES.isl_el (beyaz arka plan ayıklandı, saydam) gimg("isl_el") ile; paket yüklenmemişse ortak ada görseli */
+const _elGimg0 = gimg; gimg = function(n){ if(n === "isl_el"){ const u = elImg("isl_el"); if(u) return u; } return _elGimg0(n); };
 GAME_ISLAND_ICONS.el = '<svg viewBox="0 0 24 24" fill="none" stroke="#0B5E61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9-5 1 1-5z" fill="#BDEDEF"/><path d="M3 21q3-4 6-2"/></svg>';
 
 /* --- Testler: Hız Testi'ne El Adası'nın hedef oyunları (plan) --- */

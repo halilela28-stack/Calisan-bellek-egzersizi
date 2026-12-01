@@ -2,7 +2,7 @@
 /* KURAL (Eşzamanlı İşlemleme alanı, 2026-11-30; kullanıcı kararı — yeni alanlar planı, 2. alan): yeni üst başlık "Bütüncül Düşünme" altında tek alan; üç bölüm: Uzamsal İlişkiler · Parça–Bütün · İlişki Kurma.
    Hiçbir sayfası başka alanla ortak değildir. Hedef 24 sayfa. Alan yeterli sayfaya (en az 15, her bölümde en az 3) ulaşana kadar gizlidir (BT_HIDDEN): Bilişsel Etkinlik'te, Tüm Oyunlar'da ve adalarda görünmez.
    Resimler zihin-gorsel-8.js (BT_IMAGES). */
-const BT_CAT = "eszamanli", BT_HIDDEN = false;   /* 2026-11-30 i sürümü: 15 sayfa (her bölümde en az 3) — alan açıldı */
+const BT_CAT = "eszamanli", BT_HIDDEN = false;   /* 2026-11-30 i sürümü: 15 sayfa (her bölümde en az 3) — alan açıldı; 2026-12-01 b: 17 sayfa (Parçalardan Ne Olur?, Kroki Eşle) */
 const btSrc = (k) => { try{ return (typeof BT_IMAGES !== "undefined" && BT_IMAGES && BT_IMAGES[k]) || ""; }catch(e){ return ""; } };
 const btPic = (k) => skImg(btSrc(k));
 
@@ -136,7 +136,8 @@ function btGraphTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], 
 /* --- Cümleye Uyan Resim (30 Kasım 2026): aynı kedi, kutu ve top; yerleri farklı. Cümleyi dinle, ona uyan resmi seç. Okul öncesi Kolay yalnız kedinin yeri; Orta'dan itibaren kedi ve top birlikte;
    seçenekler cümleye uymayan resimlerden (tek doğru cevap) --- */
 const BT_KK = [ { k:"kk_ust_on", kedi:"üstünde", top:"önünde" }, { k:"kk_ic_yan", kedi:"içinde", top:"yanında" }, { k:"kk_yan_kon", kedi:"yanında", top:"önünde" },
-  { k:"kk_on_ic", kedi:"önünde", top:"içinde" }, { k:"kk_arka_ust", kedi:"arkasında", top:"üstünde" }, { k:"kk_ust_yan", kedi:"üstünde", top:"yanında" } ];
+  { k:"kk_on_ic", kedi:"önünde", top:"içinde" }, { k:"kk_arka_ust", kedi:"arkasında", top:"üstünde" }, { k:"kk_ust_yan", kedi:"üstünde", top:"yanında" },
+  { k:"kk_on_ust", kedi:"önünde", top:"üstünde" }, { k:"kk_on_yan", kedi:"önünde", top:"yanında" } ];   /* 2026-12-01 b: takımın 7. ve 8. kareleri geldi (8 resim) */
 function btSentTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], N = YZ_N(), out = [], sig = new Set(), P = BT_KK.filter(x => btSrc(x.k)); if(P.length < 4) return out;
   const pc = mkCycle(P.map((_, i) => i));
   for(let g = 0; g < 300 && out.length < N; g++){ const it = P[pc()], both = !(pre && t === 0), onlyTop = !pre && t === 2 && Math.random() < 0.4;
@@ -145,6 +146,49 @@ function btSentTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] 
     D = D.slice(0, K - 1); if(D.length < K - 1) continue;
     const tx = onlyTop ? `Top kutunun ${it.top}.` : both ? `Kedi kutunun ${it.kedi}, top kutunun ${it.top}.` : `Kedi kutunun ${it.kedi}.`, key = tx + D.map(x => x.k).join(); if(sig.has(key) && g < 200) continue; sig.add(key);
     out.push(qzMake(skTxt(`<b>${tx}</b>`, 19), [it].concat(D).map(x => btPic(x.k)), 0, { raw:true, prompt:"Cümleye uyan resim hangisi?", say: tx + " Bu cümleye uyan resim hangisi?", replay:true, btAns: it.k })); }
+  return out; }
+
+/* --- Parçalardan Ne Olur? (2026-12-01 b; kullanıcının gönderdiği parçalar–bütün takımı): dağınık parçalara bak, birleşince ne olur? Okul sonrası Orta'dan, okul öncesi Zor'da ters soru da gelir:
+   bütüne bak, hangi parçalardan yapılır? Altı nesne: bisiklet, araba, kuş evi, masa lambası, sandalye, robot. Aynı soru bir oturumda iki kez gelmez --- */
+/* KURAL (Parçalardan Ne Olur?, 2026-12-01): Parça–Bütün bölümünde; parça resmi → bütün (Kolay), Orta / Zor'da bütün → parçalar ters sorusu da; seçenekler aynı takımın öteki nesneleri */
+const BT_PARTS = [["bisiklet","bisiklet"], ["araba","araba"], ["kulube","kuş evi"], ["lamba","masa lambası"], ["sandalye","sandalye"], ["robot","robot"]];
+function btPartsTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], P = BT_PARTS.filter(([k]) => btSrc("par_" + k) && btSrc("tam_" + k)); if(P.length < 4) return [];
+  const nRev = pre ? [0, 0, 2][t] : [0, 3, 5][t], N = Math.min(YZ_N(), P.length + nRev), nFw = Math.min(P.length, N - nRev), fw = shuffleArray(P.slice()).slice(0, nFw), rv = shuffleArray(P.slice()).slice(0, N - nFw), out = [];
+  fw.map(x => [x, false]).concat(rv.map(x => [x, true])).forEach(([[k], rev]) => { const dis = shuffleArray(P.filter(x => x[0] !== k)).slice(0, K - 1).map(x => x[0]);
+    const stim = `<div style="width:min(46vw, 24vh, 180px);aspect-ratio:1/1;margin:0 auto;border:3px solid #1F3A5C;border-radius:14px;overflow:hidden;background:#fff">${btPic((rev ? "tam_" : "par_") + k)}</div>`;
+    out.push(qzMake(stim, [k].concat(dis).map(x => btPic((rev ? "par_" : "tam_") + x)), 0, { raw:true, prompt: rev ? "Bu <b>hangi parçalardan</b> yapılır?" : "Bu parçalar birleşince <b>ne olur</b>?", say: rev ? "Bu hangi parçalardan yapılır?" : "Bu parçalar birleşince ne olur?", replay: pre, btAns: (rev ? "r" : "f") + k })); });
+  return shuffleArray(out); }
+
+/* --- Kroki Eşle (2026-12-01 b; kullanıcının gönderdiği çocuk odası takımı): odanın resmine bak, üstten çizilmiş krokisini bul; Orta / Zor'da tersine krokiye uyan odayı da bul.
+   Kroki çizimdir (resim değil, üstten plan): yatak mavi (yastığı beyaz), dolap, masa ve sandalye, halı, pencere açık mavi çizgi, kapı yay, sepet. Çeldiriciler: ters (aynadaki gibi) kroki, pencere ya da eşya yeri değişmiş kroki, benzer odanın krokisi --- */
+/* KURAL (Kroki Eşle, 2026-12-01): Uzamsal İlişkiler bölümünde; üç oda resmi; ön duvar açık (kesik çizgi) — kroki resme bakan yerden çizilir. Kolay: doğru ve ters kroki; Zor: benzer odalar (kapı, sepet) ayırt edilir */
+const BT_ROOMS = { oda_1: { win:["L",14,40], desk:[3,18,17,28], chair:[25,32], ward:[27,3,22,11], bed:[70,3,26,44,"t"], rug:[30,46,38,26], bask:[10,68] },
+  oda_2: { win:["L",14,40], desk:[3,18,17,28], chair:[25,32], ward:[30,3,24,11], bed:[70,3,26,44,"t"], rug:[30,46,38,26], door:["R",54,74] },
+  oda_3: { ward:[3,4,12,34], bed:[30,3,40,20,"r"], win:["R",8,34], desk:[81,26,16,28], chair:[74,40], rug:[30,48,40,26], bask:[10,68] } };
+function btRoomMirror(r){ const o = JSON.parse(JSON.stringify(r)), mx = (a) => { a[0] = 100 - a[0] - a[2]; }; ["desk","ward","bed","rug"].forEach(k => { if(o[k]) mx(o[k]); });
+  if(o.bed) o.bed[4] = ({ r:"l", l:"r" })[o.bed[4]] || o.bed[4]; ["chair","bask"].forEach(k => { if(o[k]) o[k][0] = 100 - o[k][0]; }); ["win","door"].forEach(k => { if(o[k]) o[k][0] = ({ L:"R", R:"L" })[o[k][0]] || o[k][0]; }); return o; }
+function btRoomWin(r){ const o = JSON.parse(JSON.stringify(r)); o.win = o.win[0] === "L" ? ["T",56,80] : ["T",20,44]; return o; }
+function btRoomSwap(r){ const o = JSON.parse(JSON.stringify(r)), a = o.desk, b = o.ward, ca = [a[0] + a[2] / 2, a[1] + a[3] / 2], cb = [b[0] + b[2] / 2, b[1] + b[3] / 2];
+  o.desk = [cb[0] - a[2] / 2, cb[1] - a[3] / 2 + 6, a[2], a[3]]; o.ward = [ca[0] - b[3] / 2, ca[1] - b[2] / 2, b[3], b[2]]; o.chair = [o.desk[0] + o.desk[2] / 2, o.desk[1] + o.desk[3] + 5]; return o; }
+function btKroki(r, sz){ const S = 'stroke="#1F3A5C" stroke-width="1.2"', R = (a, f, x) => `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="1.5" fill="${f}" ${S}${x || ""}/>`; let g = `<rect x="0" y="0" width="100" height="80" fill="#FFFDF7"/>`;
+  if(r.rug) g += R(r.rug, "#5B86D8") + `<text x="${r.rug[0] + r.rug[2] / 2}" y="${r.rug[1] + r.rug[3] / 2 + 3}" text-anchor="middle" font-size="9" fill="#fff">★</text>`;
+  if(r.ward) g += R(r.ward, "#F2EEE6") + (r.ward[2] >= r.ward[3] ? `<path d="M${r.ward[0] + r.ward[2] / 2} ${r.ward[1]}V${r.ward[1] + r.ward[3]}" ${S}/>` : `<path d="M${r.ward[0]} ${r.ward[1] + r.ward[3] / 2}H${r.ward[0] + r.ward[2]}" ${S}/>`);
+  if(r.desk) g += R(r.desk, "#FFFFFF") + `<circle cx="${r.chair[0]}" cy="${r.chair[1]}" r="4" fill="#2E6FD8" ${S}/>`;
+  if(r.bed){ const b = r.bed, pw = b[4] === "t" || b[4] === "b"; g += R(b, "#2F5FC4"); const pl = b[4] === "t" ? [b[0] + 3, b[1] + 2, b[2] - 6, 7] : b[4] === "r" ? [b[0] + b[2] - 9, b[1] + 3, 7, b[3] - 6] : b[4] === "l" ? [b[0] + 2, b[1] + 3, 7, b[3] - 6] : [b[0] + 3, b[1] + b[3] - 9, b[2] - 6, 7]; g += R(pl, "#FFFFFF"); }
+  if(r.bask) g += `<circle cx="${r.bask[0]}" cy="${r.bask[1]}" r="5.5" fill="#D9E6F5" ${S}/><path d="M${r.bask[0] - 5} ${r.bask[1] - 2}H${r.bask[0] + 5}M${r.bask[0] - 5} ${r.bask[1] + 2}H${r.bask[0] + 5}" stroke="#2E6FD8" stroke-width="1"/>`;
+  g += `<path d="M2 79V2H98V79" fill="none" stroke="#1F3A5C" stroke-width="3" stroke-linejoin="round"/><path d="M2 79H98" stroke="#1F3A5C" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const wall = (w, col, wd) => w[0] === "L" ? `<path d="M2 ${w[1]}V${w[2]}" stroke="${col}" stroke-width="${wd}"/>` : w[0] === "R" ? `<path d="M98 ${w[1]}V${w[2]}" stroke="${col}" stroke-width="${wd}"/>` : `<path d="M${w[1]} 2H${w[2]}" stroke="${col}" stroke-width="${wd}"/>`;
+  if(r.win) g += wall(r.win, "#7FD0F5", 4.5);
+  if(r.door){ const d = r.door, x = d[0] === "R" ? 98 : 2, s = d[0] === "R" ? -1 : 1, L = d[2] - d[1]; g += `<path d="M${x} ${d[1]}V${d[2]}" stroke="#FFFDF7" stroke-width="4"/><path d="M${x} ${d[2]}L${x + s * L} ${d[2]}A${L} ${L} 0 0 ${s > 0 ? 0 : 1} ${x} ${d[1]}" fill="none" stroke="#8D6E63" stroke-width="1.4"/>`; }
+  return `<svg viewBox="-1 -1 102 82" style="width:${sz || "100%"};height:auto;display:block;margin:auto">${g}</svg>`; }
+function btKrokiTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 2, 3][t] : [2, 3, 3][t], rooms = Object.keys(BT_ROOMS).filter(k => btSrc(k)); if(rooms.length < 3) return [];
+  const nRev = pre ? [0, 0, 1][t] : [0, 2, 3][t], out = [], photo = (k) => `<div style="width:min(50vw, 36vh, 200px);margin:0 auto;border:3px solid #1F3A5C;border-radius:12px;overflow:hidden;background:#fff"><img src="${btSrc(k)}" alt="" style="width:100%;display:block"></div>`;
+  shuffleArray(rooms.slice()).forEach(k => { const R0 = BT_ROOMS[k], sim = k === "oda_1" ? BT_ROOMS.oda_2 : k === "oda_2" ? BT_ROOMS.oda_1 : null;
+    const pool = [btRoomMirror(R0)].concat(t >= 1 ? [btRoomWin(R0)] : [], t === 2 ? [btRoomSwap(R0)].concat(sim ? [sim] : []) : []), dis = [pool[0]].concat(shuffleArray(pool.slice(1))).slice(0, K - 1);
+    out.push(qzMake(photo(k), [R0].concat(dis).map(r => btKroki(r, "96%")), 0, { raw:true, prompt:"Odaya yukarıdan bakılmış. <b>Hangi kroki</b> bu odanın?", say:"Odaya yukarıdan bakılmış. Hangi kroki bu odanın?", replay: pre, btAns: "f" + k })); });
+  /* ters soruda iki oda resmi: birbirine çok benzeyen 1. ve 2. oda aynı soruda çıkmaz (kapı ve sepet küçük resimde seçilemez) */
+  shuffleArray(rooms.slice()).slice(0, nRev).forEach(k => { const other = k === "oda_3" ? randomItem(rooms.filter(x => x !== k)) : "oda_3";
+    out.push(qzMake(`<div style="width:min(44vw, 170px);margin:0 auto">${btKroki(BT_ROOMS[k])}</div>`, [k, other].map(x => `<img src="${btSrc(x)}" alt="" style="width:100%;height:100%;object-fit:contain">`), 0, { raw:true, prompt:"Bu kroki <b>hangi odanın</b>?", say:"Bu kroki hangi odanın?", replay: pre, btAns: "r" + k })); });
   return out; }
 
 /* ===================== PARÇA–BÜTÜN ===================== */
@@ -309,7 +353,7 @@ function btNetTrials(){ const t = yzT(), K = [3, 4, 4][t], N = YZ_N(), out = [],
   return out; }
 
 /* ===================== KAYIT ===================== */
-const BT_QUIZ = { "bt-top": btTopTrials, "bt-mirror": btMirTrials, "bt-sets": btSetsTrials, "bt-graph": btGraphTrials, "bt-sentence": btSentTrials, "bt-zoom": btZoomTrials, "bt-patch": btPatchTrials, "bt-table": btTabTrials, "bt-sudoku": btSudTrials, "bt-combine": btCmbTrials, "bt-balance": btBalTrials, "bt-net": btNetTrials };
+const BT_QUIZ = { "bt-top": btTopTrials, "bt-mirror": btMirTrials, "bt-sets": btSetsTrials, "bt-graph": btGraphTrials, "bt-sentence": btSentTrials, "bt-zoom": btZoomTrials, "bt-patch": btPatchTrials, "bt-table": btTabTrials, "bt-sudoku": btSudTrials, "bt-combine": btCmbTrials, "bt-balance": btBalTrials, "bt-net": btNetTrials, "bt-parts": btPartsTrials, "bt-kroki": btKrokiTrials };
 Object.assign(QZ, Object.fromEntries(Object.entries(BT_QUIZ).map(([id, f]) => [id, () => f()])));
 Object.assign(NEW_MT.build, Object.fromEntries(Object.entries(BT_QUIZ).map(([id, f]) => [id, () => { mtState = { kind:"quiz", qid:id, trials: f(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }])));
 Object.assign(NEW_MT.build, {
@@ -324,7 +368,8 @@ Object.assign(SZ_RENDER, { btplace: btPlaceRender, bttall: btTallRender, btfam: 
 
 const BT_EX = [ ["bt-top", "Üstten Görünüş", "Üstten Bak", 7], ["bt-mirror", "Ayna Görüntüsü", "Aynaya Bak", 8], ["bt-tall", "En Uzun Kim?", "Boyları Karşılaştır", 8],
   ["bt-family", "Aile Ağacı", "Ağacı Oku", 9, true], ["bt-sets", "Kesişen Kümeler", "Halkalara Yerleştir", 8], ["bt-graph", "Resim Grafiği", "Grafiği Oku", 9], ["bt-sentence", "Cümleye Uyan Resim", "Cümleyi Resimle", 8], ["bt-zoom", "Yakın Çekim", "Parçayı Tanı", 7], ["bt-patch", "Resmin Eksik Parçası", "Boşluğu Doldur", 8], ["bt-place", "Parçanın Yeri", "Yerini Bul", 8],
-  ["bt-table", "Çift Özellikli Tablo", "Tabloyu Tamamla", 8], ["bt-sudoku", "Satır–Sütun Bulmacası", "Boşluğu Bul", 9], ["bt-combine", "Şekil Birleştir", "Kartları Birleştir", 8], ["bt-balance", "Denge Zinciri", "Terazileri Oku", 9, true], ["bt-net", "Kutunun Açınımı", "Kutuyu Katla", 9, true] ];
+  ["bt-table", "Çift Özellikli Tablo", "Tabloyu Tamamla", 8], ["bt-sudoku", "Satır–Sütun Bulmacası", "Boşluğu Bul", 9], ["bt-combine", "Şekil Birleştir", "Kartları Birleştir", 8], ["bt-balance", "Denge Zinciri", "Terazileri Oku", 9, true], ["bt-net", "Kutunun Açınımı", "Kutuyu Katla", 9, true],
+  ["bt-parts", "Parçalardan Ne Olur?", "Parçaları Birleştir", 7], ["bt-kroki", "Kroki Eşle", "Krokiyi Bul", 9] ];   /* 2026-12-01 b: resimler geldi */
 BT_EX.forEach(([id, label, st, sf, postOnly]) => { if(EXERCISES.some(e => e.id === id)) return;
   EXERCISES.push({ id, readingLevel: postOnly ? ["post"] : ["pre","post"], label, isMt: true, attrs: [], speedFactor: sf,   /* yeni çalışma (2026-11-30, Eşzamanlı İşlemleme) */
     isDone: () => !!mtState && mtState.phase === "done", randomItem: () => ({}), stages: [ { label: st, instruction: () => ``, example: () => `` } ] }); });
@@ -332,8 +377,8 @@ if(!CATEGORIES.some(c => c.id === BT_CAT)) CATEGORIES.push({
   id: BT_CAT, readingLevel:["pre","post"], label:"Eşzamanlı İşlemleme", sub:"Uzamsal İlişkiler · Parça–Bütün · İlişki Kurma", hidden: BT_HIDDEN,
   purpose:"Birçok bilgiyi aynı anda bir bütün olarak kavrama becerisini çalıştırır: nesnelerin yerini ve görünüşünü zihinde döndürme, parçalardan bütünü kurma, kişi, nesne ve sayılar arasındaki ilişkileri tek bakışta görme.",
   color:"#7E57C2", group:"Bütüncül Düşünme",
-  exerciseIds:["bt-top","bt-zoom","bt-table","bt-tall","bt-patch","bt-net","bt-mirror","bt-sudoku","bt-sentence","bt-combine","bt-sets","bt-place","bt-balance","bt-family","bt-graph"],
-  exerciseGroups:[["Uzamsal İlişkiler", ["bt-top","bt-net","bt-mirror","bt-sentence"]], ["Parça–Bütün", ["bt-zoom","bt-patch","bt-combine","bt-place"]], ["İlişki Kurma", ["bt-table","bt-tall","bt-sudoku","bt-sets","bt-balance","bt-family","bt-graph"]]] });
+  exerciseIds:["bt-top","bt-zoom","bt-table","bt-kroki","bt-tall","bt-patch","bt-net","bt-mirror","bt-sudoku","bt-sentence","bt-parts","bt-combine","bt-sets","bt-place","bt-balance","bt-family","bt-graph"],
+  exerciseGroups:[["Uzamsal İlişkiler", ["bt-top","bt-net","bt-mirror","bt-sentence","bt-kroki"]], ["Parça–Bütün", ["bt-zoom","bt-patch","bt-combine","bt-place","bt-parts"]], ["İlişki Kurma", ["bt-table","bt-tall","bt-sudoku","bt-sets","bt-balance","bt-family","bt-graph"]]] });
 CATEGORY_IMPACT[BT_CAT] = { good:"Bir resmin ya da durumun bütününü tek bakışta kavrar; nesnelerin farklı yönlerden görünüşünü ve kişiler, nesneler arasındaki ilişkileri kolayca kurar.",
   watch:"Parçalardan bütünü kurmakta, bir nesneyi zihninde döndürmekte ya da birden çok ilişkiyi aynı anda akılda tutmakta zorlanabilir." };
 DEV_REASON[BT_CAT] = "Bilgileri bir bütün olarak kavramayı destekler";
@@ -356,12 +401,15 @@ Object.assign(INSTR_SHORT, {
   "bt-sudoku": [() => Q("Her satırda ve her sütunda her şekil bir kez olur. Soru işaretinin yerine gelen şekli bul ve ona dokun.")],
   "bt-combine":[() => Q("Kartlar saydam. Üst üste konunca renkli kareler birleşir. Oluşan deseni bul ve ona dokun.")],
   "bt-balance":[() => Q("Kutular aynı büyüklükte. Terazide ağır olan taraf aşağı iner. Terazilere bak, soruyu oku ve doğru kutuya dokun.")],
-  "bt-net":    [() => Q("Kâğıt kenarlarından katlanıp kutu yapılıyor. Soruyu oku; katlanınca neyin nereye geleceğini düşün ve doğru cevaba dokun.")] });
+  "bt-net":    [() => Q("Kâğıt kenarlarından katlanıp kutu yapılıyor. Soruyu oku; katlanınca neyin nereye geleceğini düşün ve doğru cevaba dokun.")],
+  "bt-parts":  [() => Q("Parçalara bak: birleşince ne olur? Bazen de tersi sorulur: bu, hangi parçalardan yapılır? Doğru resme dokun.")],
+  "bt-kroki":  [() => Q("Kroki, odanın yukarıdan bakılmış çizimidir. Yatak, dolap, masa, halı ve pencere nerede? Odanın resmine uyan krokiyi bul ve ona dokun.")] });
 Object.assign(STRATEGIES, {
   "bt-top":[0, "Tepeden Bak", "Kuş olup tepeden baktığını düşün: neyi görürsün?"], "bt-mirror":[0, "Aynaya Yakın", "Aynaya yakın olan kareler aynada da aynaya yakın durur."],
   "bt-tall":[0, "Başlara Bak", "Ayaklar aynı yerde; başların yüksekliğine bak."], "bt-family":[0, "Çizgiyi İzle", "Çizgiler kimin kimin çocuğu olduğunu gösterir; parmağınla izle."],
   "bt-sets":[0, "İki Soru Sor", "Şekle iki soru sor: bu renk mi? Bu şekil mi?"], "bt-sentence":[0, "İki Şeye Bak", "Önce kedinin yerine, sonra topun yerine bak."], "bt-zoom":[0, "Renge ve Şekle Bak", "Parçadaki renkleri ve şekilleri resimlerde ara."], "bt-patch":[0, "Kenarları Eşle", "Boşluğun kenarındaki çizgiler parçada da devam etmeli."], "bt-place":[0, "Köşeden Başla", "Parça resmin üstünden mi, altından mı? Sağdan mı, soldan mı?"], "bt-graph":[0, "Satır Satır Say", "Her satırı parmağınla say, sonra karşılaştır."],
-  "bt-table":[0, "Satıra ve Sütuna Bak", "Satır rengini, sütun şeklini söyler; ikisini birleştir."], "bt-sudoku":[0, "Eksik Olanı Ara", "Satırda ve sütunda hangi şekiller var? Olmayanı bul."], "bt-combine":[0, "Kare Kare Bak", "Her kartın renkli karelerini tek tek seçeneğe taşı."], "bt-balance":[0, "Aşağıdaki Ağır", "Her terazide aşağı inen kutu daha ağır; bir sıra kur."], "bt-net":[0, "Bir Kare Atla", "Yan yana dizide, aradaki karenin öbür yanındaki kare karşıya gelir."] });
+  "bt-table":[0, "Satıra ve Sütuna Bak", "Satır rengini, sütun şeklini söyler; ikisini birleştir."], "bt-sudoku":[0, "Eksik Olanı Ara", "Satırda ve sütunda hangi şekiller var? Olmayanı bul."], "bt-combine":[0, "Kare Kare Bak", "Her kartın renkli karelerini tek tek seçeneğe taşı."], "bt-balance":[0, "Aşağıdaki Ağır", "Her terazide aşağı inen kutu daha ağır; bir sıra kur."], "bt-net":[0, "Bir Kare Atla", "Yan yana dizide, aradaki karenin öbür yanındaki kare karşıya gelir."],
+  "bt-parts":[0, "Belirgin Parça", "Tekerlek, kanat, abajur gibi en belirgin parçayı bul; o hangi nesnede var?"], "bt-kroki":[0, "Yatağı Bul", "Önce yatağın sağda mı solda mı olduğuna bak, sonra pencereye."] });
 Object.assign(SZ_ICONS, {
   "bt-top": `<rect x="14" y="56" width="40" height="26" rx="5" fill="#E5484D" ${SZ_IC_S}/><circle cx="72" cy="36" r="18" fill="#9FD8E6" ${SZ_IC_S}/><path d="M72 18V8M66 12L72 6L78 12" fill="none" ${SZ_IC_S}/>`,
   "bt-mirror": `<rect x="12" y="24" width="30" height="52" rx="4" fill="#fff" ${SZ_IC_S}/><rect x="16" y="28" width="10" height="10" fill="#E5484D"/><rect x="47" y="16" width="6" height="68" rx="3" fill="#9FD8E6" ${SZ_IC_S}/><rect x="58" y="24" width="30" height="52" rx="4" fill="#fff" ${SZ_IC_S}/><rect x="74" y="28" width="10" height="10" fill="#E5484D"/>`,
@@ -377,16 +425,20 @@ Object.assign(SZ_ICONS, {
   "bt-combine": `<rect x="10" y="22" width="34" height="34" rx="3" fill="#fff" ${SZ_IC_S}/><rect x="14" y="26" width="12" height="12" fill="#E5484D"/><rect x="56" y="44" width="34" height="34" rx="3" fill="#fff" ${SZ_IC_S}/><rect x="74" y="62" width="12" height="12" fill="#2F6FDE"/><path d="M50 40V60M40 50H60" ${SZ_IC_S} stroke-width="5"/>`,
   "bt-balance": `<path d="M50 30L42 84H58Z" fill="#8D6E63"/><path d="M16 38L84 24" ${SZ_IC_S} stroke-width="5"/><rect x="8" y="40" width="20" height="18" rx="2" fill="#E5484D" ${SZ_IC_S} stroke-width="2"/><rect x="72" y="26" width="20" height="18" rx="2" fill="#2F6FDE" ${SZ_IC_S} stroke-width="2"/>`,
   "bt-net": `${[[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]].map(([x, y], i) => `<rect x="${8 + x * 21}" y="${18 + y * 21}" width="21" height="21" fill="${["#E5484D","#2F6FDE","#F5B700","#2E9E4F","#8E44AD","#F28C28"][i]}" ${SZ_IC_S} stroke-width="2"/>`).join("")}`,
+  "bt-parts": `<rect x="10" y="20" width="22" height="22" rx="3" fill="#F5B700" ${SZ_IC_S} stroke-width="2"/><circle cx="24" cy="66" r="12" fill="#2F6FDE" ${SZ_IC_S} stroke-width="2"/><path d="M42 50H56M50 44L56 50L50 56" fill="none" ${SZ_IC_S} stroke-width="4"/><rect x="62" y="30" width="28" height="22" rx="3" fill="#F5B700" ${SZ_IC_S} stroke-width="2"/><circle cx="68" cy="62" r="7" fill="#2F6FDE" ${SZ_IC_S} stroke-width="2"/><circle cx="84" cy="62" r="7" fill="#2F6FDE" ${SZ_IC_S} stroke-width="2"/>`,
+  "bt-kroki": `<path d="M12 84V16H88V84" fill="none" ${SZ_IC_S} stroke-width="5"/><rect x="58" y="20" width="24" height="34" rx="3" fill="#2F5FC4" ${SZ_IC_S} stroke-width="2"/><rect x="61" y="23" width="18" height="7" fill="#fff"/><rect x="18" y="20" width="22" height="10" fill="#F2EEE6" ${SZ_IC_S} stroke-width="2"/><rect x="30" y="58" width="30" height="20" rx="3" fill="#5B86D8" ${SZ_IC_S} stroke-width="2"/><path d="M12 36V56" stroke="#7FD0F5" stroke-width="6"/>`,
   "bt-graph": `<path d="M14 18V84H88" fill="none" ${SZ_IC_S}/>${[0, 1, 2].map(r => Array.from({length: [4, 2, 3][r]}, (_, i) => `<circle cx="${26 + i * 14}" cy="${30 + r * 20}" r="5" fill="${["#E5484D","#2F6FDE","#F5B700"][r]}" ${SZ_IC_S} stroke-width="2"/>`).join("")).join("")}`
 });
 
 /* --- Bilişsel Oyun: Tüm Oyunlar satırı ve Bütün Adası --- */
 /* KURAL (Bütün Adası, 2026-11-30): Eşzamanlı İşlemleme alanının bütün dokunmalı çalışmaları Zaman Adası'ndan sonra; 36 yıldızda açılır; Tüm Oyunlar'da "Bütün Oyunları" satırı. Ada görseli gelene kadar ortak ada görseli (isl_base) */
-const BT_ISL_IDS = ["bt-top","bt-zoom","bt-table","bt-tall","bt-patch","bt-net","bt-mirror","bt-sudoku","bt-sentence","bt-combine","bt-sets","bt-place","bt-balance","bt-family","bt-graph"];
+const BT_ISL_IDS = ["bt-top","bt-zoom","bt-table","bt-kroki","bt-tall","bt-patch","bt-net","bt-mirror","bt-sudoku","bt-sentence","bt-parts","bt-combine","bt-sets","bt-place","bt-balance","bt-family","bt-graph"];
 if(!BT_HIDDEN && !GAME_ISLANDS.some(i => i.id === "butun")){ const zi = GAME_ISLANDS.findIndex(i => i.id === "zaman");
   GAME_ISLANDS.splice(zi >= 0 ? zi + 1 : GAME_ISLANDS.length, 0, { id:"butun", name:"Bütün Adası", color:"#C9B8EC", ids: BT_ISL_IDS }); }
 PROG_UNLOCK.butun = 36;
 ZA_AG_CATS.butun = ["Bütün Oyunları","Bütün"]; ZA_AG_TONE.butun = "#7E57C2"; ZA_AG_INK.butun = "#4A2C8A";
+/* KURAL (Bütün Adası görseli, 2026-12-01 b; kullanıcının ürettiği 3B ada): görsel Eşzamanlı paketinde (BT_IMAGES.isl_butun, gökyüzü ayıklanmış, saydam); adalar onu gimg("isl_butun") ile alır, paket yüklenmemişse ortak ada görseli */
+const _btGimg0 = gimg; gimg = function(n){ if(n === "isl_butun"){ const u = btSrc("isl_butun"); if(u) return u; } return _btGimg0(n); };
 GAME_ISLAND_ICONS.butun = '<svg viewBox="0 0 24 24" fill="none" stroke="#4A2C8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6" fill="#E4DAF6"/><circle cx="15" cy="12" r="6"/></svg>';
 
 /* ===================== DEĞERLENDİRME TURU: ŞEKİL BELLEĞİ ===================== */
@@ -415,9 +467,10 @@ QZ["bt-figmem"] = () => btFmTrials();
 if(!BT_HIDDEN && !PLACE_DOMS.some(d => d.k === "butun")){ PLACE_DOMS.push({ k:"butun", nm:"Eşzamanlı işlemleme", cats:[BT_CAT], kind:"qz", q:"bt-figmem" }); PLACE_TASK.butun = "şekil belleği"; }
 
 /* ===================== TESTLER ===================== */
-/* KURAL (testlerde Bütün Adası, 2026-11-30): Görsel Test'e Bütün Adası'nın oyunları da girer. Bütüncül Test yedi beceriden sırayla oyun getirir:
-   Hafıza, Hız, Görsel, Akıl yürütme, Dil, Sıra ve Plan, Bütüncül düşünme; sonuçta yedi çubuklu beceri profili */
+/* KURAL (testlerde Bütün Adası, 2026-11-30): Görsel Test'e Bütün Adası'nın oyunları da girer.
+   Bütüncül Test planı (kullanıcı onaylı plan, 2026-11-29): 4 beceriden 7 beceriye — Dil, Sayı ve Sosyal eklenir. Dil (Söz ve Kavram adaları) şimdi eklendi (5 beceri);
+   Sayı ve Sosyal, o alanlar açılınca eklenecek. Sıra ve Plan ile Eşzamanlı İşlemleme Bütüncül Test'e girmez (kendi testleri: Sıra ve Plan Testi, Görsel Test) */
 (() => { const G = ZA_TESTS.find(t => t.id === "gorsel"); if(G && !BT_HIDDEN && !G.isl.includes("butun")) G.isl.push("butun");
-  const B = ZA_TESTS.find(t => t.id === "butuncul"); if(B && !BT_HIDDEN && B.areas.length < 7){
-    B.areas = [["Hafıza",["bellek","resim"]],["Hız",["hiz","dikkat"]],["Görsel",["bulmaca"]],["Akıl yürütme",["mantik"]],["Dil",["soz","kavram"]],["Sıra ve Plan",["zaman","ardil","plan"]],["Bütüncül düşünme",["butun"]]];
-    B.isl = [...new Set(B.areas.flatMap(a => a[1]))]; B.desc = "Yedi beceriden sırayla oyunlar; genel puan ve beceri profili"; } })();
+  const B = ZA_TESTS.find(t => t.id === "butuncul"); if(B && !B.areas.some(a => a[0] === "Dil")){
+    B.areas = B.areas.concat([["Dil",["soz","kavram"]]]);
+    B.isl = [...new Set(B.areas.flatMap(a => a[1]))]; B.desc = "Beş beceriden sırayla oyunlar; genel puan ve beceri profili"; } })();
