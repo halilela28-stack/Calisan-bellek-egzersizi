@@ -2,7 +2,7 @@
 /* KURAL (Sosyal Biliş alanı, 2026-11-30; kullanıcı onaylı yeni alanlar planı, 6. alan): yeni üst başlık "Sosyal Biliş" altında tek alan; üç bölüm: Duygu Tanıma · Bakış Açısı · Sosyal Çıkarım.
    Hiçbir sayfası başka alanla ortak değildir; uyarlamalar plandaki kaynak oyundan yalnız bir kez yapılır. Var olan duygu yüzleri (fotoğraf ve çizim), çocuk resimleri ve eşyalar kullanılır;
    hikâyeler ve seçenekler sesle okunur. Yazılı seçenekler numaralıdır ve "Birinci: … İkinci: …" diye okunur (okul öncesi çocuk okumadan seçer). Alan en az 15 sayfaya ulaşana kadar gizlidir (SO_HIDDEN) */
-const SO_CAT = "sosyal", SO_HIDDEN = false;   /* 2026-11-30 p sürümü: 18 sayfa — alan açıldı; resim isteyen 6 sayfa (Yüz Değişti mi?, Duygu Şiddeti, Beden Dili, Gözlerden Duygu, Zihni Neye Bakıyor?, O Ne Görüyor?) takımlar gelince */
+const SO_CAT = "sosyal", SO_HIDDEN = false;   /* 2026-11-30 p sürümü: 18 sayfa — alan açıldı; resim isteyen 6 sayfa (Yüz Değişti mi?, Duygu Şiddeti, Beden Dili, Gözlerden Duygu, Zihni Neye Bakıyor?, O Ne Görüyor?) — hepsi 2026-12-01 h–k sürümlerinde eklendi; alan 24 sayfa */
 const SO_PK = { N3:() => typeof NEW_IMAGES_3 !== "undefined" ? NEW_IMAGES_3 : null, N5:() => typeof NEW_IMAGES_5 !== "undefined" ? NEW_IMAGES_5 : null, FACE:() => typeof FACE_IMAGES !== "undefined" ? FACE_IMAGES : null, EF:() => typeof EF_IMAGES !== "undefined" ? EF_IMAGES : null, FV:() => typeof FRUIT_VEG_IMAGES !== "undefined" ? FRUIT_VEG_IMAGES : null };
 const soSrc = (k) => { try{ if(k.includes(":")){ const [p, kk] = k.split(":"); const o = SO_PK[p] && SO_PK[p](); return (o && o[kk]) || ""; } return (typeof btSrc === "function" && btSrc(k)) || (typeof ppSrc === "function" && ppSrc(k)) || ""; }catch(e){ return ""; } };
 const soPic = (k) => skImg(soSrc(k));
@@ -211,7 +211,8 @@ const SO_EX = [ ["so-face", "Yüzdeki Duygu", "Duyguyu Bul", 6], ["so-same", "Ay
   ["so-reply", "Uygun Cevap", "Cevabı Seç", 8], ["so-beh", "Doğru Davranış mı?", "Karar Ver", 6], ["so-joke", "Şaka mı Gerçek mi?", "Şakayı Anla", 6, true], ["so-mean", "Ne Demek İstiyor?", "Asıl Anlam", 8, true], ["so-turn", "Konuşma Sırası", "Sırayı Bil", 7],
   ["so-help", "Nasıl Yardım Edersin?", "Yardımı Seç", 8], ["so-hurt", "Kırıcı Söz", "Kırıcı Sözü Bul", 8, true], ["so-pol", "Nezaket Sözleri", "Kibar Söz", 6],
   ["so-change", "Yüz Değişti mi?", "Aynı mı?", 5], ["so-int", "Duygu Şiddeti", "Ne Kadar?", 5],   /* 2026-12-01 h */
-  ["so-eyes", "Gözlerden Duygu", "Gözlere Bak", 5, true], ["so-body", "Beden Dili", "Duruşa Bak", 6], ["so-look", "Neye Bakıyor?", "Bakışı İzle", 5] ];   /* 2026-12-01 i */   /* 2026-12-01 h */
+  ["so-eyes", "Gözlerden Duygu", "Gözlere Bak", 5, true], ["so-body", "Beden Dili", "Duruşa Bak", 6], ["so-look", "Neye Bakıyor?", "Bakışı İzle", 5],
+  ["so-see", "O Ne Görüyor?", "Duvarın Ardı", 5] ];   /* 2026-12-01 j */   /* 2026-12-01 i */   /* 2026-12-01 h */
 SO_EX.forEach(([id, label, st, sf, postOnly]) => { if(EXERCISES.some(e => e.id === id)) return;
   EXERCISES.push({ id, readingLevel: postOnly ? ["post"] : ["pre","post"], label, isMt: true, attrs: [], speedFactor: sf,   /* yeni çalışma (2026-11-30, Sosyal Biliş) */
     isDone: () => !!mtState && mtState.phase === "done", randomItem: () => ({}), stages: [ { label: st, instruction: () => ``, example: () => `` } ] }); });
@@ -219,8 +220,8 @@ if(!CATEGORIES.some(c => c.id === SO_CAT)) CATEGORIES.push({
   id: SO_CAT, readingLevel:["pre","post"], label:"Sosyal Biliş", sub:"Duygu Tanıma · Bakış Açısı · Sosyal Çıkarım", hidden: SO_HIDDEN,
   purpose:"Başkalarını anlama becerisini çalıştırır: yüzlerden ve olaylardan duyguları tanıma, başkasının ne bildiğini, ne sandığını ve ne istediğini düşünme, sözlerin asıl anlamını ve duruma uygun davranışı seçme.",
   color:"#7E3FA8", group:"Sosyal Biliş",
-  exerciseIds:["so-story","so-sally","so-pol","so-face","so-know","so-beh","so-same","so-want","so-reply","so-box","so-turn","so-help","so-gift","so-mix","so-joke","so-2nd","so-mean","so-hurt","so-change","so-int","so-eyes","so-body","so-look"],
-  exerciseGroups:[["Duygu Tanıma", ["so-face","so-change","so-body","so-same","so-int","so-story","so-eyes","so-mix"]], ["Bakış Açısı", ["so-look","so-sally","so-box","so-know","so-want","so-gift","so-2nd"]], ["Sosyal Çıkarım", ["so-reply","so-beh","so-joke","so-mean","so-turn","so-help","so-hurt","so-pol"]]] });
+  exerciseIds:["so-story","so-sally","so-pol","so-face","so-know","so-beh","so-same","so-want","so-reply","so-box","so-turn","so-help","so-gift","so-mix","so-joke","so-2nd","so-mean","so-hurt","so-change","so-int","so-eyes","so-body","so-look","so-see"],
+  exerciseGroups:[["Duygu Tanıma", ["so-face","so-change","so-body","so-same","so-int","so-story","so-eyes","so-mix"]], ["Bakış Açısı", ["so-look","so-sally","so-box","so-see","so-know","so-want","so-gift","so-2nd"]], ["Sosyal Çıkarım", ["so-reply","so-beh","so-joke","so-mean","so-turn","so-help","so-hurt","so-pol"]]] });
 CATEGORY_IMPACT[SO_CAT] = { good:"Başkalarının duygularını ve düşüncelerini anlar; durumlara uygun söz ve davranışı seçer, şakayı ve dolaylı sözleri fark eder.",
   watch:"Duyguları tanımakta, başkasının bildiğinin kendi bildiğinden farklı olabileceğini düşünmekte ya da sözlerin asıl anlamını çıkarmakta zorlanabilir." };
 DEV_REASON[SO_CAT] = "Başkalarını anlamayı ve uygun sosyal davranışı destekler";
@@ -361,6 +362,38 @@ Object.assign(STRATEGIES, { "so-eyes":[0, "Kaşlara Bak", "Kaşlar çatık mı, 
 Object.assign(SZ_ICONS, { "so-eyes": `<rect x="10" y="30" width="80" height="40" rx="12" fill="#FFE0B8" ${SZ_IC_S}/><path d="M22 40L40 44M78 40L60 44" ${SZ_IC_S} stroke-width="4"/><ellipse cx="34" cy="54" rx="9" ry="7" fill="#fff" ${SZ_IC_S} stroke-width="2"/><ellipse cx="66" cy="54" rx="9" ry="7" fill="#fff" ${SZ_IC_S} stroke-width="2"/><circle cx="34" cy="54" r="4" fill="#2A2340"/><circle cx="66" cy="54" r="4" fill="#2A2340"/>`,
   "so-body": `<circle cx="50" cy="20" r="11" fill="#FFE0B8" ${SZ_IC_S} stroke-width="2"/><rect x="38" y="34" width="24" height="28" rx="6" fill="#2E6FD8" ${SZ_IC_S} stroke-width="2"/><path d="M38 40L20 22M62 40L80 22M44 62L36 88M56 62L64 88" ${SZ_IC_S} stroke-width="5"/>`,
   "so-look": `${[0, 1, 2, 3, 5, 6, 7, 8].map(c => `<rect x="${8 + (c % 3) * 30}" y="${8 + Math.floor(c / 3) * 30}" width="24" height="24" rx="5" fill="${c === 2 ? "#F5B700" : "#fff"}" ${SZ_IC_S} stroke-width="2"/>`).join("")}<circle cx="50" cy="50" r="12" fill="#FFE0B8" ${SZ_IC_S} stroke-width="2"/><path d="M56 44L70 30" stroke="#7E3FA8" stroke-width="3" stroke-dasharray="3 2"/>` });
+
+/* ===================== O NE GÖRÜYOR? (2026-12-01 j; var olan resimlerle — yukarıdan bakış) ===================== */
+/* KURAL (O Ne Görüyor?, 2026-12-01 j): yukarıdan bakış; üstte aşağı bakan çocuk, ortada tahta bir duvar, altta "Sen". Duvarın çocuk tarafındaki eşyaları yalnız o, senin tarafındakileri yalnız sen görürsün.
+   Sorulan tarafta tek eşya vardır (tek doğru cevap). Okul öncesi Kolay "Çocuk hangisini görüyor?" 2 eşya; Orta 3 eşya; Zor "Sen hangisini görüyorsun?" de. Okul sonrası 3 / 4 eşya ve "Çocuk hangisini göremez?" de.
+   Yanlış dokunuş hata sayar, doğru bulunana kadar devam edilir; dikey ve yatayda aynı dikey düzen */
+function soSeeTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], out = [];
+  if(!soYuz("bak_asagi") || typeof btObjSrc !== "function") return out; const O = SO_LOOK_OBJ.filter(btObjSrc); if(O.length < 6) return out;
+  const Q = pre ? [["his"], ["his"], ["his","you"]][t] : [["his","you"], ["his","you","not"], ["his","you","not"]][t];
+  for(let i = 0; i < N; i++){ const q = Q[i % Q.length], pick = shuffleArray(O.slice()).slice(0, K), tside = q === "you" || q === "not" ? 1 : 0;   /* 0: çocuğun tarafı, 1: senin tarafın */
+    const items = pick.map((o, j) => ({ o, side: j === 0 ? tside : 1 - tside })), rows = [[], []]; shuffleArray(items).forEach(it => rows[it.side].push(it));
+    out.push({ q, rows, ans: pick[0] }); }
+  return shuffleArray(out); }
+const SO_SEE_Q = { his:"Çocuk <b>hangisini görüyor</b>?", you:"<b>Sen</b> hangisini görüyorsun?", not:"Çocuk hangisini <b>göremez</b>?" };
+function soSeeRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), Hh = yzFit(isLs, H), ts = tabletScale(), n = Math.max(tr.rows[0].length, tr.rows[1].length, 1);
+  const cs = Math.floor(Math.max(54, Math.min((W - 40) / Math.max(n, 3) - 8, (Hh - (isLs ? 84 : 150)) / 2, 120 * ts))), fz = isLs ? 40 : Math.round(Math.max(48, Math.min(cs * .8, 90)));   /* yatayda çocuk küçük, eşyalar büyük */
+  const cell = (it) => { const mk = st.phase === "fb" && it.o === tr.ans ? "box-shadow:0 0 0 4px #1E9E5A;" : st.bad === it.o ? "box-shadow:0 0 0 4px #E5484D;" : "";
+    return `<div data-mt="${it.o}" class="wm-pic" style="width:${cs}px;height:${cs}px;padding:6px;${mk}"><img src="${btObjSrc(it.o)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none"></div>`; };
+  const row = (r) => `<div style="display:flex;gap:8px;justify-content:center;min-height:${cs}px">${r.map(cell).join("")}</div>`;
+  const kid = `<div style="display:flex;justify-content:center"><div style="width:${fz}px;height:${fz}px;border:3px solid #7E3FA8;border-radius:50%;overflow:hidden;background:#fff"><img src="${soYuz("bak_asagi")}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;pointer-events:none"></div></div>`;
+  const wall = `<div style="height:14px;border-radius:5px;background:repeating-linear-gradient(90deg,#B5793E 0 18px,#9A6230 18px 20px);border:2px solid #6E4420;margin:${isLs ? 3 : 6}px auto;width:min(100%, ${Math.round(cs * Math.max(n, 3) + 60)}px)"></div>`;
+  const you = `<div style="text-align:center;font-size:${isLs ? 13 : 15}px;font-weight:900;color:#7E3FA8;margin-top:${isLs ? 0 : 4}px">▲ Sen buradasın</div>`;
+  const info = st.phase === "fb" ? "<b>Doğru!</b>" : st.bad ? "Duvar neyi kapatıyor? Bir daha bak" : SO_SEE_Q[tr.q];
+  return { info, body: dots + `<div style="background:#F4EEFA;border-radius:16px;padding:${isLs ? 4 : 8}px 6px">${kid}${row(tr.rows[0])}${wall}${row(tr.rows[1])}${you}</div>` }; }
+function soSeeTap(o){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask" || ![...tr.rows[0], ...tr.rows[1]].some(it => it.o === o)) return;
+  if(o === tr.ans){ st.phase = "fb"; st.bad = null; gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, 1000); } else { st.bad = o; mtErr(); renderMtBoard(); } }
+if(!NEW_MT_KINDS.includes("sosee")) NEW_MT_KINDS.push("sosee"); if(typeof MT_UNIQ_IDS !== "undefined" && !MT_UNIQ_IDS.includes("so-see")) MT_UNIQ_IDS.push("so-see");
+NEW_MT.build["so-see"] = () => { mtState = { kind:"sosee", trials: soSeeTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
+NEW_MT.start.sosee = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ speakText(SO_SEE_Q[tr.q].replace(/<[^>]+>/g, "")); }catch(e){} };
+NEW_MT.tap.sosee = (i) => soSeeTap(i); SZ_RENDER.sosee = soSeeRender;
+Object.assign(INSTR_SHORT, { "so-see":[() => "Odaya yukarıdan bakıyoruz. Üstte bir çocuk var, aşağı bakıyor. Ortada bir duvar var, sen de alttasın. Duvar neyi kapatıyor? Sorulana dokun."] });
+Object.assign(STRATEGIES, { "so-see":[0, "Onun Yerine Geç", "Kendini çocuğun yerine koy: duvarın arkasında kalanı görebilir misin?"] });
+Object.assign(SZ_ICONS, { "so-see": `<circle cx="50" cy="18" r="10" fill="#FFE0B8" ${SZ_IC_S} stroke-width="2"/><rect x="18" y="32" width="22" height="18" rx="4" fill="#F5B700" ${SZ_IC_S} stroke-width="2"/><rect x="10" y="56" width="80" height="8" rx="3" fill="#B5793E" ${SZ_IC_S} stroke-width="2"/><rect x="60" y="70" width="22" height="18" rx="4" fill="#E5484D" ${SZ_IC_S} stroke-width="2"/><path d="M50 30V52" stroke="#7E3FA8" stroke-width="3" stroke-dasharray="3 2"/>` });
 /* KURAL (Duygu Adası görseli, 2026-12-01 i; kullanıcının ürettiği 3B ada): SO_IMAGES.isl_duygu (beyaz arka plan ayıklandı, saydam) gimg("isl_duygu") ile; paket yüklenmemişse ortak ada görseli */
 const _soGimg0 = gimg; gimg = function(n){ if(n === "isl_duygu"){ const u = soYuz("isl_duygu"); if(u) return u; } return _soGimg0(n); };
 /* --- Bilişsel Oyun: Tüm Oyunlar satırı ve Duygu Adası (plan: adalar Zaman, Bütün, Çözüm, Ses, Sayı, Duygu, El) --- */
