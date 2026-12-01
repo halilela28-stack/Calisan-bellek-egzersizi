@@ -33,9 +33,10 @@ function szFirstTrials(){ const t = yzT(), pre = isPre(), c = SZ_FIRST[pre ? "pr
   return out; }
 
 /* Dört kareli hikâyeler (kullanıcının gönderdiği görseller, 30 Kasım 2026, c–d sürümleri): kareler kesin sıralıdır (g = karenin sırası). Eksik Kare ve Yanlış Yerdeki Kare'de günlük akışla dönüşümlü,
-   Hikâyenin Sonu ve Resimlerle Hikâye Anlat'ta kullanılır. Doğum günü hikâyesinin iki karesi var; dört karesi tamamlanınca eklenecek */
+   Hikâyenin Sonu ve Resimlerle Hikâye Anlat'ta kullanılır. Doğum Günü hikâyesi 2026-12-01 j'de dört karesiyle eklendi (balon asıyor, mumları üflüyor, pastayı kesiyor — mumlar sönmüş, pasta yiyor; yeme karesi yanan mumlu pasta görünmeyecek biçimde kesildi) */
 const SZ_STORY = [ { id:"kale", ad:"Kumdan Kale", fr:["kale_1","kale_2","kale_bitti","kale_dalga"] }, { id:"ucurtma", ad:"Uçurtma Ağaca Takıldı", fr:["ucurtma_1","ucurtma_2","ucurtma_3","ucurtma_4"] },
-  { id:"balik", ad:"İlk Balık", fr:["balik_1","balik_2","balik_3","balik_4"] }, { id:"ayicik", ad:"Kayıp Ayıcık", fr:["ayicik_1","ayicik_2","ayicik_3","ayicik_4"] } ];
+  { id:"balik", ad:"İlk Balık", fr:["balik_1","balik_2","balik_3","balik_4"] }, { id:"ayicik", ad:"Kayıp Ayıcık", fr:["ayicik_1","ayicik_2","ayicik_3","ayicik_4"] },
+  { id:"dogum", ad:"Doğum Günü", fr:["dg_balon","dg_ufle","dg_kes","dg_ye"] } ];
 const szStoryOk = () => SZ_STORY.filter(st => st.fr.every(k => szSrc(k)));
 function szStoryPick(L, st){ st = st || randomItem(szStoryOk()); if(!st) return null; const ix = L >= 4 ? [0, 1, 2, 3] : shuffleArray([0, 1, 2, 3]).slice(0, L).sort((a, b) => a - b); return { st, items: ix.map(i => ({ k: st.fr[i], g: i })) }; }
 
