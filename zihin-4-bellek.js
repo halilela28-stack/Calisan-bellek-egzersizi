@@ -270,11 +270,13 @@ const t = currentCombo().t, items = dirItems(), steps = (isPre() ? [1, 2, 3] : [
 const ord = shuffleArray(items.map((x, i) => i)).slice(0, steps);
 let text;
 if(!isPre() && t === 2){   // "…dokunmadan önce …" : söylenen ile yapılacak sıra farklı
-text = `${cap(items[ord[1]].dat)} dokunmadan önce ${items[ord[0]].dat} dokun, sonra ${items[ord[2]].dat} dokun.`;
+text = `${cap(items[ord[1]].dat)} dokunmadan önce ${items[ord[0]].dat} dokun; ${items[ord[1]].dat} dokunduktan sonra ${items[ord[2]].dat} dokun.`;   /* KURAL (Yönerge İzle tek sıra, 2026-12-02): "B'ye dokunmadan önce A'ya dokun, sonra C'ye dokun" iki sırayla da (A-B-C, A-C-B) yapılabiliyordu, uygulama yalnız birini doğru sayıyordu; üçüncü adım artık B'ye bağlanır */
 } else if(steps === 1) text = `${cap(items[ord[0]].dat)} dokun.`;
 else text = `Önce ${items[ord[0]].dat}, ` + ord.slice(1).map((o, k) => (k === ord.length - 2 ? "en son " : "sonra ") + items[o].dat).join(", ") + " dokun.";
 return { items, ord, text };
 }
+/* KURAL (Yönerge İzle art arda farklı, 2026-12-02): art arda iki tur aynı yönergeyi vermez (okul öncesi Başlangıç'ta "Sarıya dokun." iki kez gelebiliyordu) */
+function dirTrials(n, mk){ const out = []; for(let i = 0; i < n; i++){ let x = mk(), g = 0; while(g++ < 40 && out.length && x.text === out[out.length - 1].text) x = mk(); out.push(x); } return out; }
 function cap(s){ return s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1); }
 function drawPattern(n, segs){
 const key = (a, b) => a < b ? a + "-" + b : b + "-" + a, nb = (p) => { const r = Math.floor(p / n), c = p % n, out = [];
@@ -633,7 +635,8 @@ const STORY_EXTRA = [0, 1, 2];
 function storyOrderTrials(){ const t = currentCombo().t, ids = shuffleArray([0, 1, 2, 3]).slice(0, isPre() ? 2 : 3);
 return ids.map(si => { const cards = [0, 1, 2].map(k => ({ si, k }));
 if(!isPre()){ shuffleArray([0, 1, 2, 3].filter(x => x !== si)).slice(0, STORY_EXTRA[Math.min(t, 2)]).forEach(o => cards.push({ si: o, k: Math.floor(Math.random() * 3), extra:true })); }
-return { si, cards: shuffleArray(cards), given: isPre() ? [2, 1, 0][Math.min(t, 2)] : 0 }; }); }
+let sh, g = 0; do{ sh = shuffleArray(cards); } while(g++ < 40 && sh.filter(c => !c.extra).every((c, j) => c.k === j));   /* KURAL (Hikâyeyi Sırala karışık, 2026-12-02): hikâye resimleri doğru sırada gelmez (karışmamış tur çıkabiliyordu) */
+return { si, cards: sh, given: isPre() ? [2, 1, 0][Math.min(t, 2)] : 0 }; }); }
 const WHATDO = [
 { img:0, q:"Yağmur yağıyor, çocuk ıslanıyor. Ne yapmalı?", a:"Şemsiye açmalı ya da kapalı bir yere girmeli.", why:"Islanıp üşümemek, hasta olmamak için." },
 { img:6, q:"Yerde çöpler var. Ne yapmalısın?", a:"Toplayıp çöp kutusuna atmalı.", why:"Ortalık temiz kalsın; kimse kayıp düşmesin." },
@@ -1641,7 +1644,9 @@ const CSP_DOT_COLORS = ["#2E6FD8", "#D97F12", "#7A3FB5", "#BE3788"];   // önces
 
 const TONE_KEYS = [ { c:ACC.kirmizi, f:392 }, { c:ACC.mavi, f:494 }, { c:ACC.yesil, f:587 }, { c:ACC.turuncu, f:698 } ];
 function toneBeep(f){ zaAudioPlay((ctx) => stimTone(ctx, f, ctx.currentTime + 0.005, 0.32, 0.55), 150); }   /* uyaran sesi kuralı: rhyBeep üstünde */
-function toneTrials(){ const t = currentCombo().t, L = (isPre() ? [2, 3, 4] : [3, 4, 5])[t]; return Array.from({length:4}, () => Array.from({length:L}, () => Math.floor(Math.random() * 4))); }
+/* KURAL (Ses Dizisi ayırt edilir, 2026-12-02): bir dizide aynı ses üç kez art arda gelmez, iki ses gidip gelmez (1-0-1-0), dizide en az üç farklı ses olur (kısa dizide uzunluğun bir eksiği); art arda iki dizi aynı olmaz — önceden "3-3-0-0-3" gibi iki sesli diziler çıkıyordu */
+function toneOk(x){ for(let j = 2; j < x.length; j++) if(x[j] === x[j-1] && x[j] === x[j-2]) return false; for(let j = 3; j < x.length; j++) if(x[j] === x[j-2] && x[j-1] === x[j-3] && x[j] !== x[j-1]) return false; return new Set(x).size >= Math.min(3, x.length - 1); }
+function toneTrials(){ const t = currentCombo().t, L = (isPre() ? [2, 3, 4] : [3, 4, 5])[t], out = []; for(let i = 0; i < 4; i++){ let x, g = 0; do{ x = Array.from({length:L}, () => Math.floor(Math.random() * 4)); } while(g++ < 200 && (!toneOk(x) || (out.length && x.join() === out[out.length - 1].join()))); out.push(x); } return out; }
 const WS_MIRROR_OK = new Set(["t-car","t-train","t-kite","t-puzzle","t-ball","h-cup","h-scissors","h-lamp","h-comb","h-broom","h-clock","f-banana","f-grapes","f-cucumber","f-apple"]);   /* ayna görüntüsü belirgin farklı olan resimler (gözle seçildi); simetrik nesnelerde ayna = aslı */
 function wsTrials(){ const t = currentCombo().t, pre = isPre(), N = pre ? 5 : 6, pool = picPool();
 return Array.from({length:N}, () => { const usesFlip = pre ? t >= 1 : true; let a, b, c; if(usesFlip){ const ok = pool.filter(x => WS_MIRROR_OK.has(x.k)); a = randomItem(ok.length ? ok : pool); [b, c] = shuffleArray(pool.filter(x => x !== a)).slice(0, 2); } else [a, b, c] = shuffleArray(pool).slice(0, 3);
@@ -1729,7 +1734,8 @@ const NW_NAMES = ["tomi","buli","kafo","zeru","mipa","doke","sela","nuvo"];
 function newWordBuild(){ const t = currentCombo().t, K = (isPre() ? [2, 3, 3] : [3, 4, 6])[t];
 const ids = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]), names = shuffleArray(NW_NAMES.slice()), learn = ids.slice(0, K).map((ci, k) => ({ ci, nm: names[k] }));
 const lure = (!isPre() && t === 2) ? ids[K] : null;
-return { learn, lure, test: shuffleArray(learn.slice()).concat(t === 2 ? shuffleArray(learn.slice()).slice(0, 2) : []) }; }
+let test, g = 0; do{ test = shuffleArray(learn.slice()).concat(t === 2 ? shuffleArray(learn.slice()).slice(0, 2) : []); } while(g++ < 60 && test.some((q, i) => i && q.nm === test[i - 1].nm));   /* KURAL (Yeni Kelime art arda farklı ad, 2026-12-02): aynı ad art arda iki kez sorulmaz */
+return { learn, lure, test }; }
 const SP_PAIRS = [ { t:1, a:["Köpek kediyi kovalıyor.", 0], b:["Kedi köpeği kovalıyor.", 1] }, { t:1, a:["Kız oğlanı itiyor.", 2], b:["Oğlan kızı itiyor.", 3] },
 { t:0, a:["Top kutunun içinde.", 4], b:["Kutu topun üstünde.", 5] }, { t:0, a:["Kuş ağacın önünde.", 6], b:["Kuş ağacın arkasında.", 7] },
 { t:1, a:["Anne bebeği yıkıyor.", 8], b:["Bebek anneyi yıkıyor.", 9] }, { t:0, a:["Çocuk ata biniyor.", 10], b:["At çocuğun yanında yürüyor.", 11] },
@@ -2573,7 +2579,7 @@ const NEW_MT = {
 build: {
 "hear-find": () => { const t = currentCombo().t, K = (isPre() ? [2, 2, 3] : [3, 4, 5])[t], G = (isPre() ? [4, 6, 6] : [6, 8, 9])[t];
 mtState = { kind:"hear", trials: Array.from({length: isPre() ? 3 : 4}, () => { const p = shuffleArray(picPool()).slice(0, G); return { opts: p, heard: shuffleArray(p.slice()).slice(0, K) }; }), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
-"dir-follow": () => { mtState = { kind:"dir", trials: Array.from({length: isPre() ? 3 : 5}, dirTrial), ti:0, pos:0, wrong:0, phase:"idle" }; return mtState.trials; },
+"dir-follow": () => { mtState = { kind:"dir", trials: dirTrials(isPre() ? 3 : 5, dirTrial), ti:0, pos:0, wrong:0, phase:"idle" }; return mtState.trials; },
 "vis-miss": () => { const t = currentCombo().t, N = (isPre() ? [3, 4, 5] : [5, 6, 8])[t];
 mtState = { kind:"miss", trials: Array.from({length: isPre() ? 3 : 5}, () => { const p = shuffleArray(picPool()); const set = p.slice(0, N), gone = Math.floor(Math.random() * N);
 const want = (isPre() ? [3, 3, 4] : [3, 4, 5])[Math.min(t, 2)]; return { set, gone, opts: shuffleArray([set[gone]].concat(p.slice(N, N + want - 1))), shuffle: t > 0 }; })   /* seçenek sayısı düzeye göre */, ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
@@ -4601,7 +4607,7 @@ function rtSwBg(st, c){ return st && st.shp ? `background:#fff url('${arShapeUri
 const AR_DIR_ITEMS = [["t-car","araba","arabaya"],["t-doll","bebek","bebeğe"],["t-ball","top","topa"],["t-teddy","ayıcık","ayıcığa"],["t-puzzle","yapboz","yapboza"],["t-train","tren","trene"],["t-kite","uçurtma","uçurtmaya"],["t-drum","davul","davula"],["h-cup","fincan","fincana"],["h-scissors","makas","makasa"],["h-clock","saat","saate"],["h-lamp","lamba","lambaya"],["h-comb","tarak","tarağa"],["h-pillow","yastık","yastığa"],["h-bucket","kova","kovaya"],["h-broom","süpürge","süpürgeye"]];
 function arDirTrial(){ const t = currentCombo().t, pre = isPre(), P = picPoolBase(), all = AR_DIR_ITEMS.map(([k, n, d]) => { const x = P.find(y => y.k === k); return x ? { img: x.src, dat: d, nm: n, c:{ hex:"" }, s:{ k:"img" } } : null; }).filter(Boolean);
   const items = shuffleArray(all).slice(0, pre ? [3, 4, 4][t] : [6, 6, 8][t]), steps = (pre ? [1, 2, 3] : [2, 3, 3])[t], ord = shuffleArray(items.map((x, i) => i)).slice(0, steps); let text;
-  if(!pre && t === 2) text = `${cap(items[ord[1]].dat)} dokunmadan önce ${items[ord[0]].dat} dokun, sonra ${items[ord[2]].dat} dokun.`;
+  if(!pre && t === 2) text = `${cap(items[ord[1]].dat)} dokunmadan önce ${items[ord[0]].dat} dokun; ${items[ord[1]].dat} dokunduktan sonra ${items[ord[2]].dat} dokun.`;   /* Yönerge İzle tek sıra kuralı (dirTrial'daki KURAL yorumu) */
   else if(steps === 1) text = `${cap(items[ord[0]].dat)} dokun.`;
   else text = `Önce ${items[ord[0]].dat}, ` + ord.slice(1).map((o, k) => (k === ord.length - 2 ? "en son " : "sonra ") + items[o].dat).join(", ") + " dokun.";
   return { items, ord, text }; }
@@ -4641,7 +4647,7 @@ function arHandTrials(){ const L = (isPre() ? [2, 3, 4] : [3, 4, 5])[Math.min(2,
 /* --- kayıt (dokunmalı uyarlamalar; eski motorlu olanlar — Işıklı Pencereler, Harf Dizisi, İsim Sırası, Önce–Sonra Cümleleri, Parlayan Meyveler, Şekilleri Sırayla Seç — taban motorlarında arBase ile açılır) --- */
 Object.assign(NEW_MT.build, {
   "ar-heard": () => { const L = (isPre() ? [2, 3, 4] : [3, 4, 5])[currentCombo().t], A = arAnimals(); mtState = { kind:"picseq", audio:true, trials: arUniqSets(isPre() ? 3 : 4, () => shuffleArray(A.slice()).slice(0, L)), ti:0, pos:0, wrong:0, phase:"idle" }; return mtState.trials; },
-  "ar-dir": () => { mtState = { kind:"dir", trials: Array.from({length: isPre() ? 3 : 5}, arDirTrial), ti:0, pos:0, wrong:0, phase:"idle" }; return mtState.trials; },
+  "ar-dir": () => { mtState = { kind:"dir", trials: dirTrials(isPre() ? 3 : 5, arDirTrial), ti:0, pos:0, wrong:0, phase:"idle" }; return mtState.trials; },
   "ar-move": () => { mtState = { kind:"movesay", vis:true, trials: moveTrials(), ti:0, wrong:0, ok:0, phase:"idle" }; return mtState.trials; },
   "ar-rhythm": () => { mtState = { kind:"rhy", trials: arRhyTrials(), ti:0, wrong:0, phase:"idle", taps:[] }; return mtState.trials; },
   "ar-porder": () => { mtState = { kind:"porder", trials: arPoTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
