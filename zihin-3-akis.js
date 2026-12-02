@@ -17,7 +17,7 @@ readingLevel:["post"],
 label:"İşlemleme Hızı",
 sub:"Hızlı Adlandırma · Hızlı Dokunma · Simge Arama · Hızlı Karar",
 purpose:"Görsel bilgiyi hızlı ve doğru biçimde tarama, eşleme, isimlendirme ve karar verme becerisini çalıştırır; bu beceriler okuma akıcılığıyla ilişkilendirilir.",
-color:"#2E6F6E",
+color:"#2E546F",
 group:"Hız & Dikkat",
 exerciseIds:["shape-color","cat-cold","trail-numbers","object-name","cat-living","fruit-veg","touch-card","pairs-touch","number-color","cat-fruit","ran-letter","pair-match","taste-name","dot-count","search-symbol","hot-cold","sdmt-touch","symbol-image","sem-decide","choice-reaction","quick-sort","origin-order","living-nonliving","sent-verify","number-find","search-letter","search-object","search-shape"] /* KURAL (karışık sıra, 2026-11-09): İşlemleme Hızı'nda dokunmalı ve söylemeli çalışmalar dönüşümlü dizilir; aynı biçim art arda 3'ten fazla gelmez (Doğru-Yanlış Eşleşme silinince dokunmalılar sona yığılmıştı) */,
 exerciseGroups:[["Hızlı Adlandırma", ["shape-color", "object-name", "fruit-veg", "number-color", "ran-letter", "taste-name", "hot-cold", "symbol-image", "choice-reaction", "living-nonliving"]], ["Hızlı Dokunma", ["cat-cold", "trail-numbers", "cat-living", "sdmt-touch", "quick-sort", "touch-card", "pairs-touch", "cat-fruit"]], ["Simge Arama", ["search-object", "pair-match", "search-symbol", "search-shape", "search-letter"]], ["Hızlı Karar", ["dot-count", "number-find", "origin-order", "sem-decide", "sent-verify"]]]
@@ -50,7 +50,7 @@ readingLevel:["pre","post"],
 label:"Çalışan Bellek",
 sub:"N-Geri · Diziler · Dinleme ve Okuma Aralığı · Takip ve Güncelleme · İleriye Dönük Bellek",
 purpose:"Bilgiyi kısa süre zihinde tutup üzerinde işlem yapma becerisini çalıştırır: sayı ve kelime dizileri, ters ve sıralı tekrar, n-geri güncelleme, ileriye dönük bellek, zihinden hesap ve görsel-uzamsal takip.",
-color:"#4F9D5A",
+color:"#4F829D",
 group:"Bellek",
 exerciseIds:["pos-nback","nback-shape","corsi","digit-span","nback-color","wm-same","nback-number","running","lns","corsi-verbal","running-verbal","count-span",   /* etkinlik şeridinde karışık sıra kuralı (2026-11-20): dört N-Geri tek sayfada birleşince (16 Kasım) baştaki dokunmalı çalışmalar art arda kalmıştı; Rakam Dizisi ve Sondakileri Hatırla (sözlü) araya alındı — aynı biçim en çok üç kez art arda gelir */ "lns-touch","word-order","wm-seq","span-listen","animal-fruit","mental-math","market-verbal","span-touch","zihni-verbal","market","prospective-event","wm-where","prospective-time","zihni","prospective-delayed","cups"],
 exerciseGroups:[["N-Geri", ["nback-shape", "wm-same", "nback-color", "pos-nback", "nback-number"]], ["Diziler", ["corsi", "lns", "running", "digit-span", "wm-seq", "corsi-verbal", "running-verbal", "count-span", "word-order", "lns-touch", "animal-fruit"]], ["Dinleme ve Okuma Aralığı", ["span-listen", "mental-math", "span-touch"]], ["Takip ve Güncelleme", ["market", "zihni", "cups", "market-verbal", "zihni-verbal", "wm-where"]], ["İleriye Dönük Bellek", ["prospective-event", "prospective-time", "prospective-delayed"]]]
@@ -1809,7 +1809,7 @@ body = `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.
 const show = st.phase === "study" && st.lit.includes(i);
 const mark = st.phase !== "study" && st.marks && st.marks[i];
 const fill = show ? st.colors[i] : (mark === "ok" ? st.colors[i] : null);
-return `<div data-rt="${i}" style="width:${d.cell}px;height:${d.cell}px;cursor:pointer;${mark === "bad" ? "animation:trlShake .3s;" : ""}">${fill ? litCircleHTML(true, fill) : `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="${mark === "bad" ? "#E5484D" : "#D9E2E2"}" stroke-width="5"/></svg>`}</div>`; }).join("") + `</div>`;
+return `<div data-rt="${i}" style="width:${d.cell}px;height:${d.cell}px;cursor:pointer;${mark === "bad" ? "animation:trlShake .3s;" : ""}">${fill ? litCircleHTML(true, fill) : `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="${mark === "bad" ? "#E5484D" : "#D9DEE2"}" stroke-width="5"/></svg>`}</div>`; }).join("") + `</div>`;
 } else {
 const sz = Math.min(100 * tabletScale(), Math.floor((W - 8 * 6) / Math.max(st.K, 5)), isLs ? Math.floor((H + 50) / 3.4) : 100 * tabletScale());
 const slots = st.phase === "study" || st.reveal
