@@ -185,7 +185,7 @@ mtState = { kind:id, rounds: makeZihniRounds(R), ri:0, wrong:0, phase:"idle", re
 return mtState.rounds;
 }
 if(id === "market"){
-mtState = { kind:id, rounds: Array.from({length:2}, () => makeMarketRound()), ri:0, wrong:0, phase:"idle", found:{}, res:[] };
+mtState = { kind:id, rounds: makeMarketRounds(2), ri:0, wrong:0, phase:"idle", found:{}, res:[] };
 return mtState.rounds;
 }
 const n = 4;

@@ -1528,7 +1528,7 @@ id: "market-verbal",
 readingLevel: ["pre","post"],
 label: "Market Listesi (sözlü)",
 isAuditory: true, attrs: [],
-audTrials: () => { const tk = shuffleArray((isPre() ? MK_DISTRACT_PRE : MK_DISTRACT).slice()); return Array.from({length:3}, (_, i) => ({ list: makeMarketRound().list, task: tk[i % tk.length] })); },   /* KURAL (Liste + Ara Görev, 2026-12-02): üç turun ara görevleri farklı; okul öncesinde yaşa uygun ara görevler */
+audTrials: () => { const tk = shuffleArray((isPre() ? MK_DISTRACT_PRE : MK_DISTRACT).slice()); return makeMarketRounds(3).map((r, i) => ({ list: r.list, task: tk[i % tk.length] })); },   /* KURAL (Liste + Ara Görev, 2026-12-02): üç turun ara görevleri farklı; okul öncesinde yaşa uygun ara görevler */
 audRender: (rs) => `<div class="aud-list"><div class="aud-note">Listeyi okuyun, sonra çocuğa araya giren görevi yaptırın; bitince listedekileri söylesin (sıra önemli değil). Eksik ya da yanlış söylediği listeleri hata sayısına ekleyin.</div>` +
 rs.map((r, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">🛒 ${r.list.map(x => x.n).join(", ")}</div><div class="aud-key">Araya giren görev: <b>${r.task}</b></div></div></div>`).join("") + `</div>`,
 randomItem: () => ({}),
