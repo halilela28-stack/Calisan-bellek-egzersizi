@@ -160,7 +160,8 @@ tasteActivePool = pool;
 
 const HOTCOLD_NAMES = {snowman:"kardan adam", penguin:"penguen", icecream:"dondurma", ice:"buz", snowpile:"kar", soup:"çorba", iron:"ütü", sun:"güneş", fire:"ateş"};
 const HOTCOLD_OF = {snowman:"soğuk", penguin:"soğuk", icecream:"soğuk", ice:"soğuk", snowpile:"soğuk", soup:"sıcak", iron:"sıcak", sun:"sıcak", fire:"sıcak"};
-const HOTCOLD_COLD = ["snowman","penguin","icecream","ice","snowpile"];
+/* KURAL (penguen soğuk sayılmaz, 2026-12-02; kullanıcı kararı — İşlemleme Hızı denetimi): penguen soğuk değildir, soğukta yaşar; iki türlü okunduğu için "soğuk" kümesinde (Sıcak–Soğuk: Dokun, Soğuk-Sıcak, Hızlı Seç, Anlam Kararı "Soğuk mu?") ve "Kanatları var mı?" sorusunda kullanılmaz */
+const HOTCOLD_COLD = ["snowman","icecream","ice","snowpile"];
 const HOTCOLD_HOT = ["soup","iron","sun","fire"];
 const HOTCOLD_COUNT_BY_TIER = [4, 6, 8];
 const PRE_HOTCOLD_COUNT_BY_TIER = [2, 4, 5];
@@ -276,7 +277,8 @@ audTimers.push(t);
 const LIVING_NAMES = {dog:"köpek", fish:"balık", rabbit:"tavşan", tree:"ağaç", parrot:"papağan", ball:"top", car:"araba", apple:"elma", chair:"sandalye", bag:"çanta"};
 const LIVING_OF = {dog:"canlı", fish:"canlı", rabbit:"canlı", tree:"canlı", parrot:"canlı", ball:"cansız", car:"cansız", apple:"cansız", chair:"cansız", bag:"cansız"};
 const LIVING_YES = ["dog","fish","rabbit","tree","parrot"];
-const LIVING_NO = ["ball","car","apple","chair","bag"];
+/* KURAL (meyve ve sebze canlı/cansız sorusunda yok, 2026-12-02; kullanıcı kararı — İşlemleme Hızı denetimi): elma, meyve ve sebzeler canlı/cansız ayrımında kullanılmaz (Hızlı Seç "bitkiler de canlıdır" diyor; iki türlü okunuyordu) — Canlı-Cansız, Anlam Kararı "Canlı mı?" */
+const LIVING_NO = ["ball","car","chair","bag"];
 const LIVING_COUNT_BY_TIER = [4, 6, 8];
 const PRE_LIVING_COUNT_BY_TIER = [2, 4, 5];
 let livingPool = null;
@@ -354,6 +356,8 @@ const OS_SEQUENCES = [
 ["baby","kid","adult"], ["wheat","flour","breadloaf"], ["snowpile","snowman2","snowmelt"], ["milk","yogurt","cheese"], ["batter","cakebaked","cakeslice"]
 ];
 /* OS_NAMES: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
+/* KURAL (Oluş Sırası çeldiricileri, 2026-12-02; İşlemleme Hızı denetimi): çeldirici resim, başlangıç resminden sonra gerçekten gelebilecek bir şey olamaz (iki doğru cevap olur) — tohum → filiz → buğday, yumurta → hamur/kek ya da tırtıl, un → kek hamuru, süt → kek hamuru, elma → çekirdek/fidan/ağaç */
+const OS_CONFUSE = { seed:["wheat","apple","flour"], egg:["batter","cakebaked","cakeslice","caterpillar","cocoon","butterfly"], wheat:["batter","cakebaked","cakeslice","seed","sprout"], milk:["batter","cakebaked","cakeslice"], apple:["seed","sprout","tree","batter","cakebaked","cakeslice"], caterpillar:["egg"], frogspawn:["egg"] };
 const OS_ROWS_BY_TIER = [5, 6, 7];
 const OS_DISTRACT_BY_TIER = [2, 3, 4];
 const PRE_OS_ROWS_BY_TIER = [2, 3, 3];
@@ -377,7 +381,7 @@ function makeOsRows(){
 const {rows, distract} = osConf();
 const seqs = []; const used = new Set(); for(const q of shuffleArray(OS_SEQUENCES)){ const key = q[0] + ">" + q[1]; if(used.has(key)) continue; used.add(key); seqs.push(q); if(seqs.length >= rows) break; }
 return seqs.map(seq => {
-const others = shuffleArray([...new Set(OS_SEQUENCES.filter(q => q !== seq && q[0] !== seq[0]).flat())].filter(x => !seq.includes(x))).slice(0, distract);   // aynı başlangıçlı dizilerin resimleri şaşırtıcı olmasın (iki doğru cevap)
+const others = shuffleArray([...new Set(OS_SEQUENCES.filter(q => q !== seq && q[0] !== seq[0]).flat())].filter(x => !seq.includes(x) && !(OS_CONFUSE[seq[0]] || []).includes(x))).slice(0, distract);   // aynı başlangıçlı dizilerin resimleri şaşırtıcı olmasın (iki doğru cevap)
 let choices, g = 0;
 do{
 choices = shuffleArray([seq[1], seq[2], ...others]);
@@ -399,12 +403,16 @@ board.style.gridTemplateRows = "";
 board.classList.remove("wide-grid");
 const n = currentGrid.length ? currentGrid[0].choices.length + 1 : 1;
 let maxW = Math.min(150, Math.floor(1100 / n));
+let osIki = false;
 if(landscapeMQ.matches && currentGrid.length){
 const avail = zaLsAvailH(board, window.innerHeight * 0.6) - 16;
-maxW = Math.max(30, Math.min(maxW, Math.floor(avail / currentGrid.length) - 12));
+/* KURAL (Oluş Sırası yatayda, 2026-12-02; İşlemleme Hızı denetimi): yatay telefonda satırlar alt alta sığmıyorsa (Zor'da 7 satır, 375 px yükseklikte son satır ekranın altında kalıyordu) satırlar iki sütuna dizilir; resimler en az 30 px kalır ve bütün satırlar ekranda görünür */
+const R = currentGrid.length, gap = n > 6 ? 6 : 12, w1 = Math.min(maxW, Math.floor(avail / R) - 12);
+const Wb = Math.max(200, (board.clientWidth || window.innerWidth) - 24), R2 = Math.ceil(R / 2), w2 = Math.min(maxW, Math.floor(avail / R2) - 12, Math.floor((Wb / 2 - 16 - (n - 1) * gap) / n));
+if(R >= 4 && w2 > w1 + 2 && (w1 < 36 || R * (w1 + 12) > avail)){ osIki = true; maxW = Math.max(30, w2); } else maxW = Math.max(30, w1);
 }
 if(osProgGrid !== currentGrid){ osProgGrid = currentGrid; osProg = currentGrid.map(() => []); }
-board.innerHTML = `<div class="os-list">` + currentGrid.map((r, ri) =>
+board.innerHTML = `<div class="os-list"${osIki ? ' style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px"' : ""}>` + currentGrid.map((r, ri) =>
 `<div class="os-row" style="grid-template-columns:repeat(${n}, minmax(0, ${maxW}px));justify-content:center;column-gap:${n > 6 ? 6 : 12}px;">` +
 `<div class="os-cell os-start"><img src="${osImgSrc(r.start)}" alt=""></div>` +
 r.choices.map(c => { const k = (osProg[ri] || []).indexOf(c); return `<div class="os-cell os-tap${k >= 0 ? " ok" : ""}${k >= 0 && window.__osFresh === ri + ":" + c ? " fresh" : ""}" data-osr="${ri}" data-osc="${c}"><img src="${osImgSrc(c)}" alt="">${k >= 0 ? `<b class="os-n">${k + 1}</b>` : ""}</div>`; }).join("") +
@@ -954,6 +962,7 @@ if(id === "search-symbol") return srhSym(k);
 return `<span class="srh-letter" style="font-size:${Math.round(px*0.62)}px;">${k}</span>`;
 }
 function renderSearchBoard(){ try{
+if(!SRH_SPECS[(currentExercise() || {}).id]) return;   /* arama tahtası yalnız arama çalışmasında çizilir (2026-12-02) */
 const board = document.getElementById("board");
 board.style.display = "block";
 board.style.minHeight = "";
@@ -993,6 +1002,7 @@ if(isLs){
 const st = searchState;
 requestAnimationFrame(() => {
 if(searchState !== st || !landscapeMQ.matches) return;
+/* KURAL (arama tahtası yeniden çizimi, 2026-12-02; İşlemleme Hızı denetimi): yatayda sığdırma için bir kare sonra yapılan yeniden çizim, o arada başka çalışmaya geçildiyse yapılmaz (önceden sonraki oyunun tahtası arama tahtasıyla eziliyor, sayfa hatası veriyordu) */ try{ if(!currentExercise().isSearch || !SRH_SPECS[currentExercise().id] || !board.querySelector(".srh-list")) return; }catch(e){ return; }
 const over = board.scrollHeight - board.clientHeight;
 if(over > 2 && (st.lsScale || 1) > 0.5){
 st.lsScale = (st.lsScale || 1) * Math.max(0.6, (board.clientHeight - 6) / board.scrollHeight);
