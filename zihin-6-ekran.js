@@ -28,6 +28,8 @@ const fn = EYE_PATTERNS[ex.motionPattern] || EYE_PATTERNS.horizontal;
 const waveAmp = ex.waveAmpByTier ? ex.waveAmpByTier[t] : undefined;
 pos = fn(cycleT, waveAmp);
 }
+/* KURAL (göz topu alanın içinde, 2026-12-02; Göz Takip denetimi): top hiçbir anda takip alanının kenarından taşmaz — alan küçükse (yatay telefon, kısa ekran) yol, şekli bozulmadan merkeze doğru orantılı küçültülür (Yıldız'ın üst ucu ve çapraz yollar yatayda kesiliyordu). Sıçramalar kendi işaretleriyle çizildiği için dokunulmaz */
+if(!ex.sacKind){ try{ const mb = shape.parentElement, W = mb.clientWidth, H = mb.clientHeight, r = (shape.offsetWidth || 48) / 2 * (1 + (ex.pulseByTier ? (ex.pulseByTier[t] || 0) : 0)) + 3; if(W > 2 * r && H > 2 * r){ const kx = Math.min(1, (1 - 2 * r / W) / 0.84), ky = Math.min(1, (1 - 2 * r / H) / 0.84); pos = { x: 0.5 + (pos.x - 0.5) * kx, y: 0.5 + (pos.y - 0.5) * ky }; const rx = (r - 2) / W, ry = (r - 2) / H;   /* yol bu payı aşarsa (Çapraz Kavşak) top kenarda tutulur */ pos = { x: Math.min(1 - rx, Math.max(rx, pos.x)), y: Math.min(1 - ry, Math.max(ry, pos.y)) }; } }catch(e){} }
 shape.style.left = (pos.x*100) + "%";
 shape.style.top = (pos.y*100) + "%";
 
@@ -1815,7 +1817,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.02-c";
+const APP_VERSION = "2026.12.02-f";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

@@ -501,24 +501,56 @@ function ppCrossGo(){ const st = mtState; if(!st || st.kind !== "ppcross" || st.
 /* KURAL (Ne Yaparsın?, 2026-12-01 f): kullanıcının gönderdiği iki sorun–çözüm resim çifti (top ağaçta kaldı / süt döküldü) ve resimsiz kısa durumlar. Sorun resmine bakıp çözüm resmini seçme,
    çözüm resminden hangi sorunu çözdüğünü bulma (Orta / Zor), sorun resmiyle ya da yalnız durum cümlesiyle numaralı, sesle okunan seçeneklerden en iyi davranışı seçme. Durumlar İki Çözüm'dekilerden farklıdır */
 const PP_ND_PIC = [ { s:"ny_top_sorun", c:"ny_top_cozum", q:"Çocuğun topu ağaçta kaldı.", good:"Bir büyükten yardım istemeli", bad:["Ağaca taş atmalı","Ağlayıp eve gitmeli"] },
-  { s:"ny_sut_sorun", c:"ny_sut_cozum", q:"Çocuk sütü masaya döktü.", good:"Bezle silmeli", bad:["Kimseye söylemeden gitmeli","Üstüne oyuncak koymalı"] } ];
-const PP_ND_TXT = [ ["Ayakkabının bağı çözüldü.", "Durup bağlarım", ["Öyle koşmaya devam ederim","Ayakkabıyı çıkarıp atarım"]], ["Topun yola kaçtı.", "Bir büyüğe söylerim", ["Hemen yola koşarım","Arabaların arasına girerim"]],
+  { s:"ny_sut_sorun", c:"ny_sut_cozum", q:"Çocuk sütü masaya döktü.", good:"Bezle silmeli", bad:["Kimseye söylemeden gitmeli","Üstüne oyuncak koymalı"] },
+  { s:"ny_yag_sorun", c:"ny_yag_cozum", q:"Yağmur yağıyor, çocuk ıslanıyor.", good:"Şemsiyesini açmalı", bad:["Yağmurda oturup beklemeli","Montunu çıkarmalı"] },
+  { s:"ny_bag_sorun", c:"ny_bag_cozum", q:"Çocuğun ayakkabısının bağı çözüldü.", good:"Durup bağcığını bağlamalı", bad:["Koşmaya devam etmeli","Ayakkabısını çıkarıp atmalı"] },
+  { s:"ny_kal_sorun", c:"ny_kal_cozum", q:"Çocuğun kaleminin ucu kırıldı.", good:"Kalemtıraşla açmalı", bad:["Kalemi atıp ödevi bırakmalı","Kırık uçla yazmaya çalışmalı"] },
+  { s:"ny_ark_sorun", c:"ny_ark_cozum", q:"Arkadaşı düştü, dizi acıyor.", good:"Yanına gidip yardım etmeli", bad:["Ona gülmeli","Görmezden gelip gitmeli"] } ];   /* 2026-12-01 g: altı sorun–çözüm çifti */
+const PP_ND_TXT = [ ["Topun yola kaçtı.", "Bir büyüğe söylerim", ["Hemen yola koşarım","Arabaların arasına girerim"]],
   ["Ellerin kirlendi, yemek yiyeceksin.", "Ellerimi yıkarım", ["Elimi tişörtüme silerim","Öyle yerim"]], ["Dışarıda kar yağıyor, çıkacaksın.", "Montumu giyerim", ["Şort giyerim","Terlikle çıkarım"]],
   ["Çorban çok sıcak.", "Biraz bekleyip üflerim", ["Hemen bir kaşık içerim","Tabağı itip dökerim"]], ["Kardeşin ağlıyor.", "Ona ne olduğunu sorarım", ["Ben de ağlarım","Sesimi açıp şarkı söylerim"]],
   ["Bisikletinin lastiği patladı.", "Bir büyükle tamir ederim", ["Patlak lastikle sürerim","Bisikleti atarım"]], ["Dondurman yere düştü.", "Yerdekini çöpe atarım", ["Yerden alıp yerim","Arkadaşımınkini alırım"]],
   ["Parkta anneni göremiyorsun.", "Olduğum yerde durup bir görevliye söylerim", ["Tek başıma eve yürürüm","Tanımadığım birinin arabasına binerim"]], ["Kardeşin kuleni yıktı.", "Kızmadan yeniden kurarım", ["Onun oyuncağını kırarım","Bağırıp ağlarım"]],
   ["Oyuncakların her yere dağıldı, yemek vakti.", "Oyuncakları toplarım", ["Üstlerine basarak geçerim","Kardeşime toplatırım"]], ["Eldivenlerinden biri kayboldu.", "Geldiğim yerlere bakarım", ["Öbür eldiveni de atarım","Elim üşüse de aramam"]] ];
-function ppNdTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], K = pre && t === 0 ? 2 : 3, P = PP_ND_PIC.filter(p => ppSrc(p.s) && ppSrc(p.c));
+function ppNdTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], K = pre ? [2, 3, 3][t] : [3, 3, 4][t], Kt = pre && t === 0 ? 2 : 3, P = shuffleArray(PP_ND_PIC.filter(p => ppSrc(p.s) && ppSrc(p.c)));
   const pic = (k, w) => `<div style="width:${w};margin:0 auto;border:3px solid #E07B2A;border-radius:14px;overflow:hidden;background:#fff"><img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;display:block"></div>`;
-  const img = (k) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none">`;
-  if(P.length === 2){ const [a, b] = shuffleArray(P.slice());
-    out.push(qzMake(pic(a.s, "min(62vw, 24vh, 240px)"), [a.c, b.c].map(img), 0, { raw:true, prompt:"Bu çocuk <b>ne yapmalı</b>?", say: a.q + " Bu çocuk ne yapmalı?", replay:true, ppAns: "p" + a.s }));
-    if(!(pre && t === 0)) out.push(qzMake(pic(b.c, "min(62vw, 24vh, 240px)"), [b.s, a.s].map(img), 0, { raw:true, prompt:"Bu çocuk <b>hangi sorunu</b> çözüyor?", say:"Bu çocuk hangi sorunu çözüyor?", replay:true, ppAns: "r" + b.c }));
-    const c = t === 0 ? b : randomItem(P), opts = [c.good].concat(shuffleArray(c.bad.slice()).slice(0, K - 1));
-    out.push(soTextQ(soStory(c.q, `<div style="width:min(46vw, 17vh, 170px)">${pic(c.s, "100%")}</div>`), `${c.q} Ne yapmalı?`, opts, 0, { prompt:"Ne <b>yapmalı</b>?", ppAns: "t" + c.s })); }
-  shuffleArray(PP_ND_TXT.slice()).slice(0, Math.max(0, N - out.length)).forEach(([q, good, bad]) => { const opts = [good].concat(shuffleArray(bad.slice()).slice(0, K - 1));
+  const img = (k) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none">`, W1 = "min(62vw, 24vh, 240px)";
+  const nF = Math.min(P.length, pre ? [3, 2, 2][t] : 2), nR = Math.min(P.length - nF, pre ? [0, 1, 1][t] : [1, 1, 2][t]), nT = pre ? [1, 1, 2][t] : [1, 2, 2][t];
+  P.slice(0, nF).forEach(a => { const dis = shuffleArray(P.filter(x => x !== a)).slice(0, K - 1);
+    out.push(qzMake(pic(a.s, W1), [a].concat(dis).map(x => img(x.c)), 0, { raw:true, prompt:"Bu çocuk <b>ne yapmalı</b>?", say: a.q + " Bu çocuk ne yapmalı?", replay:true, ppAns: "p" + a.s })); });
+  P.slice(nF, nF + nR).forEach(b => { const dis = shuffleArray(P.filter(x => x !== b)).slice(0, K - 1);
+    out.push(qzMake(pic(b.c, W1), [b].concat(dis).map(x => img(x.s)), 0, { raw:true, prompt:"Bu çocuk <b>hangi sorunu</b> çözüyor?", say:"Bu çocuk hangi sorunu çözüyor?", replay:true, ppAns: "r" + b.c })); });
+  const rest = P.slice(nF + nR).concat(shuffleArray(P.slice(0, nF + nR)));
+  rest.slice(0, nT).forEach(c => { const opts = [c.good].concat(shuffleArray(c.bad.slice()).slice(0, Kt - 1));
+    out.push(soTextQ(soStory(c.q, `<div style="width:min(46vw, 17vh, 170px)">${pic(c.s, "100%")}</div>`), `${c.q} Ne yapmalı?`, opts, 0, { prompt:"Ne <b>yapmalı</b>?", ppAns: "t" + c.s })); });
+  shuffleArray(PP_ND_TXT.slice()).slice(0, Math.max(0, N - out.length)).forEach(([q, good, bad]) => { const opts = [good].concat(shuffleArray(bad.slice()).slice(0, Kt - 1));
     out.push(soTextQ(soStory(q), `${q} Ne yaparsın?`, opts, 0, { prompt:"Ne <b>yaparsın</b>?", ppAns: q })); });
-  return shuffleArray(out); }
+  return shuffleArray(out).slice(0, Math.max(N, nF + nR + nT)); }
+/* KURAL (Ne Ters Gitti?, 2026-12-01 g; kullanıcının gönderdiği altı saçma resim): resimde ters giden şeye dokunulur (ağaçta balık, kare tekerlekli bisiklet, ters dönmüş şemsiye, karda mayolu çocuk, baş aşağı tablo, tarakla makarna); başka yere dokunmak hata.
+   Okul öncesi Zor ile okul sonrası Orta ve Zor'da ardından "Nasıl olmalıydı?" sorulur (numaralı, sesle okunan seçenekler). Dikeyde resim üstte, yatayda resim solda seçenekler sağda */
+const PP_NT = [ { k:"nt_balik", r:1.5, hs:[[.43,.15,.34,.34]], what:"Balık ağaçta duruyor.", fix:"Balık suda yüzmeli", bad:["Ağacın yaprakları sararmalı","Bank ağacın altına konmalı"] },
+  { k:"nt_bisiklet", r:1.5, hs:[[.12,.45,.28,.43],[.62,.45,.28,.43]], what:"Bisikletin tekerlekleri kare.", fix:"Tekerlekler yuvarlak olmalı", bad:["Bisiklet mavi olmalı","Bisikletin zili olmamalı"] },
+  { k:"nt_semsiye", r:1312 / 1199, hs:[[.37,.02,.5,.32]], what:"Şemsiye ters dönmüş, içine yağmur doluyor.", fix:"Şemsiyeyi düz tutmalı", bad:["Çizmelerini çıkarmalı","Su birikintisine oturmalı"] },
+  { k:"nt_kar", r:1.5, hs:[[.37,.04,.25,.92]], what:"Kar yağıyor, çocuk mayoyla dondurma yiyor.", fix:"Montunu, botlarını giymeli", bad:["Dondurmayı iki eliyle tutmalı","Bankın üstüne çıkmalı"] },
+  { k:"nt_tablo", r:1.5, hs:[[.42,.07,.27,.31]], what:"Tablo baş aşağı asılmış.", fix:"Tablo düz asılmalı", bad:["Koltuk kırmızı olmalı","Çiçekler yere konmalı"] },
+  { k:"nt_tarak", r:1.5, hs:[[.17,.38,.31,.19]], what:"Çocuk makarnayı tarakla yiyor.", fix:"Makarnayı çatalla yemeli", bad:["Sütü önce içmeli","Elmayı tabağa koymalı"] } ];
+function ppWrongTrials(){ const t = yzT(), pre = isPre(), fix = pre ? t === 2 : t >= 1, K = pre ? 2 : 3;
+  return shuffleArray(PP_NT.filter(x => ppSrc(x.k))).slice(0, Math.min(YZ_N(), PP_NT.length)).map(x => { const ord = shuffleArray([0, 1, 2].slice(0, K)), opts = [x.fix].concat(shuffleArray(x.bad.slice()).slice(0, K - 1));
+    return Object.assign({}, x, { fix: fix, opts: ord.map(i => opts[i]), ans: ord.indexOf(0) }); }); }
+function ppWrongRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), Hh = yzFit(isLs, H), ts = tabletScale(), showOpts = st.phase === "fix" || (st.phase === "fb" && tr.fix);
+  const iw = Math.floor(isLs ? Math.min((W - 40) * (showOpts ? .52 : .9), (Hh - 20) * tr.r, 640 * ts) : Math.min(W - 24, (Hh - (showOpts ? 200 : 30)) * tr.r, 560 * ts));
+  const found = st.phase !== "tap", hs = tr.hs.map(([x, y, w, h]) => `<div data-mt="0" style="position:absolute;left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;border-radius:14px;${found ? "box-shadow:0 0 0 4px #1E9E5A;background:rgba(30,158,90,.12);" : ""}"></div>`).join("");
+  const mark = st.miss ? `<div style="position:absolute;left:${st.miss[0] * 100}%;top:${st.miss[1] * 100}%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#E5484D;pointer-events:none">✗</div>` : "";
+  const scene = `<div data-mt="1" style="position:relative;width:${iw}px;margin:0 auto;border:3px solid #E07B2A;border-radius:14px;overflow:hidden;background:#fff;flex:0 0 auto"><img src="${ppSrc(tr.k)}" alt="" draggable="false" style="width:100%;display:block;pointer-events:none">${hs}${mark}</div>`;
+  const opts = showOpts ? `<div style="display:flex;flex-direction:column;gap:8px;${isLs ? "flex:1 1 auto;max-width:340px" : "margin-top:10px"}">${tr.opts.map((o, i) => { const mk = st.phase === "fb" ? (i === tr.ans ? "box-shadow:0 0 0 4px #1E9E5A;" : "") : st.bad === i ? "box-shadow:0 0 0 4px #E5484D;" : "";
+    return `<div data-mt="${10 + i}" class="wm-pic" style="display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:44px;text-align:left;${mk}"><b style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#E07B2A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px">${i + 1}</b><span style="font-size:15px;font-weight:700;line-height:1.25">${o}</span></div>`; }).join("")}</div>` : "";
+  const info = st.phase === "tap" ? (st.miss ? "Orası değil; resme bir daha bak" : "Resimde <b>ters giden</b> ne? Ona dokun") : st.phase === "fix" ? `${tr.what} <b>Nasıl olmalıydı?</b>` : "<b>Harika!</b>";
+  return { info, body: dots + (isLs && showOpts ? `<div style="display:flex;gap:14px;align-items:center;justify-content:center">${scene}${opts}</div>` : scene + opts) }; }
+function ppWrongSay(st){ const tr = st.trials[st.ti], ti = st.ti; try{ saySeq([tr.what + " Nasıl olmalıydı?"].concat(tr.opts.map((o, i) => `${SO_ORD[i]}: ${o}`)), 0.85, () => mtState === st && st.ti === ti && st.phase === "fix", 380); }catch(e){} }
+function ppWrongTap(i, ev){ const st = mtState, tr = st.trials[st.ti];
+  if(st.phase === "tap"){ if(i === 0){ st.miss = null; gameSfx("correct"); if(tr.fix){ st.phase = "fix"; renderMtBoard(); ppWrongSay(st); } else { st.phase = "fb"; renderMtBoard(); mtLater(NEW_MT.next, 1100); } return; }
+    if(i === 1){ let mx = .5, my = .5; try{ const b = document.querySelector('#board [data-mt="1"]').getBoundingClientRect(), e = ev || window.event, p = e && (e.changedTouches ? e.changedTouches[0] : e); if(p && p.clientX != null){ mx = (p.clientX - b.left) / b.width; my = (p.clientY - b.top) / b.height; } }catch(e){} st.miss = [mx, my]; mtErr(); renderMtBoard(); } return; }
+  if(st.phase === "fix" && i >= 10){ const k = i - 10; if(k === tr.ans){ st.phase = "fb"; st.bad = null; gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, 1100); } else { st.bad = k; mtErr(); renderMtBoard(); } } }
 const PP_QUIZ = { "pp-whatdo": ppNdTrials, "pp-visit": ppVsTrials, "pp-bag": ppBagTrials, "pp-day": ppDayTrials, "pp-time": ppTimeTrials, "pp-strat": ppStratTrials, "pp-half": ppHalfTrials, "pp-door": ppDoorTrials, "pp-missing": ppMisTrials, "pp-road": ppRoadTrials, "pp-logic": ppLgTrials, "pp-frog": ppFrogTrials, "pp-rule": ppRuleTrials, "pp-maze2": ppMzTrials, "pp-route": ppRtTrials, "pp-uses": ppUseTrials, "pp-goal": ppGoalTrials, "pp-steps": ppStepsTrials };
 Object.assign(QZ, Object.fromEntries(Object.entries(PP_QUIZ).map(([id, f]) => [id, () => f()])));
 Object.assign(NEW_MT.build, Object.fromEntries(Object.entries(PP_QUIZ).map(([id, f]) => [id, () => { mtState = { kind:"quiz", qid:id, trials: f(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }])));
@@ -542,7 +574,11 @@ NEW_MT.build["pp-cross"] = () => { mtState = { kind:"ppcross", trials: ppCrossTr
 NEW_MT.start.ppcross = function(){ const st = mtState, tr = st.trials[st.ti], s = tr.start; st.pos = { f: s }; tr.items.forEach(k => { st.pos[k] = s; }); st.boat = null; st.cross = 0; st.msg = ""; st.bad = null; st.phase = "ask"; renderMtBoard();
   try{ speakText(st.ti === 0 ? `Çiftçi ${tr.items.map(k => PCX_ACC[k]).join(", ").replace(/, ([^,]*)$/, " ve $1")} karşıya geçirecek. Sandala çiftçiyle birlikte yalnız biri sığar. Çiftçi yokken ${tr.items.length === 3 ? "kurt keçiye saldırır, " : ""}keçi lahanayı yer.` : "Şimdi öbür kıyıdan başla."); }catch(e){} };
 NEW_MT.tap.ppcross = ppCrossTap; SZ_RENDER.ppcross = ppCrossRender; NEW_MT.btn["pcx-go"] = ppCrossGo;
-const PP_EX = [ ["pp-cross", "Karşıya Geçir", "Hepsini Geçir", 12, true], ["pp-whatdo", "Ne Yaparsın?", "Ne Yapmalı?", 7],   /* 2026-12-01 f */
+if(!NEW_MT_KINDS.includes("ppwrong")) NEW_MT_KINDS.push("ppwrong"); if(!MT_UNIQ_IDS.includes("pp-wrong")) MT_UNIQ_IDS.push("pp-wrong");
+NEW_MT.build["pp-wrong"] = () => { mtState = { kind:"ppwrong", trials: ppWrongTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
+NEW_MT.start.ppwrong = function(){ const st = mtState; st.phase = "tap"; st.miss = null; st.bad = null; renderMtBoard(); try{ speakText("Resimde ters giden ne? Ona dokun."); }catch(e){} };
+NEW_MT.tap.ppwrong = ppWrongTap; SZ_RENDER.ppwrong = ppWrongRender;
+const PP_EX = [ ["pp-cross", "Karşıya Geçir", "Hepsini Geçir", 12, true], ["pp-whatdo", "Ne Yaparsın?", "Ne Yapmalı?", 7],   /* 2026-12-01 f */ ["pp-wrong", "Ne Ters Gitti?", "Yanlışı Bul", 7],   /* 2026-12-01 g */
   ["pp-uses", "Elinde Ne Var?", "İşe Yarayanı Bul", 7], ["pp-two", "İki Çözüm", "İki Yol Bul", 8], ["pp-goal", "Hedef Koy", "Hedefi Seç", 7], ["pp-sure", "Ne Kadar Emindin?", "Emin misin?", 7, true], ["pp-steps", "Adımları İşaretle", "Atlanan Adım", 8],   /* 2026-12-01 e */
   ["pp-books", "Kitapları Diz", "Rafları Düzenle", 10], ["pp-jugs", "Sürahi Bulmacası", "Suyu Ölç", 10, true], ["pp-visit", "Hepsine Bir Kez", "Yolu Planla", 9], ["pp-bag", "Çantayı Hazırla", "Hazır Çantayı Bul", 7], ["pp-day", "Günü Planla", "Saati Hesapla", 9, true],
   ["pp-time", "Süre Kontrolü", "Süreye Sığdır", 8], ["pp-strat", "Strateji Seç", "En İyi Yolu Seç", 7, true], ["pp-half", "Yarım İşi Bitir", "Kaldığın Yeri Bul", 7], ["pp-maze2", "İki Hedefli Labirent", "Yolu Seç", 8], ["pp-route", "Alışveriş Rotası", "Sırayı Planla", 9], ["pp-door", "Hangi Kapının Arkasında?", "İpuçlarını Birleştir", 9], ["pp-missing", "Eksik Malzeme", "Eksiği Bul", 7],
@@ -554,8 +590,8 @@ if(!CATEGORIES.some(c => c.id === PP_CAT)) CATEGORIES.push({
   id: PP_CAT, readingLevel:["pre","post"], label:"Planlama ve Problem Çözme", sub:"Planlama · Problem Çözme · Kendini Denetleme", hidden: PP_HIDDEN,
   purpose:"Bir işe başlamadan önce adımları sıraya koyma, en kısa ve doğru yolu seçme, ipuçlarını birleştirerek sorun çözme ve yaptığı işin kurala uyup uymadığını kendi kendine denetleme becerisini çalıştırır.",
   color:"#E07B2A", group:"Planlama",
-  exerciseIds:["pp-door","pp-books","pp-uses","pp-maze2","pp-time","pp-cross","pp-frog","pp-steps","pp-missing","pp-visit","pp-two","pp-route","pp-half","pp-whatdo","pp-rule","pp-goal","pp-bag","pp-road","pp-strat","pp-sure","pp-day","pp-logic","pp-jugs"],
-  exerciseGroups:[["Planlama", ["pp-books","pp-maze2","pp-cross","pp-visit","pp-route","pp-bag","pp-day","pp-jugs"]], ["Problem Çözme", ["pp-door","pp-whatdo","pp-missing","pp-road","pp-logic","pp-uses","pp-two"]], ["Kendini Denetleme", ["pp-time","pp-frog","pp-half","pp-rule","pp-strat","pp-goal","pp-sure","pp-steps"]]] });
+  exerciseIds:["pp-door","pp-books","pp-uses","pp-maze2","pp-time","pp-cross","pp-frog","pp-steps","pp-missing","pp-visit","pp-two","pp-route","pp-half","pp-whatdo","pp-rule","pp-wrong","pp-goal","pp-bag","pp-road","pp-strat","pp-sure","pp-day","pp-logic","pp-jugs"],
+  exerciseGroups:[["Planlama", ["pp-books","pp-maze2","pp-cross","pp-visit","pp-route","pp-bag","pp-day","pp-jugs"]], ["Problem Çözme", ["pp-door","pp-whatdo","pp-missing","pp-wrong","pp-road","pp-logic","pp-uses","pp-two"]], ["Kendini Denetleme", ["pp-time","pp-frog","pp-half","pp-rule","pp-strat","pp-goal","pp-sure","pp-steps"]]] });
 CATEGORY_IMPACT[PP_CAT] = { good:"Bir işe başlamadan önce düşünür, adımları sıraya koyar; sorun çıktığında başka yol arar ve işini kendi kendine denetler.",
   watch:"Düşünmeden başlayıp yarıda kalabilir, sorun çıkınca başka yol bulmakta ya da yaptığı işteki hatayı fark etmekte zorlanabilir." };
 DEV_REASON[PP_CAT] = "Planlı ve denetimli çalışmayı destekler";
@@ -564,7 +600,7 @@ categoryIconSVG = function(id, color){ if(id === PP_CAT){ const s = `stroke="${c
   return `<svg viewBox="0 0 100 100"><path d="M18 84C18 60 46 66 46 48S74 34 74 20" ${s}/><circle cx="18" cy="84" r="7" fill="${color}"/><path d="M74 20V6M74 6L90 12L74 18" ${s} fill="${color}33"/></svg>`; } return _ppCatIcon0(id, color); };
 const PQ = (s) => s;
 Object.assign(INSTR_SHORT, {
-  "pp-jugs":   [() => PQ("Musluktan doldur, lavaboya boşalt ya da bir sürahiden ötekine dök (önce dökeceğin sürahiye, sonra öbürüne dokun). Bir sürahide tam hedef kadar su kalsın.")],
+  "pp-jugs":   [() => PQ("Musluktan doldur, lavaboya boşalt ya da bir sürahiden diğerine dök (önce dökeceğin sürahiye, sonra öbürüne dokun). Bir sürahide tam hedef kadar su kalsın.")],
   "pp-books":  [() => PQ("Üstteki örneğe bak. Yalnız en sağdaki kitabı alabilirsin: önce kitabın rafına, sonra götüreceğin rafa dokun. Örnekteki dizilişi en az hamlede kur.")],
   "pp-visit":  [() => PQ("Postacı bütün evlere uğramalı, hiçbirine iki kez girmemeli. Yolları incele, doğru yola dokun.")],
   "pp-bag":    [() => PQ("Nereye gidiyoruz? Gereken her şey içinde olan, fazlası ya da eksiği olmayan çantayı bul.")],
@@ -576,6 +612,7 @@ Object.assign(INSTR_SHORT, {
   "pp-sure":   [() => PQ("Kutulara iyi bak, hangisinde daha çok nokta vardı? Seç; sonra ne kadar emin olduğunu söyle.")],
   "pp-steps":  [() => PQ("Bir işin adımları anlatılıyor ama bir adım atlanmış. Hangi adım atlandı? Ona dokun.")],
   "pp-cross":  [() => PQ("Çiftçi hepsini karşı kıyıya geçirecek. Sandala çiftçiyle birlikte yalnız biri sığar. Çiftçi yokken kurt keçiye saldırır, keçi lahanayı yer. Sandala alacağına dokun, sonra Karşıya geç'e bas.")],
+  "pp-wrong":  [() => PQ("Resme iyi bak: bir şey ters gitmiş. Yanlış olana dokun. Sonra nasıl olması gerektiği de sorulabilir.")],
   "pp-whatdo": [() => PQ("Bir sorun var. Resme bak ya da durumu dinle. En iyi ne yapılır? Ona dokun.")],
   "pp-strat":  [() => PQ("Durumu oku. Bu durumda en iyi yol hangisi? Ona dokun.")],
   "pp-half":   [() => PQ("Plan kartında boncukların sırası var. Yaptığın kısmı plana göre denetle ve sıradaki boncuğa dokun.")],
@@ -592,7 +629,7 @@ Object.assign(STRATEGIES, {
   "pp-books":[0, "Önce Düşün", "Kitaplara dokunmadan önce hangi kitabın nereye gideceğini kafanda dene."], "pp-visit":[0, "Evleri Say", "Yolun geçtiği evleri say; her ev bir kez sayılmalı."],
   "pp-bag":[0, "Tek Tek Bak", "Gereken her eşyayı çantada ara; fazlası ya da eksiği olmasın."], "pp-day":[0, "Saati İlerlet", "Başlama saatinden işin süresi kadar ileri say."],
   "pp-time":[0, "Kareleri Say", "İşlerin karelerini topla; zamanın karelerinden fazla olmamalı."], "pp-uses":[0, "İşini Düşün", "Eşya ne işe yarar? Sorunda ne gerekiyor?"], "pp-two":[0, "Güvenli mi?", "Bir çözüm hem işe yaramalı hem kimseyi üzmemeli."], "pp-goal":[0, "Biraz Fazlası", "İyi hedef, dün yaptığından biraz fazlasıdır."],
-  "pp-sure":[0, "Dürüst Ol", "Emin değilsen \"emin değilim\" demek de iyidir."], "pp-cross":[0, "Tehlikeyi Düşün", "Geçmeden önce bak: geride kalanlar yalnız kalınca ne olur?"], "pp-whatdo":[0, "Sonra Ne Olur?", "Her seçeneği yaparsan sonra ne olur? Sorunu çözen ve kimseye zarar vermeyeni seç."], "pp-steps":[0, "Sırayla Say", "Adımları parmağınla say: hangisi anlatılmadı?"],
+  "pp-sure":[0, "Dürüst Ol", "Emin değilsen \"emin değilim\" demek de iyidir."], "pp-cross":[0, "Tehlikeyi Düşün", "Geçmeden önce bak: geride kalanlar yalnız kalınca ne olur?"], "pp-wrong":[0, "Gerçekte Böyle mi?", "Resimdeki her şeye tek tek bak: gerçek hayatta böyle olur mu?"], "pp-whatdo":[0, "Sonra Ne Olur?", "Her seçeneği yaparsan sonra ne olur? Sorunu çözen ve kimseye zarar vermeyeni seç."], "pp-steps":[0, "Sırayla Say", "Adımları parmağınla say: hangisi anlatılmadı?"],
   "pp-strat":[0, "Sonucu Düşün", "Her yolu seçersen ne olur? En az sorun çıkaranı seç."],
   "pp-half":[0, "Yan Yana Koy", "Yaptığın her boncuğu plandakiyle tek tek eşleştir; ilk boşta kalan sıradakidir."],
   "pp-maze2":[0, "Önce Anahtar", "Yolun anahtardan geçip geçmediğine, sonra kapıya varıp varmadığına bak."], "pp-route":[0, "Yakından Başla", "Önce eve en yakın dükkâna git, sonra sıradakine."],
@@ -611,6 +648,7 @@ Object.assign(SZ_ICONS, {
   "pp-goal": `<circle cx="50" cy="50" r="36" fill="#fff" ${SZ_IC_S} stroke-width="4"/><circle cx="50" cy="50" r="22" fill="#F6C79B" ${SZ_IC_S} stroke-width="3"/><circle cx="50" cy="50" r="8" fill="#E07B2A"/>`,
   "pp-sure": `<rect x="10" y="22" width="34" height="34" rx="4" fill="#fff" ${SZ_IC_S} stroke-width="3"/><rect x="56" y="22" width="34" height="34" rx="4" fill="#fff" ${SZ_IC_S} stroke-width="3"/><path d="M28 76Q50 92 72 76" fill="none" ${SZ_IC_S} stroke-width="5"/><circle cx="22" cy="34" r="4" fill="#E07B2A"/><circle cx="66" cy="34" r="4" fill="#E07B2A"/><circle cx="78" cy="44" r="4" fill="#E07B2A"/>`,
   "pp-cross": `<rect x="4" y="10" width="92" height="18" rx="5" fill="#9ED987"/><rect x="4" y="30" width="92" height="40" rx="6" fill="#5BB8F0"/><rect x="4" y="72" width="92" height="18" rx="5" fill="#9ED987"/><path d="M28 54H72L64 64H36Z" fill="#E5484D" ${SZ_IC_S} stroke-width="2"/><path d="M50 54V36L62 48H50" fill="#fff" ${SZ_IC_S} stroke-width="2"/>`,
+  "pp-wrong": `<rect x="10" y="16" width="80" height="60" rx="8" fill="#fff" ${SZ_IC_S}/><path d="M40 36Q50 26 60 36Q50 46 40 36Z" fill="#F2A24A" ${SZ_IC_S} stroke-width="2"/><path d="M26 64H74" ${SZ_IC_S} stroke-width="4"/><circle cx="72" cy="78" r="12" fill="#E5484D"/><path d="M67 73L77 83M77 73L67 83" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
   "pp-whatdo": `<circle cx="30" cy="38" r="16" fill="#FFE3B8" ${SZ_IC_S}/><path d="M24 34h0M36 34h0" ${SZ_IC_S} stroke-width="5"/><path d="M24 46Q30 42 36 46" fill="none" ${SZ_IC_S}/><path d="M54 30H90V58H70L62 66V58H54Z" fill="#fff" ${SZ_IC_S}/><text x="72" y="51" text-anchor="middle" font-size="20" font-weight="900" fill="#E07B2A">?</text><path d="M16 82H44" ${SZ_IC_S} stroke-width="5"/>`,
   "pp-steps": `<path d="M18 22H82M18 42H82M18 62H82M18 82H82" ${SZ_IC_S} stroke-width="4"/><path d="M8 18l4 4 6-8M8 38l4 4 6-8M8 78l4 4 6-8" stroke="#1E9E5A" stroke-width="4" fill="none"/><circle cx="12" cy="62" r="5" fill="#E5484D"/>`,
   "pp-strat": `<path d="M50 84V54M50 54L26 30M50 54L74 30" ${SZ_IC_S} stroke-width="6"/><circle cx="26" cy="26" r="9" fill="#E5484D" ${SZ_IC_S} stroke-width="2"/><circle cx="74" cy="26" r="9" fill="#2E9E4F" ${SZ_IC_S} stroke-width="2"/><path d="M69 26L73 30L80 22" stroke="#fff" stroke-width="3" fill="none"/>`,
@@ -625,6 +663,8 @@ Object.assign(SZ_ICONS, {
   "pp-rule": `<rect x="12" y="20" width="76" height="22" rx="5" fill="#FFF4D6" ${SZ_IC_S}/>${[0, 1, 2, 3].map(i => `<circle cx="${22 + i * 19}" cy="66" r="7" fill="${["#E5484D","#2F6FDE","#E5484D","#2F6FDE"][i]}"/>`).join("")}<path d="M22 31H78" ${SZ_IC_S}/>` });
 
 /* --- Bilişsel Oyun: Tüm Oyunlar satırı ve Çözüm Adası --- */
+/* KURAL (Çözüm Adası görseli, 2026-12-01 g; kullanıcının ürettiği 3B ada): PP_IMAGES.isl_cozum (beyaz arka plan ayıklandı, saydam) gimg("isl_cozum") ile; paket yüklenmemişse ortak ada görseli */
+const _ppGimg0 = gimg; gimg = function(n){ if(n === "isl_cozum"){ const u = ppSrc("isl_cozum"); if(u) return u; } return _ppGimg0(n); };
 /* KURAL (Çözüm Adası, 2026-11-30): Planlama ve Problem Çözme'nin bütün dokunmalı çalışmaları Bütün Adası'ndan sonra; 40 yıldızda açılır; Tüm Oyunlar'da "Çözüm Oyunları" satırı. Ada görseli (isl_cozum) gelene kadar ortak ada görseli */
 const PP_ISL_IDS = CATEGORIES.find(c => c.id === PP_CAT).exerciseIds.slice();
 if(!PP_HIDDEN && !GAME_ISLANDS.some(i => i.id === "cozum")){ const bi = GAME_ISLANDS.findIndex(i => i.id === "butun");

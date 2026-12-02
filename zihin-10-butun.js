@@ -540,7 +540,7 @@ Object.assign(INSTR_SHORT, {
   "bt-mirror": [() => Q("Soldaki desen aynaya bakıyor. Aynada nasıl görünür? Aynadaki görüntüyü bul ve ona dokun.")],
   "bt-tall":   [() => Q(isPre() ? "Çocuklar yan yana duruyor. Soruyu dinle; boylarına bak ve doğru çocuğa dokun." : "Çocukların boylarına bak ya da cümleleri oku. Soruyu cevaplayan çocuğa dokun.")],
   "bt-family": [() => Q("Bu bir aile ağacı: en üstte dede ile nine, ortada çocukları ve eşleri, en altta torunlar. Soruyu oku ve ağaçta doğru kişiye dokun.")],
-  "bt-sets":   [() => Q(isPre() ? "İki halka var: biri bir renk, öteki bir şekil için. Soruyu dinle; halkalara uyan şekli bul ve ona dokun." : "İki halka var: biri bir renk, öteki bir şekil için. Ortaları ikisine birden uyanlar içindir. Soruyu oku ve doğru cevaba dokun.")],
+  "bt-sets":   [() => Q(isPre() ? "İki halka var: biri bir renk, diğeri bir şekil için. Soruyu dinle; halkalara uyan şekli bul ve ona dokun." : "İki halka var: biri bir renk, diğeri bir şekil için. Ortaları ikisine birden uyanlar içindir. Soruyu oku ve doğru cevaba dokun.")],
   "bt-sentence": [() => Q(isPre() ? "Cümleyi dinle: kedi ve top nerede? Cümleye uyan resme dokun." : "Cümleyi oku: kedi ve top nerede? Cümleye uyan resme dokun.")],
   "bt-zoom":   [() => Q("Büyüteçte bir resmin küçük bir parçası var. Bu parça hangi resimden? Doğru resme dokun.")],
   "bt-patch":  [() => Q("Resimden bir kare çıkarılmış. Boşluğa uyan parçayı bul ve ona dokun.")],

@@ -45,8 +45,8 @@ qzSay = function(tr){ const st = mtState; if(tr && (tr.phTones || tr.phNoise)){ 
 const PH_SO = { pre:{ k:[3, 3, 4], pairs:[[[1, 3], [3, 1]], [[1, 2], [2, 1], [2, 3], [3, 2]], [[2, 3], [3, 2], [1, 2]]] }, post:{ k:[3, 4, 4], pairs:[[[1, 3], [3, 1], [2, 4]], [[1, 2], [2, 3], [3, 2]], [[2, 3], [3, 2], [3, 4], [4, 3]]] } };
 function phSylOddTrials(){ const t = yzT(), c = PH_SO[isPre() ? "pre" : "post"], K = c.k[t], B = phBank(), by = {}, out = [], sig = new Set(); B.forEach(x => { const n = phSyl(x.w).length; (by[n] = by[n] || []).push(x); });
   for(let g = 0; g < 300 && out.length < PH_N(); g++){ const [a, b] = randomItem(c.pairs[t]); if(!by[a] || !by[b] || by[a].length < K - 1) continue; const same = shuffleArray(by[a]).slice(0, K - 1), odd = randomItem(by[b]), key = odd.w; if(sig.has(key) && g < 200) continue; sig.add(key);
-    const items = [odd].concat(same), q = phQ("", items.map(phPic), 0, { prompt:"Hangisinin <b>hece sayısı</b> ötekilerden farklı? El çırparak say.", replay:true, phAns: odd.w });
-    q.sayParts = ["Hangisinin hece sayısı ötekilerden farklı?"].concat(q._ord.map(i => items[i].w)); q.gap = 420; out.push(q); }
+    const items = [odd].concat(same), q = phQ("", items.map(phPic), 0, { prompt:"Hangisinin <b>hece sayısı</b> diğerlerinden farklı? El çırparak say.", replay:true, phAns: odd.w });
+    q.sayParts = ["Hangisinin hece sayısı diğerlerinden farklı?"].concat(q._ord.map(i => items[i].w)); q.gap = 420; out.push(q); }
   return out; }
 
 /* --- Ortadaki Ses (Aynı Sesle Başlayanı Bul'dan uyarlama: baştaki ses yerine ortadaki ses). Okul öncesi: üç heceli kelimelerin ortadaki hecesi. Okul sonrası Kolay: üç harfli kelimelerin ortadaki sesi (ünlü);
@@ -298,7 +298,7 @@ const _phCatIcon0 = categoryIconSVG;
 categoryIconSVG = function(id, color){ if(id === PH_CAT){ const s = `stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"`;   /* KURAL (Fonolojik İşlemleme simgesi, 2026-11-30): kulak ve ses dalgaları — çizgi simge */
   return `<svg viewBox="0 0 100 100"><path d="M34 72C26 64 26 50 30 42C34 30 50 24 60 32C70 40 66 52 58 58C53 62 54 70 48 76C44 80 37 78 34 72Z" ${s} fill="${color}22"/><path d="M74 32Q82 50 74 68M84 24Q96 50 84 76" ${s}/></svg>`; } return _phCatIcon0(id, color); };
 Object.assign(INSTR_SHORT, {
-  "ph-sylodd":[() => "Resimlerin adlarını dinle, heceleri el çırparak say. Hece sayısı ötekilerden farklı olana dokun."],
+  "ph-sylodd":[() => "Resimlerin adlarını dinle, heceleri el çırparak say. Hece sayısı diğerlerinden farklı olana dokun."],
   "ph-mid":   [() => "Söylenen sese ya da heceye kulak ver. Ortasında o ses olan kelimenin resmine dokun."],
   "ph-rhyme": [() => "Üstteki kelimeyi dinle. Sonu onunla aynı biten kelimenin resmine dokun."],
   "ph-blend": [() => "Heceler ayrı ayrı okunacak. Kafanda birleştir ve oluşan kelimenin resmine dokun."],
@@ -308,7 +308,7 @@ Object.assign(INSTR_SHORT, {
   "ph-wordpic":[() => "Kelimeyi oku ve resmine hızla dokun."],
   "ph-hear":  [() => "Bir ses okunacak. Yazılışına dokun."],
   "ph-same":  [() => "İki kelime arka arkaya okunacak. Aynı mı, farklı mı? Dikkatle dinle."],
-  "ph-odd":   [() => "Kelimeler sırayla okunacak; biri ötekilerden farklı. Kaçıncı olduğunu bul."],
+  "ph-odd":   [() => "Kelimeler sırayla okunacak; biri diğerlerinden farklı. Kaçıncı olduğunu bul."],
   "ph-count": [() => "Resimdeki kelimeyi aklında tut. Kelimeler okunurken onu her duyduğunda say."],
   "ph-long":  [() => "Sesleri dinle. Hangisi daha uzun sürdü? Onun sırasına dokun."],
   "ph-pitch": [() => "Sesleri dinle. Hangisi daha ince? Onun sırasına dokun."],

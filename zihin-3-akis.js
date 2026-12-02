@@ -30,7 +30,7 @@ sub:"Yumuşak İzleme · Sıçrama · Hedef ve Bakış",
 purpose:"Gözlerin hareketli bir hedefi baş hareketi olmadan izlemesini, birden çok hedefi birlikte izlemesini, okumadaki gibi satır satır ve iki kenar arasında sıçramasını, karışık çizgiyi gözle izlemesini ve göz–el koordinasyonunu çalıştırır.",
 color:"#C97F32",
 group:"Hız & Dikkat",
-exerciseIds:["eye-horizontal","eye-vertical","periph","eye-diagonal","eye-diagonal2","eye-wave","eye-touch","eye-steep-wave","eye-depth","eye-square","eye-triangle","eye-star","eye-junction","finger-trace","eye-crossbox","eye-saccade-two","eye-saccade-random","eye-count","eye-saccade-reading","color-tap","rope-trace","track-fish"],   /* yeni çalışmalar (2026-11-22) alanın sonunda */
+exerciseIds:["eye-horizontal","eye-vertical","periph","eye-diagonal","eye-diagonal2","eye-wave","eye-touch","eye-steep-wave","eye-depth","eye-square","eye-triangle","eye-star","eye-junction","finger-trace","eye-crossbox","eye-saccade-two","eye-saccade-random","eye-count","color-tap","eye-saccade-reading","rope-trace","track-fish"],   /* yeni çalışmalar (2026-11-22) alanın sonunda */ /* KURAL (Göz Takip karışık sıra, 2026-12-02; Göz Takip denetimi): dokunmalı çalışmalar art arda en çok 2 gelir — Renk Değişince Dokun, Satır Dönüşü'nün önüne alındı (sonda üç dokunmalı art arda geliyordu) */
 exerciseGroups:[["Yumuşak İzleme", ["eye-horizontal", "eye-vertical", "eye-diagonal", "eye-diagonal2", "eye-wave", "eye-steep-wave", "eye-depth", "eye-square", "eye-triangle", "eye-star", "eye-junction", "eye-crossbox", "color-tap"]], ["Sıçrama", ["eye-saccade-two", "eye-saccade-random", "eye-saccade-reading"]], ["Hedef ve Bakış", ["periph", "eye-touch", "finger-trace", "eye-count", "rope-trace", "track-fish"]]]
 },
 {
@@ -344,6 +344,7 @@ for(let k=0;k<60;k++) probe.push(exercise.randomItem());
 const rich = exercise.attrs.filter(a => new Set(probe.map(p => p[a])).size >= 3);
 const poor = exercise.attrs.filter(a => !rich.includes(a));
 const distinctItems = new Set(probe.map(p => exercise.attrs.map(a => p[a]).join("|"))).size;
+const dsNoRep = arBase(exercise.id) === "digit-span" && new Set(probe.map(p => p.number)).size > cols;
 /* KURAL (adlandırma tahtası): tahta tahmin edilebilir olmaz — bütün satırlar aynı sırada ya da iki ve daha fazla sütun tek tip (hep aynı şekil/resim) olan tahta yeniden üretilir */
 const predictable = (g) => { try{ const a0 = exercise.attrs[0]; /* KURAL (adlandırma tahtası, 2026-11-04): öngörülemezlik, telefonda tahtanın gerçekte dizildiği sütun sayısında da denetlenir — tahta dar ekranda 4 yerine 3 sütuna dizilince tek tip sütun çıkıyordu (Tat Adlandırma); bu yüzden öğe sayısını tam bölen bütün sütun sayıları (2…cols) denenir */ const colsSet = []; for(let cc = 2; cc <= Math.max(2, cols); cc++){ if(cc === cols || g.length % cc === 0) colsSet.push(cc); } return colsSet.some(C => { const R = Math.floor(g.length / C); if(R < 3 || C < 2) return false; const rs = []; for(let r = 0; r < R; r++) rs.push(g.slice(r * C, r * C + C).map(x => x[a0]).join(",")); if(new Set(rs).size === 1) return true; let mono = 0; for(let c = 0; c < C; c++){ const st = new Set(); for(let r = 0; r < R; r++) st.add(g[r * C + c][a0]); if(st.size === 1) mono++; } return mono >= 2; }); }catch(e){ return false; } };
 let grid = [];
@@ -362,7 +363,8 @@ tries < 30 &&
 (grid.length > 0 && distinctItems >= 3 && itemsFullyEqual(item, grid[grid.length-1], exercise.attrs)) ||
 (grid.length > 1 && poor.some(a => item[a] === grid[grid.length-1][a] && item[a] === grid[grid.length-2][a] && !(attempt >= 10 && grid.length % cols !== 0))) ||
 (grid.length > 1 && distinctItems >= 6 && itemsFullyEqual(item, grid[grid.length-2], exercise.attrs)) ||
-(i >= cols && distinctItems >= 6 && itemsFullyEqual(item, grid[i-cols], exercise.attrs))
+(i >= cols && distinctItems >= 6 && itemsFullyEqual(item, grid[i-cols], exercise.attrs)) ||
+(dsNoRep && grid.slice(i - i % cols).some(q => q.number === item.number))   /* KURAL (Rakam Dizisi tekrarsız, 2026-12-02): bir dizide aynı rakam/harf iki kez geçmez (63263 gibi diziler çıkıyordu) */
 )
 );
 grid.push(item);
@@ -1035,10 +1037,10 @@ const trigFams = peObjTriggers.map(objFamily);
 const others = shuffleArray(famsAll.filter(f => !trigFams.includes(f))).slice(0, isPre() ? 2 : 3);
 const fillPool = others.flatMap(f => SRH_OBJ_FAMILIES[f]);
 const lurePool = trigFams.flatMap(f => SRH_OBJ_FAMILIES[f]).filter(k => !peObjTriggers.includes(k));
-const tCount = Math.max(1, Math.round(n * 0.2)), lCount = Math.min(n - tCount, Math.round(n * 0.15));
+const tCount = Math.max(2 * peObjTriggers.length, Math.round(n * 0.2)), lCount = Math.min(n - tCount, Math.round(n * 0.15));
 let flags, g = 0;
 do{ flags = shuffleArray(Array.from({length:n}, (_, i) => i < tCount ? "T" : (i < tCount + lCount ? "L" : "N")));
-let ok = true; for(let i = 1; i < n; i++) if(flags[i] === "T" && flags[i-1] === "T") ok = false; if(ok) break; g++; } while(g < 500);
+let ok = flags[0] !== "T"; for(let i = 1; i < n; i++) if(flags[i] === "T" && flags[i-1] === "T") ok = false; if(ok) break; g++; } while(g < 500);   /* KURAL (Olay tetikleyicisi yeterli, 2026-12-02): her tetikleyici sayfada en az iki kez çıkar, ilk resim tetikleyici olmaz (Çift Tetikleyici okul öncesinde biri bir kez çıkıyordu) */
 let ti = Math.floor(Math.random() * peObjTriggers.length);
 const items = [];
 flags.forEach((f, i) => {

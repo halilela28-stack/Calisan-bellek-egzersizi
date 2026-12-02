@@ -233,7 +233,7 @@ Object.assign(INSTR_SHORT, {
   "so-story":[() => "Hikâyeyi dinle. Kahraman nasıl hisseder? Onu gösteren yüze dokun."], "so-mix":[() => "Hikâyeyi dinle. Bazı olaylar iki duyguyu birden doğurur; doğru ikiliyi bul."],
   "so-sally":[() => "Kareleri izle ve hikâyeyi dinle. Çocuk eşyasını nerede arar? Onun bildiğine göre düşün."], "so-box":[() => "Kutunun dışında ne var, içinde ne çıktı? Soruyu dinle ve doğru resme dokun."],
   "so-know":[() => "Kim baktı, kim bakmadı? Bilen ya da bilmeyen çocuğu bul."], "so-want":[() => "Çocuğun neyi sevdiğini dinle. Senin değil, onun isteyeceğini seç."],
-  "so-gift":[() => "Hediye alacağın kişi neyi seviyor? Ona en uygun hediyeyi seç."], "so-2nd":[() => "Hikâyeyi dinle. Bir çocuğun ötekinin düşündüğü hakkında ne bildiğini düşün."],
+  "so-gift":[() => "Hediye alacağın kişi neyi seviyor? Ona en uygun hediyeyi seç."], "so-2nd":[() => "Hikâyeyi dinle. Bir çocuğun, diğer çocuğun düşündüğü hakkında ne bildiğini düşün."],
   "so-reply":[() => "Durumu dinle. En uygun cevabı seç; numaralar okunduğu sıradadır."], "so-beh":[() => "Davranışı dinle. Doğru mu, yanlış mı? Karar ver."], "so-joke":[() => "Söz şaka mı, gerçek mi? Söyleyenin nasıl söylediğine dikkat et."],
   "so-mean":[() => "Söyleyen kişi aslında ne demek istiyor? Doğru anlamı seç."], "so-turn":[() => "Konuşmaya bak. Şimdi kim konuşmalı ya da kim sırasını beklemeli?"], "so-help":[() => "Sorunu dinle. En iyi yardım hangisi? Seç."],
   "so-hurt":[() => "Söylenebilecek sözlerden hangisi karşıdakini kırar? Onu bul."], "so-pol":[() => "Duruma uygun kibar sözü seç."] });

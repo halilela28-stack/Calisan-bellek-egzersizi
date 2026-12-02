@@ -1490,7 +1490,7 @@ id: "running-verbal",
 readingLevel: ["pre","post"],
 label: "Sondakileri Hatırla (sözlü)",
 isAuditory: true, attrs: [],
-audTrials: () => Array.from({length: isPre() ? 3 : 5}, () => ({ words: makeRunStream().map(x => x.n), ranks: [] })),
+audTrials: () => makeRunStreams(isPre() ? 3 : 5).map(s => ({ words: s.map(x => x.n), ranks: [] })),
 audRender: (trials) => `<div class="aud-list"><div class="aud-note">Kelimeleri saniyede bir okuyun; kaç kelime olacağını söylemeyin. Bitince çocuk ${runLast() === 1 ? "<b>son</b> kelimeyi" : `<b>son ${runLast()}</b> kelimeyi sırayla`} söylesin. Yanlış dizileri hata sayısına ekleyin.</div>` +
 trials.map((tr, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">${tr.words.join(" – ")}</div><div class="aud-key">Doğru cevap: <b>${tr.words.slice(-runLast()).join(" – ")}</b></div></div></div>`).join("") + `</div>`,
 randomItem: () => ({}),
@@ -1528,7 +1528,7 @@ id: "market-verbal",
 readingLevel: ["pre","post"],
 label: "Market Listesi (sözlü)",
 isAuditory: true, attrs: [],
-audTrials: () => Array.from({length:3}, () => ({ list: makeMarketRound().list, task: randomItem(MK_DISTRACT) })),
+audTrials: () => { const tk = shuffleArray((isPre() ? MK_DISTRACT_PRE : MK_DISTRACT).slice()); return Array.from({length:3}, (_, i) => ({ list: makeMarketRound().list, task: tk[i % tk.length] })); },   /* KURAL (Liste + Ara Görev, 2026-12-02): üç turun ara görevleri farklı; okul öncesinde yaşa uygun ara görevler */
 audRender: (rs) => `<div class="aud-list"><div class="aud-note">Listeyi okuyun, sonra çocuğa araya giren görevi yaptırın; bitince listedekileri söylesin (sıra önemli değil). Eksik ya da yanlış söylediği listeleri hata sayısına ekleyin.</div>` +
 rs.map((r, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">🛒 ${r.list.map(x => x.n).join(", ")}</div><div class="aud-key">Araya giren görev: <b>${r.task}</b></div></div></div>`).join("") + `</div>`,
 randomItem: () => ({}),
