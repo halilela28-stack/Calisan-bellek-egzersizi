@@ -1687,6 +1687,11 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
 @media (orientation:portrait),(min-height:521px){
   html.game-mode.za-running #mainApp.app{padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px));--rfMb:0px}
 }
+/* KURAL (Simetri yatayda yönerge tek satır, 2026-12-03): yatay telefonda Simetriyi Tamamla çalışırken yönerge kutusu tek satır (sonu …); dokununca açılır, yeniden dokununca kapanır */
+@media (orientation:landscape) and (max-height:520px){
+  html.ins-one:not(.ins-open) #instructionBox,html.ins-one:not(.ins-open) #lsInstructionBox{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  html.ins-one.ins-open #instructionBox,html.ins-one.ins-open #lsInstructionBox{cursor:pointer}
+}
 
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, ebeveyn kilidi, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */

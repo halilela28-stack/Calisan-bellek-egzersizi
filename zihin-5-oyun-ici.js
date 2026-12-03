@@ -468,6 +468,7 @@ board.style.display = "block"; board.style.minHeight = ""; board.style.padding =
 board.style.gridTemplateColumns = ""; board.style.gridTemplateRows = ""; board.classList.remove("wide-grid");
 if(!mtState) return;
 const st = mtState, isLs = landscapeMQ.matches;
+zaInsOne();   /* yatayda yönerge tek satır (Simetri) — açıklaması zaInsOne işlevinde */
 const W = (board.clientWidth || 360) - 24, H = isLs ? Math.max(160, (document.documentElement.classList.contains("run-focus") && window._rfMax) ? window._rfMax : Math.floor(window.innerHeight - board.getBoundingClientRect().top - 8)) - 60 : Math.min(460 * tabletScale(), window.innerHeight - 330); /* KURAL (yatay ekran, 2026-11-07): yatay ekranda tahta yüksekliği, tahtanın o anki içeriğine göre değil ekranda kalan yere göre hesaplanır — önceden küçük içerik küçük tahta, küçük tahta küçük içerik doğuruyordu (resimler 12–40 px kalıyordu) */
 let info = "", body = "";
 if(st.kind === "corsi" || st.kind === "corsi-verbal"){
@@ -619,6 +620,7 @@ board.style.display = "block"; board.style.minHeight = ""; board.style.padding =
 board.style.gridTemplateColumns = ""; board.style.gridTemplateRows = ""; board.classList.remove("wide-grid");
 if(!mtState) return;
 const st = mtState, isLs = landscapeMQ.matches;
+zaInsOne();   /* yatayda yönerge tek satır (Simetri) — kancasız çizimde de */
 const W = (board.clientWidth || 360) - 24, H = isLs ? Math.max(160, (document.documentElement.classList.contains("run-focus") && window._rfMax) ? window._rfMax : Math.floor(window.innerHeight - board.getBoundingClientRect().top - 8)) - 60 : Math.min(460 * tabletScale(), window.innerHeight - 330); /* KURAL (yatay ekran, 2026-11-07): yatay ekranda tahta yüksekliği, tahtanın o anki içeriğine göre değil ekranda kalan yere göre hesaplanır — önceden küçük içerik küçük tahta, küçük tahta küçük içerik doğuruyordu (resimler 12–40 px kalıyordu) */
 let info = "", body = "";
 if(st.kind === "corsi" || st.kind === "corsi-verbal"){
@@ -1380,7 +1382,10 @@ ex.stages = ex.stages.concat([Object.assign({}, base, { label: lab, strategyOf: 
 
 function sortShort(){ const rest = sortState.rules.slice(1).map((r, i) => sortRuleText(i + 1)).join(", "); return `${Q(`Ekranda tek bir kart ve örnek kartlar var. Tek kartı ${sortRuleText(0)} göre uyan örnek karta dokunarak eşleştir. Bir süre sonra kural değişecek; uyarı çıkınca yeni kurala göre eşleştir.`)}`; }
 
+/* KURAL (Simetri yatayda yönerge tek satır, 2026-12-03): Simetriyi Tamamla çalışırken telefonda yatay ekranda üstteki yönerge kutusu tek satıra daralır (sonu "…"); kutuya dokununca tamamı açılır, yeniden dokununca kapanır. Kazanılan yer tahtaya gider — 8 × 8 ızgarada kareler küçük telefonda 27 px yerine en az 30 px (kullanıcı kararı: "Daralt") */
+function zaInsOne(){ try{ const h = document.documentElement, on = ((currentExercise() || {}).id === "symmetry"); if(h.classList.contains("ins-one") !== on){ h.classList.toggle("ins-one", on); h.classList.remove("ins-open"); } ["instructionBox", "lsInstructionBox"].forEach(id => { const ib = document.getElementById(id); if(ib && !ib._insOne){ ib._insOne = true; ib.addEventListener("click", (ev) => { if(!h.classList.contains("ins-one") || !landscapeMQ.matches || (ev.target.closest && ev.target.closest("button"))) return; h.classList.toggle("ins-open"); try{ window.__zaRelayout = true; window.dispatchEvent(new Event("resize")); }finally{ window.__zaRelayout = false; } }); } }); }catch(e){} }
 function renderInstruction(){
+zaInsOne();
 const box = document.getElementById("instructionBox");
 const lsBox = document.getElementById("lsInstructionBox");
 const stage = currentExercise().stages[currentStageIndex];
