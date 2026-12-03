@@ -19,7 +19,11 @@ function phSyl(w){ const vs = [...w].map((c, i) => PH_V.includes(c) ? i : -1).fi
   const out = []; let pr = 0; cuts.forEach(c => { out.push(w.slice(pr, c)); pr = c; }); out.push(w.slice(pr)); return out; }
 const phBank = () => PH_W.filter(x => phSrc(x));
 /* seçenek sırası: bazı sayfalarda düğmeler sabit sıradadır (Başta–Ortada–Sonda, Gerçek–Uydurma, 1.–2.–3.); bazılarında karışık, ama seslendirme gösterilen sıraya göre yapılır */
-function phQ(stim, opts, ans, extra, fixed){ if(fixed) return Object.assign({ stim, opts, ans }, extra || {}); const ord = shuffleArray(opts.map((_, i) => i)); return Object.assign({ stim, opts: ord.map(i => opts[i]), ans: ord.indexOf(ans), _ord: ord }, extra || {}); }
+/* KURAL (Fonolojik cevap yeri, 2026-12-03; alan denetimi): doğru cevabın yeri her soru için ayrı ayrı rastgele seçilmez; seçenek sayısına göre karıştırılmış bir torbadan çekilir (phSlot).
+   Böylece bir turda doğru cevap aynı yerde en çok iki kez art arda gelir ve hep aynı yerde kalmaz. Sabit sıralı düğmelerde (Sesin Yeri, Farklı Sesleneni Bul, Uzun mu Kısa mı?, İnce mi Kalın mı?) de cevap yeri torbadan gelir */
+const _phBag = {};
+function phSlot(n){ if(!(_phBag[n] && _phBag[n].length)) _phBag[n] = shuffleArray(Array.from({length: n}, (_, i) => i)); return _phBag[n].pop(); }
+function phQ(stim, opts, ans, extra, fixed){ if(fixed) return Object.assign({ stim, opts, ans }, extra || {}); const ord = shuffleArray(opts.map((_, i) => i)), j0 = ord.indexOf(ans), p0 = phSlot(opts.length); [ord[j0], ord[p0]] = [ord[p0], ord[j0]]; return Object.assign({ stim, opts: ord.map(i => opts[i]), ans: ord.indexOf(ans), _ord: ord }, extra || {}); }
 const phEar = () => `<svg viewBox="0 0 100 100" style="width:min(30vw, 110px);height:auto;display:block;margin:auto"><circle cx="50" cy="50" r="46" fill="#FFF1F7"/><path d="M38 70C30 62 30 50 33 42C37 30 52 24 62 32C72 40 68 52 60 58C55 62 56 70 50 76C46 80 40 78 38 70Z" fill="none" stroke="#C2185B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 46C50 40 58 42 56 48" fill="none" stroke="#C2185B" stroke-width="5" stroke-linecap="round"/><path d="M76 34Q84 50 76 66M84 26Q96 50 84 74" fill="none" stroke="#F06292" stroke-width="4" stroke-linecap="round"/></svg>`;
 const phBig = (t) => `<span style="font-size:22px;font-weight:900;line-height:1.15">${t}</span>`;
 const PH_N = () => Math.max(6, YZ_N());
@@ -55,7 +59,7 @@ function phMidTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] :
   for(let g = 0; g < 400 && out.length < PH_N(); g++){ let tgt, key, dis, label;
     if(mode === "ses"){ const P = B.filter(x => [...x.w].length === 3 && PH_V.includes(x.w[1])); tgt = randomItem(P); key = tgt.w[1]; dis = shuffleArray(P.filter(x => x.w[1] !== key)); label = key; }
     else { const P = B.filter(x => phSyl(x.w).length === 3); tgt = randomItem(P); key = phSyl(tgt.w)[1]; label = key;
-      const other = P.filter(x => phSyl(x.w)[1] !== key); const trap = t === 2 ? B.filter(x => x !== tgt && phSyl(x.w).length >= 2 && phSyl(x.w)[1] !== key && phSyl(x.w).includes(key)) : []; dis = shuffleArray(trap).slice(0, 1).concat(shuffleArray(other)); }
+      const other = P.filter(x => phSyl(x.w)[1] !== key); const trap = t === 2 ? B.filter(x => x !== tgt && phSyl(x.w).length >= 2 && (phSyl(x.w)[0] === key || phSyl(x.w).slice(-1)[0] === key) && !phSyl(x.w).slice(1, -1).includes(key)) : [];   /* KURAL (Ortadaki Ses tuzağı, 2026-12-03): tuzak kelimede hece yalnız başta ya da sonda; dört heceli kelimede ortadaki ikinci hece de "ortada"dır (kap-lum-ba-ğa), çift doğru olmaz */ dis = shuffleArray(trap).slice(0, 1).concat(shuffleArray(other)); }
     dis = dis.filter((x, i, A) => A.findIndex(y => y.w === x.w) === i).slice(0, K - 1); if(dis.length < K - 1 || sig.has(tgt.w + key)) continue; sig.add(tgt.w + key);
     const q = mode === "ses" ? `Ortasında <b>“${label}”</b> sesi olan hangisi?` : `Ortadaki hecesi <b>“${label}”</b> olan hangisi?`, items = [tgt].concat(dis), tr = phQ(phEar(), items.map(phPic), 0, { raw:true, prompt: q, replay:true, phAns: tgt.w });
     tr.sayParts = [q.replace(/<[^>]+>/g, "").replace(/[“”]/g, "")].concat(tr._ord.map(i => items[i].w)); tr.gap = 420; out.push(tr); }
@@ -87,8 +91,8 @@ function phBlendTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t]
 const phPosBtn = (i, n) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="display:flex;gap:3px">${Array.from({length: n}, (_, j) => `<span style="width:16px;height:16px;border-radius:4px;background:${j === (n === 2 ? (i ? 1 : 0) : i) ? "#C2185B" : "#F3D3E0"}"></span>`).join("")}</span><b style="font-size:15px">${n === 2 ? ["Başta","Sonda"][i] : ["Başta","Ortada","Sonda"][i]}</b></div>`;
 function phPosTrials(){ const t = yzT(), pre = isPre(), B = phBank(), out = [], sig = new Set(), n = t === 0 ? 2 : 3;
   const P = B.filter(x => t === 0 ? phSyl(x.w).length === 2 : phSyl(x.w).length === 3 || (!pre && t === 2 && phSyl(x.w).length === 4));
-  for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(P), S = phSyl(x.w), pos = t === 0 ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3), idx = t === 0 ? (pos ? S.length - 1 : 0) : pos === 0 ? 0 : pos === 2 ? S.length - 1 : 1 + Math.floor(Math.random() * (S.length - 2));
-    const syl = S[idx]; if(S.filter(s => s === syl).length > 1) continue; const key = x.w + syl; if(sig.has(key)) continue; sig.add(key);
+  for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(P), S = phSyl(x.w), pos = phSlot(t === 0 ? 2 : 3), idx = t === 0 ? (pos ? S.length - 1 : 0) : pos === 0 ? 0 : pos === 2 ? S.length - 1 : 1 + Math.floor(Math.random() * (S.length - 2));
+    const syl = S[idx], key = x.w + syl; if(S.filter(s => s === syl).length > 1 || sig.has(key)){ _phBag[n].push(pos); continue; } sig.add(key);   /* kullanılmayan yer torbaya geri döner */
     const tr = phQ(`<div style="width:min(34vw, 120px);margin:0 auto">${phPic(x)}</div>`, Array.from({length: n}, (_, i) => phPosBtn(i, n)), pos, { raw:true, text:true, fixed:true, prompt:`<b>${x.w}</b> · “<b>${syl}</b>” hecesi nerede?`, replay:true, phAns: pos }, true);
     tr.sayParts = [x.w, `${syl} hecesi nerede?`]; tr.gap = 350; out.push(tr); }
   return out; }
@@ -104,7 +108,10 @@ function phSndTrials(){ const t = yzT(), B = phBank().filter(x => !/[ğâî]/.te
 /* --- Gerçek mi Uydurma mı? (Anlam Kararı'ndan uyarlama: anlam yerine kelimenin gerçek olup olmadığına hızlı karar). Uydurma kelimeler gerçek kelimeden türetilir:
    Kolay: heceler yer değiştirir (kedi → dike). Orta: bir ünlü değişir. Zor: bir ünsüz değişir (en yakın benzerlik). Yarısı gerçek, yarısı uydurma --- */
 const PH_VSWAP = { a:"e", e:"a", ı:"i", i:"ı", o:"ö", ö:"o", u:"ü", ü:"u" }, PH_CSWAP = { b:"p", p:"b", d:"t", t:"d", k:"g", g:"k", c:"ç", ç:"c", v:"f", f:"v", z:"s", s:"z", m:"n", n:"m", l:"r", r:"l" };
-function phFake(w, t){ const real = new Set(PH_W.map(x => x.w)); for(let z = 0; z < 20; z++){ let f;
+/* KURAL (Uydurma kelime gerçek olmasın, 2026-12-03; alan denetimi): hece yer değiştirince ya da bir ses değişince bazen gerçek bir kelime çıkıyordu (ayak → yaka, at → et / ad, elma → alma,
+   diş → dış, deve → deva, zarf → sarf, tren → dren, makas → kasma …) ve “Uydurma” doğru sayılıyordu. Bunlar PH_FAKE_BAN'da; resimli kelimeler ve Benzer Sesli Çiftler de gerçek sayılır */
+const PH_FAKE_BAN = new Set(["yaka","kasma","atsa","dike","balam","alma","dış","aslen","kamer","deva","et","öt","büz","inak","kabı","sarf","dren","kudu","ad","kalınca","fale","lampa","karbuz","kadı","dal","bal","taş","kaş","kaz","kar","ot","dil","kış","kuş","çam","cam","kasa","masa"]);
+function phFake(w, t){ const real = new Set(PH_W.map(x => x.w).concat([...PH_FAKE_BAN], Object.keys(SES_KEY))); for(let z = 0; z < 20; z++){ let f;
     if(t === 0){ const S = phSyl(w); if(S.length < 2) return null; f = S.slice(1).concat(S[0]).join(""); }
     else { const ch = [...w], idx = ch.map((c, i) => (t === 1 ? PH_V.includes(c) && PH_VSWAP[c] : !PH_V.includes(c) && PH_CSWAP[c]) ? i : -1).filter(i => i >= 0); if(!idx.length) return null; const i = randomItem(idx); ch[i] = t === 1 ? PH_VSWAP[ch[i]] : PH_CSWAP[ch[i]]; f = ch.join(""); }
     if(f !== w && !real.has(f)) return f; } return null; }
@@ -144,7 +151,7 @@ function phSameTrials(){ const t = yzT(), B = phBank(), out = [], seq = shuffleA
 const phNumBtn = (i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><svg viewBox="0 0 40 30" style="width:40px;height:30px"><path d="M6 11H13L22 4V26L13 19H6Z" fill="#F06292" stroke="#C2185B" stroke-width="2" stroke-linejoin="round"/><path d="M27 10Q31 15 27 20M31 6Q38 15 31 24" fill="none" stroke="#C2185B" stroke-width="2.4" stroke-linecap="round"/></svg><b style="font-size:17px">${i + 1}.</b></div>`;
 function phOddTrials(){ const t = yzT(), pre = isPre(), n = !pre && t === 2 ? 4 : 3, B = phBank(), out = [], sig = new Set();
   for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(B); if(sig.has(x.w)) continue; const f = t === 0 ? (randomItem(B.filter(y => y.w !== x.w && phSyl(y.w).length === phSyl(x.w).length)) || {}).w : phMinPair(x.w, t === 1 ? 1 : 2); if(!f) continue; sig.add(x.w);
-    const pos = Math.floor(Math.random() * n), parts = Array.from({length: n}, (_, i) => i === pos ? f : x.w);
+    const pos = phSlot(n), parts = Array.from({length: n}, (_, i) => i === pos ? f : x.w);
     out.push(phQ(phEar(), Array.from({length: n}, (_, i) => phNumBtn(i)), pos, { raw:true, text:true, fixed:true, prompt:"Kelimelerden <b>biri farklı</b>. Kaçıncısı?", sayParts: parts, gap: 650, replay:true, phAns: pos }, true)); }
   return out; }
 
@@ -158,9 +165,9 @@ function phCountTrials(){ const t = yzT(), pre = isPre(), L = [4, 6, 8][t], K = 
   return out; }
 
 /* --- Uzun mu Kısa mı? ve İnce mi Kalın mı?: iki (okul sonrası Zor'da üç) ton çalar. Kolay farklar büyük, Zor'da küçük (süre oranı 3 → 1,4; perde 12 → 2 yarım ton) --- */
-function phToneTrials(kind){ const t = yzT(), pre = isPre(), n = !pre && t === 2 ? 3 : 2, out = [];
-  for(let g = 0; g < PH_N(); g++){ const pos = Math.floor(Math.random() * n), ratio = kind === "len" ? [3, 2, 1.45][t] : Math.pow(2, [12, 5, 2.5][t] / 12), base = kind === "len" ? 0.32 : 330 + Math.floor(Math.random() * 150);
-    const tones = Array.from({length: n}, (_, i) => kind === "len" ? { f: 520, d: i === pos ? base * ratio : base, gap: 0.6 } : { f: i === pos ? base * ratio : base, d: 0.55, gap: 0.6 });
+function phToneTrials(kind){ const t = yzT(), pre = isPre(), n = !pre && t === 2 ? 3 : 2, out = [], seen = new Set();
+  for(let g = 0; g < PH_N(); g++){ const pos = phSlot(n), ratio = kind === "len" ? [3, 2, 1.45][t] : Math.pow(2, [12, 5, 2.5][t] / 12); let base, fq; for(let z = 0; z < 30; z++){ base = kind === "len" ? 0.32 : 330 + Math.floor(Math.random() * 150); fq = 440 + Math.floor(Math.random() * 180); if(!seen.has(pos + "/" + (kind === "len" ? fq : base))) break; } seen.add(pos + "/" + (kind === "len" ? fq : base));   /* KURAL (Uzun mu Kısa mı? çeşitliliği, 2026-12-03): tonun perdesi her soruda değişir; aynı ses dizisi turda iki kez çalmaz */
+    const tones = Array.from({length: n}, (_, i) => kind === "len" ? { f: fq, d: i === pos ? base * ratio : base, gap: 0.6 } : { f: i === pos ? base * ratio : base, d: 0.55, gap: 0.6 });
     if(n === 3 && kind === "len") tones.forEach((x, i) => { if(i !== pos) x.d = base * (i % 2 ? 1 : 1.15); });   /* üç tonda öteki ikisi de biraz farklı: en uzunu bul */
     if(n === 3 && kind === "pitch") tones.forEach((x, i) => { if(i !== pos) x.f = base * (i % 2 ? 1 : Math.pow(2, 1 / 12)); });
     const q = kind === "len" ? (n === 3 ? "En <b>uzun</b> ses kaçıncıydı?" : "Hangi ses daha <b>uzun</b>du?") : (n === 3 ? "En <b>ince</b> ses kaçıncıydı?" : "Hangi ses daha <b>ince</b>ydi?");
@@ -176,7 +183,7 @@ function phNoiseTrials(){ const t = yzT(), pre = isPre(), K = pre ? [3, 3, 4][t]
 
 /* --- Eksik Ses (okul öncesinde yok): resmin adı yazılı ama bir harfi eksik; kelime okunur, eksik sesi bul. Kolay: ilk harf. Orta: son harf. Zor: ortadan bir harf, çeldiriciler benzer sesler (b–p, d–t) --- */
 function phGapTrials(){ const t = yzT(), K = [3, 4, 4][t], B = phBank().filter(x => !/[âî]/.test(x.w) && [...x.w].length >= 3), out = [], sig = new Set(), ALL = [..."abcçdefgğhıijklmnoöprsştuüvyz"];
-  for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(B), ch = [...x.w], i = t === 0 ? 0 : t === 1 ? ch.length - 1 : 1 + Math.floor(Math.random() * (ch.length - 2)), c = ch[i], key = x.w + i; if(sig.has(key)) continue;
+  for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(B), ch = [...x.w], i = t === 0 ? 0 : t === 1 ? ch.length - 1 : 1 + Math.floor(Math.random() * (ch.length - 2)), c = ch[i], key = x.w + i; if(sig.has(key) || c === "ğ") continue;   /* ğ ayrı bir ses olarak sorulmaz (Ses Say'daki gibi) */
     let dis = t === 2 ? [PH_CSWAP[c], PH_VSWAP[c]].filter(Boolean).concat(shuffleArray(ALL)) : shuffleArray(ALL); dis = [...new Set(dis)].filter(y => y !== c && y !== "ğ").slice(0, K - 1); if(dis.length < K - 1) continue; sig.add(key);
     const shown = ch.map((y, j) => j === i ? `<span style="display:inline-block;min-width:22px;border-bottom:4px solid #C2185B;color:transparent">_</span>` : y).join("");
     out.push(phQ(`<div style="display:flex;align-items:center;gap:12px;justify-content:center"><div style="width:min(26vw, 96px)">${phPic(x)}</div><div style="font-size:30px;font-weight:900;letter-spacing:3px;color:#1F3A5C">${shown}</div></div>`, [c].concat(dis).map(phBig), 0, { raw:true, text:true, prompt:"Hangi ses <b>eksik</b>?", say: x.w, replay:true, phAns: c })); }
@@ -237,7 +244,7 @@ function phJudge(v){ const st = mtState; if(!st || st.phase !== "ask" || v === 9
 function phCardTrials(){ const t = yzT(), pre = isPre(), B = phBank().filter(x => !/\s/.test(x.w)), out = [], seen = new Set();
   if(pre){ const K = [2, 3, 4][t]; for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(B), s = phSyl(x.w)[0]; if(seen.has(s)) continue;
       let pool = shuffleArray(B.filter(y => phSyl(y.w)[0] !== s)); if(t === 2) pool = pool.filter(y => y.w[0] === s[0]).concat(pool.filter(y => y.w[0] !== s[0]));
-      const dis = []; pool.forEach(y => { if(dis.length < K - 1 && !dis.some(z => phSyl(z.w)[0] === phSyl(y.w)[0])) dis.push(y); }); if(dis.length < K - 1) continue; seen.add(s);
+      const dis = []; pool.forEach(y => { if(dis.length < K - 1 && !y.w.startsWith(s) && !dis.some(z => phSyl(z.w)[0] === phSyl(y.w)[0])) dis.push(y); });   /* KURAL (Hece Kartları okul öncesi, 2026-12-03): çeldirici kelime duyulan heceyle başlamaz (“ka” → kar-puz da “ka” ile başlar: çift doğru olurdu) */ if(dis.length < K - 1) continue; seen.add(s);
       out.push(phQ(phEar(), [x].concat(dis).map(phPic), 0, { raw:true, prompt:`Duyduğun hece ile <b>başlayan</b> resme hızla dokun`, replay:true, phAns: s, sayParts: [s, `${s} ile başlayan resme dokun.`], gap: 400 })); } return out; }
   const K = [4, 6, 6][t]; for(let g = 0; g < 400 && out.length < PH_N(); g++){ const s = phCV() + (t === 2 && Math.random() < .5 ? randomItem(["n","r","l"]) : ""); if(seen.has(s)) continue; seen.add(s);
     const pool = new Set(); for(let k = 0; k < 200 && pool.size < K - 1; k++){ const d = t === 0 ? phCV() : Math.random() < .5 ? randomItem(PH_CONS) + s.slice(1) : s[0] + randomItem(PH_VOW) + s.slice(2); if(d !== s) pool.add(d); } if(pool.size < K - 1) continue;
@@ -302,7 +309,7 @@ Object.assign(INSTR_SHORT, {
   "ph-mid":   [() => "Söylenen sese ya da heceye kulak ver. Ortasında o ses olan kelimenin resmine dokun."],
   "ph-rhyme": [() => "Üstteki kelimeyi dinle. Sonu onunla aynı biten kelimenin resmine dokun."],
   "ph-blend": [() => "Heceler ayrı ayrı okunacak. Kafanda birleştir ve oluşan kelimenin resmine dokun."],
-  "ph-pos":   [() => "Kelimeyi ve heceyi dinle. Hece kelimenin başında mı, ortasında mı, sonunda mı? Doğru yere dokun."],
+  "ph-pos":   [() => yzT() === 0 ? "Kelimeyi ve heceyi dinle. Hece kelimenin başında mı, sonunda mı? Doğru yere dokun." : "Kelimeyi ve heceyi dinle. Hece kelimenin başında mı, ortasında mı, sonunda mı? Doğru yere dokun."],   /* KURAL (Sesin Yeri yönergesi, 2026-12-03): Kolay'da iki düğme (Başta / Sonda) var; yönerge “ortasında”yı sormaz */
   "ph-snd":   [() => "Kelimeyi dinle ve seslerini tek tek say. Kaç ses var? Sayıya dokun."],
   "ph-real":  [() => "Bir kelime okunacak. Gerçek bir kelime mi, uydurma mı? Hızlı karar ver."],
   "ph-wordpic":[() => "Kelimeyi oku ve resmine hızla dokun."],
@@ -383,7 +390,7 @@ function phElTrials(){ const t = yzT(), pre = isPre(), K = pre ? 3 : 4, B = phBa
     const S = phSyl(x.w), i = pre ? (t === 1 ? n - 1 : 0) : (t === 0 ? (Math.random() < 0.5 ? 0 : n - 1) : 1 + Math.floor(Math.random() * (n - 2)));
     if(S.filter(y => y === S[i]).length > 1) continue; const rest = S.filter((_, j) => j !== i).join(""), wrongI = i === 0 ? n - 1 : 0, wrong = S.filter((_, j) => j !== wrongI).join("");
     const opts = [...new Set([rest, S[i], wrong, x.w])].slice(0, K); if(opts.length < K || sig.has(x.w + i)) continue; sig.add(x.w + i);
-    const ord = shuffleArray(opts.map((_, j) => j)), shown = ord.map(j => opts[j]), ans = shown.indexOf(rest);
+    const ord = shuffleArray(opts.map((_, j) => j)), j0 = ord.indexOf(0), p0 = phSlot(opts.length); [ord[j0], ord[p0]] = [ord[p0], ord[j0]]; const shown = ord.map(j => opts[j]), ans = shown.indexOf(rest);
     out.push({ stim: phEar(), raw:true, text:true, opts: shown.map((_, j) => phNumBtn(j)), ans, prompt:`<b>${x.w}</b> kelimesinden <b>“${S[i]}”</b> hecesini çıkar. <b>Ne kalır?</b>`,
       say: `${x.w}. ${x.w} kelimesinden ${S[i]} hecesini çıkar. Ne kalır? ` + shown.map((o, j) => `${PH_ORD[j]}: ${o}.`).join(" "), phAns: rest }); }
   return out; }
