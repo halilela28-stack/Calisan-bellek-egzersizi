@@ -809,9 +809,11 @@ const SEQW = [ ["sabah","öğle","akşam","gece"], ["ilkbahar","yaz","sonbahar",
 const SW_PRE_ANIMALS = () => [ ["papağan", TA_ANIMALS.parrot()], ["kedi", TA_ANIMALS.cat()], ["köpek", TA_ANIMALS.dog()], ["inek", TA_ANIMALS.cow()], ["fil", TA_ANIMALS.elephant()] ];
 function swBuildPre(){ const t = currentCombo().t, A = SW_PRE_ANIMALS();   /* turlarda aynı içerik gelmez kuralı: her tur başka hayvanlarla (boy farkları aynı açıklıkta); Zor'da kedi ile köpek birlikte gelmediğinden iki dörtlü var, art arda gelmezler */
 const sets = t === 0 ? shuffleArray([[0, 1, 4], [0, 1, 3], [0, 3, 4]]) : t === 1 ? shuffleArray([[0, 1, 4], [0, 2, 3], [1, 3, 4]]) : (() => { const z = shuffleArray([[0, 1, 3, 4], [0, 2, 3, 4]]); return [z[0], z[1], z[0]]; })();
-return sets.map(idx => ({ seq: idx.map(i => A[i][0]), pics: idx.map(i => A[i][1]), cards: shuffleArray(idx.map((x, k) => k)) })); }
+return sets.map(idx => ({ seq: idx.map(i => A[i][0]), pics: idx.map(i => A[i][1]), cards: swMix(idx.length) })); }
+/* KURAL (Sıraya Diz karışık, 2026-12-03): kartlar doğru sırada gelmez (okul sonrası Başlangıç'ta üç kartlık turların bir kısmı karışmadan geliyordu; Ardıl İşlemleme uyarlamasındaki gibi) */
+function swMix(n){ let c, g = 0; do{ c = shuffleArray(Array.from({length:n}, (_, i) => i)); } while(g++ < 40 && n > 1 && c.every((v, i) => v === i)); return c; }
 function swBuild(){ if(isPre()) return swBuildPre(); const t = currentCombo().t, L = [3, 4, 5][t];
-return shuffleArray(SEQW.filter(q => q.length >= L)).slice(0, 3).map(q => { const start = Math.floor(Math.random() * (q.length - L + 1)), seq = q.slice(start, start + L); return { seq, cards: shuffleArray(seq.map((w, i) => i)) }; }); }
+return shuffleArray(SEQW.filter(q => q.length >= L)).slice(0, 3).map(q => { const start = Math.floor(Math.random() * (q.length - L + 1)), seq = q.slice(start, start + L); return { seq, cards: swMix(seq.length) }; }); }
 /* RHYME_TIPS: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
 /* (2026-11-02: Uyak Söyle çalışması kullanıcı isteğiyle silindi) */
 /* rhsRender: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
@@ -1505,12 +1507,14 @@ const OPP_PRE = () => [
 { w:"mutlu", pic: NI(3).happy, opp: NI(3).sad, same: NI(3).happy },
 { w:"yavru", pic: ANIM_YB_IMAGES[5], opp: ANIM_YB_IMAGES[4], same: ANIM_YB_IMAGES[1] } ];
 const OPP_POST = [["büyük","küçük","iri"],["hızlı","yavaş","çabuk"],["sıcak","soğuk","ılık"],["zengin","fakir","varlıklı"],["cesur","korkak","yürekli"],["erken","geç","sabah"],["kolay","zor","basit"],["genç","yaşlı","yeni"],["açık","kapalı","geniş"],["dolu","boş","kalabalık"],["uzun","kısa","yüksek"],["ağır","hafif","büyük"],["temiz","kirli","parlak"],["sert","yumuşak","katı"],["gece","gündüz","akşam"],["ıslak","kuru","nemli"],["tatlı","acı","şekerli"],["kalın","ince","geniş"],["aydınlık","karanlık","parlak"],["yukarı","aşağı","üst"],["eski","yeni","kullanılmış"],["mutlu","üzgün","neşeli"],["pahalı","ucuz","değerli"],["sessiz","gürültülü","sakin"],["derin","sığ","uzun"],["tok","aç","doymuş"],["ileri","geri","ön"],["doğru","yanlış","gerçek"],["güçlü","zayıf","kuvvetli"]];
+/* KURAL (Zıttını Seç ikinci doğru yok, 2026-12-03): tabloda zıt olmayan ama anlamca zıt sayılabilecek kelimeler (gece – aydınlık, gündüz – karanlık) aynı soruda seçenek olmaz; "aydınlık" sorusunda "gece" de doğru sayılabiliyordu */
+const OPP_YAKIN = { gece:["aydınlık"], aydınlık:["gece"], gündüz:["karanlık"], karanlık:["gündüz"] };
 function oppTrials2(){ const t = currentCombo().t;
 if(isPre()){ const P = OPP_PRE(), N = [3, 4, 5][t];
 return shuffleArray(P).slice(0, N).map(x => { const other = randomItem(P.filter(y => y.w !== x.w && y.opp !== x.opp && y.opp !== x.same && y.opp !== x.pic && !(x.g && y.g === x.g))).opp;
 return qzMake(`<div style="width:110px;height:110px;margin:0 auto">${qzPic(x.pic)}</div>`, [x.opp, x.same, other].map(src => qzPic(src)), 0, { prompt:`<b>${x.w}</b> · zıttı hangisi?`, raw:true, fixed:true, cell:96, say:`${cap(x.w)}. Bunun zıttı hangisi?`, replay:true }); }); }
 const N = [3, 4, 4][t];
-return shuffleArray(OPP_POST).slice(0, QZ_N_BY_TIER[Math.min(t, 2)]).map(([w, opp, near]) => {   /* Zıttını Seç ve Eş Anlamlısını Bul soru sayısı kuralı: 6 – 8 – 10 */ const un = randomItem(OPP_POST.filter(x => x[0] !== w && x[0] !== opp && x[0] !== near && x[1] !== near))[0];
+return shuffleArray(OPP_POST).slice(0, QZ_N_BY_TIER[Math.min(t, 2)]).map(([w, opp, near]) => {   /* Zıttını Seç ve Eş Anlamlısını Bul soru sayısı kuralı: 6 – 8 – 10 */ const un = randomItem(OPP_POST.filter(x => x[0] !== w && x[0] !== opp && x[0] !== near && x[1] !== near && !(OPP_YAKIN[w] || []).includes(x[0])))[0];
 const base = [opp, near, un]; const extra = t >= 1 ? randomItem(OPP_POST.filter(x => x[0] !== w && x[0] !== un && !base.includes(x[1]) && x[1] !== w))[1] : null; const opts = base.concat(extra ? [extra] : []).slice(0, N); /* dördüncü seçenek üçüyle çakışmasın */
 return qzMake(`<div style="font-size:30px;font-weight:900;color:var(--teal-dark);text-align:center">${w}</div>`, opts.map(x => `<b style="font-size:19px">${x}</b>`), 0, { prompt:"<b>Zıt anlamlısı</b> hangisi?", raw:true, fixed:true, text:true }); }); }
 function patTrials2(){ const t = currentCombo().t, pre = isPre(), N = qzN68(4), out = [];
@@ -1671,10 +1675,22 @@ const PHON = { pre:[ { t:0, q:"“Kar-puz” de. Şimdi <b>kar</b> demeden söyl
   { t:1, q:"“Kitap” de. Son sesi <b>p</b> olmadan söyle.", a:"kita" }, { t:1, q:"“Balık” de. Son sesi <b>k</b> olmadan söyle.", a:"balı" }, { t:1, q:"“Dalga” de. <b>l</b> sesi olmadan söyle.", a:"daga" }, { t:1, q:"“Kurt” de. <b>r</b> sesi olmadan söyle.", a:"kut" }, { t:1, q:"“Kalem” de. Son sesi <b>m</b> olmadan söyle.", a:"kale" }, { t:1, q:"“Taş” de. Son sesi <b>ş</b> olmadan söyle.", a:"ta" }, { t:1, q:"“Yurt” de. <b>r</b> sesi olmadan söyle.", a:"yut" }, { t:1, q:"“Kart” de. <b>r</b> sesi olmadan söyle.", a:"kat" },
   { t:2, q:"“Kedi” de. <b>k</b> yerine <b>b</b> koy.", a:"bedi" }, { t:2, q:"“Masa” de. <b>m</b> yerine <b>k</b> koy.", a:"kasa" }, { t:2, q:"“Top” de. Sesleri tersten söyle.", a:"pot" }, { t:2, q:"“Ara” de. Başına <b>k</b> ekle.", a:"kara" }, { t:2, q:"“Kaz” de. <b>k</b> yerine <b>s</b> koy.", a:"saz" }, { t:2, q:"“Bal” de. <b>b</b> yerine <b>d</b> koy.", a:"dal" }, { t:2, q:"“Kar” de. Sesleri tersten söyle.", a:"rak" }, { t:2, q:"“Al” de. Başına <b>k</b> ekle.", a:"kal" }, { t:2, q:"“At” de. Sesleri tersten söyle.", a:"ta" },
 { t:2, q:"“Gül” de. <b>g</b> yerine <b>k</b> koy.", a:"kül" } ] };
-const SB_BANK = [ { t:0, w:["Kedi","süt","içti."], ok:[[0,1,2]] }, { t:0, w:["Ali","top","oynadı."], ok:[[0,1,2]] }, { t:0, w:["Annem","çay","demledi."], ok:[[0,1,2]] }, { t:0, w:["Kuşlar","gökyüzünde","uçar."], ok:[[0,1,2]] },
-{ t:1, w:["Ece","parkta","ip","atladı."], ok:[[0,1,2,3],[0,2,1,3]] }, { t:1, w:["Babam","dün","araba","yıkadı."], ok:[[0,1,2,3],[1,0,2,3],[0,2,1,3]] }, { t:1, w:["Çocuklar","bahçede","kartopu","oynadı."], ok:[[0,1,2,3],[0,2,1,3]] },
-{ t:2, w:["Küçük","kedi","mavi","yumağı","kovaladı."], ok:[[0,1,2,3,4]] }, { t:2, w:["Mert","sabah","okula","otobüsle","gitti."], ok:[[0,1,2,3,4],[0,1,3,2,4],[1,0,2,3,4],[1,0,3,2,4]] }, { t:2, w:["Yağmur","yağınca","sokaklar","ıslandı."], ok:[[0,1,2,3]] } ];
-function sbuildTrials(){ const t = currentCombo().t; return shuffleArray(SB_BANK.filter(x => x.t === t)).concat(shuffleArray(SB_BANK.filter(x => x.t < t))).slice(0, 3).map(x => ({ w: x.w, ok: x.ok, cards: shuffleArray(x.w.map((_, i) => i)) })); }
+/* KURAL (Cümleyi Diz ipucusuz, 2026-12-03; kullanıcı kararı): kelimeler küçük harfle ve noktasız gelir (özel adlar hariç: Ali, Ece …); büyük harf ve nokta ilk ve son kelimeyi ele veriyordu.
+   Dizilen satırda ilk kelimenin baş harfi büyür, cümle tamamlanınca nokta kendiliğinden eklenir. Doğru sayılan bütün sıralar (ok) elle belirlendi; "dün babam …" gibi sıralar artık doğru yazılır ("Dün babam araba yıkadı.").
+   KURAL (Cümleyi Diz cümle sayısı, 2026-12-03; kullanıcı kararı): her düzeyde 7–9 cümle (önceden 3–4; Zor'da her açılışta aynı üç cümle geliyordu) */
+const SB_BANK = [
+{ t:0, w:["kedi","süt","içti"], ok:[[0,1,2]] }, { t:0, w:["Ali","top","oynadı"], ok:[[0,1,2]] }, { t:0, w:["annem","çay","demledi"], ok:[[0,1,2]] }, { t:0, w:["kuşlar","gökyüzünde","uçar"], ok:[[0,1,2],[1,0,2]] },
+{ t:0, w:["bebek","mama","yedi"], ok:[[0,1,2]] }, { t:0, w:["köpek","kemik","buldu"], ok:[[0,1,2]] }, { t:0, w:["Ayşe","resim","çizdi"], ok:[[0,1,2]] }, { t:0, w:["balık","suda","yüzer"], ok:[[0,1,2],[1,0,2]] }, { t:0, w:["dedem","gazete","okudu"], ok:[[0,1,2]] },
+{ t:1, w:["Ece","parkta","ip","atladı"], ok:[[0,1,2,3],[0,2,1,3],[1,0,2,3]] }, { t:1, w:["babam","dün","araba","yıkadı"], ok:[[0,1,2,3],[1,0,2,3],[0,2,1,3]] }, { t:1, w:["çocuklar","bahçede","kartopu","oynadı"], ok:[[0,1,2,3],[0,2,1,3],[1,0,2,3]] },
+{ t:1, w:["annem","mutfakta","yemek","pişirdi"], ok:[[0,1,2,3],[1,0,2,3]] }, { t:1, w:["kuş","ağaçta","şarkı","söyledi"], ok:[[0,1,2,3],[1,0,2,3]] }, { t:1, w:["Zeynep","sabah","süt","içti"], ok:[[0,1,2,3],[1,0,2,3]] }, { t:1, w:["öğretmen","tahtaya","resim","çizdi"], ok:[[0,1,2,3],[1,0,2,3]] },
+{ t:2, w:["küçük","kedi","mavi","yumağı","kovaladı"], ok:[[0,1,2,3,4],[2,3,0,1,4]] }, { t:2, w:["Mert","sabah","okula","otobüsle","gitti"], ok:[[0,1,2,3,4],[0,1,3,2,4],[1,0,2,3,4],[1,0,3,2,4]] }, { t:2, w:["yağmur","yağınca","sokaklar","ıslandı"], ok:[[0,1,2,3],[2,0,1,3]] },
+{ t:2, w:["Can","bahçede","kırmızı","top","buldu"], ok:[[0,1,2,3,4],[1,0,2,3,4]] }, { t:2, w:["akşam","babam","bize","masal","okudu"], ok:[[0,1,2,3,4],[1,0,2,3,4]] }, { t:2, w:["kar","yağınca","çocuklar","dışarı","koştu"], ok:[[0,1,2,3,4],[2,0,1,3,4]] },
+{ t:2, w:["anneannem","bana","yeni","kazak","ördü"], ok:[[0,1,2,3,4],[1,0,2,3,4]] } ];   /* en çok 5 kelime: küçük telefonda kelimeler 44 px'ten küçülmesin */
+const SB_PROPER = new Set(["Ali","Ece","Mert","Ayşe","Zeynep","Can"]);
+/* dizilen satırda kelimenin yazılışı: ilk kelime büyük harfle başlar, tamamlanan cümlenin sonuna nokta gelir */
+function sbShow(w, pos, L, full){ let x = pos === 0 ? cap(w) : w; if(full && pos === L - 1) x += "."; return x; }
+function sbuildTrials(){ const t = currentCombo().t; return shuffleArray(SB_BANK.filter(x => x.t === t)).concat(shuffleArray(SB_BANK.filter(x => x.t < t))).slice(0, 3).map(x => { let cards, g = 0; do{ cards = shuffleArray(x.w.map((_, i) => i)); } while(g++ < 40 && x.ok.some(o => o.join() === cards.join()));   /* KURAL (Cümleyi Diz karışık, 2026-12-03): kelimeler doğru sıralardan birinde gelmez (üç kelimelik cümlelerde cevap ekranda hazır duruyordu) */
+return { w: x.w, ok: x.ok, cards }; }); }
 const WH_FIX = (q) => q.replace(/vardı\?/g, "var?").replace(/asılıydı\?/g, "asılı?").replace(/oturuyordu\?/g, "oturuyor?").replace(/kayıyordu\?/g, "kayıyor?").replace(/renkti\?/g, "renk?").replace(/ydı\?/g, "?").replace(/dı\?/g, "?");
 function whTrials(){ const t = currentCombo().t, sc = pickScene(), N = [4, 5, 6][t], allA = SCENES.flatMap(s => s.wh.map(x => x[1])); qzSceneAR(sc.k, SCENE_IMAGES[sc.k]);   /* Soruyu Anla tek ekran kuralı: resmin en-boy oranı önceden öğrenilir */   /* bu çalışmanın soru listesi (wh) aynı kalır; Resme Bak, Hatırla'nın basamaklı soruları ayrı (q) */
 return shuffleArray(sc.wh).slice(0, N).map(([q, a]) => { const near = shuffleArray(sc.wh.map(x => x[1]).filter(x => x !== a)), far = shuffleArray(allA.filter(x => x !== a && !near.includes(x)));
@@ -3534,7 +3550,7 @@ body = dots + `<div style="display:grid;grid-template-columns:repeat(${n},1fr);g
 const tr = st.trials[ti], L = tr.w.length;
 info = "Kelimeleri <b>anlamlı bir cümle</b> olacak şekilde diz";
 const lineCls = st.okLine ? " ok" : st.badLine ? " bad" : "";   /* Cümleyi Diz'de geri alma kuralı: dizilen kelime de dokunulur bir düğmedir (data-mt="p…") */
-const line = `<div class="sb-line${lineCls}">${st.placed.length ? st.placed.map(k => `<div class="wm-pic sb-w" data-mt="p${k}" role="button" aria-label="${escHTML(tr.w[tr.cards[k]])} · geri al">${tr.w[tr.cards[k]]}</div>`).join("") : `<span class="sb-ph">Kelimelere sırayla dokun</span>`}</div>`;
+const line = `<div class="sb-line${lineCls}">${st.placed.length ? st.placed.map((k, p) => `<div class="wm-pic sb-w" data-mt="p${k}" role="button" aria-label="${escHTML(tr.w[tr.cards[k]])} · geri al">${sbShow(tr.w[tr.cards[k]], p, L, st.placed.length === L)}</div>`).join("") : `<span class="sb-ph">Kelimelere sırayla dokun</span>`}</div>`;
 if(st.badLine) info = `<b style="color:#A9262B">Olmadı</b> · kelimeye dokun, geri al, yeniden diz`;   /* uyarı bilgi satırında durur: ayrı satır açılmaz, kelimeler yer değiştirmez */
 body = dots + line + `<div class="sb-pool">${tr.cards.map((c, i) => st.placed.includes(i) ? "" : `<div class="wm-pic sb-w" data-mt="${i}" role="button">${tr.w[c]}</div>`).join("")}</div>`;
 } else if(st.kind === "spotd"){
