@@ -639,8 +639,8 @@ const STORY_EXTRA = [0, 1, 2];
 function storyOrderTrials(){ const t = currentCombo().t, ids = shuffleArray([0, 1, 2, 3]).slice(0, isPre() ? 2 : 3);
 return ids.map(si => { const cards = [0, 1, 2].map(k => ({ si, k }));
 if(!isPre()){ shuffleArray([0, 1, 2, 3].filter(x => x !== si)).slice(0, STORY_EXTRA[Math.min(t, 2)]).forEach(o => cards.push({ si: o, k: Math.floor(Math.random() * 3), extra:true })); }
-let sh, g = 0; do{ sh = shuffleArray(cards); } while(g++ < 40 && sh.filter(c => !c.extra).every((c, j) => c.k === j));   /* KURAL (Hikâyeyi Sırala karışık, 2026-12-02): hikâye resimleri doğru sırada gelmez (karışmamış tur çıkabiliyordu) */
-return { si, cards: sh, given: isPre() ? [2, 1, 0][Math.min(t, 2)] : 0 }; }); }
+const gv = isPre() ? [2, 1, 0][Math.min(t, 2)] : 0; let sh, g = 0; do{ sh = shuffleArray(cards); } while(g++ < 40 && (() => { const kal = sh.filter(c => !c.extra && c.k >= gv); return kal.length >= 2 && kal.every((c, j) => !j || c.k > kal[j - 1].k); })());   /* KURAL (Hikâyeyi Sırala verilen kart dışı karışık, 2026-12-03; Ardıl İşlemleme denetimi): yerine konmuş kart dışındakiler de sıralı gelmez — okul öncesi Orta'da ilk kart verilince kalan iki kart sıralı gelebiliyordu */   /* KURAL (Hikâyeyi Sırala karışık, 2026-12-02): hikâye resimleri doğru sırada gelmez (karışmamış tur çıkabiliyordu) */
+return { si, cards: sh, given: gv }; }); }
 const WHATDO = [
 { img:0, q:"Yağmur yağıyor, çocuk ıslanıyor. Ne yapmalı?", a:"Şemsiye açmalı ya da kapalı bir yere girmeli.", why:"Islanıp üşümemek, hasta olmamak için." },
 { img:6, q:"Yerde çöpler var. Ne yapmalısın?", a:"Toplayıp çöp kutusuna atmalı.", why:"Ortalık temiz kalsın; kimse kayıp düşmesin." },
@@ -1580,7 +1580,9 @@ function paTrials(){ const t = currentCombo().t, pre = isPre(), lvl = pre ? "pre
 // sonrası: 4 kare+ilk kare yerinde → 4 kare ipucusuz → 5 karelik hikâye dahil
 const tt = Math.min(t, 2), allowed = pre ? [[0, 1], [1, 2], [1, 2]][tt] : [[0, 1], [0, 1], [2, 0, 1]][tt];
 const pick = (!pre && tt === 2) ? [2].concat(shuffleArray([0, 1]).slice(0, 1)) : shuffleArray(allowed).slice(0, 2), given = (pre ? tt < 2 : tt === 0) ? 1 : 0;
-return pick.map(si => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); return { si, lvl, n: imgs.length, cards: shuffleArray(imgs.map((x, i) => i)), given }; }); }
+return pick.map(si => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); return { si, lvl, n: imgs.length, cards: shufMixed(imgs.length, given), given }; }); }
+/* KURAL (sıralanacak kartlar karışık gelir, 2026-12-03; Ardıl İşlemleme denetimi): Resimleri Sırala ve Adım Adım Sırala'da kartlar, verilen (yerine konmuş) kart dışında, hiçbir zaman doğru sırada gelmez — önceden 4 kartlık olayda karıştırma kimi zaman sırayı bozmuyor, çocuk soldan sağa dokunarak bitiriyordu; Kim Nerede?'de de hayvan kartları çözüm sırasında gelmez */
+function shufMixed(n, given){ let c, g = 0; do{ c = shuffleArray([...Array(n).keys()]); }while(g++ < 40 && n - (given || 0) >= 2 && c.filter(x => x >= (given || 0)).every((v, i, a) => !i || v > a[i - 1])); return c; }
 const PART_PAIRS = [ ["araba","tekerlek"], ["kuş","kanat"], ["ağaç","yaprak"], ["ev","kapı"] ];
 
 function pmTrials(){ const t = currentCombo().t, pre = isPre(), N = pre ? [5, 6, 7, 7][Math.min(t, 3)] : [8, 10, 12, 12][Math.min(t, 3)];   /* deneme sayısı düzeyle artar */ const D = [3, 4, 5, 6][Math.min(t, 3)] - 1;   // satırdaki öğe: 3/4/5/6 (ikiz dahil)
@@ -4014,7 +4016,7 @@ function knTrials(){ const t = yzT(), cfg = isPre() ? KN_CFG.pre : KN_CFG.post, 
     for(const c of C){ const nx = live.filter(c.f); if(nx.length < live.length){ use.push(c); live = nx; } if(live.length === 1) break; }
     if(live.length !== 1) continue; for(let i = use.length - 1; i >= 0; i--){ const rest = use.filter((_, j) => j !== i); if(all.filter(p => rest.every(c => c.f(p))).length === 1) use = rest; }   /* gereksiz ipucu atılır */
     if(use.length > n || use.length < (n >= 4 ? 2 : 1)) continue; const key = perm.join(",") + "|" + use.map(c => c.tx).join("|"); if(sig.has(key)) continue; sig.add(key);
-    out.push({ perm, clues: use.map(c => c.tx), cards: shuffleArray(perm.slice()) }); }
+    out.push({ perm, clues: use.map(c => c.tx), cards: shufMixed(perm.length, 0).map(i => perm[i]) }); }   /* sıralanacak kartlar karışık gelir kuralı: kartlar çözüm sırasında gelmez */
   return out; }
 function knRender(st, W, H, isLs){ const tr = st.trials[st.ti], n = tr.perm.length, dots = yzDots(st), Hh = yzFit(isLs, H);
   const clues = `<div class="kn-clues" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">${tr.clues.map((c, k) => `<span class="anl-w cf-chip${st.phase === "clues" && k === st.cur ? " cur" : ""}" style="font-weight:900;${k < st.shown || st.phase !== "clues" ? "" : "opacity:.15"}">${c}</span>`).join("")}</div>`;
@@ -4675,7 +4677,7 @@ const AR_PA_TEXT = [ ["Kardan adam","kar topu yuvarlıyor","iki topu üst üste 
 function arPaInit(){ if(PA_IMAGES.arPre || typeof AR_PA_IMAGES === "undefined") return; const S = AR_PA_IMAGES, T = AR_PA_TEXT; PA_IMAGES.arPre = [S[0], S[1], S[2]]; PA_IMAGES.arPost = [S[1], S[2], S[3]]; PA_TEXT.arPre = [T[0], T[1], T[2]]; PA_TEXT.arPost = [T[1], T[2], T[3]]; }
 function arPaTrials(){ arPaInit(); const t = currentCombo().t, pre = isPre(), lvl = pre ? "arPre" : "arPost", tt = Math.min(t, 2), allowed = pre ? [[0, 1], [1, 2], [1, 2]][tt] : [[0, 1], [0, 1], [2, 0, 1]][tt];
   const pick = (!pre && tt === 2) ? [2].concat(shuffleArray([0, 1]).slice(0, 1)) : shuffleArray(allowed).slice(0, 2), given = (pre ? tt < 2 : tt === 0) ? 1 : 0;
-  return pick.map(si => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); const tr = { si, lvl, n: imgs.length, cards: shuffleArray(imgs.map((x, i) => i)), given }; if(lvl === "arPost" && si === 2){ tr.eq = [0, 4]; tr.show = [0, 1, 2, 3, 4]; } return tr; }); }
+  return pick.map(si => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); const tr = { si, lvl, n: imgs.length, cards: shufMixed(imgs.length, given), given };   /* sıralanacak kartlar karışık gelir kuralı */ if(lvl === "arPost" && si === 2){ tr.eq = [0, 4]; tr.show = [0, 1, 2, 3, 4]; } return tr; }); }
 const AR_HAND_NAMES = ["yumruk", "düz avuç", "yan el"];
 function arHandTrials(){ const L = (isPre() ? [2, 3, 4] : [3, 4, 5])[Math.min(2, currentCombo().t)]; return arUniqSets(isPre() ? 3 : 4, () => { const s = []; while(s.length < L){ const x = Math.floor(Math.random() * 3); if(s[s.length - 1] !== x) s.push(x); } return s; }); }
 
