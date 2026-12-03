@@ -97,13 +97,15 @@ function ppRoadTrials(){ const t = yzT(), c = PP_RD[isPre() ? "pre" : "post"], K
 /* --- Mantık Kapıları (okul öncesinde yok): çantadaki anahtarlarla hangi kapı açılır? Kapı koşulları: tek anahtar · iki anahtar birlikte (VE) · ikisinden biri (YA DA) · bir anahtar olmadan (OLMADAN). Tam bir kapı açılır --- */
 const PP_LG = { k:[3, 3, 4], ops:[["one"], ["one","and","or"], ["and","or","not"]] };
 const ppKey = (c, sz) => `<svg viewBox="0 0 40 20" style="width:${sz};height:auto;display:inline-block;vertical-align:middle"><circle cx="9" cy="10" r="7" fill="${PP_COL[c]}" stroke="#1F3A5C" stroke-width="2"/><circle cx="9" cy="10" r="2.6" fill="#fff"/><path d="M16 10H37M30 10V16M35 10V15" stroke="#1F3A5C" stroke-width="3" stroke-linecap="round"/><path d="M16 10H37" stroke="${PP_COL[c]}" stroke-width="1.4"/></svg>`;
+/* KURAL (Mantık Kapıları ayrı kapılar, 2026-12-03; Planlama ve Problem Çözme denetimi): kapılar görünüşlerine göre karşılaştırılır — tek anahtarlı kapıda ikinci anahtar yoktur, "VE" ve "YA DA" kapısında anahtarların sırası fark etmez; önceden aynı görünen iki kapı seçeneklerde birlikte çıkabiliyor, turda aynı soru iki kez gelebiliyordu */
+const ppLgKey = (d) => d.op === "one" ? "one" + d.a : d.op === "not" ? "not" + d.a + d.b : d.op + [d.a, d.b].sort().join();
 function ppLgTrials(){ const t = yzT(), K = PP_LG.k[t], ops = PP_LG.ops[t], N = YZ_N(), out = [], sig = new Set();
   const opens = (d, bag) => d.op === "one" ? bag.includes(d.a) : d.op === "and" ? bag.includes(d.a) && bag.includes(d.b) : d.op === "or" ? bag.includes(d.a) || bag.includes(d.b) : d.op === "not" ? bag.includes(d.a) && !bag.includes(d.b) : false;
   for(let g = 0; g < 500 && out.length < N; g++){ const bag = shuffleArray([0, 1, 2, 3]).slice(0, 2), doors = [];
-    for(let z = 0; z < 40 && doors.length < K; z++){ const op = randomItem(ops), [a, b] = shuffleArray([0, 1, 2, 3]).slice(0, 2), d = { op, a, b }; if(doors.some(x => x.op === d.op && x.a === d.a && x.b === d.b)) continue; doors.push(d); }
+    for(let z = 0; z < 40 && doors.length < K; z++){ const op = randomItem(ops), [a, b] = shuffleArray([0, 1, 2, 3]).slice(0, 2), d = { op, a, b }; if(doors.some(x => ppLgKey(x) === ppLgKey(d))) continue; doors.push(d); }
     if(doors.length < K || doors.filter(d => opens(d, bag)).length !== 1) continue;
     if(t === 2 && !doors.some(d => d.op === "not")) continue;
-    const key = bag.sort().join() + JSON.stringify(doors); if(sig.has(key)) continue; sig.add(key);
+    const key = bag.sort().join() + doors.map(ppLgKey).sort().join(); if(sig.has(key)) continue; sig.add(key);
     const lab = (d) => d.op === "one" ? ppKey(d.a, "30px") : `${ppKey(d.a, "26px")}<div style="font-size:11px;font-weight:900;color:#1F3A5C;line-height:1">${d.op === "and" ? "VE" : d.op === "or" ? "YA DA" : "OLMADAN"}</div>${d.op === "not" ? `<span style="position:relative;display:inline-block">${ppKey(d.b, "26px")}<b style="position:absolute;left:0;right:0;top:-6px;text-align:center;color:#C62828;font-size:20px">✗</b></span>` : ppKey(d.b, "26px")}`;
     const doorOpt = (d) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:10px;background:#FBF3E4;border:2px solid #C9A56B;min-height:64px;justify-content:center">${lab(d)}</div>`;
     const stim = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="font-weight:800;font-size:14px;color:#1F3A5C">Çantandaki anahtarlar</div><div style="display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:16px;background:#E9DBC4;border:3px solid #9C7A4A">${bag.map(c => ppKey(c, "46px")).join("")}</div></div>`;
@@ -114,9 +116,9 @@ function ppLgTrials(){ const t = yzT(), K = PP_LG.k[t], ops = PP_LG.ops[t], N = 
 /* ===================== KENDİNİ DENETLEME ===================== */
 /* --- Kaç Hamlede Biter? (Bilişsel Tahmin'den uyarlama: sayıyı tahmin etmek yerine adımları önceden hesaplamak). Kurbağa taşlarda hep aynı sayıda atlar; çiçeğe kaç zıplamada varır?
    Kolay: birer atlar. Orta: ikişer. Zor: üçer, ve okul sonrasında yol daha uzun --- */
-const PP_FROG = { pre:{ j:[1, 2, 2], L:[[3, 5], [4, 8], [6, 10]] }, post:{ j:[2, 3, 3], L:[[6, 10], [6, 12], [9, 15]] } };
-function ppFrogTrials(){ const t = yzT(), c = PP_FROG[isPre() ? "pre" : "post"], J = c.j[t], [lo, hi] = c.L[t], K = isPre() ? [2, 3, 3][t] : [3, 4, 4][t], N = YZ_N(), out = [], sig = new Set();
-  for(let g = 0; g < 200 && out.length < N; g++){ const steps = Math.floor(lo / J) + Math.floor(Math.random() * (Math.floor(hi / J) - Math.floor(lo / J) + 1)), L = steps * J; if(L < lo || L > hi || sig.has(L) && g < 120) continue; sig.add(L);
+const PP_FROG = { pre:{ j:[[1], [1, 2], [2, 3]], L:[[3, 6], [4, 8], [6, 12]] }, post:{ j:[[2], [2, 3], [3, 4, 5]], L:[[6, 16], [6, 15], [10, 21]] } };   /* KURAL (Kaç Hamlede Biter? tekrarsız, 2026-12-03; Planlama ve Problem Çözme denetimi): her düzeyde turdaki soru sayısı kadar ayrı (atlayış, yol uzunluğu) çifti var; turda aynı soru iki kez gelmez — önceden okul sonrası her düzeyde yalnız 3 ayrı yol vardı, 6–10 soruluk turda aynı soru 2–3 kez geliyordu. Orta'da ikişer ya da üçer, Zor'da üçer, dörder ya da beşer atlar */
+function ppFrogTrials(){ const t = yzT(), c = PP_FROG[isPre() ? "pre" : "post"], [lo, hi] = c.L[t], K = isPre() ? [2, 3, 3][t] : [3, 4, 4][t], N = YZ_N(), out = [], sig = new Set();
+  for(let g = 0; g < 400 && out.length < N; g++){ const J = randomItem(c.j[t]), steps = Math.ceil(lo / J) + Math.floor(Math.random() * (Math.floor(hi / J) - Math.ceil(lo / J) + 1)), L = steps * J; if(L < lo || L > hi || sig.has(J + ":" + L) && g < 300) continue; sig.add(J + ":" + L);
     const w = Math.min(28, Math.floor(300 / (L + 1))), gap = 3, Wd = (L + 1) * (w + gap) + 20, cy = 54;
     let svg = `<rect x="0" y="${cy - 14}" width="${Wd}" height="40" rx="12" fill="#BFE3F5"/>`;
     for(let i = 0; i <= L; i++){ const x = 10 + i * (w + gap) + w / 2; svg += `<ellipse cx="${x}" cy="${cy + 6}" rx="${w / 2}" ry="${w / 3.4}" fill="${i === L ? "#FFD7E5" : "#8FBF6A"}" stroke="#4E7A35" stroke-width="1.5"/>`; if(i === L) svg += `<circle cx="${x}" cy="${cy + 2}" r="${w / 4}" fill="#E5487B"/>`; }
@@ -308,14 +310,15 @@ function ppDayTrials(){ const t = yzT(), N = YZ_N(), out = [], sig = new Set(), 
    Kolay: hangi iş süreye sığar? Orta: hangi iki iş birlikte sığar? Zor: iki çift sığar; süreyi tam dolduranı seç --- */
 const PP_ACT = [ { k:"toothbrush", n:"diş fırçalamak" }, { k:"notebook", n:"ödev yapmak" }, { k:"ball", n:"top oynamak" }, { k:"broom", n:"süpürmek" }, { k:"paint", n:"resim yapmak" }, { k:"teddy", n:"oyuncakla oynamak" }, { k:"cup", n:"süt içmek" } ];
 const ppBar = (n, col, cell) => `<span style="display:inline-flex;gap:2px">${Array.from({length: n}, () => `<span style="width:${cell}px;height:${cell}px;border-radius:3px;background:${col};display:inline-block;border:1px solid rgba(0,0,0,.25)"></span>`).join("")}</span>`;
+/* KURAL (Süre Kontrolü tur uzunluğu, 2026-12-03; Planlama ve Problem Çözme denetimi): uygun soru bulmak için 6000 deneme yapılır — Zor'daki "iki çift sığıyor, biri tam dolduruyor" koşulu seyrek tuttuğu için 500 denemede tur 4 soruda kalıyor, Orta'dan (8) kısa oluyordu */
 function ppTimeTrials(){ const t = yzT(), N = YZ_N(), pre = isPre(), out = [], sig = new Set(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t];
-  for(let g = 0; g < 500 && out.length < N; g++){ const T = (t === 0 ? 3 : 5) + Math.floor(Math.random() * 3), acts = shuffleArray(PP_ACT.slice()).slice(0, t === 0 ? K : 4).map(a => Object.assign({ d: 1 + Math.floor(Math.random() * (t === 0 ? T + 2 : T - 1)) }, a));
+  for(let g = 0; g < 6000 && out.length < N; g++){ const T = (t === 0 ? 3 : 5) + Math.floor(Math.random() * 3), acts = shuffleArray(PP_ACT.slice()).slice(0, t === 0 ? K : 4).map(a => Object.assign({ d: 1 + Math.floor(Math.random() * (t === 0 ? T + 2 : T - 1)) }, a));
     let opts, ans;
     if(t === 0){ const fit = acts.filter(a => a.d <= T); if(fit.length !== 1) continue; ans = fit[0]; opts = [ans].concat(acts.filter(a => a !== ans)).map(a => [a]); }
     else { const pairs = []; for(let i = 0; i < 4; i++) for(let j = i + 1; j < 4; j++) pairs.push([acts[i], acts[j]]); const fit = pairs.filter(p => p[0].d + p[1].d <= T);
       if(t === 1){ if(fit.length !== 1) continue; ans = fit[0]; } else { if(fit.length !== 2 || fit.filter(p => p[0].d + p[1].d === T).length !== 1) continue; ans = fit.find(p => p[0].d + p[1].d === T); }
       const rest = shuffleArray(pairs.filter(p => p !== ans)); if(t === 2){ const other = fit.find(p => p !== ans); rest.sort((a, b) => (b === other) - (a === other)); } opts = [ans].concat(rest.slice(0, K - 1)); }
-    const key = T + acts.map(a => a.k + a.d).join(); if(sig.has(key)) continue; sig.add(key);
+    const key = T + acts.map(a => a.k + a.d).sort().join(); if(sig.has(key)) continue; sig.add(key);   /* Süre Kontrolü tur uzunluğu kuralı: işlerin sırası soruyu yeni yapmaz (turda aynı soru yok) */
     const stim = `<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;border-radius:14px;background:#EAF4FF;border:3px solid #6FA8DC;max-width:340px;margin:0 auto"><span style="font-size:24px">⏳</span><div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:13px;color:#1F3A5C">Zamanın</b>${ppBar(T, "#2F6FDE", 16)}</div></div>`;
     const card = (as) => `<div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start">${as.map(a => `<div style="display:flex;align-items:center;gap:4px"><span style="width:30px;height:30px;display:inline-block;flex:0 0 auto">${ppImgTag(a.k, "30px")}</span>${ppBar(a.d, "#F5A524", 11)}</div>`).join("")}</div>`;
     const q = t === 0 ? "Hangi iş <b>zamanına sığar</b>?" : t === 1 ? "Hangi <b>iki iş</b> birlikte zamanına sığar?" : "İki çift sığıyor. Zamanını <b>tam dolduran</b> çift hangisi?";
@@ -413,10 +416,10 @@ const PP_TWO = [["Top ağaçta kaldı.", ["Bir büyükten yardım iste", "Uzun b
   ["Oyuncağın bozuldu.", ["Bir büyükle tamir et", "Başka bir oyuncakla oyna"], ["Oyuncağı fırlat", "Kardeşini suçla"]], ["Bulmacanın bir parçası kayıp.", ["Masanın altına bak", "Kutuyu yeniden ara"], ["Bulmacayı çöpe at", "Parçayı kes ve yapıştır"]],
   ["Kardeşinle aynı oyuncağı istiyorsunuz.", ["Sırayla oynayın", "Birlikte oynayın"], ["Oyuncağı saklayın", "Kardeşini it"]], ["Su şişen boşaldı, susadın.", ["Musluktan doldur", "Bir büyükten su iste"], ["Susuz bekle", "Başkasının şişesinden habersiz iç"]]];
 function ppTwoTrials(){ const N = YZ_N(); return shuffleArray(PP_TWO.slice()).slice(0, N).map(([q, good, bad]) => { const cards = shuffleArray(good.map(g => ({ g, ok: true })).concat(bad.map(b => ({ g: b, ok: false })))); return { q, cards }; }); }
-function ppTwoRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), cw = Math.floor(Math.min((isLs ? W * .58 : W) - 20, 420 * tabletScale()));
+function ppTwoRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), pre = isPre(), cw = Math.floor(Math.min((isLs ? W * .58 : W) - 20, 420 * tabletScale()));
   const cards = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:${cw}px;margin:0 auto">${tr.cards.map((c, i) => { const sel = st.got.includes(i), bad = st.bad === i, show = st.phase === "fb" && c.ok;
-    return `<div class="wm-pic${sel || show ? " ok" : bad ? " bad" : ""}" data-mt="${i}" style="min-height:68px;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:800;line-height:1.25">${c.g}</div>`; }).join("")}</div>`;
-  const q = `<div style="max-width:${cw}px;margin:0 auto 10px">${soStory(tr.q)}</div>`;
+    return `<div class="wm-pic${sel || show ? " ok" : bad ? " bad" : ""}" data-mt="${i}" style="min-height:68px;padding:8px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:15px;font-weight:800;line-height:1.25">${pre ? `<b style="flex:0 0 auto;min-width:26px;height:26px;border-radius:13px;background:#1F3A5C;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center">${i + 1}</b>` : ""}<span>${c.g}</span></div>`; }).join("")}</div>`;
+  const q = pre ? `<div style="max-width:${cw}px;margin:0 auto 10px;display:flex;align-items:center;gap:8px;justify-content:center"><div style="flex:1 1 auto;min-width:0">${soStory(tr.q)}</div><button type="button" class="wm-btn diff" data-mtbtn="pp2-say" aria-label="Bir daha dinle" style="flex:0 0 auto;width:44px;height:44px;padding:0;margin:0">🔊</button></div>` : `<div style="max-width:${cw}px;margin:0 auto 10px">${soStory(tr.q)}</div>`;
   const info = st.phase === "fb" ? "<b>İki çözüm buldun!</b>" : `Bu sorunu çözmenin <b>iki yolunu</b> bul · ${st.got.length}/2`;
   return { info, body: dots + (isLs ? `<div style="display:flex;gap:14px;align-items:center;justify-content:center"><div style="flex:0 1 ${Math.round(W * .34)}px">${q}</div>${cards}</div>` : q + cards) }; }
 function ppTwoTap(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask" || st.got.includes(i)) return; if(tr.cards[i].ok){ st.got.push(i); st.bad = null; gameSfx("pop"); if(st.got.length >= 2){ st.phase = "fb"; gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, 1100); return; } }
@@ -565,7 +568,10 @@ NEW_MT.start.ppjug = function(){ const st = mtState, tr = st.trials[st.ti]; st.p
 ["pptwo","ppsure"].forEach(k => { if(!NEW_MT_KINDS.includes(k)) NEW_MT_KINDS.push(k); });
 NEW_MT.build["pp-two"] = () => { mtState = { kind:"pptwo", trials: ppTwoTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
 NEW_MT.build["pp-sure"] = () => { mtState = { kind:"ppsure", trials: ppSureTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
-NEW_MT.start.pptwo = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.got = []; st.bad = null; renderMtBoard(); try{ speakText(tr.q + " Bu sorunu çözmenin iki yolunu bul."); }catch(e){} };
+NEW_MT.start.pptwo = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.got = []; st.bad = null; renderMtBoard(); if(isPre()) ppTwoSay(st); else try{ speakText(tr.q + " Bu sorunu çözmenin iki yolunu bul."); }catch(e){} };
+/* KURAL (İki Çözüm okul öncesi sesli kartlar, 2026-12-03; kullanıcı kararı "Kartlar sesli okunsun"): okul öncesinde soru ve dört kart sırayla sesli okunur ("Birinci: …"), kartlar numaralıdır, sorunun yanında tekrar dinleme düğmesi vardır — okuma bilmeyen çocuk Zihin Adaları'nda da tek başına oynayabilir */
+function ppTwoSay(st){ const tr = st.trials[st.ti], ti = st.ti; try{ saySeq([tr.q + " Bu sorunu çözmenin iki yolunu bul."].concat(tr.cards.map((c, i) => `${SO_ORD[i]}: ${c.g}`)), 0.85, () => mtState === st && st.ti === ti && st.phase === "ask", 380); }catch(e){} }
+NEW_MT.btn["pp2-say"] = () => { const st = mtState; if(st && st.kind === "pptwo") ppTwoSay(st); };
 NEW_MT.start.ppsure = function(){ const st = mtState, tr = st.trials[st.ti], ti = st.ti; st.phase = "look"; st.pick = null; st.cf = 0; renderMtBoard(); mtLater(() => { if(mtState === st && st.ti === ti && st.phase === "look"){ st.phase = "pick"; renderMtBoard(); } }, tr.ms); };
 NEW_MT.tap.pptwo = ppTwoTap; NEW_MT.tap.ppsure = ppSureTap; SZ_RENDER.pptwo = ppTwoRender; SZ_RENDER.ppsure = ppSureRender; [1, 2, 3].forEach(v => { NEW_MT.btn["pps-" + v] = ppSureBtn(v); });
 NEW_MT.tap.ppjug = ppJugTap; SZ_RENDER.ppjug = ppJugRender; [0, 1, 2].forEach(i => { NEW_MT.btn["ppj-f-" + i] = ppJugBtn("f", i); NEW_MT.btn["ppj-e-" + i] = ppJugBtn("e", i); });
@@ -606,8 +612,8 @@ Object.assign(INSTR_SHORT, {
   "pp-bag":    [() => PQ("Nereye gidiyoruz? Gereken her şey içinde olan, fazlası ya da eksiği olmayan çantayı bul.")],
   "pp-day":    [() => PQ("Saatleri ve işlerin ne kadar sürdüğünü düşün. Doğru saate dokun.")],
   "pp-time":   [() => PQ("Mavi kareler zamanın; turuncu kareler işin ne kadar süreceği. Zamanına sığan işi bul.")],
-  "pp-uses":   [() => PQ("Bir sorun var. Elindeki eşyalardan hangisi işine yarar? Okul sonrasında: bu eşya asıl işinden başka ne için kullanılabilir?")],
-  "pp-two":    [() => PQ("Sorunu oku. Dört karttan ikisi sorunu çözer. İki çözümü de bul ve onlara dokun.")],
+  "pp-uses":   [() => PQ(isPre() ? "Bir sorun var. Elindeki eşyalardan hangisi işine yarar? Ona dokun." : "Elinde bir eşya var. Bu eşya asıl işinden başka ne için kullanılabilir? Doğru cevaba dokun.")],   /* KURAL (Planlama yönergeleri döneme uyar, 2026-12-03; Planlama ve Problem Çözme denetimi): okul öncesi yönergesi okul sonrası görevini anlatmaz; okul öncesinde "oku" yerine "dinle" denir (Kuralı Koru, İki Çözüm) */
+  "pp-two":    [() => PQ(isPre() ? "Sorunu dinle. Dört karttan ikisi sorunu çözer. İki çözümü de bul ve onlara dokun." : "Sorunu oku. Dört karttan ikisi sorunu çözer. İki çözümü de bul ve onlara dokun.")],
   "pp-goal":   [() => PQ("Hedefe ne kadar kaldı? Ya da hangisi iyi bir hedef: ne çok kolay ne de olmayacak kadar zor olan.")],
   "pp-sure":   [() => PQ("Kutulara iyi bak, hangisinde daha çok nokta vardı? Seç; sonra ne kadar emin olduğunu söyle.")],
   "pp-steps":  [() => PQ("Bir işin adımları anlatılıyor ama bir adım atlanmış. Hangi adım atlandı? Ona dokun.")],
@@ -623,7 +629,7 @@ Object.assign(INSTR_SHORT, {
   "pp-road":   [() => PQ("Bir sokak kapalı. Renkli yollara bak; kapalı sokaktan geçmeyen yolu seç.")],
   "pp-logic":  [() => PQ("Kapıların üstünde hangi anahtarlarla açıldıkları yazıyor. Çantandaki anahtarlarla açılan kapıyı bul.")],
   "pp-frog":   [() => PQ("Kurbağa her seferinde aynı sayıda taş atlar. Çiçeğe kaç zıplamada varır? Önce hesapla, sonra dokun.")],
-  "pp-rule":   [() => PQ("Kuralı oku. Sıraları tek tek denetle ve kurala uyan sırayı seç.")] });
+  "pp-rule":   [() => PQ(isPre() ? "Kuralı dinle. Sıraları tek tek denetle ve kurala uyan sırayı seç." : "Kuralı oku. Sıraları tek tek denetle ve kurala uyan sırayı seç.")] });
 Object.assign(STRATEGIES, {
   "pp-jugs":[0, "Küçüğü Kullan", "Büyük sürahiyi doldur, küçüğe dök; büyükte kalan suya bak."],
   "pp-books":[0, "Önce Düşün", "Kitaplara dokunmadan önce hangi kitabın nereye gideceğini kafanda dene."], "pp-visit":[0, "Evleri Say", "Yolun geçtiği evleri say; her ev bir kez sayılmalı."],
