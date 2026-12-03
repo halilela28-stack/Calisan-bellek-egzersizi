@@ -11,6 +11,12 @@ const nmBig = (v) => `<span style="font-size:24px;font-weight:900;line-height:1.
 const nmBigS = (v) => `<span style="font-size:24px;font-weight:900;line-height:1.1">${v}<i style="display:none">·</i></span>`;
 const nmLvl = () => { const t = yzT(), pre = isPre(); return { t, pre, max: pre ? [5, 7, 10][t] : [10, 20, 20][t] }; };
 const NM_N = () => Math.max(6, YZ_N());
+/* KURAL (Sayı cevap yeri torbası, 2026-12-03; alan denetimi): sırası kendiliğinden anlamlı olmayan sayı seçeneklerinde (Hangisi Büyük?) doğru cevabın yeri seçenek sayısına göre
+   karıştırılmış torbadan çekilir: bir turda aynı yerde en çok iki kez art arda gelir. Genel sayısal dengeleyici (qzBalanceNum) Hangisi Büyük?'e uygulanmaz: seçenekleri ardışık
+   sayılara çevirip cevabı ortaya koyunca işaretli cevap en büyük olmaktan çıkıyordu (9 – 10 – 11'de 9 doğru sayılıyordu) */
+const _nmBag = {};
+function nmSlot(n){ if(!(_nmBag[n] && _nmBag[n].length)) _nmBag[n] = shuffleArray(Array.from({length: n}, (_, i) => i)); return _nmBag[n].pop(); }
+function nmPlace(T){ (T || []).forEach(tr => { if(!tr || !tr._nmPos || !Array.isArray(tr.opts)) return; const p = nmSlot(tr.opts.length), o = tr.opts, a = tr.ans; [o[a], o[p]] = [o[p], o[a]]; tr.ans = p; tr.fixedPos = true; }); return T; }
 /* rastgele, birbirine değmeyen noktalar; sz verilirse her noktanın yarıçapı (alan ipucunu bozmak için) */
 function nmDotPos(n, r){ const pts = []; for(let g = 0; g < 4000 && pts.length < n; g++){ const x = r + 2 + Math.random() * (100 - 2 * r - 4), y = r + 2 + Math.random() * (100 - 2 * r - 4); if(pts.every(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 > (2 * r + 3) ** 2)) pts.push([x, y]); } return pts; }
 function nmDots(n, opt){ const o = opt || {}, r = o.r || Math.max(4, Math.min(9, 30 / Math.sqrt(n + 1))), col = o.col || NM_COL[1], pts = nmDotPos(n, r);
@@ -74,7 +80,8 @@ function nmBigTrials(){ const { t, pre } = nmLvl(), K = pre ? [2, 3, 3][t] : [3,
     else if(t === 0) nums = shuffleArray(Array.from({length: 9}, (_, i) => i + 1)).slice(0, K);
     else if(t === 1) nums = shuffleArray(Array.from({length: 11}, (_, i) => i + 10)).slice(0, K);
     else { const a = nmRng(1, 8), b = nmRng(a + 1, 9); nums = [b * 10 + a, a * 10 + b, b * 10 + nmRng(0, a), a * 10 + nmRng(0, 9)]; nums = [...new Set(nums)].slice(0, K); if(nums.length < K) continue; }
-    const mx = Math.max(...nums); out.push(qzMake("", [mx].concat(nums.filter(v => v !== mx)).map(nmBig), 0, { text:true, prompt:"<b>En büyük</b> sayı hangisi?", say:"En büyük sayı hangisi?", nmAns: mx })); }
+    const mx = Math.max(...nums), sq = [mx].concat(shuffleArray(nums.filter(v => v !== mx)));
+    out.push(Object.assign(qzMake("", sq.map(nmBig), 0, { text:true, prompt:"<b>En büyük</b> sayı hangisi?", say:"En büyük sayı hangisi?", nmAns: mx }), { opts: sq.map(nmBig), ans: 0, _nmPos: true })); }   /* cevap yeri tekrar ayıklandıktan sonra torbadan (nmUniq) */
   return out; }
 
 /* ===================== SAYI İLİŞKİLERİ ===================== */
@@ -152,11 +159,13 @@ function nmAddTrials(){ const { t, pre } = nmLvl(), tot = pre ? [5, 7, 10][t] : 
   return out; }
 
 /* --- Hangisinde Çok Kaldı? (Azı Seç'ten uyarlama: azı seçmek yerine çıkarmadan sonra kalanı karşılaştırmak). Tabaklarda yiyecekler; üstü çizili olanlar yendi. Hangi tabakta daha çok kaldı? --- */
+/* KURAL (Hangisinde Çok Kaldı? cevap yeri, 2026-12-03; alan denetimi): yenen yiyeceklerin çarpısı yazı (✗) değil çizimdir (data-yendi). Seçeneklerde ✗ yazısı görülünce genel düzenleyici
+   onları Evet/Hayır gibi sırası anlamlı sanıyor, cevabın yerini dengelemiyordu (aynı tabak yeri üç–dört kez art arda) */
 function nmLeftTrials(){ const { t, pre, max } = nmLvl(), k = !pre && t === 2 ? 3 : 2, out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const plates = []; for(let z = 0; z < 60 && plates.length < k; z++){ const a = nmRng(3, Math.max(4, max)), e = nmRng(1, a - 1), left = a - e; if(plates.some(p => p.left === left)) continue; plates.push({ a, e, left }); } if(plates.length < k) continue;
     if(t >= 1){ const mostA = plates.reduce((m, p) => p.a > m.a ? p : m), mostL = plates.reduce((m, p) => p.left > m.left ? p : m); if(mostA === mostL && Math.random() < 0.7) continue; }   /* başta en çok olan çoğu zaman en çok kalan değildir */
     const key = NM_OBJ[g % NM_OBJ.length], best = plates.reduce((m, p) => p.left > m.left ? p : m);
-    const plate = (p) => `<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;padding:12%;border-radius:50%;background:#fff;border:4px solid #C9D3DD;width:100%;aspect-ratio:1/1;box-sizing:border-box;align-content:center">${Array.from({length: p.a}, (_, i) => `<span style="position:relative;width:20px;height:20px;display:inline-block">${ppImgTag(key, "20px", i >= p.left ? "opacity:.35" : "")}${i >= p.left ? `<b style="position:absolute;inset:0;color:#C62828;font-size:20px;line-height:20px;text-align:center">✗</b>` : ""}</span>`).join("")}</div>`;
+    const plate = (p) => `<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;padding:12%;border-radius:50%;background:#fff;border:4px solid #C9D3DD;width:100%;aspect-ratio:1/1;box-sizing:border-box;align-content:center">${Array.from({length: p.a}, (_, i) => `<span style="position:relative;width:20px;height:20px;display:inline-block">${ppImgTag(key, "20px", i >= p.left ? "opacity:.35" : "")}${i >= p.left ? `<svg viewBox="0 0 20 20" style="position:absolute;inset:0;width:20px;height:20px" data-yendi="1"><path d="M4 4L16 16M16 4L4 16" stroke="#C62828" stroke-width="3" stroke-linecap="round"/></svg>` : ""}</span>`).join("")}</div>`;
     out.push(qzMake("", [best].concat(plates.filter(p => p !== best)).map(plate), 0, { prompt:"Çarpılı olanlar yendi. Hangi tabakta <b>daha çok kaldı</b>?", say:"Çarpılı olanlar yendi. Hangi tabakta daha çok kaldı?", nmAns: best.left })); }
   return out; }
 
@@ -186,7 +195,8 @@ function nmMissTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t]
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const sub = !pre && t === 2 && g % 2, s = nmRng(3, max), a = nmRng(1, s - 1), b = s - a; let eq, ans;
     if(sub){ eq = `${s} − <b style="color:#B35C00">?</b> = ${a}`; ans = b; } else if(g % 2){ eq = `<b style="color:#B35C00">?</b> + ${b} = ${s}`; ans = a; } else { eq = `${a} + <b style="color:#B35C00">?</b> = ${s}`; ans = b; }
     const dis = [...new Set([ans + 1, ans - 1, s, s + (sub ? a : a), ans + 2].filter(v => v > 0 && v !== ans))].slice(0, K - 1);
-    out.push(qzMake(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-size:36px;font-weight:900;color:#1F3A5C;letter-spacing:1px">${eq}</div>${pre ? `<div style="display:flex;gap:10px;align-items:center"><div style="width:90px">${nmRows(a, NM_COL[0])}</div><b style="font-size:22px">+</b><div style="width:64px;height:40px;border:3px dashed #F5A524;border-radius:8px"></div><b style="font-size:22px">=</b><div style="width:90px">${nmRows(s, NM_COL[1])}</div></div>` : ""}</div>`,
+    out.push(qzMake(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-size:36px;font-weight:900;color:#1F3A5C;letter-spacing:1px">${eq}</div>${pre ? (() => { const box = `<div style="width:64px;height:40px;border:3px dashed #F5A524;border-radius:8px"></div>`, first = g % 2 ? box : `<div style="width:90px">${nmRows(a, NM_COL[0])}</div>`, second = g % 2 ? `<div style="width:90px">${nmRows(b, NM_COL[0])}</div>` : box;   /* KURAL (Eksik Sayı resmi, 2026-12-03): okul öncesi resmi işlemle aynı sırada: "? + 3 = 7"de boş kutu başta, ikinci sayının noktaları ortada (önceden resim hep "a + ? = s" çiziliyor, cevabı gösteriyordu) */
+      return `<div style="display:flex;gap:10px;align-items:center">${first}<b style="font-size:22px">+</b>${second}<b style="font-size:22px">=</b><div style="width:90px">${nmRows(s, NM_COL[1])}</div></div>`; })() : ""}</div>`,
       [ans].concat(dis).map(nmBig), 0, { raw:true, text:true, prompt:"<b>?</b> yerine hangi sayı gelir?", say:"Soru işaretinin yerine hangi sayı gelir?", nmAns: ans })); }
   return out; }
 
@@ -255,11 +265,15 @@ function nmCntStop(){ const st = mtState; if(!st || st.kind !== "nmcnt" || st.ph
 /* ===================== KAYIT ===================== */
 const NM_QUIZ = { "nm-flash": nmFlashTrials, "nm-jar": nmJarTrials, "nm-more": nmMoreTrials, "nm-match": nmMatchTrials, "nm-line": nmLineTrials, "nm-big": nmBigTrials, "nm-skip": nmSkipTrials, "nm-bond": nmBondTrials, "nm-pm1": nmPm1Trials,
   "nm-equal": nmEqualTrials, "nm-ten": nmTenTrials, "nm-odd": nmOddTrials, "nm-place": nmPlaceTrials, "nm-add": nmAddTrials, "nm-left": nmLeftTrials, "nm-story": nmStoryTrials, "nm-share": nmShareTrials, "nm-miss": nmMissTrials, "nm-measure": nmMeasureTrials, "nm-money": nmMoneyTrials, "nm-frac": nmFracTrials };
-QZ_SPREAD_SKIP.add("nm-odd");   /* Çift – Tek düğmeleri sabit sırada */
+["nm-odd","nm-big","nm-finger"].forEach(id => QZ_SPREAD_SKIP.add(id));   /* Çift – Tek düğmeleri sabit sırada; Hangisi Büyük? ve Parmakla Göster'de cevap yeri torbadan (nmPlace) */
 /* KURAL (Sayı sorularının kimliği, 2026-11-30): her soruya görünen içeriğinden (uyaran, bakma karesi, soru, seçenekler) bir kimlik (qk) verilir; aynı soru bir oturumda iki kez çıkmaz.
    Böylece tekrar ayıklayıcı, uyaranı boş ya da hep aynı yazılı soruları (Bir Bakışta Kaç?, İkişer Say) "aynı soru" sanıp değiştirmez */
-const nmUniq = (T) => { const seen = new Set(); return (T || []).filter(tr => { const k = [tr.stim, (tr.frames || []).join(""), tr.prompt, (tr.opts || []).map(String).join("¦"), tr.ans].join("‖"); if(seen.has(k)) return false; seen.add(k); tr.qk = "nm" + seen.size + ":" + k.length + ":" + k.slice(-40); return true; }); };
-Object.keys(NM_QUIZ).forEach(id => { const f = NM_QUIZ[id]; NM_QUIZ[id] = () => nmUniq(f()); });
+/* KURAL (Sayı sorularında tekrar, 2026-12-03; alan denetimi): kimlik sorunun kendisidir — uyaran (ya da bakma karesi) ve soru; uyaranı olmayan soruda seçenek takımı (sırası sayılmaz).
+   Önceden kimlikte seçeneklerin sırası ve soru numarası vardı: aynı soru seçenekleri başka dizilince ayrı sayılıyor, turda iki kez geliyordu (Sayı Doğrusu, Bir Fazla, Blokla Ölç …).
+   Ayıklanan soruların yerine aynı düzeyden yeni sorular üretilir; tur kısalmaz */
+const nmKey = (tr) => { const s = [tr.stim || "", (tr.frames || []).join("")].join("‖"); return (s.replace(/‖/g, "").trim() ? s : (tr.opts || []).map(String).slice().sort().join("¦")) + "‖" + tr.prompt; };
+const nmUniq = (f) => { const seen = new Set(), out = []; let want = 0; for(let b = 0; b < 6; b++){ const T = f() || []; if(!b) want = T.length; for(const tr of T){ if(out.length >= want) break; const k = nmKey(tr); if(seen.has(k)) continue; seen.add(k); tr.qk = "nm:" + k.length + ":" + k.slice(-60); out.push(tr); } if(out.length >= want) break; } return nmPlace(out); };
+Object.keys(NM_QUIZ).forEach(id => { const f = NM_QUIZ[id]; NM_QUIZ[id] = () => nmUniq(f); });
 Object.assign(QZ, Object.fromEntries(Object.entries(NM_QUIZ).map(([id, f]) => [id, () => f()])));
 Object.assign(NEW_MT.build, Object.fromEntries(Object.entries(NM_QUIZ).map(([id, f]) => [id, () => { mtState = { kind:"quiz", qid:id, trials: f(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }])));
 if(!NEW_MT_KINDS.includes("nmcnt")) NEW_MT_KINDS.push("nmcnt"); ["nm-count","nm-desc"].forEach(id => { if(!MT_UNIQ_IDS.includes(id)) MT_UNIQ_IDS.push(id); });
@@ -337,7 +351,7 @@ Object.assign(SZ_ICONS, {
    Okul öncesi Kolay 1–3 parmak ve 2 seçenek, Orta 0–5, Zor iki el de; okul sonrası Kolay 0–5, Orta iki el, Zor 10'a tamamlama da. Eller kimi zaman aynalanır (sol el) */
 const nmElSrc = (k) => { try{ return (typeof NM_IMAGES !== "undefined" && NM_IMAGES && NM_IMAGES[k]) || ""; }catch(e){ return ""; } };
 const nmHand = (n, flip) => `<img src="${nmElSrc("el_" + n)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;display:block;${flip ? "transform:scaleX(-1);" : ""}pointer-events:none">`;
-function nmFingerTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = []; if(![0, 1, 2, 3, 4, 5].every(n => nmElSrc("el_" + n))) return out;
+function nmFingerTrials(){ const t = yzT(), pre = isPre(), N = NM_N(), out = [];   /* tur uzunluğu alanın öbür sayfalarıyla aynı (NM_N; önceden YZ_N: okul öncesi Kolay'da 4 soru) */ if(![0, 1, 2, 3, 4, 5].every(n => nmElSrc("el_" + n))) return out;
   const lo = pre && t === 0 ? 1 : 0, hi = pre && t === 0 ? 3 : 5, two = pre ? t === 2 : t >= 1, ten = !pre && t === 2, K = pre ? [2, 3, 3][t] : [3, 4, 4][t];
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), near = (v, a, b, k) => { const o = [v]; for(let g = 0; g < 60 && o.length < k; g++){ const d = v + (Math.random() < .5 ? -1 : 1) * rnd(1, 2); if(d >= a && d <= b && !o.includes(d)) o.push(d); } for(let d = a; o.length < k && d <= b; d++) if(!o.includes(d)) o.push(d); return o; };
   const one = (n, fl, w) => `<div style="width:${w};aspect-ratio:1/1;margin:0 auto">${nmHand(n, fl)}</div>`, pair = (b) => `<div style="display:flex;gap:4px;justify-content:center">${one(5, true, "min(30vw, 18vh, 120px)")}${one(b, false, "min(30vw, 18vh, 120px)")}</div>`;
@@ -347,7 +361,7 @@ function nmFingerTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [];
     else if(kd === "show"){ const o = near(n, lo, hi, K); out.push(qzMake("", o.map(v => nmHand(v, Math.random() < .3)), 0, { raw:true, prompt:`<b>${n}</b> parmak gösteren eli bul`, say:`${n} parmak gösteren eli bul.`, replay: true, nmAns: "s" + n })); }
     else if(kd === "sum"){ const b = rnd(1, 5), v = 5 + b; out.push(qzMake(pair(b), near(v, 5, 10, K).map(nmBig), 0, { raw:true, text:true, prompt:"İki elde <b>kaç parmak</b> açık?", say:"İki elde kaç parmak açık?", replay: pre, nmAns: "t" + v })); }
     else { const b = rnd(0, 4), v = 5 - b; out.push(qzMake(pair(b), near(v, 0, 5, K).map(nmBig), 0, { raw:true, text:true, prompt:"<b>10</b> olması için kaç parmak <b>daha</b> gerekir?", say:"On olması için kaç parmak daha gerekir?", nmAns: "x" + v })); } });
-  return out; }
+  out.forEach(tr => { tr._nmPos = true; }); return nmPlace(out); }
 QZ["nm-finger"] = () => nmFingerTrials(); NEW_MT.build["nm-finger"] = () => { mtState = { kind:"quiz", qid:"nm-finger", trials: nmFingerTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
 Object.assign(INSTR_SHORT, { "nm-finger":[() => "Eldeki açık parmakları say ya da söylenen sayıyı gösteren eli bul. Doğru olana dokun."] });
 Object.assign(STRATEGIES, { "nm-finger":[0, "Beşi Tanı", "Bütün parmakları açık el 5'tir; öbür eldekileri 5'in üstüne say."] });
