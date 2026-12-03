@@ -19,24 +19,30 @@ const SO_KIDS = [ { k:"boy_ali", n:"Ali", g:"Ali'nin", d:"Ali'ye" }, { k:"boy_ay
 const SO_ORD = ["Birinci","İkinci","Üçüncü","Dördüncü"];
 const SO_N = () => Math.max(6, YZ_N());
 /* yazılı seçenekli soru: seçenekler karıştırılır, numaralanır ve gösterildiği sırayla okunur */
-function soTextQ(stim, story, opts, ans, extra){ const ord = shuffleArray(opts.map((_, i) => i)), shown = ord.map(i => opts[i]), a = ord.indexOf(ans);
+/* KURAL (Sosyal cevap yeri torbası, 2026-12-03; alan denetimi): numaralı, sesle okunan yazılı seçeneklerde ve sırası sabit tutulan resimli seçeneklerde (Yüzdeki Duygu, Beden Dili)
+   genel düzenleyici çalışmaz; doğru cevabın yeri her soruda ayrı rastgele seçildiği için aynı yerde üç–dört kez art arda geliyordu. Yer artık seçenek sayısına göre karıştırılmış torbadan
+   çekilir (soSlot): bir turda aynı yerde en çok iki kez art arda */
+const _soBag = {};
+function soSlot(n){ if(!(_soBag[n] && _soBag[n].length)) _soBag[n] = shuffleArray(Array.from({length: n}, (_, i) => i)); return _soBag[n].pop(); }
+function soQz(stim, opts, extra){ const q = qzMake(stim, opts, 0, extra), p = soSlot(q.opts.length), a = q.ans; [q.opts[a], q.opts[p]] = [q.opts[p], q.opts[a]]; q.ans = p; return q; }   /* cevap opts[0] verilir, yeri torbadan */
+function soTextQ(stim, story, opts, ans, extra){ const ord = shuffleArray(opts.map((_, i) => i)), j0 = ord.indexOf(ans), p0 = soSlot(opts.length); [ord[j0], ord[p0]] = [ord[p0], ord[j0]]; const shown = ord.map(i => opts[i]), a = ord.indexOf(ans);
   return Object.assign({ stim, raw:true, text:true, opts: shown.map((o, i) => `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%"><b style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#7E3FA8;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px">${i + 1}</b><span style="font-size:15px;font-weight:700;line-height:1.25">${o}</span></div>`), ans: a,
     sayParts: [story].concat(shown.map((o, i) => `${SO_ORD[i]}: ${o.replace(/<[^>]+>/g, "")}`)), gap: 380, replay:true }, extra || {}); }
 const soStory = (txt, pics) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;max-width:360px;margin:0 auto">${pics ? `<div style="display:flex;gap:6px;justify-content:center">${pics}</div>` : ""}<div style="font-size:15px;font-weight:700;color:#1C2B39;line-height:1.35;text-align:center;background:#F7F1FB;border-radius:12px;padding:8px 12px">${txt}</div></div>`;
 
 /* ===================== DUYGU TANIMA ===================== */
 /* --- Yüzdeki Duygu: okul öncesi — duygunun adı okunur, yüzünü bul (temel duygular). Okul sonrası — yüze bak, duygunun adını seç; Zor'da çeldiricilerden biri yakın duygudur (korkmuş – endişeli) --- */
-function soFaceTrials(){ const t = yzT(), pre = isPre(), out = [], P = SO_EMO.filter(e => soSrc(e.k) && (pre ? e.b : true)), ec = mkCycle(P.map((_, i) => i));
-  for(let g = 0; g < 200 && out.length < SO_N(); g++){ const e = P[ec()]; if(pre){ const K = [2, 3, 3][t], dis = shuffleArray(P.filter(x => x !== e && !soAmb(e.n, x.n))).slice(0, K - 1);
-      out.push(qzMake("", [e].concat(dis).map(x => soPic(x.k)), 0, { prompt:`<b>${szCap(e.n)}</b> olan hangisi?`, say:`${szCap(e.n)} olan hangisi?`, replay:true, soAns: e.n })); continue; }
+function soFaceTrials(){ const t = yzT(), pre = isPre(), out = [], P = SO_EMO.filter(e => soSrc(e.k) && (pre ? e.b : true)), ec = mkCycle(P.map((_, i) => i)), N = Math.min(SO_N(), P.length);   /* KURAL (Sosyal turda tekrar, 2026-12-03): okul öncesinde 5 temel duygu var; tur 5 soru — aynı duygu turda iki kez sorulmaz */
+  for(let g = 0; g < 200 && out.length < N; g++){ const e = P[ec()]; if(pre){ const K = [2, 3, 3][t], dis = shuffleArray(P.filter(x => x !== e && !soAmb(e.n, x.n))).slice(0, K - 1);
+      out.push(soQz("", [e].concat(dis).map(x => soPic(x.k)), { prompt:`<b>${szCap(e.n)}</b> olan hangisi?`, say:`${szCap(e.n)} olan hangisi?`, replay:true, soAns: e.n })); continue; }
     const K = [3, 4, 4][t], close = t === 2 && SO_CLOSE[e.n] ? [soEmo(SO_CLOSE[e.n])].filter(Boolean) : [], dis = close.concat(shuffleArray(P.filter(x => x !== e && !close.includes(x) && (t > 0 || x.b) && (t === 2 || !soAmb(e.n, x.n))))).slice(0, K - 1);
     out.push(soTextQ(`<div style="width:min(40vw, 150px);margin:0 auto">${soPic(e.k)}</div>`, "Bu çocuk nasıl hissediyor?", [e].concat(dis).map(x => x.n), 0, { prompt:"Bu çocuk <b>nasıl hissediyor</b>?", soAns: e.n })); }
   return out; }
 
 /* --- Aynı Duyguyu Bul: çizim yüzle aynı duyguyu taşıyan fotoğraf yüzü bul (Zor'da tersine). Aynı duygu farklı yüzlerde de tanınır --- */
 const SO_PAIR = [ ["FACE:happy","N3:happy","mutlu"], ["FACE:sad","N3:sad","üzgün"], ["FACE:angry","N3:angry","kızgın"], ["FACE:surprised","N5:surprised","şaşkın"], ["FACE:sleepy","N3:tired","yorgun"] ];
-function soSameTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], P = SO_PAIR.filter(p => soSrc(p[0]) && soSrc(p[1])), out = [], pc = mkCycle(P.map((_, i) => i));
-  for(let g = 0; g < 100 && out.length < SO_N(); g++){ const p = P[pc()], rev = t === 2 && g % 2, dis = shuffleArray(P.filter(x => x !== p)).slice(0, K - 1); if(dis.length < K - 1) continue;
+function soSameTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], P = SO_PAIR.filter(p => soSrc(p[0]) && soSrc(p[1])), out = [], pc = mkCycle(P.map((_, i) => i)), N = Math.min(SO_N(), t === 2 ? P.length * 2 : P.length);   /* 5 çift: Kolay ve Orta'da tur 5 soru (aynı yüz iki kez gelmez); Zor'da çiftler iki yönlü */
+  for(let g = 0; g < 100 && out.length < N; g++){ const p = P[pc()], rev = t === 2 && g % 2, dis = shuffleArray(P.filter(x => x !== p)).slice(0, K - 1); if(dis.length < K - 1) continue;
     out.push(qzMake(`<div style="width:min(34vw, 120px);margin:0 auto">${soPic(rev ? p[1] : p[0])}</div>`, [p].concat(dis).map(x => soPic(rev ? x[0] : x[1])), 0, { raw:true, prompt:"Bu yüzle <b>aynı duyguyu</b> taşıyan hangisi?", say:"Bu yüzle aynı duyguyu taşıyan hangisi?", replay: pre, soAns: p[2] })); }
   return out; }
 
@@ -46,9 +52,25 @@ const SO_STORIES = [ ["{n} parkta dondurmasını yere düşürdü.","üzgün",1]
   ["Yağmur yağıyor, dışarı çıkılamıyor; {g} yapacak hiçbir şeyi yok.","sıkılmış",0], ["{n} resim yarışmasında birinci oldu.","gururlu",0], ["Öğretmen {g} adını herkesin önünde söyleyince yüzü kızardı.","utangaç",0], ["{n} hayvanat bahçesine gidecekti ama gezi iptal oldu.","hayal kırıklığına uğramış",0],
   ["Kayıp kedisi akşam kapının önünde bekliyordu; {n} derin bir nefes aldı.","rahatlamış",0], ["Arkadaşına yeni bir bisiklet alınmış, {g} bisikleti ise eski.","kıskanç",0], ["{n} bahçede hiç görmediği renkte bir böcek buldu.","meraklı",0], ["{n} topunu ağaçta unuttu, sonra bulamadı.","üzgün",1],
   ["{n} kaybolan oyuncağını yatağın altında buldu.","mutlu",1], ["Biri {g} sırasını hiç sormadan aldı.","kızgın",1], ["Karanlık odada bir ses duyan {n} yerinden kıpırdayamadı.","korkmuş",1] ];
+/* KURAL (Duygu Hikâyesi ve Karışık Duygular tek doğru, 2026-12-03; alan denetimi): hikâyeye de uyan duygular çeldirici olmaz (çift doğru olmasın). Önceden "resim yarışmasında birinci oldu"
+   (gururlu) sorusunda "mutlu", "gezi iptal oldu" (hayal kırıklığı) sorusunda "üzgün", "lunaparka gidecek" (heyecanlı) sorusunda "mutlu" da seçenekteydi — Zor'daki "yakın duygu" tuzağı
+   dahil. SO_FIT: her hikâyede doğru sayılabilecek öteki duygular; çeldiriciler bunların dışından seçilir */
+const SO_FIT = {
+  "{n} parkta dondurmasını yere düşürdü.":["hayal kırıklığına uğramış","kızgın"], "{n} doğum gününde çok istediği bisikleti hediye aldı.":["heyecanlı","şaşkın","gururlu"], "Kardeşi {g} yaptığı kuleyi bile bile yıktı.":["üzgün","hayal kırıklığına uğramış","kıskanç"],
+  "Gece fırtına çıktı, {n} gök gürültüsünü duydu.":["endişeli","şaşkın"], "{n} kapıyı açınca bütün arkadaşlarını sürpriz partide gördü.":["mutlu","heyecanlı","utangaç"], "{n} bütün gün parkta koştu, akşam gözleri kapanıyordu.":["mutlu","sıkılmış"],
+  "Yarın {g} ilk sınavı var; ya iyi geçmezse diye düşünüyor.":["korkmuş","heyecanlı"], "{n} yarın lunaparka gidecek, yerinde duramıyor.":["mutlu","meraklı"], "Yağmur yağıyor, dışarı çıkılamıyor; {g} yapacak hiçbir şeyi yok.":["üzgün","hayal kırıklığına uğramış","yorgun"],
+  "{n} resim yarışmasında birinci oldu.":["mutlu","heyecanlı","şaşkın"], "Öğretmen {g} adını herkesin önünde söyleyince yüzü kızardı.":["şaşkın","endişeli","gururlu"], "{n} hayvanat bahçesine gidecekti ama gezi iptal oldu.":["üzgün","kızgın","sıkılmış"],
+  "Kayıp kedisi akşam kapının önünde bekliyordu; {n} derin bir nefes aldı.":["mutlu","şaşkın","minnettar"], "Arkadaşına yeni bir bisiklet alınmış, {g} bisikleti ise eski.":["üzgün","hayal kırıklığına uğramış","kızgın"], "{n} bahçede hiç görmediği renkte bir böcek buldu.":["şaşkın","heyecanlı","mutlu"],
+  "{n} topunu ağaçta unuttu, sonra bulamadı.":["hayal kırıklığına uğramış","endişeli"], "{n} kaybolan oyuncağını yatağın altında buldu.":["rahatlamış","şaşkın","heyecanlı"], "Biri {g} sırasını hiç sormadan aldı.":["üzgün","şaşkın"],
+  "Karanlık odada bir ses duyan {n} yerinden kıpırdayamadı.":["endişeli","şaşkın"],
+  /* Karışık Duygular */
+  "{n} yeni okuluna başlayacak.":["korkmuş","mutlu","utangaç","meraklı"], "{n} sınavı geçti ama en sevdiği arkadaşı geçemedi.":["gururlu","hayal kırıklığına uğramış","rahatlamış","heyecanlı"], "{n} yarışmada ikinci oldu; birinciliği çok istiyordu.":["mutlu","üzgün","kıskanç"],
+  "{n} ilk kez sahneye çıkacak, herkes onu izleyecek.":["endişeli","korkmuş","mutlu","gururlu"], "Kaybolan köpeği bulundu ama ayağı yaralanmıştı.":["mutlu","endişeli","hayal kırıklığına uğramış","minnettar"], "{n} lunaparkta ilk kez büyük trene binecek.":["endişeli","mutlu","meraklı"],
+  "Ablası kardeşine yeni bir oyuncak aldı; {n} kardeşi için sevindi ama aynısını o da istiyordu.":["heyecanlı","üzgün","hayal kırıklığına uğramış","kızgın"], "{n} taşınıyor: yeni evi büyük ama eski arkadaşları uzakta kalacak.":["endişeli","mutlu","meraklı","hayal kırıklığına uğramış"] };
+const soFits = (txt, x) => (SO_FIT[txt] || []).includes(x);
 function soStoryTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], out = [], S = shuffleArray(SO_STORIES.filter(s => pre ? s[2] : (t === 0 ? s[2] : t === 1 ? true : !s[2])));
   S.slice(0, SO_N()).forEach(([txt, emo]) => { const kid = randomItem(SO_KIDS), story = txt.replace("{n}", kid.n).replace("{g}", kid.g), e = soEmo(emo); if(!e || !soSrc(e.k)) return;
-    const pool = SO_EMO.filter(x => x !== e && soSrc(x.k) && (pre ? x.b : true) && (!pre && t === 2 || !soAmb(emo, x.n))), close = !pre && t === 2 && SO_CLOSE[emo] ? [soEmo(SO_CLOSE[emo])].filter(x => x && x !== e) : [];
+    const pool = SO_EMO.filter(x => x !== e && soSrc(x.k) && !soFits(txt, x.n) && (pre ? x.b : true) && (!pre && t === 2 || !soAmb(emo, x.n))), close = !pre && t === 2 && SO_CLOSE[emo] && !soFits(txt, SO_CLOSE[emo]) ? [soEmo(SO_CLOSE[emo])].filter(x => x && x !== e) : [];
     const dis = close.concat(shuffleArray(pool.filter(x => !close.includes(x)))).slice(0, K - 1);
     if(pre) out.push(qzMake(soStory(story, `<div style="width:56px">${soImg(kid.k, "56px")}</div>`), [e].concat(dis).map(x => soPic(x.k)), 0, { raw:true, prompt:`${kid.n} <b>nasıl hisseder</b>?`, sayParts:[story, `${kid.n} nasıl hisseder?`], gap: 450, replay:true, soAns: emo }));
     else out.push(qzMake(soStory(story, `<div style="width:56px">${soImg(kid.k, "56px")}</div>`), [e].concat(dis).map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:62px">${soImg(x.k, "62px")}</div><b style="font-size:13px;line-height:1.15;text-align:center">${x.n}</b></div>`), 0, { raw:true, text:true, prompt:`${kid.n} <b>nasıl hisseder</b>?`, sayParts:[story, `${kid.n} nasıl hisseder?`], gap: 450, replay:true, soAns: emo })); });
@@ -57,10 +79,10 @@ function soStoryTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t]
 /* --- Karışık Duygular (okul öncesinde yok): bazı olaylar iki duyguyu birden doğurur. Hangi ikili doğru? Çeldirici ikililerde duygulardan biri yanlış --- */
 const SO_MIX = [ ["{n} yeni okuluna başlayacak.", "heyecanlı", "endişeli"], ["{n} sınavı geçti ama en sevdiği arkadaşı geçemedi.", "mutlu", "üzgün"], ["{n} yarışmada ikinci oldu; birinciliği çok istiyordu.", "gururlu", "hayal kırıklığına uğramış"],
   ["{n} ilk kez sahneye çıkacak, herkes onu izleyecek.", "heyecanlı", "utangaç"], ["Kaybolan köpeği bulundu ama ayağı yaralanmıştı.", "rahatlamış", "üzgün"], ["{n} lunaparkta ilk kez büyük trene binecek.", "heyecanlı", "korkmuş"],
-  ["Ablası {d} yeni bir oyuncak aldı ama {n} de aynısını istiyordu.", "mutlu", "kıskanç"], ["{n} taşınıyor: yeni evi büyük ama eski arkadaşları uzakta kalacak.", "heyecanlı", "üzgün"] ];
+  ["Ablası kardeşine yeni bir oyuncak aldı; {n} kardeşi için sevindi ama aynısını o da istiyordu.", "mutlu", "kıskanç"]   /* 2026-12-03: önceki cümle ("Ablası Ali'ye yeni bir oyuncak aldı ama Ali de aynısını istiyordu") anlamsızdı */, ["{n} taşınıyor: yeni evi büyük ama eski arkadaşları uzakta kalacak.", "heyecanlı", "üzgün"] ];
 function soMixTrials(){ const t = yzT(), K = [3, 3, 4][t], out = [];
   shuffleArray(SO_MIX.slice()).slice(0, SO_N()).forEach(([txt, a, b]) => { const kid = randomItem(SO_KIDS), story = txt.replace("{n}", kid.n).replace("{d}", kid.d), A = soEmo(a), B = soEmo(b); if(!A || !B) return;
-    const pool = SO_EMO.filter(x => x !== A && x !== B && soSrc(x.k)), dis = [];
+    const pool = SO_EMO.filter(x => x !== A && x !== B && soSrc(x.k) && !soFits(txt, x.n)), dis = [];
     shuffleArray(pool).forEach(x => { if(dis.length < K - 1) dis.push(dis.length % 2 ? [A, x] : [x, B]); });
     const pair = ([x, y]) => `<div style="display:flex;align-items:center;justify-content:center;gap:4px">${[x, y].map(e => `<div style="display:flex;flex-direction:column;align-items:center;gap:1px;width:72px"><div style="width:48px">${soImg(e.k, "48px")}</div><b style="font-size:12px;line-height:1.1;text-align:center">${e.n}</b></div>`).join(`<b style="font-size:16px">+</b>`)}</div>`;
     out.push(qzMake(soStory(story), [[A, B]].concat(dis).map(pair), 0, { raw:true, text:true, prompt:`Bu durumda <b>hangi iki duygu</b> birlikte olur?`, sayParts:[story, "Bu durumda hangi iki duygu birlikte olur?"], gap: 450, replay:true, soAns: a + "+" + b })); });
@@ -71,11 +93,11 @@ function soMixTrials(){ const t = yzT(), K = [3, 3, 4][t], out = [];
    Kolay: gerçek nerede? (denetim sorusu) Orta: ilk çocuk nerede arar? Zor (okul sonrası): üç kap, eşya iki kez taşınır, ilk çocuk ikinci taşımayı görmez --- */
 const SO_PLACE = [ { k:"bag", n:"çanta", l:"çantaya", i:"çantada" }, { k:"box", n:"kutu", l:"kutuya", i:"kutuda" }, { k:"bucket", n:"kova", l:"kovaya", i:"kovada" } ];
 const SO_THING = [ { k:"ball", n:"top", a:"topu", g:"topunu" }, { k:"teddy", n:"ayıcık", a:"ayıcığı", g:"ayıcığını" }, { k:"car", n:"araba", a:"arabayı", g:"arabasını" }, { k:"apple", n:"elma", a:"elmayı", g:"elmasını" } ];
-function soPanel(inner, cap){ return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1 1 0;min-width:0;max-width:120px;background:#fff;border:2px solid #D7C6E6;border-radius:10px;padding:4px"><div style="display:flex;align-items:flex-end;justify-content:center;gap:2px;min-height:56px">${inner}</div><div style="font-size:12px;font-weight:700;line-height:1.2;text-align:center;color:#3B2A4D">${cap}</div></div>`; }
+function soPanel(inner, cap){ return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1 1 0;min-width:0;max-width:120px;background:#fff;border:2px solid #D7C6E6;border-radius:10px;padding:4px;box-sizing:border-box"><div style="display:flex;align-items:flex-end;justify-content:center;gap:2px;min-height:44px;width:100%;min-width:0">${inner}</div><div style="font-size:12px;font-weight:700;line-height:1.2;text-align:center;color:#3B2A4D;overflow-wrap:anywhere">${cap}</div></div>`; }
 function soSallyTrials(){ const t = yzT(), pre = isPre(), out = [];
   for(let g = 0; g < 100 && out.length < SO_N(); g++){ const [A, B] = shuffleArray(SO_KIDS.slice()).slice(0, 2), th = randomItem(SO_THING), three = !pre && t === 2, P = shuffleArray(SO_PLACE.slice()).slice(0, three ? 3 : 2), [p1, p2, p3] = P;
     const s1 = `${A.n} ${th.a} ${p1.l} koydu ve odadan çıktı.`, s2 = `${B.n} ${th.a} ${p1.i}n alıp ${p2.l} koydu.`, s3 = three ? `${A.n} pencereden bunu gördü ve uzaklaştı. Sonra ${B.n} ${th.a} ${p3.l} taşıdı.` : "";
-    const ic = (k, s) => `<span style="width:${s}px;height:${s}px;display:inline-block">${soImg(k, s + "px")}</span>`;
+    const ic = (k, s) => `<span style="flex:0 1 ${s}px;max-width:${s}px;min-width:0;display:inline-block"><img src="${soSrc(k)}" alt="" draggable="false" style="width:100%;height:auto;max-height:${s}px;object-fit:contain;display:block"></span>`;   /* KURAL (O Nerede Arar? kareleri, 2026-12-03): dört karede (üç kap) resimler daralır; kareler küçük telefonda dikeyde ve yatayda taşmıyordu */
     const panels = soPanel(ic(A.k, 40) + ic(th.k, 22) + ic(p1.k, 30), `${A.n} → ${p1.n}`) + soPanel(ic(B.k, 40) + ic(th.k, 22) + ic(p2.k, 30), `${B.n} → ${p2.n}`) + (three ? soPanel(ic(B.k, 40) + ic(th.k, 22) + ic(p3.k, 30), `${B.n} → ${p3.n}`) : "") + soPanel(ic(A.k, 40) + `<b style="font-size:22px">?</b>`, `${A.n} döndü`);
     const real = t === 0, ans = real ? (three ? p3 : p2) : (three ? p2 : p1), q = real ? `${szCap(th.n)} <b>şimdi</b> nerede?` : `${A.n} ${th.g} <b>nerede arar</b>?`;
     const story = [s1, s2, s3, `${A.n} odaya döndü.`].filter(Boolean).join(" ");
@@ -100,7 +122,7 @@ const SO_KNOW = [ ["{a} kutunun içine baktı. {b} sadece kutuyu tuttu.", "Kutud
 function soKnowTrials(){ const t = yzT(), out = [];
   for(let g = 0; g < 60 && out.length < SO_N(); g++){ const [A, B] = shuffleArray(SO_KIDS.slice()).slice(0, 2), [tx, what] = randomItem(SO_KNOW), neg = t === 2 && g % 2, story = tx.replace("{a}", A.n).replace("{b}", B.n);
     const q = neg ? `${what} kim <b>bilmez</b>?` : `${what} kim <b>bilir</b>?`, ans = neg ? B : A;
-    out.push(qzMake(soStory(story), [ans].concat([A, B].filter(x => x !== ans)).concat(t >= 1 ? [] : []).map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:70px">${soImg(x.k, "70px")}</div><b style="font-size:15px">${x.n}</b></div>`), 0, { raw:true, text:true, prompt: q, sayParts:[story, q.replace(/<[^>]+>/g, "")], gap: 450, replay:true, soAns: ans.n })); }
+    out.push(qzMake(soStory(story), [ans].concat([A, B].filter(x => x !== ans)).concat(t >= 1 ? [] : []).map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:70px">${soImg(x.k, "70px")}</div><b style="font-size:15px">${x.n}</b></div>`), 0, { raw:true, prompt: q, sayParts:[story, q.replace(/<[^>]+>/g, "")], gap: 450, replay:true, soAns: ans.n })); }
   return out; }
 
 /* --- Ne İster? (istek ve tercih): kahramanın sevdiği ve sevmediği şeyler söylenir; o hangisini ister? Zor'da kendi tercihimizle karışmasın: "sen topu seversin ama …" --- */
@@ -135,7 +157,7 @@ const SO_REPLY = [ ["Arkadaşın düştü ve dizini acıttı.", "İyi misin? Kal
   ["Arkadaşın “Resmimi beğendin mi?” diye sordu.", "Çok güzel olmuş, renkleri sevdim.", "Benimki daha güzel.", "Bilmem, başka şey konuşalım."], ["Annen “Sofraya gel, yemek hazır” dedi.", "Tamam anne, geliyorum.", "Ben yemek istemiyorum, git.", "Televizyon çok güzel."],
   ["Bir arkadaşın “Doğum günüme gelir misin?” dedi.", "Çok isterim, teşekkür ederim!", "Pasta var mı yoksa gelmem.", "Ne zaman olduğu umurumda değil."], ["Kardeşin oyuncağını kırdığı için ağlıyor.", "Üzülme, birlikte yapıştırmayı deneyelim.", "Sen kırdın, sen ağla.", "Benim oyuncağım daha güzel."],
   ["Komşu teyze sana kurabiye ikram etti.", "Teşekkür ederim, çok lezzetli.", "Bir tane daha ver.", "Ben kurabiye sevmem, al bunu."], ["Arkadaşın “Oyunu kaybettim” diyerek üzüldü.", "Bir dahaki sefere kazanabilirsin.", "Çünkü sen hiç iyi oynamıyorsun.", "Ben kazandım, yaşasın!"],
-  ["Yeni gelen bir çocuk “Merhaba, adım Deniz” dedi.", "Merhaba Deniz, ben de …, hoş geldin!", "Seni tanımıyorum.", "Git başka yerde otur."], ["Öğretmen “Bu soruyu kim bilir?” diye sordu ve sen biliyorsun.", "Parmak kaldırıp sıramı beklerim.", "Hemen bağırarak söylerim.", "Arkadaşımın kulağına söylerim."] ];
+  ["Yeni gelen bir çocuk “Merhaba, adım Deniz” dedi.", "Merhaba Deniz, hoş geldin! Tanıştığımıza sevindim.", "Seni tanımıyorum.", "Git başka yerde otur."], ["Öğretmen “Bu soruyu kim bilir?” diye sordu ve sen biliyorsun.", "Parmak kaldırıp sıramı beklerim.", "Hemen bağırarak söylerim.", "Arkadaşımın kulağına söylerim."] ];
 function soReplyTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_REPLY.slice()).slice(0, SO_N()).forEach(([sit, ok, b1, b2]) => out.push(soTextQ(soStory(sit), sit + " En uygun cevap hangisi?", [ok, b1, b2].slice(0, K), 0, { prompt:"En <b>uygun cevap</b> hangisi?", soAns: ok })));
   return out; }
@@ -167,13 +189,15 @@ function soMeanTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   return out; }
 
 /* --- Konuşma Sırası: iki–üç çocuk konuşuyor; son söz birine yöneltilmiş bir sorudur. Şimdi kim konuşmalı? Zor'da biri sözü kesmek istiyor: kim beklemeli? --- */
+/* KURAL (Kim Biliyor? ve Konuşma Sırası seçenekleri, 2026-12-03; alan denetimi): seçenekler çocuk resmi + adıdır; yazılı seçenek gibi alt alta tam satır dizilmez (küçük telefonda üçüncü seçenek
+   ekranın altına taşıyordu), resimli kart olarak yan yana dizilir (text yok) */
 function soTurnTrials(){ const t = yzT(), pre = isPre(), out = [];
   const LINES = [ ["Hafta sonu ne yaptın, {b}?", "{b}"], ["{b}, en sevdiğin renk hangisi?", "{b}"], ["Sence bu oyunu kim kazanır, {b}?", "{b}"], ["{b}, bana kalemini verir misin?", "{b}"] ];
   for(let g = 0; g < 60 && out.length < SO_N(); g++){ const three = t >= 1 || !pre, K = three ? 3 : 2, kids = shuffleArray(SO_KIDS.slice()).slice(0, K), [A, B, C] = kids, [l] = randomItem(LINES);
     const bubble = (kid, txt) => `<div style="display:flex;align-items:center;gap:6px"><div style="width:40px;flex:0 0 auto">${soImg(kid.k, "40px")}</div><div style="background:#fff;border:2px solid #D7C6E6;border-radius:12px;padding:5px 9px;font-size:14px;font-weight:700;color:#1C2B39">${txt}</div></div>`;
     let lines = [bubble(A, l.replace("{b}", B.n))], q = "Şimdi <b>kim konuşmalı</b>?", ans = B, story = `${A.n}: ${l.replace("{b}", B.n)}`;
     if(t === 2 && C){ lines.push(`<div style="font-size:13px;font-weight:700;color:#7E3FA8;text-align:center">${C.n} de bir şey söylemek istiyor.</div>`); q = "Kim <b>sırasını beklemeli</b>?"; ans = C; story += ` ${C.n} de bir şey söylemek istiyor.`; }
-    out.push(qzMake(`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:340px;margin:0 auto">${lines.join("")}</div>`, [ans].concat(kids.filter(x => x !== ans)).map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:64px">${soImg(x.k, "64px")}</div><b style="font-size:15px">${x.n}</b></div>`), 0, { raw:true, text:true, prompt: q, sayParts:[story, q.replace(/<[^>]+>/g, "")], gap: 450, replay:true, soAns: ans.n })); }
+    out.push(qzMake(`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:340px;margin:0 auto">${lines.join("")}</div>`, [ans].concat(kids.filter(x => x !== ans)).map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:64px">${soImg(x.k, "64px")}</div><b style="font-size:15px">${x.n}</b></div>`), 0, { raw:true, prompt: q, sayParts:[story, q.replace(/<[^>]+>/g, "")], gap: 450, replay:true, soAns: ans.n })); }
   return out; }
 
 /* --- Nasıl Yardım Edersin?: birinin sorunu anlatılır; en iyi yardım hangisi? (Sorun resimleri gelince resimli olacak) --- */
@@ -329,10 +353,10 @@ const soBodyImg = (k) => `<img src="${soYuz(k)}" alt="" draggable="false" style=
 const soBodyOk = (a, b) => !((a === "bd_uzgun" && b === "bd_utanc") || (a === "bd_utanc" && b === "bd_uzgun"));
 function soBodyTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t], B = SO_BODY.filter(b => soYuz(b[0])), out = []; if(B.length < 4) return out;
   const easy = pre && t === 0 ? B.filter(b => ["bd_mutlu","bd_uzgun","bd_kizgin","bd_yorgun"].includes(b[0])) : B, seq = shuffleArray(easy.slice());
-  for(let i = 0; i < N; i++){ const [k, nm, cap] = seq[i % seq.length], dis = shuffleArray(easy.filter(b => b[0] !== k && soBodyOk(k, b[0]))).slice(0, K - 1), typ = i % 3;
-    if(typ === 0) out.push(qzMake("", [k].concat(dis.map(d => d[0])).map(soBodyImg), 0, { raw:true, prompt:`Hangi çocuk <b>${nm}</b>?`, say:`Hangi çocuk ${nm}?`, replay: pre, soAns: "b" + k + i }));
+  for(let i = 0; i < N; i++){ const [k, nm, cap] = seq[i % seq.length], dis = [], typ = i % 3; shuffleArray(easy.filter(b => b[0] !== k && soBodyOk(k, b[0]))).forEach(b => { if(dis.length < K - 1 && dis.every(d => soBodyOk(d[0], b[0]))) dis.push(b); });   /* KURAL (Beden Dili, 2026-12-03): üzgün ve utanmış çeldiriciler arasında da birlikte çıkmaz */
+    if(typ === 0) out.push(soQz("", [k].concat(dis.map(d => d[0])).map(soBodyImg), { raw:true, prompt:`Hangi çocuk <b>${nm}</b>?`, say:`Hangi çocuk ${nm}?`, replay: pre, soAns: "b" + k + i }));
     else if(typ === 1) out.push(soTextQ(`<div style="width:min(34vw, 22vh, 140px);aspect-ratio:3/4;margin:0 auto">${soBodyImg(k)}</div>`, "Bu çocuk nasıl hissediyor?", [cap].concat(dis.map(d => d[2])), 0, { prompt:"Bu çocuk <b>nasıl hissediyor</b>?", soAns: "t" + k + i }));
-    else { const st = (SO_BODY_ST.find(x => x[0] === k) || [k, ""])[1]; if(!st){ i--; continue; } out.push(qzMake(soStory(st), [k].concat(dis.map(d => d[0])).map(soBodyImg), 0, { raw:true, prompt:"Bu durumda çocuk <b>nasıl durur</b>?", say: st + " Bu durumda çocuk nasıl durur?", replay:true, soAns: "s" + k + i })); } }
+    else { const st = (SO_BODY_ST.find(x => x[0] === k) || [k, ""])[1]; if(!st){ i--; continue; } out.push(soQz(soStory(st), [k].concat(dis.map(d => d[0])).map(soBodyImg), { raw:true, prompt:"Bu durumda çocuk <b>nasıl durur</b>?", say: st + " Bu durumda çocuk nasıl durur?", replay:true, soAns: "s" + k + i })); } }
   return out; }
 /* KURAL (Neye Bakıyor?, 2026-12-01 i; plandaki "Zihni Neye Bakıyor?" — Zihni'nin bakışı resim programıyla üretilemedi, yerine başını çeviren çocuk): çocuk ortada, çevresinde eşyalar; başının ve gözlerinin döndüğü yöndeki eşyaya dokunulur.
    Sağa bakan resimler sola bakanların aynalanmışıdır. Okul öncesi Kolay'da 4 yön ve 4 eşya, Orta'da 4 yön ve 8 eşya, Zor'da 8 yön; okul sonrası Kolay 4 yön 8 eşya, sonra 8 yön. Yanlış dokunuş hata sayar, doğruyu bulana kadar devam edilir */
@@ -353,7 +377,7 @@ function soLookRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDot
 function soLookTap(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask" || !tr.cells[i]) return; if(i === tr.ans){ st.phase = "fb"; st.bad = null; gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, 1000); } else { st.bad = i; mtErr(); renderMtBoard(); } }
 if(!NEW_MT_KINDS.includes("solook")) NEW_MT_KINDS.push("solook"); if(typeof MT_UNIQ_IDS !== "undefined" && !MT_UNIQ_IDS.includes("so-look")) MT_UNIQ_IDS.push("so-look");
 NEW_MT.build["so-look"] = () => { mtState = { kind:"solook", trials: soLookTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
-NEW_MT.start.solook = function(){ const st = mtState; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ speakText("Çocuk neye bakıyor? Ona dokun."); }catch(e){} };
+NEW_MT.start.solook = function(){ const st = mtState; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ if(zaSayOnce("Çocuk neye bakıyor? Ona dokun.")) speakText("Çocuk neye bakıyor? Ona dokun."); }catch(e){} };
 NEW_MT.tap.solook = soLookTap; SZ_RENDER.solook = soLookRender;
 QZ["so-eyes"] = () => soEyeTrials(); NEW_MT.build["so-eyes"] = () => { mtState = { kind:"quiz", qid:"so-eyes", trials: soEyeTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
 QZ["so-body"] = () => soBodyTrials(); NEW_MT.build["so-body"] = () => { mtState = { kind:"quiz", qid:"so-body", trials: soBodyTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }; QZ_SPREAD_SKIP.add("so-body");   /* numaralı sözlü seçenekler okunduğu sırada kalır */
@@ -389,7 +413,7 @@ function soSeeTap(o){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !==
   if(o === tr.ans){ st.phase = "fb"; st.bad = null; gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, 1000); } else { st.bad = o; mtErr(); renderMtBoard(); } }
 if(!NEW_MT_KINDS.includes("sosee")) NEW_MT_KINDS.push("sosee"); if(typeof MT_UNIQ_IDS !== "undefined" && !MT_UNIQ_IDS.includes("so-see")) MT_UNIQ_IDS.push("so-see");
 NEW_MT.build["so-see"] = () => { mtState = { kind:"sosee", trials: soSeeTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
-NEW_MT.start.sosee = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ speakText(SO_SEE_Q[tr.q].replace(/<[^>]+>/g, "")); }catch(e){} };
+NEW_MT.start.sosee = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ const q = SO_SEE_Q[tr.q].replace(/<[^>]+>/g, ""); if(zaSayOnce(q)) speakText(q); }catch(e){} };
 NEW_MT.tap.sosee = (i) => soSeeTap(i); SZ_RENDER.sosee = soSeeRender;
 Object.assign(INSTR_SHORT, { "so-see":[() => "Odaya yukarıdan bakıyoruz. Üstte bir çocuk var, aşağı bakıyor. Ortada bir duvar var, sen de alttasın. Duvar neyi kapatıyor? Sorulana dokun."] });
 Object.assign(STRATEGIES, { "so-see":[0, "Onun Yerine Geç", "Kendini çocuğun yerine koy: duvarın arkasında kalanı görebilir misin?"] });

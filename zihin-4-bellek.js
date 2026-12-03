@@ -524,8 +524,16 @@ if((heard ? (!busy && el >= 300) : el >= est) || el >= cap){ if(o.end) o.end(k);
 mtLater(poll, 100); };
 mtLater(() => step(0), o.lead || 0); }
 function saySeq(parts, rate, ok, gap){ const tok = window._saySeqTok = (window._saySeqTok || 0) + 1; let t = 0; (parts || []).forEach(p => { mtLater(() => { if(window._saySeqTok !== tok || (ok && !ok())) return; sayTask(p, rate || 0.85); }, t); t += sayDur(p, rate) + (gap == null ? WORD_GAP_MS : gap); }); return t; }
-function qzSay(tr){ const st = mtState; if(!tr || !st) return; if(Array.isArray(tr.sayParts) && tr.sayParts.length){ const ti = st.ti; saySeq(tr.sayParts, tr.rate || 0.85, () => mtState === st && st.ti === ti && st.phase === "ask", tr.gap); return; }
-  window._saySeqTok = (window._saySeqTok || 0) + 1; if(tr.say) sayTask(tr.say, 0.85); }
+/* KURAL (tekrarlı yönerge yok, 2026-12-03; kullanıcı isteği: "oyunda her aşamada Toplam kaç diye yönerge yenileniyor, çok rahatsız ediyor; etkinlik sürerken anlamsız tekrarlı yönergeleri kaldır"):
+   etkinlik sürerken her soruda / turda değişmeden okunan genel cümleler (Toplam kaç?, Kaç nokta gördün?, Bu doğru bir davranış mı?, Heceleri birleştir., Top hangi bardağın altında?, Şimdi yap! …)
+   yalnız ilk kez okunur; bir önceki soruda / turda da okunduysa tekrar okunmaz. Soruya özgü sözler (hikâye, kelime, hece, sayı, seçenekler) ve önceki sorudan farklı soru cümlesi her seferinde okunur;
+   tek kelimelik sözler (kelime, hece, "Dinle.") süzülmez. "🔊 Bir daha dinle" düğmesi her şeyi yeniden okur. Yazılı soru ekranda kalır */
+function zaSayIdx(st){ return st.ri != null ? st.ri : st.si != null ? st.si : (st.ti || 0); }
+function zaSayNew(parts){ const st = mtState; if(!st) return parts; const i = zaSayIdx(st), by = st._sayBy = st._sayBy || {}, prev = by[i - 1] || new Set(), cur = by[i] = by[i] || new Set();
+  return parts.filter(p => { const k = String(p == null ? "" : p).replace(/\s+/g, " ").trim(); if(!/\s/.test(k)) return true; const old = prev.has(k); cur.add(k); return !old; }); }
+const zaSayOnce = (txt) => zaSayNew([txt]).length > 0;
+function qzSay(tr, force){ const st = mtState; if(!tr || !st) return; if(Array.isArray(tr.sayParts) && tr.sayParts.length){ const ti = st.ti, parts = force ? tr.sayParts : zaSayNew(tr.sayParts); if(!parts.length) return; saySeq(parts, tr.rate || 0.85, () => mtState === st && st.ti === ti && st.phase === "ask", tr.gap); return; }
+  window._saySeqTok = (window._saySeqTok || 0) + 1; if(tr.say && (force || zaSayOnce(tr.say))) sayTask(tr.say, 0.85); }
 function qzStart(){ const st = mtState, tr0 = st.trials[st.ti], ti0 = st.ti;
   /* KURAL (sırayla görünen bakma kareleri, 2026-11-26): soruda "frames" varsa kareler tek tek gösterilir (her biri frameMs, aralarında boş kare), bitince soru gelir (Kapıdan Girenler) */
   if(tr0 && tr0.frames && !tr0._memoSeen){ st.phase = "study"; st.pick = null; let k = 0; const fm = tr0.frameMs || 1200, ok = () => mtState === st && st.ti === ti0 && st.phase === "study";
@@ -2762,7 +2770,7 @@ ferr(){ const st = mtState; st.sel = {}; st.phase = "input"; renderMtBoard(); co
 cups(){ const st = mtState, tr = st.trials[st.ti]; st.slot = Array.from({length: tr.n}, (_, i) => i); st.phase = "show"; st.lift = true; renderMtBoard();
 mtLater(() => { st.lift = false; cupsApply(); }, 1300);
 tr.seq.forEach(([a, b], k) => mtLater(() => { const ca = st.slot.indexOf(a), cb = st.slot.indexOf(b); st.slot[ca] = b; st.slot[cb] = a; cupsApply(); }, 1800 + k * tr.ms));
-mtLater(() => { st.phase = "ask"; renderMtBoard(); sayTask("Top hangi bardağın altında?"); }, 1800 + tr.seq.length * tr.ms + 300); },
+mtLater(() => { st.phase = "ask"; renderMtBoard(); if(zaSayOnce("Top hangi bardağın altında?")) sayTask("Top hangi bardağın altında?"); }, 1800 + tr.seq.length * tr.ms + 300); },
 mmath(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.si = -1; renderMtBoard(); const step = isPre() ? 2400 : 1800;
 const say0 = isPre() ? `Kutuda ${tr.start} ${tr.pic.n} var.` : `${tr.start}`; mtLater(() => { st.si = 0; renderMtBoard(); sayTask(say0); }, 200);
 tr.ops.forEach((d, k) => mtLater(() => { st.si = k + 1; renderMtBoard(); sayTask(isPre() ? (d > 0 ? `${d} ${tr.pic.n} daha girdi.` : `${-d} ${tr.pic.n} çıktı.`) : (d > 0 ? `artı ${d}` : `eksi ${-d}`)); }, 200 + (k + 1) * step));
@@ -2780,9 +2788,9 @@ seqw(){ const st = mtState; st.placed = []; st.bad = {}; st.phase = "input"; ren
 spic(){ const st = mtState; st.phase = "input"; renderMtBoard(); sayTask(st.bins.map(b => b.n).join(", ") + ". Bu resim hangi gruba girer?", 0.9); },
 fsort(){ const st = mtState; st.phase = "input"; renderMtBoard(); },
 movesay(){ const st = mtState, seq = st.trials[st.ti]; st.phase = "listen"; st.vi = -1; renderMtBoard();
-if(st.vis){ const ms = isPre() ? 1700 : 1400; seq.forEach((m, k) => { mtLater(() => { st.vi = k; renderMtBoard(); }, 400 + k * ms); mtLater(() => { st.vi = -1; renderMtBoard(); }, 400 + k * ms + ms - 300); }); mtLater(() => { st.phase = "judge"; renderMtBoard(); sayTask("Şimdi yap!"); }, 500 + seq.length * ms); return; }   /* Gördüğün Hareketleri Yap: hareketler söylenmez, resimleri tek tek gösterilir */
+if(st.vis){ const ms = isPre() ? 1700 : 1400; seq.forEach((m, k) => { mtLater(() => { st.vi = k; renderMtBoard(); }, 400 + k * ms); mtLater(() => { st.vi = -1; renderMtBoard(); }, 400 + k * ms + ms - 300); }); mtLater(() => { st.phase = "judge"; renderMtBoard(); if(zaSayOnce("Şimdi yap!")) sayTask("Şimdi yap!"); }, 500 + seq.length * ms); return; }   /* Gördüğün Hareketleri Yap: hareketler söylenmez, resimleri tek tek gösterilir */
 mtLater(() => sayTask(seq.map(i => MOVES[i]).join(", ") + ".", 0.8), 300);
-mtLater(() => { st.phase = "judge"; renderMtBoard(); sayTask("Şimdi yap!"); }, 600 + seq.length * 1300); },
+mtLater(() => { st.phase = "judge"; renderMtBoard(); if(zaSayOnce("Şimdi yap!")) sayTask("Şimdi yap!"); }, 600 + seq.length * 1300); },
 storyord(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "study"; st.si = -1; st.placed = []; st.bad = {}; renderMtBoard();
 const step = isPre() ? 3200 : 2800;
 [0, 1, 2].forEach(k => mtLater(() => { st.si = k; renderMtBoard(); sayTask((st.txt || STORY_SEQ_TEXT)[tr.si][k], 0.85); }, 300 + k * step));
@@ -2882,7 +2890,7 @@ smn(){ const st = mtState; st.seq = []; smnRound(); },
 /* KURAL (İpucuyla Bul okuma akışı, 2026-11-21-d): 1) ipuçları ve "Hangisi?" aynı hızda okunur (0,85 — uygulamanın standart okuma hızı; önceden ipuçları 0,9, soru 0,85 idi); 2) her ipucu bittikten sonra eleme için eşit düşünme arası verilir (okul sonrası 1,2 sn, okul öncesi 1,5 sn), "Hangisi?" de son ipucundan aynı ara sonra sorulur; 3) yeni şekiller gelince ilk ipucundan önce bakma süresi vardır (0,9 / 1,2 sn; önceden 0,3 sn); 4) okunan ipucunun kutusu okuma boyunca belirgindir, "değil" kelimesinin altı çizilidir; 5) tek kelimelik ipucu olmaz — ses motoru tek kelimelik okuyuşta son heceyi uzatıp vurguyu bozduğu için ("Büyüük.") olumlu ipuçları "Köşesi var." ve "İçi dolu." gibi iki kelimedir: "Rengi kırmızı.", "Şekli üçgen.", "Boyu büyük."; soru da "Hangi şekil?" diye sorulur (önceden "Kırmızı.", "Üçgen.", "Büyük.", "Hangisi?") */
 clue(){ const st = mtState, tr = st.trials[st.ti], ti = st.ti; st.phase = "clues"; st.shown = 0; st.cur = -1; renderMtBoard(); const ok = () => mtState === st && st.ti === ti && st.phase === "clues";
 sayChain(tr.clues, { rate: CLUE_RATE, gap: isPre() ? 1500 : 1200, lead: isPre() ? 1200 : 900, ok, each: (k) => { st.shown = k + 1; st.cur = k; renderMtBoard(); }, end: () => { st.cur = -1; document.querySelectorAll(".cf-chip.cur").forEach(e => e.classList.remove("cur")); },
-done: () => { st.phase = "ask"; st.cur = -1; st.pick = null; renderMtBoard(); sayTask("Hangi şekil?", CLUE_RATE); } }); },
+done: () => { st.phase = "ask"; st.cur = -1; st.pick = null; renderMtBoard(); if(zaSayOnce("Hangi şekil?")) sayTask("Hangi şekil?", CLUE_RATE); } }); },
 ctab(){ const st = mtState; st.placed = {}; st.sel = null; st.bad = null; st.phase = "input"; renderMtBoard(); },
 cobj(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.qi = 0; renderMtBoard(); mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); sayTask("Bu hangi renk karttaydı?"); }, tr.ms); },
 porder(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.si = -1; st.pos = 0; renderMtBoard(); tr.seq.forEach((x, k) => mtLater(() => { st.si = k; renderMtBoard(); }, 300 + k * tr.ms)); mtLater(() => { st.si = -1; renderMtBoard(); }, 300 + tr.seq.length * tr.ms - 200);
@@ -2911,7 +2919,7 @@ dual(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "run"; st.tgt = nu
 tr.bt.forEach(tm => mtLater(() => dualBeep(tr), tm));
 tr.st.forEach((tm, k) => mtLater(() => { st.tgt = { k, x: 8 + Math.random() * 78, y: 8 + Math.random() * 74 }; const a = document.getElementById("dualArea"); if(a){ const old = a.querySelector(".du-t"); if(old) old.remove(); const d = document.createElement("div"); d.className = "du-t"; d.dataset.mt = "t" + k; d.style.cssText = `position:absolute;left:calc((100% - 62px) * ${(st.tgt.x / 86).toFixed(3)} + 2px);top:calc((100% - 62px) * ${(st.tgt.y / 82).toFixed(3)} + 2px);width:58px;height:58px;cursor:pointer`;   /* KURAL (İki İş Birden yıldızı, 2026-11-16): yıldız her zaman alanın içinde kalır (konum alanın boyundan yıldız boyu çıkarılarak hesaplanır) */ d.innerHTML = shapeSVG("star", "#F5A524"); a.appendChild(d); }
 mtLater(() => { if(st.tgt && st.tgt.k === k){ st.tgt = null; st.miss++; mtErr(); const a2 = document.getElementById("dualArea"); const o = a2 && a2.querySelector(".du-t"); if(o) o.remove(); } }, tr.show); }, tm));
-mtLater(() => { st.phase = "ask"; st.tgt = null; renderMtBoard(); sayTask("Kaç bip sesi duydun?"); }, tr.secs * 1000); },
+mtLater(() => { st.phase = "ask"; st.tgt = null; renderMtBoard(); if(zaSayOnce("Kaç bip sesi duydun?")) sayTask("Kaç bip sesi duydun?"); }, tr.secs * 1000); },
 stop(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "fix"; st.red = false; renderMtBoard(); const my = st.ti;
 mtLater(() => { if(st.ti !== my) return; st.phase = "go"; st.red = !!tr.stop; st.t0 = performance.now(); renderMtBoard();   /* kırmızı ok doğrudan kırmızı gelir (maviden dönmez) */
 mtLater(() => { if(st.ti === my && st.phase === "go"){ if(!tr.stop) mtErr(); else gameSfx("correct"); st.phase = "fb"; renderMtBoard(); mtLater(NEW_MT.next, 350); } }, tr.win || 1600); }, 500); },   /* mavi ve kırmızı aynı süre ekranda */
@@ -2937,7 +2945,7 @@ selfchk(){ const st = mtState; st.view = "run"; st.phase = "run"; st.cur = 0; st
 cgt(){ const st = mtState; st.phase = "input"; st.fb = null; renderMtBoard(); },
 ktrack(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "study"; st.si = -1; st.qi = 0; tr.judge = {}; renderMtBoard(); const step = isPre() ? 1900 : 1500;
   tr.seq.forEach((x, k) => mtLater(() => { st.si = k; renderMtBoard(); sayTask(x.n, 0.9); }, 300 + k * step));
-  mtLater(() => { st.phase = "ask"; st.si = -1; renderMtBoard(); sayTask("Her grubun en son geleni söyle.", 0.9); }, 300 + tr.seq.length * step + 300); },
+  mtLater(() => { st.phase = "ask"; st.si = -1; renderMtBoard(); if(zaSayOnce("Her grubun en son geleni söyle.")) sayTask("Her grubun en son geleni söyle.", 0.9); }, 300 + tr.seq.length * step + 300); },
 vig(){ const st = mtState; st.phase = "run"; renderMtBoard(); const step = () => { if(st.phase !== "run") return; if(st.i >= 0 && st.seq[st.i].tg && !st.resp) { st.miss++; mtErr(); }
 st.i++; st.resp = false; if(st.i >= st.seq.length){ st.phase = "done"; mtFinish(` İsabet: ${st.hits} · kaçırılan: ${st.miss} · yanlış alarm: ${st.fa}`); return; }
 const it = st.seq[st.i], b = document.getElementById("vigShape"); if(b) b.innerHTML = shapeSVG(it.sh, it.col); const c = document.getElementById("vigCnt"); if(c) c.textContent = `${st.i + 1}/${st.seq.length}`; mtLater(step, st.ms); };
@@ -3226,7 +3234,7 @@ renderMtBoard(); },
 "fs-done"(){ const st = mtState; if(st.phase !== "input") return; const ev = fsEvaluate(st); st.res = ev.wrong; ev.wrong.forEach(() => mtErr()); if(!ev.wrong.size) gameSfx("correct");
 if(st.naming && ev.groups && Object.keys(ev.groups).length){ st.phase = "name"; st.ng = Object.keys(ev.groups).map(Number);   /* hiç grup kurulmadan Bitti'ye basılırsa adlandırma atlanır (önceden hata veriyordu) */ st.groupsOf = ev.groups; st.ni = 0; renderMtBoard(); return; }
 st.phase = "fb"; renderMtBoard(); mtLater(() => mtFinish(), ev.wrong.size ? 1800 : 700); },
-"qz-replay"(){ const st = mtState, tr = st.trials && st.trials[st.ti]; if(tr && (tr.say || tr.sayParts)) qzSay(tr); },
+"qz-replay"(){ const st = mtState, tr = st.trials && st.trials[st.ti]; if(tr && (tr.say || tr.sayParts)) qzSay(tr, true); },
 "draw-undo"(){ const st = mtState; if(st.phase !== "input") return; st.mine = new Set(); st.sel = -1; renderMtBoard(); },
 "draw-done"(){ const st = mtState; if(st.phase !== "input") return; const want = st.trials[st.ti];
 let e = 0; want.forEach(k => { if(!st.mine.has(k)) e++; }); st.mine.forEach(k => { if(!want.has(k)) e++; });

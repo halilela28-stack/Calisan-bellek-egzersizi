@@ -568,10 +568,10 @@ NEW_MT.start.ppjug = function(){ const st = mtState, tr = st.trials[st.ti]; st.p
 ["pptwo","ppsure"].forEach(k => { if(!NEW_MT_KINDS.includes(k)) NEW_MT_KINDS.push(k); });
 NEW_MT.build["pp-two"] = () => { mtState = { kind:"pptwo", trials: ppTwoTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
 NEW_MT.build["pp-sure"] = () => { mtState = { kind:"ppsure", trials: ppSureTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
-NEW_MT.start.pptwo = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.got = []; st.bad = null; renderMtBoard(); if(isPre()) ppTwoSay(st); else try{ speakText(tr.q + " Bu sorunu çözmenin iki yolunu bul."); }catch(e){} };
+NEW_MT.start.pptwo = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.got = []; st.bad = null; renderMtBoard(); if(isPre()) ppTwoSay(st); else try{ const s = zaSayNew([tr.q, "Bu sorunu çözmenin iki yolunu bul."]).join(" "); if(s) speakText(s); }catch(e){} };
 /* KURAL (İki Çözüm okul öncesi sesli kartlar, 2026-12-03; kullanıcı kararı "Kartlar sesli okunsun"): okul öncesinde soru ve dört kart sırayla sesli okunur ("Birinci: …"), kartlar numaralıdır, sorunun yanında tekrar dinleme düğmesi vardır — okuma bilmeyen çocuk Zihin Adaları'nda da tek başına oynayabilir */
-function ppTwoSay(st){ const tr = st.trials[st.ti], ti = st.ti; try{ saySeq([tr.q + " Bu sorunu çözmenin iki yolunu bul."].concat(tr.cards.map((c, i) => `${SO_ORD[i]}: ${c.g}`)), 0.85, () => mtState === st && st.ti === ti && st.phase === "ask", 380); }catch(e){} }
-NEW_MT.btn["pp2-say"] = () => { const st = mtState; if(st && st.kind === "pptwo") ppTwoSay(st); };
+function ppTwoSay(st, force){ const tr = st.trials[st.ti], ti = st.ti; try{ saySeq([[tr.q].concat(force ? ["Bu sorunu çözmenin iki yolunu bul."] : zaSayNew(["Bu sorunu çözmenin iki yolunu bul."])).join(" ")].concat(tr.cards.map((c, i) => `${SO_ORD[i]}: ${c.g}`)), 0.85, () => mtState === st && st.ti === ti && st.phase === "ask", 380); }catch(e){} }
+NEW_MT.btn["pp2-say"] = () => { const st = mtState; if(st && st.kind === "pptwo") ppTwoSay(st, true); };
 NEW_MT.start.ppsure = function(){ const st = mtState, tr = st.trials[st.ti], ti = st.ti; st.phase = "look"; st.pick = null; st.cf = 0; renderMtBoard(); mtLater(() => { if(mtState === st && st.ti === ti && st.phase === "look"){ st.phase = "pick"; renderMtBoard(); } }, tr.ms); };
 NEW_MT.tap.pptwo = ppTwoTap; NEW_MT.tap.ppsure = ppSureTap; SZ_RENDER.pptwo = ppTwoRender; SZ_RENDER.ppsure = ppSureRender; [1, 2, 3].forEach(v => { NEW_MT.btn["pps-" + v] = ppSureBtn(v); });
 NEW_MT.tap.ppjug = ppJugTap; SZ_RENDER.ppjug = ppJugRender; [0, 1, 2].forEach(i => { NEW_MT.btn["ppj-f-" + i] = ppJugBtn("f", i); NEW_MT.btn["ppj-e-" + i] = ppJugBtn("e", i); });
@@ -582,7 +582,7 @@ NEW_MT.start.ppcross = function(){ const st = mtState, tr = st.trials[st.ti], s 
 NEW_MT.tap.ppcross = ppCrossTap; SZ_RENDER.ppcross = ppCrossRender; NEW_MT.btn["pcx-go"] = ppCrossGo;
 if(!NEW_MT_KINDS.includes("ppwrong")) NEW_MT_KINDS.push("ppwrong"); if(!MT_UNIQ_IDS.includes("pp-wrong")) MT_UNIQ_IDS.push("pp-wrong");
 NEW_MT.build["pp-wrong"] = () => { mtState = { kind:"ppwrong", trials: ppWrongTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
-NEW_MT.start.ppwrong = function(){ const st = mtState; st.phase = "tap"; st.miss = null; st.bad = null; renderMtBoard(); try{ speakText("Resimde ters giden ne? Ona dokun."); }catch(e){} };
+NEW_MT.start.ppwrong = function(){ const st = mtState; st.phase = "tap"; st.miss = null; st.bad = null; renderMtBoard(); try{ if(zaSayOnce("Resimde ters giden ne? Ona dokun.")) speakText("Resimde ters giden ne? Ona dokun."); }catch(e){} };
 NEW_MT.tap.ppwrong = ppWrongTap; SZ_RENDER.ppwrong = ppWrongRender;
 const PP_EX = [ ["pp-cross", "Karşıya Geçir", "Hepsini Geçir", 12, true], ["pp-whatdo", "Ne Yaparsın?", "Ne Yapmalı?", 7],   /* 2026-12-01 f */ ["pp-wrong", "Ne Ters Gitti?", "Yanlışı Bul", 7],   /* 2026-12-01 g */
   ["pp-uses", "Elinde Ne Var?", "İşe Yarayanı Bul", 7], ["pp-two", "İki Çözüm", "İki Yol Bul", 8], ["pp-goal", "Hedef Koy", "Hedefi Seç", 7], ["pp-sure", "Ne Kadar Emindin?", "Emin misin?", 7, true], ["pp-steps", "Adımları İşaretle", "Atlanan Adım", 8],   /* 2026-12-01 e */

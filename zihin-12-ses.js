@@ -38,10 +38,10 @@ function phNoise(sec, vol){ phNoiseStop(); zaAudioPlay((ctx) => { try{ const len
   const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), t0 = ctx.currentTime + 0.02; src.buffer = buf; lp.type = "lowpass"; lp.frequency.value = 2600; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.25); g.gain.setValueAtTime(vol, t0 + sec - 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + sec);
   src.connect(lp); lp.connect(g); g.connect(stimBus(ctx)); src.start(t0); src.stop(t0 + sec + 0.05); _phNoise = src; }catch(e){} }, 400); }
 const _phQzSay0 = qzSay;
-qzSay = function(tr){ const st = mtState; if(tr && (tr.phTones || tr.phNoise)){ const ti = st && st.ti, ok = () => mtState === st && st.ti === ti;
-    window._saySeqTok = (window._saySeqTok || 0) + 1; if(tr.say) sayTask(tr.say, 0.9); const wait = tr.say ? sayDur(tr.say, 0.9) + 350 : 150;
+qzSay = function(tr, force){ const st = mtState; if(tr && (tr.phTones || tr.phNoise)){ const ti = st && st.ti, ok = () => mtState === st && st.ti === ti;
+    window._saySeqTok = (window._saySeqTok || 0) + 1; const sy = tr.say && zaSayOnce(tr.say); if(sy) sayTask(tr.say, 0.9); const wait = sy ? sayDur(tr.say, 0.9) + 350 : 150;   /* tekrarlı yönerge yok kuralı (2026-12-03) */
     mtLater(() => { if(!ok()) return; if(tr.phTones) phTones(tr.phTones); else { phNoise(tr.phNoise.sec, tr.phNoise.vol); mtLater(() => { if(ok()) sayTask(tr.phNoise.word, 0.85); }, 700); } }, wait); return; }
-  return _phQzSay0(tr); };
+  return _phQzSay0(tr, force); };
 
 /* ===================== SES FARKINDALIĞI ===================== */
 /* --- Heceye Göre Grupla (Hece Sayısına Dokun'dan uyarlama: hece saymak yerine hece sayısına göre gruplamak). Üç resmin hece sayısı aynı, biri farklı; farklı olanı bul.

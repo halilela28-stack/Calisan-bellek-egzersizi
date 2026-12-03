@@ -261,7 +261,7 @@ st.phase = "start"; st.cmdIdx = -1; st.pick = null; renderMtBoard();
 const step = isPre() ? 1600 : 1300;
 mtLater(() => { st.phase = "cmds"; renderMtBoard(); }, 1400);
 r.cmds.forEach((d, k) => mtLater(() => { st.cmdIdx = k; renderMtBoard(); gameSfx("pop"); if(!isPre()) speakText(`${ZH_DIRS[d].w} bir`); }, 1400 + 300 + k * step));
-mtLater(() => { st.cmdIdx = -1; st.phase = "input"; renderMtBoard(); if(gameMode) speakText("Zihni şimdi nerede? Dokun."); }, 1400 + 300 + r.cmds.length * step + 200);
+mtLater(() => { st.cmdIdx = -1; st.phase = "input"; renderMtBoard(); if(gameMode && zaSayOnce("Zihni şimdi nerede? Dokun.")) speakText("Zihni şimdi nerede? Dokun."); }, 1400 + 300 + r.cmds.length * step + 200);
 }
 function zhTap(i){
 const st = mtState; if(st.phase !== "input") return;
@@ -343,7 +343,7 @@ mtLater(() => { st.phase = "distract"; st.balloons = Array.from({length:6}, (_, 
 function mkPop(i){
 const st = mtState; if(st.phase !== "distract") return;
 if(st.balloons[i].popped) return; st.balloons[i].popped = true; gameSfx("pop"); renderMtBoard();
-if(st.balloons.every(b => b.popped)){ st.phase = "shop"; renderMtBoard(); if(gameMode) speakText("Şimdi listedekileri raftan seç."); }
+if(st.balloons.every(b => b.popped)){ st.phase = "shop"; renderMtBoard(); if(gameMode && zaSayOnce("Şimdi listedekileri raftan seç.")) speakText("Şimdi listedekileri raftan seç."); }
 }
 function mkTap(i){
 const st = mtState; if(st.phase !== "shop") return;
@@ -415,7 +415,7 @@ if(st.ii < st.sets[st.si].items.length){ spanShow(); return; }
 const set = st.sets[st.si], tg = set.items.map(x => x.b);
 const dis = shuffleArray(SPAN_BANK.filter(b => !tg.includes(b))).slice(0, isPre() ? 2 : 3);
 st.options = shuffleArray(tg.concat(dis)); st.pos = 0; st.marks = {}; st.phase = "recall"; renderMtBoard();
-speakText("Şimdi gördüğün resimlere sırayla dokun.");
+if(zaSayOnce("Şimdi gördüğün resimlere sırayla dokun.")) speakText("Şimdi gördüğün resimlere sırayla dokun.");
 }, ok ? 450 : 750);
 }
 function spanTap(i){
