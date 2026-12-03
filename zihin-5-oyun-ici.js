@@ -610,7 +610,7 @@ const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${face(items[i])}${num}</div>`; }).join("") + `</div>`;
 }
 }
-board.innerHTML = `<div class="wm-wrap"><div class="wm-info">${info}</div>${body}</div>`;
+board.innerHTML = `<div class="wm-wrap">${st.kind === "sym" && isLs && !info ? "" : `<div class="wm-info">${info}</div>`}${body}</div>`;   /* Simetri yatayda büyük kare kuralı: yönerge satırı ızgaranın yanında, üstte boş satır kalmaz */
 }finally{ try{ zaPicGrow(renderMtBoardCore, this, arguments); }catch(e){} try{ ssGrow(renderMtBoardCore, this, arguments); }catch(e){} try{ qzSceneFit(); }catch(e){}   /* Soruyu Anla tek ekran kuralı */ try{ zaTapRestore(); }catch(e){}  try{ const b = document.getElementById("board"); if(b){ emojiFix(b); emojiStrip(b); } }catch(e){} syncJudgePause(); try{ zaFitBoardContent(); requestAnimationFrame(zaFitBoardContent); }catch(e){} } }
 /* zaPicGrow için kancasız yeniden çizim (sarmalayıcıların kaldırılması, 2026-11-09) */
 function renderMtBoardCore(){
@@ -761,7 +761,7 @@ const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${face(items[i])}${num}</div>`; }).join("") + `</div>`;
 }
 }
-board.innerHTML = `<div class="wm-wrap"><div class="wm-info">${info}</div>${body}</div>`;
+board.innerHTML = `<div class="wm-wrap">${st.kind === "sym" && isLs && !info ? "" : `<div class="wm-info">${info}</div>`}${body}</div>`;   /* Simetri yatayda büyük kare kuralı: yönerge satırı ızgaranın yanında, üstte boş satır kalmaz */
 }
 
 function handleMtTap(ev){
@@ -948,7 +948,7 @@ const INSTR_SHORT = {
 "pic-arrange":      [() => Q("Ekranda karışık duran resimler var; hepsi aynı olayı anlatıyor. Önce ne oldu, sonra ne oldu, en sonda ne oldu? Resimlere bu sırayla dokunarak sırala."), () => `Sıraladıktan sonra sorun: ${Q("Sıraladığın resimlere bak. Şimdi bu hikâyeyi başından sonuna bana anlat.")}`],
 "matrix-fill":      [() => Q("Ekranda kutulardan oluşan bir tablo var; bir kutu boş. Satırlara ve sütunlara bak, nasıl bir düzen olduğunu bul. Boş kutuya hangisi gelmeli? Alttan ona dokun.")],
 "balance":          [() => isPre() ? Q("Ekranda bir terazi var. Terazinin aşağı inen tarafı daha ağır demektir. Soruyu dinle ve teraziye bakarak doğru cevaba dokun.") : Q("Üstteki teraziler dengede; onlara bakarak hangi şeklin kaç daire ağırlığında olduğunu bul. Son teraziyi dengelemek için kaç daire gerekir? Alttan o sayıya dokun. Dairelerin rengi her soruda değişir.")],
-"block-design":     [() => Q("Üstte bir model desen var. Alttaki bloklara dokunarak modelin tıpatıp aynısını yap; bir bloğa her dokunuşta rengi ve şekli değişir: tamamı bir renk, tamamı öbür renk ya da yarısı renkli üçgen olur. Bitince Bitti'ye bas.")   /* KURAL (Bloklarla Desen yönergesi şekli de söyler, 2026-11-29; kullanıcı isteği): yönerge blokların dokununca yalnız rengi değil şeklinin de (düz / yarım üçgen) değiştiğini söyler */, () => Q("Üstte bir model desen var ama döndürülmüş duruyor; yanındaki ok modelin gerçek yukarısını gösteriyor. Deseni kafanda düzelt ve alttaki bloklara dokunarak düz hâlini yap. Bitince Bitti'ye bas.")],
+"block-design":     [() => Q("Ekranda bir model desen ve boş bloklar var. Boş bloklara dokunarak modelin tıpatıp aynısını yap; bir bloğa her dokunuşta rengi ve şekli değişir: tamamı bir renk, tamamı öbür renk ya da yarısı renkli üçgen olur. Bitince Bitti'ye bas.")   /* yönergede model ile boş blokların yeri söylenmez: kısa dikeyde ve yatayda yan yana, öbür ekranlarda alt alta durur (Bloklarla Desen kısa dikeyde yan yana kuralı, 2026-12-03) */   /* KURAL (Bloklarla Desen yönergesi şekli de söyler, 2026-11-29; kullanıcı isteği): yönerge blokların dokununca yalnız rengi değil şeklinin de (düz / yarım üçgen) değiştiğini söyler */, () => Q("Ekranda bir model desen var ama döndürülmüş duruyor; yanındaki ok modelin gerçek yukarısını gösteriyor. Deseni kafanda düzelt ve boş bloklara dokunarak düz hâlini yap. Bitince Bitti'ye bas.")],
 "mental-rot":       [() => Q("Üstte bir şekil var. Alttaki seçeneklerden biri aynı şeklin döndürülmüş hâli, diğerleri farklı. Şekli kafanda çevir ve aynı olana dokun.")],
 "clutter-find":     [() => Q(`Ekranda birbirine karışmış pek çok resim var. Bunların arasında saklanan bütün ${clutTarget || "hedef"} resimlerini bul ve her birine dokun.`)],
 "overlap-count":    [() => Q(isPre() ? "Ekranda üst üste çizilmiş şekiller var. Bunların arasında kaç tane daire var? Say ve alttan o sayıya dokun." : "Ekranda üst üste çizilmiş şekiller var. Bunların arasında kaç tane beşgen var? Say ve alttan o sayıya dokun.")],
