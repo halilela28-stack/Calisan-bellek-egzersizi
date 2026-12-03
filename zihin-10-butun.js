@@ -286,11 +286,12 @@ function btMapTrials(){ const t = yzT(), n = [3, 4, 4][t], N = YZ_N(), out = [],
     if(t === 2){ const mv = randomItem([[0, 1, "bir sağındaki"], [0, -1, "bir solundaki"], [1, 0, "bir altındaki"], [-1, 0, "bir üstündeki"]]), r2 = r + mv[0], c2 = c + mv[1]; if(r2 < 0 || c2 < 0 || r2 >= n || c2 >= n) continue; ans = r2 * n + c2; say = `${H[r][0]} ${V[c][0]} kesiştiği köşenin ${mv[2]} köşe`; }
     if(seen.has(ans + say)) continue; seen.add(ans + say); out.push({ n, H, V, ans, prompt: `${say}: <b>dokun</b>`, say: `${say}. Oraya dokun.` }); }
   return out; }
+/* KURAL (Haritada Kesişim köşe büyüklüğü, 2026-12-03; Eş Zamanlı İşlemleme denetimi): köşe dokunma alanı sokak aralığının %80'i (en çok 46 px) — önceden %70'ti, küçük telefonda yatayda 4 × 4 haritada köşeler 29 px kalıyordu */
 function btMapRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), n = tr.n, Hh = yzFit(isLs, H), M = Math.floor(Math.max(200, Math.min((isLs ? W * 0.6 : W) - 16, isLs ? Hh - 10 : Hh - 80, 360 * tabletScale()))), pad = 44, sp = (M - pad - 20) / (n - 1);
   const X = (c) => pad + c * sp, Y = (r) => pad + r * sp; let svg = "";
   tr.V.forEach((v, c) => { svg += `<path d="M${X(c)} ${pad - 10}V${M - 6}" stroke="#C9D2DB" stroke-width="12" stroke-linecap="round"/><path d="${elPathD(elShape(v[1], X(c), 16, 11), true)}" fill="#7D8A96" stroke="#1F3A5C" stroke-width="1.5"/>`; });
   tr.H.forEach((h, r) => { svg += `<path d="M${pad - 10} ${Y(r)}H${M - 6}" stroke="${h[1]}" stroke-width="10" stroke-linecap="round" opacity=".85"/><rect x="2" y="${Y(r) - 9}" width="24" height="18" rx="4" fill="${h[1]}"/>`; });
-  const d = Math.min(46, sp * .7), dotsHtml = [...Array(n * n).keys()].map(i => { const r = Math.floor(i / n), c = i % n, mk = btMk(st, i, tr); return `<div class="wm-pic${mk}" data-mt="${i}" style="position:absolute;left:${X(c) - d / 2}px;top:${Y(r) - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;padding:0;${mk ? "" : "background:rgba(255,255,255,.9)"}"></div>`; }).join("");
+  const d = Math.min(46, sp * .8), dotsHtml = [...Array(n * n).keys()].map(i => { const r = Math.floor(i / n), c = i % n, mk = btMk(st, i, tr); return `<div class="wm-pic${mk}" data-mt="${i}" style="position:absolute;left:${X(c) - d / 2}px;top:${Y(r) - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;padding:0;${mk ? "" : "background:rgba(255,255,255,.9)"}"></div>`; }).join("");
   const map = `<div style="position:relative;width:${M}px;height:${M}px;margin:0 auto;background:#EAF6E8;border-radius:14px;flex:0 0 auto"><svg width="${M}" height="${M}" style="position:absolute;left:0;top:0">${svg}</svg>${dotsHtml}</div>`;
   const info = st.phase === "fb" ? (st.pick === tr.ans ? "<b>Buldun!</b>" : "Doğrusu yeşil olan") : "Sokaklar renkli, caddelerin başında işareti var";
   return { info, body: dots + btAskBody(isLs, W, btAskQ(tr), map) }; }
@@ -552,7 +553,7 @@ Object.assign(INSTR_SHORT, {
   "bt-balance":[() => Q("Kutular aynı büyüklükte. Terazide ağır olan taraf aşağı iner. Terazilere bak, soruyu oku ve doğru kutuya dokun.")],
   "bt-net":    [() => Q("Kâğıt kenarlarından katlanıp kutu yapılıyor. Soruyu oku; katlanınca neyin nereye geleceğini düşün ve doğru cevaba dokun.")],
   "bt-parts":  [() => Q("Parçalara bak: birleşince ne olur? Bazen de tersi sorulur: bu, hangi parçalardan yapılır? Doğru resme dokun.")],
-  "bt-shelf":  [() => Q("Elindeki eşyayı söylenen yere koyacaksın. Cümleyi dinle: hangi eşyanın üstü, altı, sağı ya da solu? O boş rafa dokun.")],
+  "bt-shelf":  [() => Q(isPre() ? "Elindeki eşyayı söylenen yere koyacaksın. Cümleyi dinle: hangi eşyanın üstü ya da altı? O boş rafa dokun." : "Elindeki eşyayı söylenen yere koyacaksın. Cümleyi dinle: hangi eşyanın üstü, altı, sağı ya da solu? O boş rafa dokun.")],   /* KURAL (Söylenen Yere Koy yönergesi, 2026-12-03; Eş Zamanlı İşlemleme denetimi): okul öncesinde yalnız üst ve alt soruluyor; yönerge "sağı ya da solu" demez */
   "bt-seat":   [() => Q("Aile bir sıraya oturuyor. İpucunu dinle; kişinin oturacağı boş yere dokun.")],
   "bt-puzzle": [() => Q("Resmin parçaları karışmış. Yeri yanlış olan bir parçaya, sonra gideceği yere dokun; ikisi yer değiştirir. Resim tamamlanınca biter.")],
   "bt-shapes": [() => Q("Resim şekillerden yapılmış. Hangi şekillerden yapıldığını bul; bazen de tersi sorulur: bu şekillerle hangi resim yapılır?")],
