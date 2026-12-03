@@ -110,22 +110,26 @@ const EL_LT = {
 const EL_LT_PLAN = { pre:[["dikey çizgi","yatay çizgi","daire","artı"], ["kare","üçgen","çarpı","baklava"], ["zikzak","dalga","ilmek","baklava","üçgen"]],
   post:[["L","T","E","F","H","1"], ["A","K","M","N","V","Y","Z","4","7"], ["C","O","U","S","D","P","B","2","3","5"]] };
 const elLtName = (k) => k.length === 1 ? (/\d/.test(k) ? `${k} rakamı` : `${k} harfi`) : k;
-function elPickN(list, lower, N){ const a = shuffleArray(list.slice()), b = shuffleArray((lower || []).filter(x => !list.includes(x))); return a.concat(b).slice(0, N); }
+function elPickN(list, lower, N){ const a = shuffleArray(list.slice()), b = shuffleArray([...new Set((lower || []).filter(x => !list.includes(x)))]); return a.concat(b).slice(0, N); }   /* alt düzey listesi birden çok düzeyden gelince aynı öğe iki kez alınmaz (2026-12-03) */
 
+/* KURAL (Şeklin Etrafından Geç şeridi, 2026-12-03; alan denetimi): şerit, şeklin dışbükey zarfının her yönden aynı uzaklıktaki çizgisidir (yuvarlak köşeli). Önceden şekil büyütülerek
+   çiziliyordu; kalp, balık, ay, yıldız ve bulutta şerit şeklin girintilerinden ve kuyruğundan geçiyor, şekle değiyordu (balıkta şerit kuyruğun tam üstündeydi). Turda aynı şekil iki kez gelmez */
+function elRing(S, gap){ const out = []; for(let a = 0; a < 360; a += 3){ const u = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]; let best = S[0], bv = -1e9; S.forEach(p => { const v = p[0] * u[0] + p[1] * u[1]; if(v > bv){ bv = v; best = p; } }); out.push([best[0] + gap * u[0], best[1] + gap * u[1]]); }
+  return out.filter((p, i, A) => !i || elD(p, A[i - 1]) > .05); }
 /* eltrace trial: { G, tol, style, show (çizim), start(s), end, nm } */
 function elTraceTrials(id){ const t = yzT(), pre = isPre(), N = EL_N(), out = [];
   if(id === "el-path"){ const tol = elTier([9, 8, 7], [7.5, 6.2, 5.2]), n = elTier([3, 4, 5], [4, 5, 6]);
     for(let i = 0; i < N; i++){ const P = elRoadPts(n, i % 2 === 1); out.push({ G: elResample(P, 1.5), tol, style:"road", P, need:.94 }); } }
   if(id === "el-dashed"){ const tol = elTier([7.5, 6.5, 6], [6, 5, 4.5]), plan = EL_DASH_PLAN[pre ? "pre" : "post"];
-    const order = shuffleArray(plan[t].slice()).concat(shuffleArray(t ? plan[t - 1].slice() : []));
+    const order = shuffleArray(plan[t].slice()).concat(shuffleArray((t ? plan[t - 1] : plan[1]).slice()));   /* Kolay'da da tur aynı çizgiyi iki kez göstermez (2026-12-03) */
     for(let i = 0; i < N; i++){ const [k, a] = order[i % order.length]; let P = EL_DASH[k](a); if(Math.random() < .5 && k !== "arch") P = P.slice().reverse(); out.push({ G: elResample(P, 1.5), tol, style:"dash", P, nm: EL_DASH_TR[k] }); } }
   if(id === "el-spiral"){ const turns = elTier([1.25, 1.6, 2], [2, 2.5, 3]);
     for(let i = 0; i < N; i++){ const r0 = 43, r1 = 5, a0 = Math.random() * 360, dir = Math.random() < .5 ? 1 : -1, spacing = (r0 - r1) / turns, tol = Math.min(8, spacing * .4), n = Math.round(turns * 60);
       const P = Array.from({length: n + 1}, (_, k) => { const u = k / n, a = (a0 + dir * 360 * turns * u) * Math.PI / 180, r = r0 - (r0 - r1) * u; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
       out.push({ G: elResample(P, 1.5), tol, style:"road", P, need:.94 }); } }
   if(id === "el-around"){ const tol = elTier([8, 7, 6], [6.5, 5.5, 4.6]), list = pre ? [["circle","square","triangle"], ["heart","house","diamond"], ["star","fish","heart","hexagon"]][t] : [["circle","square","triangle","hexagon"], ["heart","house","fish","diamond"], ["star","moon","cloud","fish"]][t];
-    shuffleArray(list.concat(list)).slice(0, N).forEach(sh => { const r = 21 - t * 1.5, S = elShape(sh, 50, 50, r), gap = tol + 4, R = r + gap;
-      const ring = elShape(sh, 50, 50, R), col = randomItem(EL_COLS), G = elResample(ring.concat([ring[0]]), 1.5);
+    const lower = pre ? [["heart","house","diamond"], ["circle","square","triangle"], ["heart","house","diamond"]][t] : [["heart","house","fish","diamond"], ["circle","square","triangle","hexagon"], ["heart","house","fish","diamond"]][t];
+    elPickN(list, lower, N).forEach(sh => { const r = 21 - t * 1.5, S = elShape(sh, 50, 50, r), gap = tol + 4, ring = elRing(S, gap), col = randomItem(EL_COLS), G = elResample(ring.concat([ring[0]]), 1.5);
       out.push({ G, tol, style:"ring", P: ring, S, col, nm: EL_SH_TR[sh], need:.95 }); }); }
   if(id === "el-letter"){ const tol = elTier([9, 8, 7], [7, 6, 5.2]), plan = EL_LT_PLAN[pre ? "pre" : "post"];
     elPickN(plan[t], t ? plan[t - 1] : plan[1], N).forEach(k => { const strokes = EL_LT[k].map(s => elResample(s, 1.5)); out.push({ G: strokes.flat(), tol, style:"letter", strokes, nm: elLtName(k), need:.9 }); }); }
@@ -141,7 +145,7 @@ function elTraceRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDo
   const info = st.phase === "fb" ? (tc && tc.exits ? `Bitti · çizginin dışına <b>${tc.exits}</b> kez çıktın` : "<b>Harika!</b> Hiç dışarı çıkmadın")
     : tr.style === "road" ? `Yeşil noktadan bayrağa kadar <b>yolun içinden</b> çiz · ${st.ti + 1}/${st.trials.length}`
     : tr.style === "dash" ? `Kesik çizginin${nm} <b>üstünden</b> geç · ${st.ti + 1}/${st.trials.length}`
-    : tr.style === "ring" ? `${szCap(tr.nm)} şeklinin <b>etrafından</b> dolaş, şeride değme · ${st.ti + 1}/${st.trials.length}`
+    : tr.style === "ring" ? `${szCap(tr.nm)} şeklinin etrafındaki <b>şeridin içinden</b> dolaş · ${st.ti + 1}/${st.trials.length}`   /* KURAL (Şeklin Etrafından Geç yönergesi, 2026-12-03): önceki "şeride değme" yazısı yönergeyle (şeridin içinden dolaş) çelişiyordu */
     : `${szCap(tr.nm)}: ${tr.strokes.length > 1 ? "numaralı yeşil noktalardan başlayarak" : "yeşil noktadan başlayarak"} <b>üstünden</b> çiz · ${st.ti + 1}/${st.trials.length}`;
   if(st.phase === "input") elBind("elArea", elTraceH);
   return { info, body: dots + elSvg("elArea", side, g + (tc ? elInkSvg(tc) : "")) }; }
@@ -262,13 +266,15 @@ function elClear(){ const st = mtState; if(!st || st.phase !== "input") return; 
 
 /* ===================== NOKTALARI BİRLEŞTİR (elnum): sıradaki numaralı noktaya çizgi; yanlış numaraya varmak hata ===================== */
 const EL_NUM_FIG = { uçurtma:[[50,10],[78,40],[50,90],[22,40]], ev:[[25,85],[25,45],[50,18],[75,45],[75,85]], baklava:[[50,12],[80,50],[50,88],[20,50]], taç:[[15,75],[15,30],[32,52],[50,22],[68,52],[85,30],[85,75]],
-  balık:[[12,50],[32,30],[58,28],[76,44],[90,28],[90,72],[76,56],[58,72],[32,70]], gemi:[[20,62],[47,62],[47,14],[80,56],[53,56],[53,62],[84,62],[72,84],[30,84]],
+  balık:[[12,50],[32,30],[58,28],[76,44],[90,28],[90,72],[76,56],[58,72],[32,70]], gemi:[[12,60],[40,60],[40,12],[80,48],[52,48],[52,60],[88,60],[74,86],[26,86]],
   yıldız: Array.from({length: 10}, (_, k) => { const a = (-90 + 36 * k) * Math.PI / 180, r = k % 2 ? 16 : 38; return [50 + r * Math.cos(a), 54 + r * Math.sin(a)]; }),
-  çam:[[50,8],[70,32],[60,32],[78,55],[62,55],[82,80],[56,80],[56,92],[44,92],[44,80],[18,80],[38,55],[22,55],[40,32],[30,32]], roket:[[50,8],[62,28],[62,62],[75,78],[60,74],[56,88],[44,88],[40,74],[25,78],[38,62],[38,28]],
+  çam:[[50,8],[72,32],[58,32],[78,55],[62,55],[82,80],[56,80],[56,92],[44,92],[44,80],[18,80],[38,55],[22,55],[42,32],[28,32]], roket:[[50,8],[62,28],[62,62],[75,78],[60,74],[56,88],[44,88],[40,74],[25,78],[38,62],[38,28]],
   kalp: Array.from({length: 12}, (_, k) => { const t = 2 * Math.PI * k / 12; return [50 + 36 * Math.pow(Math.sin(t), 3), 48 - 36 / 16 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; }) };
 const EL_NUM_PLAN = { pre:[["uçurtma","ev","baklava"], ["taç","balık","gemi"], ["yıldız","balık","gemi","çam"]], post:[["balık","gemi","taç","yıldız"], ["yıldız","çam","roket","kalp"], ["çam","roket","yıldız","kalp"]] };
+/* KURAL (Noktaları Birleştir noktaları, 2026-12-03; alan denetimi): ardışık iki nokta birbirine yakalama yarıçapından yakın olmaz (gemide 5 → 6 dokunmadan kendiliğinden birleşiyordu: noktalar yeniden çizildi);
+   numaralar alanın içinde kalır (çam ve roketin tepe numarası kenardan taşıyordu: şekil kenara çok yakınsa ortaya doğru küçültülür). Okul sonrası Zor'da tur Orta'dan kısa olmaz (alt düzeylerin şekilleri de kullanılır) */
 function elNumTrials(){ const t = yzT(), pre = isPre(), plan = EL_NUM_PLAN[pre ? "pre" : "post"], sub = elTier([0, 0, 0], [0, 1, 1]), hr = elTier([7, 6.5, 6], [6, 5.2, 4.6]);
-  return elPickN(plan[t], t ? plan[t - 1] : plan[1], EL_N()).map(nm => { let P = EL_NUM_FIG[nm].map(p => p.slice()); if(sub){ const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; Q.push(p); if(elD(p, q) > 22) Q.push([(p[0] + q[0]) / 2 + (Math.random() - .5) * 2, (p[1] + q[1]) / 2 + (Math.random() - .5) * 2]); }); P = Q; }
+  return elPickN(plan[t], t ? plan.slice(0, t).flat() : plan[1], EL_N()).map(nm => { let P = EL_NUM_FIG[nm].map(p => p.slice()); if(P.some(p => p[0] < 12 || p[0] > 88 || p[1] < 12 || p[1] > 88)) P = P.map(p => [50 + (p[0] - 50) * .84, 52 + (p[1] - 50) * .84]); if(sub){ const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; Q.push(p); if(elD(p, q) > 22) Q.push([(p[0] + q[0]) / 2 + (Math.random() - .5) * 2, (p[1] + q[1]) / 2 + (Math.random() - .5) * 2]); }); P = Q; }
     if(t === 2 && !pre && Math.random() < .5) P = P.map(p => [100 - p[0], p[1]]); return { nm, P, hr, col: randomItem(EL_COLS) }; }); }
 function elNumRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs), n = tr.P.length, k = st.k || 0, cx = tr.P.reduce((a, p) => a + p[0], 0) / n, cy = tr.P.reduce((a, p) => a + p[1], 0) / n;
   const done = st.phase === "fb", path = tr.P.slice(0, k + 1).concat(done ? [tr.P[0]] : []);
@@ -319,7 +325,8 @@ function elObstStart(){ const st = mtState; st.tc = elTC([[0, 0]], 1); st.hits =
 /* ===================== TAŞIRMADAN BOYA (elpaint): şeklin içini parmakla boya; boyanın merkezi şeklin dışına çıkarsa hata; içi yeterince dolunca biter ===================== */
 function elPaintTrials(){ const t = yzT(), pre = isPre(), list = pre ? [["circle","square","heart"], ["star","house","fish","heart"], ["star","moon","cloud","fish"]][t] : [["heart","house","fish","star"], ["star","moon","cloud","fish"], ["star","moon","cloud","heart"]][t];
   const br = elTier([8, 7, 6], [6.5, 5.5, 4.6]), sc = elTier([1, .95, .9], [.95, .88, .8]);
-  return elPickN(list, [], EL_N()).map(sh => { const P = elShape(sh, 50, 51, 36 * sc), cells = []; for(let y = 1.5; y < 100; y += 3) for(let x = 1.5; x < 100; x += 3) if(elInside(P, [x, y]) && elPolyDist(P, [x, y]) > 1.2) cells.push([x, y]); return { sh, nm: EL_SH_TR[sh], P, cells, br, col: randomItem(EL_COLS.slice(0, 7)) }; }); }
+  const L3 = pre ? [["circle","square","heart"], ["star","house","fish","heart"], ["star","moon","cloud","fish"]] : [["heart","house","fish","star"], ["star","moon","cloud","fish"], ["star","moon","cloud","heart"]];   /* KURAL (Taşırmadan Boya tur uzunluğu, 2026-12-03): tur EL_N kadar; şekil yetmezse alt düzeylerin şekilleri (önceden Zor'da 4 şekil, tur Orta'dan kısa kalıyordu) */
+  return elPickN(list, (t ? L3.slice(0, t).flat() : L3[1]).concat(["circle","square","triangle","diamond","hexagon"]), EL_N()).map(sh => { const P = elShape(sh, 50, 51, 36 * sc), cells = []; for(let y = 1.5; y < 100; y += 3) for(let x = 1.5; x < 100; x += 3) if(elInside(P, [x, y]) && elPolyDist(P, [x, y]) > 1.2) cells.push([x, y]); return { sh, nm: EL_SH_TR[sh], P, cells, br, col: randomItem(EL_COLS.slice(0, 7)) }; }); }
 function elPaintRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs), pct = Math.round(100 * (st.nc || 0) / tr.cells.length);
   const g = `<path d="${elPathD(tr.P, true)}" fill="#FAFCFE"/>` + elInkSvg(st.tc) + `<path d="${elPathD(tr.P, true)}" fill="none" stroke="${EL_LINE}" stroke-width="1.8" stroke-linejoin="round"/>` + `<rect x="10" y="95" width="80" height="2.2" rx="1.1" fill="#E6ECF3"/><rect id="elProg" x="10" y="95" width="${elF(.8 * Math.min(100, pct / (tr.need || .88)))}" height="2.2" rx="1.1" fill="${EL_GREEN}"/>`;
   const info = st.phase === "fb" ? (st.outs ? `Boyandı · <b>${st.outs}</b> kez çizginin dışına taştın` : "<b>Harika!</b> Hiç taşırmadın") : `${szCap(tr.nm)} şeklinin içini <b>taşırmadan</b> boya · ${st.ti + 1}/${st.trials.length}`;
@@ -348,7 +355,7 @@ function elPairRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDot
   const info = st.phase === "fb" ? "<b>Harika!</b> Hepsini bağladın" : `Her şekli <b>sağdaki eşine</b> çizgiyle bağla · ${st.done.length}/${tr.L.length}`;
   if(st.phase === "input") elBind("elArea", elPairH);
   return { info, body: dots + elSvg("elArea", side, g) }; }
-const elPairHit = (tr, p, sd) => { for(let j = 0; j < tr.L.length; j++){ const q = sd ? elPairPos(tr, 1, j) : elPairPos(tr, 0, j); if(elD(p, q) <= tr.r + 3.5) return j; } return -1; };
+const elPairHit = (tr, p, sd) => { let bj = -1, bd = 1e9; for(let j = 0; j < tr.L.length; j++){ const q = sd ? elPairPos(tr, 1, j) : elPairPos(tr, 0, j), d = elD(p, q); if(d <= tr.r + 3.5 && d < bd){ bd = d; bj = j; } } return bj; };   /* KURAL (Çiftleri Bağla dokunuşu, 2026-12-03): dokunma alanları sık dizilimde (5 çift) üst üste biniyordu, ilk şekil seçiliyordu; en yakın şekil seçilir */
 const elPairH = { down(p){ const st = mtState; if(!st || st.kind !== "elpair" || !elOk(st)) return; const tr = st.trials[st.ti]; st.from = null; const l = elPairHit(tr, p, 0), r = elPairHit(tr, p, 1);
     if(l >= 0 && !st.done.includes(l)) st.from = [0, l]; else if(r >= 0 && !st.done.includes(tr.R[r])) st.from = [1, r]; },
   move(p){ const st = mtState; if(!st || st.kind !== "elpair" || !elOk(st) || !st.from) return; const tr = st.trials[st.ti], a = elPairPos(tr, st.from[0], st.from[1]), rub = document.getElementById("elRub");
@@ -425,7 +432,7 @@ const elDragH = { down(p){ const st = mtState; if(!st || st.kind !== "eldrag" ||
 function elDragStart(){ const st = mtState, tr = st.trials[st.ti]; st.put = tr.items.map(() => false); st.pos = tr.items.map(it => it.p.slice()); st.dg = null; st.phase = "input"; renderMtBoard(); }
 
 /* İki Hedefe Birlikte (eltwo): iki hedefe iki parmakla aynı anda dokun ve halka dolana kadar tut */
-function elTwoTrials(){ const r = elTier([13, 11.5, 10], [11, 9.5, 8]), hold = elTier([.6, .9, 1.2], [1, 1.4, 1.8]); return Array.from({length: EL_N()}, () => { const a = [12 + r + Math.random() * (30 - r), 15 + r + Math.random() * (70 - 2 * r)], b = [58 + Math.random() * (30 - r), 15 + r + Math.random() * (70 - 2 * r)]; return { T: Math.random() < .5 ? [a, b] : [b, a], r, hold }; }); }
+function elTwoTrials(){ const r = elTier([13, 11.5, 10], [11, 9.5, 8]), hold = elTier([.6, .9, 1.2], [1, 1.4, 1.8]); return Array.from({length: EL_N()}, () => { let a, b; for(let g = 0; g < 50; g++){ a = [12 + r + Math.random() * (30 - r), 15 + r + Math.random() * (70 - 2 * r)]; b = [58 + Math.random() * (30 - r), 15 + r + Math.random() * (70 - 2 * r)]; if(elD(a, b) >= 2 * r + 12) break; } return { T: Math.random() < .5 ? [a, b] : [b, a], r, hold }; }); }   /* KURAL (İki Hedefe Birlikte, 2026-12-03): iki hedefin halkaları birbirine değmez (en az 2r + 12) */
 function elTwoRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs), C = 2 * Math.PI * (tr.r + 3);
   let g = ""; tr.T.forEach((c, i) => { g += `<circle cx="${elF(c[0])}" cy="${elF(c[1])}" r="${elF(tr.r + 3)}" fill="none" stroke="#E6ECF3" stroke-width="2.4"/><circle id="elRing${i}" cx="${elF(c[0])}" cy="${elF(c[1])}" r="${elF(tr.r + 3)}" fill="none" stroke="${EL_GREEN}" stroke-width="2.4" stroke-dasharray="${elF(C)}" stroke-dashoffset="${elF(C * (1 - (st.prog || 0)))}" transform="rotate(-90 ${elF(c[0])} ${elF(c[1])})"/><circle id="elTw${i}" cx="${elF(c[0])}" cy="${elF(c[1])}" r="${elF(tr.r)}" fill="${i ? "#2E6FD8" : "#F2780C"}" stroke="${EL_LINE}" stroke-width=".8"/>`; });
   const info = st.phase === "fb" ? "<b>Harika!</b> İkisini birlikte tuttun" : `<b>İki parmağınla</b> iki hedefe aynı anda dokun ve halka dolana kadar tut · ${st.ti + 1}/${st.trials.length}`;
@@ -449,7 +456,7 @@ const elRotC = (cells, k) => { let c = cells.map(x => x.slice()); for(let i = 0;
 const elCellSig = (c) => c.map(p => p.join(":")).sort().join("|");
 const elMirC = (cells) => { const c = cells.map(([x, y]) => [-x, y]), mx = Math.min(...c.map(p => p[0])); return c.map(([x, y]) => [x - mx, y]); };
 function elRotTrials(){ const t = yzT(), names = t === 0 ? ["L","T","P","J"] : t === 1 ? ["L","J","S","T","P","F"] : ["F","Y","N","L","J","P","S"], tol = [7, 6, 5][t], u = [8, 7.5, 7][t];
-  return Array.from({length: EL_N()}, () => { const nm = randomItem(names), base = EL_PIECES[nm], hk = Math.floor(Math.random() * 4); let pk; do{ pk = Math.floor(Math.random() * 4); }while(elCellSig(elRotC(base, pk)) === elCellSig(elRotC(base, hk)));
+  const seen = new Set(); return Array.from({length: EL_N()}, () => { let nm, base, hk, pk; for(let g = 0; g < 40; g++){ nm = randomItem(names); base = EL_PIECES[nm]; hk = Math.floor(Math.random() * 4); do{ pk = Math.floor(Math.random() * 4); }while(elCellSig(elRotC(base, pk)) === elCellSig(elRotC(base, hk))); if(!seen.has(nm + elCellSig(elRotC(base, hk)))) break; } seen.add(nm + elCellSig(elRotC(base, hk)));   /* KURAL (Döndür ve Yerleştir tekrar, 2026-12-03): turda aynı parça aynı delikle iki kez gelmez */
     const holes = [{ c: elRotC(base, hk), good: true }]; if(t === 2){ const m = elMirC(base); if([0, 1, 2, 3].every(k => elCellSig(elRotC(m, k)) !== elCellSig(elRotC(base, 0)))) holes.push({ c: elRotC(m, Math.floor(Math.random() * 4)), good: false }); }
     const H = shuffleArray(holes), xs = H.length === 1 ? [50] : [28, 72]; H.forEach((h, i) => { const w = Math.max(...h.c.map(p => p[0])) + 1, hh = Math.max(...h.c.map(p => p[1])) + 1; h.o = [xs[i] - w * u / 2, 26 - hh * u / 2 + 4]; });
     return { base, pk, holes: H, tol, u, start: [50, 78] }; }); }
