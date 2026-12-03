@@ -344,6 +344,7 @@ for(let k=0;k<60;k++) probe.push(exercise.randomItem());
 const rich = exercise.attrs.filter(a => new Set(probe.map(p => p[a])).size >= 3);
 const poor = exercise.attrs.filter(a => !rich.includes(a));
 const distinctItems = new Set(probe.map(p => exercise.attrs.map(a => p[a]).join("|"))).size;
+const fullKey = (x) => { try{ return JSON.stringify(x); }catch(e){ return String(Math.random()); } }, fullCes = new Set(probe.map(fullKey)).size, fullWin = fullCes >= rows * cols ? rows * cols - 1 : Math.floor(fullCes / 2);   /* KURAL (sayfada aynı satır yinelenmez, 2026-12-03; Algısal Akıl Yürütme denetimi): yetişkinin okuttuğu sayfalarda (Örüntü Tamamlama, Görsel Analoji, Farklı Olanı Bul …) bir öğe, olanak yettiği sürece sayfada ikinci kez yazılmaz; olanak sayfadan azsa aynı öğe en az çeşit sayısının yarısı kadar satır arayla yinelenir (art arda hiç gelmez) — önceden Örüntü Tamamlama'da 12 satırın yarısı birbirinin aynısı olabiliyordu */
 const dsNoRep = arBase(exercise.id) === "digit-span" && new Set(probe.map(p => p.number)).size > cols;
 /* KURAL (adlandırma tahtası): tahta tahmin edilebilir olmaz — bütün satırlar aynı sırada ya da iki ve daha fazla sütun tek tip (hep aynı şekil/resim) olan tahta yeniden üretilir */
 const predictable = (g) => { try{ const a0 = exercise.attrs[0]; /* KURAL (adlandırma tahtası, 2026-11-04): öngörülemezlik, telefonda tahtanın gerçekte dizildiği sütun sayısında da denetlenir — tahta dar ekranda 4 yerine 3 sütuna dizilince tek tip sütun çıkıyordu (Tat Adlandırma); bu yüzden öğe sayısını tam bölen bütün sütun sayıları (2…cols) denenir */ const colsSet = []; for(let cc = 2; cc <= Math.max(2, cols); cc++){ if(cc === cols || g.length % cc === 0) colsSet.push(cc); } return colsSet.some(C => { const R = Math.floor(g.length / C); if(R < 3 || C < 2) return false; const rs = []; for(let r = 0; r < R; r++) rs.push(g.slice(r * C, r * C + C).map(x => x[a0]).join(",")); if(new Set(rs).size === 1) return true; let mono = 0; for(let c = 0; c < C; c++){ const st = new Set(); for(let r = 0; r < R; r++) st.add(g[r * C + c][a0]); if(st.size === 1) mono++; } return mono >= 2; }); }catch(e){ return false; } };
@@ -363,6 +364,7 @@ tries < 30 &&
 (grid.length > 0 && distinctItems >= 3 && itemsFullyEqual(item, grid[grid.length-1], exercise.attrs)) ||
 (grid.length > 1 && poor.some(a => item[a] === grid[grid.length-1][a] && item[a] === grid[grid.length-2][a] && !(attempt >= 10 && grid.length % cols !== 0))) ||
 (grid.length > 1 && distinctItems >= 6 && itemsFullyEqual(item, grid[grid.length-2], exercise.attrs)) ||
+(fullWin > 0 && attempt < 25 && grid.slice(-fullWin).some(q => fullKey(q) === fullKey(item))) ||
 (i >= cols && distinctItems >= 6 && itemsFullyEqual(item, grid[i-cols], exercise.attrs)) ||
 (dsNoRep && grid.slice(i - i % cols).some(q => q.number === item.number))   /* KURAL (Rakam Dizisi tekrarsız, 2026-12-02): bir dizide aynı rakam/harf iki kez geçmez (63263 gibi diziler çıkıyordu) */
 )

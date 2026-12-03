@@ -1814,7 +1814,7 @@ function perfLogLocal(rec){ try{ const a = perfLocalAll(); a.push(Object.assign(
 function perfCloudRec(r){ const o = {}; ["t","player","exerciseLabel","stageLabel","tier","itemCount","errors","ms"].forEach(k => { if(r[k] !== undefined) o[k] = r[k]; }); return o; }
 
 /* Seçeneğin görünüş anahtarı: resimli seçeneklerde resim(ler), diğerlerinde boşluksuz kod */
-function qzOptKey(o){ const s = String(o), src = (s.match(/src="([^"]+)"/g) || []).sort(); return src.length ? "img:" + src.join("|") : s.replace(/\s+/g, ""); }
+function qzOptKey(o){ const s = String(o), aa = s.match(/data-aa="[^"]*" data-sz="[^"]*"/g); if(aa) return "aa:" + aa.join("|");   /* KURAL (şekil seçenekleri görünüşe göre ayrılır, 2026-12-03; Algısal Akıl Yürütme denetimi): çizilmiş şekil seçeneği (Matris, Sıradakini Seç, Eşini Seç) görünüşüne göre karşılaştırılır — seçenek sayısı tamamlanırken başka sorudan ödünç alınan döndürülmüş daire, aynı renkteki düz daireyle ikiz çıkıyordu */ const src = (s.match(/src="([^"]+)"/g) || []).sort(); return src.length ? "img:" + src.join("|") : s.replace(/\s+/g, ""); }
 
 /* ===== Geçmiş ödevler tablosu (son 30 gün) ===== */
 const HW_HIST_ST = { done:["Tamamlandı ✓","#E3F6EA","#1B7A3D"], expired:["Yapılmadı","#EEF2F6","#5B6B7A"], eased:["Kolaylaştırıldı","#FFF6D6","#8A6400"], promoted:["Uzman ödevi","#D9E8F2","#0A5284"] };
