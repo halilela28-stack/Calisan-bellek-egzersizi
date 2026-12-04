@@ -1758,7 +1758,7 @@ st.seq = []; while(st.seq.length < st.K){ const c = randomItem(pal); if(st.seq[s
 }
 st.phase = "study"; renderRtBoard();
 const ms = (pre ? 1700 : 1200) * st.K + 800;
-rtLater(() => { st.phase = "answer"; renderRtBoard(); if(gameMode) speakText(st.id === "rt-colors" ? (st.shp ? "Şimdi şekilleri aynı sırayla seç." : "Şimdi renkleri aynı sırayla seç.") : "Şimdi gördüklerini bul."); }, ms);
+rtLater(() => { st.phase = "answer"; renderRtBoard(); if(gameMode && !st._cueSaid){ st._cueSaid = true;   /* tekrarlı yönerge yok kuralı (2026-12-04, tam oyun denetimi): "Şimdi gördüklerini bul." her turda yeniden okunuyordu; değişmeyen söz oyunda bir kez okunur, sonraki turlarda ekran değişimi yeter */ speakText(st.id === "rt-colors" ? (st.shp ? "Şimdi şekilleri aynı sırayla seç." : "Şimdi renkleri aynı sırayla seç.") : "Şimdi gördüklerini bul."); } }, ms);
 }
 function rtStart(){ if(rtState && rtState.phase === "idle") rtNewRound(); }
 function rtEndRound(){

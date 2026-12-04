@@ -230,7 +230,7 @@ document.getElementById("islandStopsScreen").scrollTop = 0;
 }
 function showLevelFlashGame(msg){
 let el = document.getElementById("gameToast");
-if(!el){ el = document.createElement("div"); el.id = "gameToast"; el.style.cssText = "position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:230;background:#1F2A33;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px;max-width:90%;text-align:center"; document.body.appendChild(el); }
+if(!el){ el = document.createElement("div"); el.id = "gameToast"; el.style.cssText = "position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:230;background:#1F2A33;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px;max-width:90%;text-align:center;pointer-events:none"; document.body.appendChild(el); }   /* KURAL (bilgi yazısı dokunmayı engellemez, 2026-12-04; tam oyun denetimi): oyun içi bilgi yazısı ekranın altında 2 sn durur; altındaki seçeneğe yapılan dokunuşu yutmaz, yeni oyun açılınca kalkar */
 el.textContent = msg; el.style.display = "block";
 clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
 }
@@ -501,7 +501,7 @@ return (m ? m[1] : t).trim();
 }
 
 let gamePendingStart = null;
-function startGameStop(exId, islId, opts){ if(!imagesReady()){ imgWait(() => startGameStop(exId, islId, opts)); return; } try{ ["levelFlash", "zaToast"].forEach(id => { const el = document.getElementById(id); if(el){ clearTimeout(el._hideTimer); clearTimeout(el._h); el.style.display = "none"; el._zaSticky = 0; } }); }catch(e){}   /* KURAL (önceki oyunun yazısı kalmaz, 2026-11-28; kullanıcı isteği — testte sonraki oyunun başlangıcında "Bitti! 2 hata." kalıyordu): bir oyun açılırken (Testler, Zihin Adaları, Tüm Oyunlar) önceki oyunun sonuç / düzey yazısı kaldırılır; yeni oyunun kendi yazısı sonra gelir */ try{ const __c = CATEGORIES.find(c => c.exerciseIds.includes(exId)); if(__c) applyPlacedLevel(__c.id, gameProfile()); }catch(e){}
+function startGameStop(exId, islId, opts){ if(!imagesReady()){ imgWait(() => startGameStop(exId, islId, opts)); return; } try{ ["levelFlash", "zaToast", "gameToast"].forEach(id => { const el = document.getElementById(id); if(el){ clearTimeout(el._hideTimer); clearTimeout(el._h); el.style.display = "none"; el._zaSticky = 0; } }); }catch(e){}   /* KURAL (önceki oyunun yazısı kalmaz, 2026-11-28; kullanıcı isteği — testte sonraki oyunun başlangıcında "Bitti! 2 hata." kalıyordu): bir oyun açılırken (Testler, Zihin Adaları, Tüm Oyunlar) önceki oyunun sonuç / düzey yazısı kaldırılır; yeni oyunun kendi yazısı sonra gelir */ try{ const __c = CATEGORIES.find(c => c.exerciseIds.includes(exId)); if(__c) applyPlacedLevel(__c.id, gameProfile()); }catch(e){}
 const ci = CATEGORIES.findIndex(c => c.exerciseIds.includes(exId));
 if(ci < 0) return;
 if(!(currentPlayerName || "").trim()){ gamePendingStart = [exId, islId]; openGameWho(); return; }
