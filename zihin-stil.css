@@ -642,7 +642,7 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 .hc .ha-big .ha-bbt{min-width:0;max-width:100%}
 .hc #hmEtk .ha-big i{display:none}
 .hc #hmEtk .ha-grid > *{min-height:0}
-html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((100vw - 28px) / var(--tabZ,1)));height:calc((100dvh - 22px - var(--sat) - env(safe-area-inset-bottom)) / var(--tabZ,1))}
+html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((100vw - 28px) / var(--tabZ,1)));height:calc((100dvh - 34px - var(--sat) - env(safe-area-inset-bottom)) / var(--tabZ,1))}
 /* KURAL (ana sayfa dikey · başlıksız, 2026-11-27; kullanıcı isteği): dikeyde "Zihin Atölyesi / Merhaba!" yazıları yoktur; en üstte kişi kartı ile ayarlar düğmesi tek satırdadır. Üç bölme kalan yüksekliği dengeli paylaşır (Bilişsel Etkinlik ≈ Bilişsel Oyun > Testler), aralıklar eşittir, mod notu en altta ve ilk ekrandadır */
 .hc .hc-prow{display:flex;align-items:stretch;gap:8px;min-width:0}
 .hc .hc-prow .ha-person{flex:1 1 auto;min-width:0;margin:0}
@@ -730,10 +730,29 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-prow .hc-pset{min-height:44px;width:46px}
 }
 @media (orientation:landscape) and (min-width:600px){
-  #whoScreen{padding:calc(8px + var(--sat)) max(14px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));align-items:flex-start}
-  html #whoScreen .hm-wrap.hc{zoom:1;width:min(1240px,100%);max-width:none;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,2.2vh,16px);padding:0;margin:0 auto;height:calc(100dvh - 22px - var(--sat) - env(safe-area-inset-bottom))}
+  #whoScreen{padding:calc(8px + var(--sat)) max(14px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));align-items:flex-start}
+  html #whoScreen .hm-wrap.hc{zoom:1;width:min(1240px,100%);max-width:none;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,2.4vh,16px);padding:0;margin:0 auto;height:calc(100dvh - 34px - var(--sat) - env(safe-area-inset-bottom))}
   .hc .ha-person{display:none}
-  .hc .hc-bar{display:flex;align-items:center;gap:6px;min-width:0}
+  .hc .hc-bar{display:flex;align-items:center;gap:7px;min-width:0}
+  /* KURAL (yatay üst çubuk · iri ve geniş dokunma alanı, 2026-12-04; kullanıcı bildirimi — yatayda kişi değiştir, kişi ekle, ayarlar ve Sonuçlarım çalışmıyordu): üst çubuk düğmeleri 46 – 48 px boyundadır, dokunma alanları
+     görünenden geniştir (üstte 8, altta 9 px; çubukla bölmeler arasındaki boşluk da düğmeye aittir); Sonuçlarım en az 38 px boyunda, dokunma alanı çevresinde 8 px daha geniştir */
+  .hc .hc-bar .hc-chip{height:46px}
+  .hc .hc-bar .hc-plus{width:46px}
+  .hc .hc-bar .hm-set{width:48px;height:48px;border-radius:16px}
+  .hc .hc-bar button,.hc .hc-res{position:relative}
+  .hc .hc-bar button::after{content:"";position:absolute;left:-3px;right:-3px;top:-8px;bottom:-9px}
+  .hc .hc-res{min-height:38px;padding:8px 14px;font-size:13px;white-space:nowrap;flex:0 0 auto}
+  .hc .hc-gt small{white-space:normal;overflow:visible;text-overflow:clip}
+  .hc .hc-res::after{content:"";position:absolute;inset:-8px}
+  .hc .hc-bar .hc-cont-bar{flex:0 0 auto;min-height:46px;padding:4px 6px 4px 16px;gap:10px;border-radius:999px;box-shadow:0 3px 0 #E2B46A,0 6px 10px rgba(120,80,20,.14);white-space:nowrap}
+  .hc .hc-bar .hc-cont-bar .hc-ct b{font-size:15px}
+  .hc .hc-bar .hc-cont-bar .hc-cplay{width:32px;height:32px}
+  .hc .hc-bar.fitp > .hc-who{flex:0 0 auto}
+  .hc .hc-bar.c1 .hc-cl{display:none}
+  .hc .hc-bar.c2 .hc-cont-bar small{display:none}
+  .hc .hc-bar.c3 .hc-stat small{display:none}
+  .hc .hc-bar.c4 .hc-cont-bar .hc-ct{display:none}
+  .hc .hc-bar.c4 .hc-cont-bar{padding:4px 6px}
   .hc .hc-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(10px,1.6vw,18px);min-height:0}
   .hc .hc-p{min-height:0;height:auto !important;padding:clamp(8px,2vh,16px)}
   .hc .hc-game{min-height:0}
@@ -754,8 +773,7 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .ha-b .hc-art{width:clamp(24px,7vh,40px);height:clamp(24px,7vh,40px)}
   .hc .hc-tg{grid-template-columns:none;grid-auto-columns:calc((100% - 8px) / 2.25);grid-template-rows:repeat(2,minmax(0,1fr));flex:1 1 auto;min-height:0}
   .hc .hc-t{min-height:0}
-  .hc .hc-foot{flex-direction:row;align-items:center;justify-content:space-between}
-  .hc .hc-foot .hc-cont{display:flex;margin-left:auto;order:0;width:auto;min-height:48px;padding:6px 8px 6px 20px}
+  .hc .hc-foot{display:none}   /* KURAL (yatayda Devam Et üst çubukta, 2026-12-04): yatayda alt satır yoktur; "Kaldığın Yerden Devam Et" üst çubukta ayarların solundadır, açılan yükseklik üst boşluğa ve bölmelere dağılır */
   .hc .hc-gs{display:none}
   .hc .hm-mode-note{padding:6px 8px 6px 10px;margin:0;flex:0 1 auto;min-width:0}
   .hc .hm-mode-note .hm-bang{width:26px;height:26px;font-size:15px}
@@ -766,10 +784,12 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc #hmEtk .ha-big .hc-art{width:clamp(48px,17vh,140px);height:clamp(48px,17vh,140px)}
   .hc .hc-all .hc-art{max-width:260px}
   .hc .hc-prow{display:none}
-  /* KURAL (yatay üst çubuk üst kenara dayanmaz, 2026-11-27): yatay telefonda ana sayfanın üst çubuğu (kişi, +, ayarlar) ekranın üst kenarından en az 14 px aşağıda başlar; iPhone ana ekran uygulamasında yatayda en üstteki birkaç piksel dokunuşu almadığı için düğmeler oraya dayanmaz */
-  #whoScreen:has(.hc){padding-top:calc(14px + var(--sat))}
+  /* KURAL (yatay üst çubuk üst kenara dayanmaz, 2026-11-27; 2026-12-04'te 14 → 22 px): yatay telefonda ana sayfanın üst çubuğu (kişi, +, Devam Et, ayarlar) ekranın üst kenarından en az 22 px aşağıda başlar; iPhone ana ekran uygulamasında yatayda en üstteki şerit dokunuşu almadığı için düğmeler oraya dayanmaz */
+  #whoScreen:has(.hc){padding-top:calc(22px + var(--sat))}
 }
 @media (orientation:landscape) and (min-width:600px) and (max-width:720px){
+  .hc .hc-res{padding:8px 10px;font-size:12px}
+  .hc .hc-tests .hc-lbl{gap:4px;letter-spacing:.04em}
   .hc #hmEtk .ha-grid .ha-bt{font-size:12px}
   .hc #hmEtk .ha-grid .ha-b{padding-right:6px}
   .hc #hmEtk .ha-grid .ha-b i{display:none}
@@ -2121,6 +2141,8 @@ html.tabui .ag-wrap,html.tabui .ts-wrap{zoom:var(--tabZ,1);width:min(1180px,calc
 @media (prefers-reduced-motion:reduce){
   .ts-infobox{animation:none}
 }
+/* KURAL (yatayda Tüm Oyunlar / Testler üst satırı kenara dayanmaz, 2026-12-04; yatay tarama): yatay telefonda Tüm Oyunlar, Testler, test sonucu ve ara kart sayfalarının üst satırı (ana sayfa düğmesi, bilgi) ekranın üst kenarından en az 16 px aşağıda başlar (önceden 10 px; yatayda üst kenara düğme konmaz kuralı bu sayfalara uygulanmamıştı) */
+@media (orientation:landscape) and (max-height:520px){ .ag-wrap,.ts-wrap{padding-top:16px} }
 @media (orientation:landscape) and (min-width:600px){
   .ts-wrap .ag-top .ts-info{order:6;margin-left:0}
   .ts-wrap .ag-top .ts-dur{margin-left:auto}
