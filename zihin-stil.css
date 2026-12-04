@@ -476,6 +476,7 @@ html.ins-xs .sdmt-pair > div{width:36px;height:36px;padding:4px}   /* küçük t
 .tr-ch{display:flex;align-items:center;gap:10px}.tr-ch h2{flex:1}
 .tr-sw{position:relative;width:52px;height:30px;border:0;border-radius:999px;background:#C9D3DE;cursor:pointer;flex:0 0 auto}.tr-sw span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
 .tr-sw.on{background:#4F6BD8}.tr-sw.on span{left:25px}
+.tr-sw::after{content:"";position:absolute;inset:-8px -6px}   /* menü sayfalarında küçük düğme kalmaz (2026-12-04): 52×30 anahtarın dokunma alanı 64×46 */
 .tr-p{margin:0;font-size:13px;font-weight:700;line-height:1.4;color:#1C2B39}.tr-ul{margin:0;padding-left:18px;font-size:12.5px;font-weight:700;line-height:1.4;color:#3D4A7A}
 .tr-btns{display:flex;gap:10px;flex-wrap:wrap}
 /* KURAL (beceri profili iki sütun, 2026-11-30): Bütüncül Test yedi beceriye çıktı; dörtten çok beceri iki sütunda dizilir, sonuç sayfası telefonda sığar */
@@ -516,7 +517,11 @@ html.text-lg #hmEtk,html.text-lg #hmGame,html.text-xl #hmEtk,html.text-xl #hmGam
 .hp-list{max-height:60vh;overflow:auto}
 .hp-list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
 .hp-list button.on{border-color:#1469A3;background:#E3EEF6}
-.hp-ln{flex:1;font-weight:800}
+.hp-ln{flex:1;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.hp-list button .hp-ln{text-align:center;flex:0 1 auto;max-width:100%}   /* KURAL (uzun kişi adı taşmaz, 2026-12-04; menü denetimi): kişi listesinde uzun ad kartından taşıyordu; uzun adlar küçük yazılır (boy, listeyi çizen kodda verilir), gerekirse satır içinde bölünür, kartın ortasında durur */
+.hc .hc-prow .hp-nm b.uz{font-size:15.5px;white-space:normal;line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}   /* dikey ana sayfada uzun ad "Abdurr…" diye kesilmez: iki satıra iner, Değiştir düğmesi yalnız oktur */
+.hc .hc-prow:has(.hp-nm b.uz) .hp-ch .hp-cht{display:none}
+.hc .hc-prow:has(.hp-nm b.uz) .hp-ch{min-width:40px;padding-left:10px;padding-right:10px}
 .hp-ok{font-size:13px;font-weight:900;color:#0B466F}
 .ha-etk .ha-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:1 1 auto;min-height:0;width:100%}
 .ha-etk .ha-grid .ha-bt{white-space:normal;line-height:1.15;font-size:clamp(13px, 4.3vw, 17px);overflow-wrap:normal;word-break:normal;hyphens:none;min-width:0}
@@ -589,7 +594,8 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 .hc .hc-all .hc-art{align-self:center;flex:1 1 auto;min-height:0;width:100%;max-width:220px;aspect-ratio:auto;height:auto}
 .hc .hc-all .hc-gt small{color:#8A5A2B;white-space:normal}
 .hc .hc-tests{background:linear-gradient(180deg,#5876FE,#224BEB);box-shadow:inset 0 3px 0 rgba(255,255,255,.30),0 8px 0 #1632A7,0 14px 18px rgba(8,40,90,.22);flex:0 0 auto}
-.hc .hc-res{border:0;background:rgba(255,255,255,.22);color:#fff;font-family:inherit;font-weight:900;font-size:12px;letter-spacing:0;border-radius:999px;padding:6px 10px;min-height:32px;cursor:pointer}
+.hc .hc-res{border:0;background:rgba(255,255,255,.22);color:#fff;font-family:inherit;font-weight:900;font-size:12px;letter-spacing:0;border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer;position:relative}
+.hc .hc-res::after{content:"";position:absolute;inset:-6px}   /* KURAL (menü sayfalarında küçük düğme kalmaz, 2026-12-04): Sonuçlarım dikeyde de en az 36 px, dokunma alanı çevresinde 6 px geniş */
 .hc .hc-tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .hc .hc-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;background:#EFF2FE;padding:8px 4px;min-height:74px;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #1632A7}
 .hc .hc-t:active{transform:translateY(3px);box-shadow:0 1px 0 #1632A7}
@@ -937,7 +943,7 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #categoryScreen.cat-v2 .family-home{margin:0 -12px 8px;padding:2px 12px 12px;background:rgba(255,255,255,.94);border-radius:0 0 22px 22px;box-shadow:0 6px 14px rgba(16,42,67,.10);gap:8px !important}
 @media (orientation:portrait){#categoryScreen.cat-v2 .family-home{width:auto;box-sizing:border-box}}   /* KURAL (etkinlik sayfasında üst kart ortada, 2026-11-29; kullanıcı isteği): Aile sayfasındaki "Bugünün etkinlikleri" ve Uzman sayfasındaki "Etkinlik Raporları" kartı dikeyde (telefon, tablet) sayfaya ortalanır; beyaz panel iki yana eşit uzanır */
 #categoryScreen.cat-v2 .fh-today{margin:0;min-height:0;padding:8px 10px 8px 12px}
-#categoryScreen.cat-v2 .fh-today .fh-t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#categoryScreen.cat-v2 .fh-today .fh-t2{white-space:normal;overflow:visible;max-width:100%;overflow-wrap:anywhere}   /* KURAL (menü yazıları kesilmez, 2026-12-04; menü denetimi): "Bugünün etkinlikleri" bandının alt yazısı (kişi · süre · hedef) … ile kesilmez, iki satıra iner */
 #categoryScreen.cat-v2 .fh-today .fh-tx{min-width:0;flex:1}
 #categoryScreen.cat-v2 .category-card .cat-chev{width:auto;height:auto;background:none;box-shadow:none;border:0;font-size:20px;color:#9FB3C4;flex:0 0 auto}
 #categoryScreen.cat-v2 .category-list{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
@@ -1027,7 +1033,13 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 @media (orientation:landscape) and (max-height:520px) and (min-width:600px) and (max-width:720px){
   #categoryScreen.cat-v2 #catTop .ct-tag{display:none}
   #categoryScreen.cat-v2 #catTop .ct-tx{margin-right:auto}
-  #categoryScreen.cat-v2 #catTop .ct-tx b{font-size:16px}
+  #categoryScreen.cat-v2 #catTop .ct-tx b{font-size:15px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.08}   /* menü yazıları kesilmez (2026-12-04): küçük telefonda yatayda "Uzman Etkinlik Sayfası" … ile kesiliyordu; iki satıra iner, üstündeki küçük yazı gizlenir, mod düğmesi yalnız simgedir */
+  #categoryScreen.cat-v2 #catTop .ct-tx small{display:none}
+  #categoryScreen.cat-v2 .category-card:not(.open) .category-card-title{overflow-wrap:anywhere}
+  html.text-lg #categoryScreen.cat-v2 .category-card:not(.open) .category-card-title{font-size:13px}   /* menü yazıları kesilmez (2026-12-04): büyük yazı ayarında alan kartındaki uzun sözcük ("Organizasyon") dar kartın kenarına dayanıp taşıyordu */
+  html.text-xl #categoryScreen.cat-v2 .category-card:not(.open) .category-card-title{font-size:12px}
+  #categoryScreen.cat-v2 #catTop .ct-mode{width:40px;padding:0}
+  #categoryScreen.cat-v2 #catTop .ct-mode span{display:none}
   #categoryScreen.cat-v2 .category-card:not(.open)::before{display:none}
   #categoryScreen.cat-v2 .category-card:not(.open){grid-template-rows:minmax(0,1fr) auto;padding-top:4px}
 }
@@ -1276,6 +1288,13 @@ html.game-mode #islDock{display:none !important}
   #islandScreen.isl-yatay .isl-cloud.c2,#islandScreen.isl-yatay .isl-cloud.c3{display:none}
 }
 
+/* yatay telefonda menü sayfası dar sütunda kalmaz (2026-12-04; kural öteki ekranlar bloğunda): ada durakları geri / ana sayfa düğmelerinin yanından ekranın sağına kadar uzanır; 740 px ve üstünde duraklar iki sütundur */
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){
+  #islandStopsScreen .isl-wrap{max-width:none;width:auto;align-self:stretch;margin:0;padding:4px max(0px,env(safe-area-inset-right)) 12px 104px}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:740px){
+  #islandStopsScreen .isl-stops{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+}
 /* ===== ETKİNLİK SAYFASININ ÜSTÜ · tek blok ===== */
 /* KURAL (etkinlik sayfasının üstü tek blokta, 2026-11-27; toparlama 4): etkinlik sayfasında tahtanın dışında kalan her şeyin (başlık ve çipler, kişi / düzey / bölüm satırları, yönerge kutusu, süre ve hata satırları, alt düğmeler, oyun çubuğu, Bugün planı çubuğu, yatay düzen çubuğu) kimlik ve kendi sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu öğelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 88 tanesi durum kuralları, satır içi stili ezmesi gereken kurallar ve tahta / ortak sınıf kurallarını ezen kurallardır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Tahtanın (#board) ve çalışmaların kendi stilleri bu blokta değildir. */
 .app{max-width:520px;margin:0 auto;min-height:100%;min-width:0;display:flex;flex-direction:column;padding:14px 14px calc(90px + var(--hb, 0px) + env(safe-area-inset-bottom, 0px));overflow-x:hidden}
@@ -1895,7 +1914,8 @@ html.text-lg .text-size-btn,html.text-xl .text-size-btn{font-size:14px}
 .history-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:8px}
 .history-header-btns{display:flex;align-items:center;gap:8px}
 .history-export{border:1px solid var(--teal);background:transparent;color:var(--teal-dark);font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer}
-.history-clear{border:none;background:transparent;color:#B4433A;font-size:12px;font-weight:700;cursor:pointer;padding:2px}
+.history-clear{border:none;background:transparent;color:#B4433A;font-size:12px;font-weight:700;cursor:pointer;padding:2px;position:relative}
+.history-clear::after{content:"";position:absolute;inset:-10px -8px}   /* menü sayfalarında küçük düğme kalmaz (2026-12-04): "Temizle" 50×19 görünür, dokunma alanı 66×39 */
 .history-empty{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);text-align:center;padding:20px 10px}
 .history-empty-icon{width:40px;height:40px;opacity:0.35}
 .history-empty-icon svg{width:100%;height:100%}
@@ -1985,7 +2005,7 @@ html.text-lg .text-size-btn,html.text-xl .text-size-btn{font-size:14px}
 #todayWrap #famWeekCta{min-height:42px !important;padding-top:8px !important;padding-bottom:8px !important;font-size:16px !important;margin-top:6px !important}
 #todayWrap:has(.fam-done) .fam-steps{margin-bottom:2px !important}
 #todayWrap:has(.fam-done){padding-top:44px !important}
-#todayWrap{padding-top:58px !important;padding-bottom:10px}
+#todayWrap{padding-top:58px;padding-bottom:10px}
 #todayWrap .fam-h{font-size:24px !important;line-height:1.1 !important}
 #todayWrap .fam-sub{font-size:13px !important}
 #todayWrap .fam-target{padding:7px 10px;margin:8px 0 8px;font-size:13px;line-height:1.25}
@@ -2054,6 +2074,25 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 #pinSetBtn{min-height:42px}
 #expertWrap > div:first-child{flex-wrap:wrap;row-gap:10px}
 #expertWrap > div:first-child > div{min-width:0}
+/* KURAL (yatay telefonda menü sayfası dar sütunda kalmaz, 2026-12-04; kullanıcının seçtiği "hepsi geniş, iki sütun" düzeni): yatay telefonda Ayarlar, Bugün, Duraklar, Hakkında ve Danışanlar (ve aynı kalıptaki Hafta, Bağlantı, Etkinlik raporları) ekranın ortasında ~480 px'lik sütunda durup iki satır gösteriyordu. Artık içerik geri / ana sayfa düğmelerinin yanından başlayıp ekranın sağına kadar uzanır; 740 px ve üstünde duraklar, günün adımları, ayar bölümleri ve Hakkında alanları iki sütundur (açık ayar bölümü tam genişliktir). Dikey görünüş ve tablet değişmez */
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){
+  #todayScreen .isl-wrap,#weekScreen .isl-wrap,#expertScreen .isl-wrap,#linkScreen .isl-wrap{max-width:none;width:auto;align-self:stretch;margin:0;padding:4px max(0px,env(safe-area-inset-right)) 12px 104px}
+  #todayScreen #todayWrap{padding-top:4px;padding-bottom:0;gap:8px}
+  #linkScreen.za-hw #linkWrap.isl-wrap{padding:4px max(0px,env(safe-area-inset-right)) 12px 104px}
+  #todayWrap .fam-note{margin:0}
+  #todayWrap .fam-target{margin:0}
+  #todayWrap .fam-target button{min-height:36px}
+  #todayWrap .fam-cta{height:48px;margin-top:0}
+  #settingsScreen .settings-inner,#aboutScreen .settings-inner,#historyScreen .settings-inner{max-width:none}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:740px){
+  #todayWrap .fam-steps{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  #todayWrap .fam-dot i{display:none}
+  #settingsScreen .settings-inner{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:start}
+  #settingsScreen .settings-inner > .settings-header,#settingsScreen .settings-inner > .set-sec[open]{grid-column:1 / -1}
+  #aboutCategoryList{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}
+  #aboutCategoryList > .about-group-header{grid-column:1 / -1}
+}
 /* KURAL (yazı boyu, 2026-11-25): yeni sayfalarda iPhone yazıları kendiliğinden büyütmez (Testler'deki açıklama iPhone'da iri görünüyordu) */
 .za-scr{position:fixed;inset:0;z-index:310;overflow-y:auto;display:none;font-family:inherit;-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #allGamesScreen{background:linear-gradient(180deg,#FFE7C2 0%,#FFF6EA 40%,#C9DFF9 100%)}
@@ -2080,7 +2119,7 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 .ag-card:active{transform:translateY(3px);box-shadow:0 1px 0 #E2C9A4}
 .ag-ic{position:relative;display:block;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:12px}
 .ag-ic img{position:absolute;max-width:none}
-.ag-nm{font-weight:900;font-size:13px;line-height:1.15;color:#1C2B39;min-height:2.3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ag-nm{font-weight:900;font-size:13px;line-height:1.15;color:#1C2B39;min-height:2.3em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}   /* menü yazıları kesilmez (2026-12-04): uzun oyun adları ("Şekil-Resim Eşleme (dokunmalı)", "Renk-Kelime Uyumsuzluğu") iki satırda … ile kesiliyordu; üç satıra kadar yazılır */
 .ag-tags{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
 .ag-tag{padding:1px 7px;border-radius:999px;font-weight:800;font-size:11px;line-height:1.5}
 .ag-snd{background:#EEF2FF;color:#2B3A8C}
