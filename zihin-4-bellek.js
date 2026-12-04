@@ -492,6 +492,12 @@ function cupsApply(){ const st = mtState, tr = st.trials[st.ti], box = document.
 box.querySelectorAll("[data-cup]").forEach(el => { const c = +el.dataset.cup; el.style.left = `calc(${((st.slot.indexOf(c) + 0.5) * 100 / tr.n).toFixed(3)}% - ${el.offsetWidth / 2}px)`; el.style.transform = st.lift && c === tr.ball ? "translateY(-46px)" : "translateY(0)"; el.style.transitionDuration = dur; el.style.transitionTimingFunction = "ease-in-out"; el.style.transitionProperty = "left, transform"; }); }
 function rlInner(light){ const im = gimg(light === "green" ? "tlGreen" : "tlRed"); const t = light === "green" ? "Koş!" : "Dur!"; return im ? `<img src="${im}" alt=""><b>${t}</b>` : t; }
 function rlPaint(){ const st = mtState, l = document.getElementById("rlLight"); if(l){ l.className = "rl-light " + st.light + (gimg("tlRed") ? " gi" : ""); l.innerHTML = rlInner(st.light); } }
+function rlWire(){ if(window._rlWired) return; window._rlWired = true;
+  const canli = () => { const st = mtState; return st && st.kind === "rl" && st.phase === "run" && timerRunning ? st : null; };
+  document.addEventListener("pointerdown", (e) => { const b = e.target && e.target.closest && e.target.closest("#rlBtn"); if(!b) return; const st = canli(); if(!st) return; e.preventDefault(); st.hold = true; st.holdId = e.pointerId; const c = st.cfg;
+    if(st.light === "red" && performance.now() - st.redAt > c.grace * (window.__wmSpeed || 1) && !st.redErr){ st.redErr = true; st.caught++; mtErr(); rlFlash(); } b.classList.add("on"); });
+  const birak = (e) => { const st = mtState; if(!st || st.kind !== "rl" || !st.hold) return; if(e.type === "pointerout"){ const b = e.target && e.target.closest && e.target.closest("#rlBtn"); if(!b || (e.relatedTarget && b.contains(e.relatedTarget))) return; } st.hold = false; const b2 = document.getElementById("rlBtn"); if(b2) b2.classList.remove("on"); };
+  ["pointerup", "pointercancel", "pointerout"].forEach(t => document.addEventListener(t, birak)); }
 function rlFlash(){ sayTask("Yakalandın!"); const a = document.getElementById("rlTrack"); if(a){ a.classList.remove("caught"); void a.offsetWidth; a.classList.add("caught"); } }
 function escPaint(){ const st = mtState, svg = document.getElementById("escSvg"); if(!svg || st.kind !== "esc"){ renderMtBoard(); return; } const n = st.n, c = Number(svg.dataset.c);
 const ctr = (i) => [((i % n) + 0.5) * c, (Math.floor(i / n) + 0.5) * c];
@@ -1843,13 +1849,16 @@ const RHYME_DONE = { pre:[ { t:0, q:"“Minik kedi süt içer, bıyığından s�
 { t:2, q:"“Gökte uçar uçurtma, ipini sakın …”", a:"bırakma" } ] };
 
 const PK_COLS = [["kırmızı",ACC.kirmizi],["mavi",ACC.mavi],["sarı",ACC.sari],["yeşil",ACC.yesil]];
+/* KURAL (hedef değişimi adil, 2026-12-04; tam oyun denetimi — Balon Patlat'ta hatasız oynayan oyuncuya hata yazılıyordu): Balon Patlat ve Kelime Avcısı'nda hedef oyun ortasında değişir. (1) Hedef değiştiği anda zaten ekranda olan balon / sözcük yeni hedeften olsa bile kaçarsa hata sayılmaz — çocuğun yetişmesine olanak yoktur (tepeye varmak üzeredir); dokunulursa puan verir. (2) Değişimden sonraki 1 saniye içinde eski hedefe dokunmak hata sayılmaz (parmak yoldadır); puan da vermez */
+const pkSwGrace = (st, eskiHedef) => !!(eskiHedef && st.swAt && performance.now() - st.swAt < 1000 * (window.__wmSpeed || 1));
 const pkAlive = (st, my) => mtState === st && timerRunning && (my == null || st.round === my);
 /* pkHud: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
 function blnCfg(){ const t = currentCombo().t, pre = isPre(); return { N: pre ? [8, 10, 12][t] : [12, 15, 18][t], rise: zaPace("pk-balloon.yukselis"), gap: zaPace("pk-balloon.aralik"), sw: !pre && t >= 1 }; }
 function molCfg(){ const t = currentCombo().t, pre = isPre(); return { N: pre ? [10, 12, 14][t] : [14, 18, 22][t], up: zaPace("pk-mole"), hat: pre && t === 0 ? 0 : 0.22 }; }
 function ctcCfg(){ const t = currentCombo().t, pre = isPre(); return { N: pre ? [10, 12, 14][t] : [14, 18, 22][t], fall: zaPace("pk-catch.dusus"), stone: pre ? 0.2 : 0.3, gap: zaPace("pk-catch.aralik") }; }
 function bagTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 5][t];
-return Array.from({length:4}, () => { const pool = shuffleArray(picPool()), inBag = pool.slice(0, K), out = pool.slice(K, K + 3), askIn = t === 0;
+const gorulen = new Set();   /* KURAL (Zihni'nin Eşyaları: turda aynı bavul iki kez gelmez, 2026-12-04; tam oyun denetimi): dört bavulluk turda aynı eşya takımı yinelenmez */
+return Array.from({length:4}, () => { let pool, inBag, k; for(let g = 0; g < 40; g++){ pool = shuffleArray(picPool()); inBag = pool.slice(0, K); k = inBag.map(x => srcKey(x.src)).sort().join(); if(!gorulen.has(k)) break; } gorulen.add(k); const out = pool.slice(K, K + 3), askIn = t === 0;
 const opts = askIn ? shuffleArray([inBag[0]].concat(out.slice(0, 2))) : shuffleArray(inBag.slice(0, Math.min(K, 3)).concat([out[0]]));
 return { inBag, opts, ans: askIn ? opts.indexOf(inBag[0]) : opts.indexOf(out[0]), askIn }; }); }
 function smnCfg(){ const t = currentCombo().t, pre = isPre(); return { target: pre ? [3, 4, 5, 6][t] : [5, 7, 9, 11][t], ms: zaPace("pk-simon") }; }
@@ -1950,11 +1959,13 @@ for(let k = 0; k < mv; k++){ const r = Math.floor(blank / C), c = blank % C, nb 
 const s = randomItem(nb); [tiles[blank], tiles[s]] = [tiles[s], tiles[blank]]; last = blank; blank = s; }
 if(tiles.every((v, i) => v === i)){ const s = blank - 1 >= 0 && (blank % C) > 0 ? blank - 1 : blank + 1; [tiles[blank], tiles[s]] = [tiles[s], tiles[blank]]; blank = s; }
 return { R, C, tiles, blank, par: mv, limit: mv * 3 + 6, img: randomItem([SCENE_IMAGES.room_pz || SCENE_IMAGES.room, SCENE_IMAGES.kitchen_pz || SCENE_IMAGES.kitchen, SCENE_IMAGES.park_pz || SCENE_IMAGES.park, SCENE_IMAGES.class_pz || SCENE_IMAGES.class].filter(Boolean))   /* KURAL: kaydırmalı bulmacada resim tahtanın 4:3 oranına kırpılmış hâliyle kullanılır (basık/uzamış olmaz) */ }; }
-function kkTrials(){ const t = currentCombo().t, pre = isPre(), two = !pre && t === 2;
-return Array.from({length:5}, () => { const gap = pre ? [2, 2, 3][Math.min(t, 2)] + Math.floor(Math.random() * [2, 3, 3][Math.min(t, 2)]) : 3 + Math.floor(Math.random() * (t === 0 ? 3 : 5));   /* KURAL: Köprü okul öncesinde de düzeyle zorlaşır (boşluk 2–3 → 2–4 → 3–5) */
+/* KURAL (Köprü Kur: cevap yeri ve tekrar, 2026-12-04; tam oyun denetimi): (1) doğru tahta her sırada eşit sıklıkta durur — önceden okul öncesinde dört tahtadan üçü seçilirken doğru tahta dışarıda kalırsa en üste yazılıyor, doğru cevap soruların yarısında en üstte çıkıyordu; (2) bir turda aynı köprü (aynı boşluk + aynı tahtalar) iki kez gelmez, art arda iki köprünün boşluğu aynı olmaz — önceden beş köprülük turda aynı soru 3 – 5 kez gelebiliyordu; çeldirici tahtalar daha geniş bir aralıktan (boşluğun 2 eksiği – 3 fazlası, en çok 9) seçilir */
+function kkTrials(){ const t = currentCombo().t, pre = isPre(), two = !pre && t === 2; const gorulen = new Set(); let onceki = 0;
+const tek = () => { const gap = pre ? [2, 2, 3][Math.min(t, 2)] + Math.floor(Math.random() * [2, 3, 3][Math.min(t, 2)]) : 3 + Math.floor(Math.random() * (t === 0 ? 3 : 5));   /* KURAL: Köprü okul öncesinde de düzeyle zorlaşır (boşluk 2–3 → 2–4 → 3–5) */
 if(two){ for(let g = 0; g < 200; g++){ const a = 1 + Math.floor(Math.random() * (gap - 1)), b = gap - a, d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6); if(d1 === d2 || [a, b].includes(d1) || [a, b].includes(d2)) continue;   /* çeldiriciler birbirinden ve doğru tahtalardan farklı */ const opts = shuffleArray([a, b, d1, d2]);
 let pairs = 0; for(let i = 0; i < 4; i++) for(let j = i + 1; j < 4; j++) if(opts[i] + opts[j] === gap) pairs++; if(pairs === 1) return { gap, opts, two }; } }
-let opts = shuffleArray(Array.from(new Set([gap, gap - 1, gap + 1, gap + 2].filter(x => x >= 1)))).slice(0, pre ? 3 : 4); if(!opts.includes(gap)) opts[0] = gap; return { gap, opts, two:false }; }); }
+const dis = shuffleArray([gap - 2, gap - 1, gap + 1, gap + 2, gap + 3].filter(x => x >= 1 && x <= 9)).slice(0, pre ? 2 : 3); return { gap, opts: shuffleArray([gap].concat(dis)), two:false }; };
+return Array.from({length:5}, () => { let x = tek(); for(let g = 0; g < 60; g++){ const k = x.gap + ":" + x.opts.slice().sort().join(); if(!gorulen.has(k) && x.gap !== onceki) break; x = tek(); } gorulen.add(x.gap + ":" + x.opts.slice().sort().join()); onceki = x.gap; return x; }); }
 /* KURAL (resim havuzları, 2026-11-04): birleştirilen resim havuzlarında aynı resim iki kez bulunmaz — Değerlendirme turunun geniş havuzu vahşi hayvanları zaten içerdiği için gölge sorusunda aynı gölge iki seçenekte çıkıyordu; havuzlar resim kimliğine (k) ve kaynağına göre tekilleştirilir */
 function picUniq(arr){ const seen = new Set(); return (arr || []).filter(x => { if(!x) return false; const k = x.k || "", s = (typeof srcKey === "function" && x.src) ? srcKey(x.src) : (x.src || ""); if((k && seen.has("k:" + k)) || (s && seen.has("s:" + s))) return false; if(k) seen.add("k:" + k); if(s) seen.add("s:" + s); return true; }); }
 /* KURAL (gölge eşleme): gölge, resmin saydam (zemini silinmiş) hâlinden yapılır; saydam hâli olmayan resim gölge sorusunda kullanılmaz (aksi hâlde kare siyah leke çıkar) */
@@ -1973,7 +1984,8 @@ function escBraid(W, n){ try{ let k = n, g = 0; while(k > 0 && g++ < 500){ const
 function rlCfg(){ const t = currentCombo().t, pre = isPre(); return { grace: zaPace("pk-redlight"), green: pre ? [1600, 3200] : [900, 2600], red: [1200, 2000], speed: (pre ? [16, 14, 12] : [13, 11, 10])[t] }; }
 function wtTrials(){ const t = currentCombo().t, pre = isPre(), kinds = pre ? [1, 2, 2][t] : [2, 3, 3][t], hide = !pre && t >= 1 || pre && t === 2;
 const fr = shuffleArray(qzCats().meyve.items.slice()).slice(0, 4);
-return Array.from({length:4}, () => { const pick = shuffleArray(fr.slice()).slice(0, kinds), order = pick.map(x => ({ x, n: 1 + Math.floor(Math.random() * (pre ? 2 : 3)) }));
+const gorulen = new Set();   /* KURAL (Garson Zihni: turda aynı sipariş iki kez gelmez, 2026-12-04; tam oyun denetimi): okul öncesi 1. düzeyde tek çeşit × 1 – 2 adet olduğu için dört siparişlik turda aynı sipariş yinelenebiliyordu */
+return Array.from({length:4}, () => { let order, k; for(let g = 0; g < 60; g++){ const pick = shuffleArray(fr.slice()).slice(0, kinds); order = pick.map(x => ({ x, n: 1 + Math.floor(Math.random() * (pre ? 2 : 3)) })); k = order.map(o => o.n + ":" + fr.indexOf(o.x)).sort().join(); if(!gorulen.has(k)) break; } gorulen.add(k);
 return { order, shelf: fr, hide, ms: (pre ? 4500 : [4500, 3800, 3200][t]) }; }); }
 function drCfg(){ const t = currentCombo().t, pre = isPre(); return { beat: zaPace("pk-drum.vurus"), win: zaPace("pk-drum.pay"), demo: 4, taps: 12 }; }
 const COOP_IDS = ["pk-mole","pk-simon","pk-slide","pk-redlight","pk-drum"];
@@ -2805,8 +2817,8 @@ mtLater(() => { st.phase = "input"; st.qi = 0; if(tr.mode === "name") sayTask("H
 scene(){ const st = mtState; st.phase = "study"; renderMtBoard(); mtLater(() => { st.phase = "ask"; renderMtBoard(); }, sceneStudyMs()); },
 scenet(){ const st = mtState; st.phase = "study"; renderMtBoard(); mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); }, sceneStudyMs()); },
 rl(){ const st = mtState, c = st.cfg; st.phase = "run"; st.light = "green"; renderMtBoard(); sayTask("Yeşilde basılı tut, kırmızıda bırak!");
-const btn = document.getElementById("rlBtn"); if(btn){ const on = (e) => { e.preventDefault(); st.hold = true; if(st.light === "red" && performance.now() - st.redAt > c.grace * (window.__wmSpeed || 1) && !st.redErr){ st.redErr = true; st.caught++; mtErr(); rlFlash(); } btn.classList.add("on"); };
-const off = () => { st.hold = false; btn.classList.remove("on"); }; btn.onpointerdown = on; btn.onpointerup = btn.onpointerleave = btn.onpointercancel = off; }
+/* KURAL (Kırmızı Işık düğmesi yeniden çizilince de çalışır, 2026-12-04; tam oyun denetimi — "doğru oyuncu" yeşilde basıp kırmızıda bıraktığı hâlde her kırmızıda yakalanıyordu): basma / bırakma dinleyicileri düğmenin kendisine bağlıydı. Çalışma başlayınca (ya da ekran dönünce) tahta yeniden çiziliyor, yeni düğme dinleyicisiz kalıyordu: düğme ya hiç yanıt vermiyor ya da ilk basış "basılı" kalıp koşucu kırmızıda da koşuyordu. Dinleyiciler artık sayfaya bir kez bağlıdır (rlWire) ve o an ekrandaki düğmeye bakar; düğme yeniden çizilirken basılıysa basılı görünür */
+rlWire();
 const sp = window.__wmSpeed || 1; let last = performance.now();
 const swap = () => { if(!pkAlive(st) || st.phase !== "run") return; if(st.light === "green"){ st.light = "red"; st.redAt = performance.now(); st.redErr = false; gameSfx("pop"); } else { st.light = "green"; }
 rlPaint(); const [a, b] = st.light === "green" ? c.green : c.red; mtLater(swap, a + Math.random() * (b - a)); };
@@ -2826,14 +2838,14 @@ mtLater(() => { for(let k = c.demo; k < total; k++) if(!st.hits[k]) mtErr(); st.
 kav(){ const st = mtState, c = st.cfg, pre = isPre(); st.phase = "run"; renderMtBoard(); sayTask(pre ? `Yalnızca ${st.tg === "taşıt" ? "taşıtlara" : st.tg === "hayvan" ? "hayvanlara" : st.tg === "meyve" ? "meyvelere" : "oyuncaklara"} dokun!` : `Yalnızca ${KA_CATS[st.tg]} olanlara dokun!`);
 const area = document.getElementById("pkArea"); if(!area) return; const total = c.N * 2, kinds = shuffleArray(Array.from({length: total}, (_, i) => i < c.N)); let made = 0, tgtMade = 0;
 const spawn = () => { if(!pkAlive(st) || st.phase !== "run" || made >= total) return; const isT = kinds[made++]; if(isT) tgtMade++;
-if(c.sw && tgtMade === Math.ceil(c.N / 2) && !st.switched){ st.switched = true; st.tg = randomItem(st.keys.filter(k => k !== st.tg)); sayTask(`Şimdi ${KA_CATS[st.tg]}!`); const h = document.getElementById("pkTgt"); if(h) h.textContent = KA_CATS[st.tg]; }
+if(c.sw && tgtMade === Math.ceil(c.N / 2) && !st.switched){ st.switched = true; st.prevTg = st.tg; st.swAt = performance.now(); st.tg = randomItem(st.keys.filter(k => k !== st.tg)); sayTask(`Şimdi ${KA_CATS[st.tg]}!`); const h = document.getElementById("pkTgt"); if(h) h.textContent = KA_CATS[st.tg]; }
 const cat = isT ? st.tg : randomItem(st.keys.filter(k => k !== st.tg)), v = randomItem(st.P[cat]), id = st.next++, el = document.createElement("div");
 el.className = "pk-word"; el.dataset.mt = id; el.innerHTML = pre ? `<img src="${v.src}" alt="">` : v; el.style.top = (8 + Math.random() * 76) + "%"; area.appendChild(el);
 st.items.push({ id, cat, el, t0: performance.now() }); mtLater(spawn, c.gap); };
 spawn();
 const frame = (now) => { if(!pkAlive(st) || st.phase !== "run") return; const Wd = area.clientWidth;
 for(const it of st.items.slice()){ const u = (now - it.t0) / (c.cross * 1000 * (window.__wmSpeed || 1)); it.el.style.left = (Wd + 10 - u * (Wd + 140)) + "px";
-if(u >= 1){ if(it.cat === st.tg) mtErr(); it.el.remove(); st.items.splice(st.items.indexOf(it), 1); } }
+if(u >= 1){ if(it.cat === st.tg && !(st.swAt && it.t0 < st.swAt)) mtErr();   /* hedef değişirken ekranda olan öğe kaçarsa hata sayılmaz (hedef değişimi adil kuralı) */ it.el.remove(); st.items.splice(st.items.indexOf(it), 1); } }
 if(made >= total && !st.items.length){ st.phase = "done"; mtFinish(` Yakalanan: ${st.score}`); return; } requestAnimationFrame(frame); };
 requestAnimationFrame(frame); },
 ubal(){ const st = mtState, tr = st.trials[st.ti]; st._fx = []; st.phase = "run"; renderMtBoard(); sayTask(`${tr.w} ile sonu benzeyen balığı yakala!`); const my = st.ti, t0 = performance.now();
@@ -2853,19 +2865,19 @@ mtLater(tick, st.ms); },
 bln(){ const st = mtState, c = st.cfg; st.phase = "run"; renderMtBoard(); sayTask(`Yalnızca ${PK_COLS[st.tgt][0]} balonları patlat!`);
 const area = document.getElementById("pkArea"); if(!area) return; const total = c.N * 2, kinds = shuffleArray(Array.from({length: total}, (_, i) => i < c.N)); let made = 0, tgtMade = 0;
 const spawn = () => { if(!pkAlive(st) || st.phase !== "run") return; if(made >= total) return; const isT = kinds[made++]; if(isT) tgtMade++;
-if(c.sw && tgtMade === Math.ceil(c.N / 2) && !st.switched){ st.switched = true; let n; do{ n = Math.floor(Math.random() * 4); } while(n === st.tgt); st.tgt = n; sayTask(`Şimdi ${PK_COLS[n][0]} balonlar!`); const h = document.getElementById("pkTgt"); if(h){ h.style.background = PK_COLS[n][1]; h.textContent = PK_COLS[n][0]; } }
+if(c.sw && tgtMade === Math.ceil(c.N / 2) && !st.switched){ st.switched = true; let n; do{ n = Math.floor(Math.random() * 4); } while(n === st.tgt); st.prevTgt = st.tgt; st.swAt = performance.now(); st.tgt = n; sayTask(`Şimdi ${PK_COLS[n][0]} balonlar!`); const h = document.getElementById("pkTgt"); if(h){ h.style.background = PK_COLS[n][1]; h.textContent = PK_COLS[n][0]; } }
 const col = isT ? st.tgt : randomItem([0, 1, 2, 3].filter(x => x !== st.tgt)), id = st.next++, el = document.createElement("div");
 el.className = "pk-bln"; el.dataset.mt = id; el.style.background = `radial-gradient(circle at 35% 30%, #ffffffaa, ${PK_COLS[col][1]} 55%)`; el.style.left = (6 + Math.random() * 76) + "%"; area.appendChild(el);
 st.items.push({ id, col, y: 1.05, el, t0: performance.now() }); mtLater(spawn, c.gap); };
 spawn();
 const frame = (now) => { if(!pkAlive(st) || st.phase !== "run") return; const A = area.clientHeight;
 for(const b of st.items.slice()){ const u = (now - b.t0) / (c.rise * 1000 * (window.__wmSpeed || 1)); b.y = 1.05 - u * 1.25; b.el.style.transform = `translate3d(0,${(b.y * A).toFixed(1)}px,0)`;
-if(b.y < -0.2){ if(b.col === st.tgt) mtErr(); b.el.remove(); st.items.splice(st.items.indexOf(b), 1); } }
+if(b.y < -0.2){ if(b.col === st.tgt && !(st.swAt && b.t0 < st.swAt)) mtErr();   /* hedef değişimi adil kuralı */ b.el.remove(); st.items.splice(st.items.indexOf(b), 1); } }
 if(made >= total && !st.items.length){ st.phase = "done"; mtFinish(` Patlatılan: ${st.score}`); return; } requestAnimationFrame(frame); };
 requestAnimationFrame(frame); },
-mol(){ const st = mtState, c = st.cfg; st.phase = "run"; renderMtBoard(); sayTask("Köstebeğe vur, şapkalıya vurma!");
+mol(){ const st = mtState, c = st.cfg; st.phase = "run"; renderMtBoard(); sayTask(c.hat ? "Köstebeğe vur, şapkalıya vurma!" : "Köstebeğe vur!");
 const pop = () => { if(!pkAlive(st) || st.phase !== "run") return; if(st.k >= c.N){ st.phase = "done"; mtFinish(` Yakalanan: ${st.score}`); return; } st.k++;
-let h; do{ h = Math.floor(Math.random() * 9); } while(st.cur && h === st.cur.h); const cur = { h, hat: Math.random() < c.hat, hit:false }; st.cur = cur; molDraw();
+let h; do{ h = Math.floor(Math.random() * 9); } while(st.cur && h === st.cur.h); if(!st.hatPlan) st.hatPlan = shuffleArray(Array.from({length: c.N}, (_, i) => i < Math.round(c.N * c.hat)));   /* KURAL (Köstebek: şapkalı sayısı düzeye göre sabittir, 2026-12-04; tam oyun denetimi): şapkalı köstebekler her çıkışta zar atılarak değil, turun başında dağıtılır (çıkışların ~%22'si) — önceden bir turda hiç şapkalı çıkmayabiliyor (yönerge "şapkalıya dokunma" dediği hâlde) ya da çok fazla çıkabiliyordu */ const cur = { h, hat: !!st.hatPlan[st.k - 1], hit:false }; st.cur = cur; molDraw();
 mtLater(() => { if(st.cur === cur){ if(!cur.hit && !cur.hat) mtErr(); st.cur = null; molDraw(); mtLater(pop, 320); } }, c.up); };
 mtLater(pop, 500); },
 ctc(){ const st = mtState, c = st.cfg; st.phase = "run"; renderMtBoard(); sayTask("Sepetle meyveleri yakala, taşları yakalama!");
@@ -2885,7 +2897,7 @@ requestAnimationFrame(frame); },
 bag(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.bi = -1; renderMtBoard(); const step = isPre() ? 1200 : 950;
 tr.inBag.forEach((x, k) => mtLater(() => { st.bi = k; renderMtBoard(); }, 300 + k * step));
 mtLater(() => { st.phase = "closed"; renderMtBoard(); }, 300 + tr.inBag.length * step);
-mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); sayTask(tr.askIn ? "Hangisi bavulda?" : "Hangisi bavulda yok?"); }, 300 + tr.inBag.length * step + 900); },
+mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); const q = tr.askIn ? "Hangisi bavulda?" : "Hangisi bavulda yok?"; if(zaSayOnce(q)) sayTask(q);   /* tekrarlı yönerge yok kuralı: değişmeyen soru turda bir kez okunur */ }, 300 + tr.inBag.length * step + 900); },
 smn(){ const st = mtState; st.seq = []; smnRound(); },
 /* KURAL (İpucuyla Bul okuma akışı, 2026-11-21-d): 1) ipuçları ve "Hangisi?" aynı hızda okunur (0,85 — uygulamanın standart okuma hızı; önceden ipuçları 0,9, soru 0,85 idi); 2) her ipucu bittikten sonra eleme için eşit düşünme arası verilir (okul sonrası 1,2 sn, okul öncesi 1,5 sn), "Hangisi?" de son ipucundan aynı ara sonra sorulur; 3) yeni şekiller gelince ilk ipucundan önce bakma süresi vardır (0,9 / 1,2 sn; önceden 0,3 sn); 4) okunan ipucunun kutusu okuma boyunca belirgindir, "değil" kelimesinin altı çizilidir; 5) tek kelimelik ipucu olmaz — ses motoru tek kelimelik okuyuşta son heceyi uzatıp vurguyu bozduğu için ("Büyüük.") olumlu ipuçları "Köşesi var." ve "İçi dolu." gibi iki kelimedir: "Rengi kırmızı.", "Şekli üçgen.", "Boyu büyük."; soru da "Hangi şekil?" diye sorulur (önceden "Kırmızı.", "Üçgen.", "Büyük.", "Hangisi?") */
 clue(){ const st = mtState, tr = st.trials[st.ti], ti = st.ti; st.phase = "clues"; st.shown = 0; st.cur = -1; renderMtBoard(); const ok = () => mtState === st && st.ti === ti && st.phase === "clues";
@@ -3077,7 +3089,7 @@ dr(i){ const st = mtState, c = st.cfg; if(st.phase !== "tap") return; const now 
 for(let k = c.demo; k < st.beats.length; k++){ const d = Math.abs(now - st.beats[k]); if(d < bd){ bd = d; best = k; } }
 const d = document.getElementById("drDrum"); if(d){ d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); }
 if(best >= 0 && bd <= c.win * sp && !st.hits[best]){ st.hits[best] = true; st.score++; const s2 = document.getElementById("pkScore"); if(s2) s2.textContent = st.score; } else mtErr(); },
-kav(i){ const st = mtState; if(st.phase !== "run") return; const it = st.items.find(x => x.id === i); if(!it) return; if(it.cat === st.tg){ st.score++; gameSfx("pop"); } else mtErr();
+kav(i){ const st = mtState; if(st.phase !== "run") return; const it = st.items.find(x => x.id === i); if(!it) return; if(it.cat === st.tg){ st.score++; gameSfx("pop"); } else if(pkSwGrace(st, it.cat === st.prevTg)){ gameSfx("pop"); } else mtErr();
 it.el.classList.add("pop"); st.items.splice(st.items.indexOf(it), 1); setTimeout(() => it.el.remove(), 160); const hd = document.getElementById("pkScore"); if(hd) hd.textContent = st.score; },
 ubal(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "run") return; st.pick = i; st.phase = "fb"; if(i === tr.ans){ st.score++; gameSfx("correct"); } else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, i === tr.ans ? 600 : 1300); },
 htrn(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input" || st.placed.includes(i)) return; const car = tr.cars[i];
@@ -3092,7 +3104,7 @@ if(st.sel.includes(i)) return; st.sel.push(i); renderMtBoard(); if(st.sel.length
 esc(i){ const st = mtState, n = st.n; if(st.phase !== "run") return; const c = st.pos, d = i - c; const dir = d === -n ? "n" : d === n ? "s" : (d === 1 && c % n < n - 1) ? "e" : (d === -1 && c % n > 0) ? "w" : null;
 if(!dir || st.walls[c][dir]) return; st.pos = i; gameSfx("pop"); if(st.cl.includes(i)){ escHit(); escPaint(); return; }
 if(i === n * n - 1){ st.phase = "done"; gameSfx("correct"); mtFinish(" Yıldıza ulaştın!"); return; } escPaint(); },
-bln(i){ const st = mtState; if(st.phase !== "run") return; const b = st.items.find(x => x.id === i); if(!b) return; if(b.col === st.tgt){ st.score++; gameSfx("pop"); } else mtErr();
+bln(i){ const st = mtState; if(st.phase !== "run") return; const b = st.items.find(x => x.id === i); if(!b) return; if(b.col === st.tgt){ st.score++; gameSfx("pop"); } else if(pkSwGrace(st, b.col === st.prevTgt)){ gameSfx("pop"); } else mtErr();
 b.el.style.transform += " scale(1.35)"; b.el.classList.add("pop"); st.items.splice(st.items.indexOf(b), 1); setTimeout(() => b.el.remove(), 160); const hd = document.getElementById("pkScore"); if(hd) hd.textContent = st.score; },
 mol(i){ const st = mtState; if(st.phase !== "run" || !st.cur || st.cur.hit || st.cur.h !== i) return; st.cur.hit = true; if(st.cur.hat){ mtErr(); } else { st.score++; gameSfx("pop"); } molDraw(); },
 bag(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; if(i === tr.ans){ st.score++; gameSfx("correct"); } else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, i === tr.ans ? 600 : 1400); },
@@ -3390,7 +3402,7 @@ body = `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.
 return `<div class="wm-pic mem-card${up ? " up" : ""}${st.done[i] ? " ok" : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;padding:5px">${up ? `<img src="${c.x.src}" alt="" style="width:100%;height:100%;object-fit:contain">` : `<span class="mem-back">?</span>`}</div>`; }).join("") + `</div>`;
 } else if(st.kind === "rl"){
 info = `Yeşilde <b>basılı tut</b>, kırmızıda <b>bırak</b> · yakalanma ${st.caught}`;
-body = `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:14px;align-items:center;justify-content:center"><div id="rlLight" class="rl-light ${st.light}${gimg("tlRed") ? " gi" : ""}">${rlInner(st.light)}</div><div style="flex:1;width:100%;max-width:420px"><div id="rlTrack" class="rl-track"><div id="rlProg" class="rl-prog" style="width:${st.prog}%"></div><div id="rlRunner" class="rl-run" style="left:calc(${st.prog}% - 24px)">${zihniSVG("happy")}</div><div class="rl-flag">🏁</div></div><button type="button" id="rlBtn" class="rl-btn">Basılı tut</button></div></div>`;
+body = `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:14px;align-items:center;justify-content:center"><div id="rlLight" class="rl-light ${st.light}${gimg("tlRed") ? " gi" : ""}">${rlInner(st.light)}</div><div style="flex:1;width:100%;max-width:420px"><div id="rlTrack" class="rl-track"><div id="rlProg" class="rl-prog" style="width:${st.prog}%"></div><div id="rlRunner" class="rl-run" style="left:calc(${st.prog}% - 24px)">${zihniSVG("happy")}</div><div class="rl-flag">🏁</div></div><button type="button" id="rlBtn" class="rl-btn${st.hold ? " on" : ""}">Basılı tut</button></div></div>`;
 } else if(st.kind === "wt"){
 const tr = st.trials[ti], im = (x) => `<img src="${x.src}" alt="" style="width:100%;height:100%;object-fit:contain">`;
 const ord = `<div class="wt-order">${tr.order.map(o => `<div class="wt-o"><b>${o.n}×</b><div style="width:40px;height:40px">${im(o.x)}</div></div>`).join("")}</div>`;
@@ -3425,7 +3437,7 @@ const tile = (v, k) => v === R * C - 1 && !st.peek && st.phase !== "fb" ? `<div 
 const arr = st.peek ? Array.from({length: R * C}, (_, i) => i) : st.tiles;
 body = `<div style="display:grid;grid-template-columns:repeat(${C}, ${cw - 3}px);grid-auto-rows:${ch - 3}px;gap:3px;justify-content:center;background:#C9D3DE;padding:3px;border-radius:12px;width:max-content;margin:0 auto">${arr.map((v, k) => tile(v, k)).join("")}</div>`;
 } else if(st.kind === "kopru"){
-const tr = st.trials[ti], U = Math.min((W - 40) / 9, 34), bar = (n, cls, mt) => `<div class="pk-plank ${cls || ""}" ${mt != null ? `data-mt="${mt}"` : ""} style="width:${n * U}px">${Array.from({length:n}, () => "<span></span>").join("")}</div>`;
+const tr = st.trials[ti], U = Math.min((isLs ? W * 0.42 - 30 : W - 40) / 9, 34)   /* KURAL (Köprü Kur tahtaları yatayda ekrana sığar, 2026-12-04; tam oyun denetimi): yatayda sahne ile tahtalar yan yanadır; birim boy tahtalara ayrılan genişliğe göre hesaplanır — küçük telefonda yatayda en uzun tahta ekranın dışına taşıyordu */, bar = (n, cls, mt) => `<div class="pk-plank ${cls || ""}" ${mt != null ? `data-mt="${mt}"` : ""} style="width:${n * U}px">${Array.from({length:n}, () => "<span></span>").join("")}</div>`;
 info = tr.two ? `<b>İki tahta</b> seç: boşluğu tam kapatsın · ⭐ ${st.score}` : `Boşluğa <b>tam uyan</b> tahtayı seç · ⭐ ${st.score}`;
 const ok = st.phase === "fb" && (tr.two ? st.okTwo : tr.opts[st.pick] === tr.gap);
 const scene = `<div class="pk-bridge"><div class="pk-cliff l"></div><div class="pk-gap" style="width:${tr.gap * U}px">${st.phase === "fb" && ok ? bar(tr.gap, "laid") : ""}</div><div class="pk-cliff r"></div><div class="pk-walker${ok ? " go" : ""}" style="--d:${tr.gap * U + 60}px">${zihniSVG("happy")}</div></div>`;
@@ -3444,7 +3456,7 @@ info = st.kind === "bln" ? `Yalnızca <span id="pkTgt" class="pk-chip" style="ba
 body = `<div id="pkArea" class="pk-area" style="height:${ah}px">${st.kind === "ctc" ? `<div id="pkBasket" class="pk-basket" style="left:${st.bx * 100}%">${gimg("basket") ? `<img src="${gimg("basket")}" alt="" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:185%;width:auto;max-width:none;pointer-events:none">` : PK_BASKET_SVG}</div>` : ""}</div>`;
 } else if(st.kind === "mol"){
 const sz = Math.min(isLs ? H - 30 : 320 * tabletScale(), W - 20);
-info = `Köstebeğe vur, <b>şapkalıya vurma</b> · ⭐ <b id="pkScore">${st.score}</b> · ${st.k}/${st.cfg.N}`;
+info = `Köstebeğe vur${st.cfg.hat ? ", <b>şapkalıya vurma</b>" : ""} · ⭐ <b id="pkScore">${st.score}</b> · ${st.k}/${st.cfg.N}`;
 body = `<div id="pkMoles" class="pk-moles" style="width:${sz}px;height:${sz}px">${Array.from({length:9}, (_, k) => `<div class="pk-hole" data-mt="${k}">${gimg("hole") ? `<img class="pk-mimg" src="${gimg("hole")}" alt="">` : ""}</div>`).join("")}</div>`;
 } else if(st.kind === "bag"){
 const tr = st.trials[ti], sz = Math.min(isLs ? H - 50 : 170, W * 0.5);

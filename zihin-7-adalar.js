@@ -552,7 +552,9 @@ if(gameStop.coop){ try{ coopAfter(mtState, errors); }catch(e){ console.error(e);
 try{ recordSession(ms, errors); }catch(e){}
 const n = ex.isTouch ? Math.max(1, touchGoTotal()) : Math.max(1, Array.isArray(currentGrid) ? currentGrid.length : 1);
 const allowed = ex.isMotion ? 0 : Math.max(1, Math.floor(n * 0.1)) + adaptInevitable(ex);   /* kaçınılmaz hatalar yıldızı engellemez */
-const good = errors <= allowed;
+/* KURAL (ilk hatada biten oyunda başarı, 2026-12-04; tam oyun denetimi — "yanlış oyuncu" Renk Simon ve Deniz Feneri Işıkları'nda ilk dizide yanlış tuşa basıp oyunu sıfır puanla bitirdiği hâlde "başardın" ve yeni yıldız alıyordu): bu oyunlar ilk yanlışta biter; hata sayısı hep 1 olduğu için "izin verilen hata" ölçüsü başarıyı ayırt etmez. Dizi oyunlarında (Renk Simon, Deniz Feneri Işıkları, Sırayı Hatırla) başarı, hedef dizi uzunluğuna ulaşmaktır */
+const smnEksik = !!(mtState && mtState.kind === "smn" && mtState.cfg && (mtState.score || 0) < mtState.cfg.target);
+const good = errors <= allowed && !smnEksik;
 const t = currentCombo().t;
 const r = gameRecord(ex.id);
 if(t === 3){ r.plays = (r.plays || 0) + 1; const newCrown = good && !r.crown; if(good) r.crown = true; gameRecordSave(ex.id, r);

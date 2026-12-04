@@ -789,7 +789,9 @@ document.getElementById("board").addEventListener("click", (ev) => { if(zaFastSe
 window.addEventListener("resize", () => { clearTimeout(window._mtResizeT); window._mtResizeT = setTimeout(() => { try{ if(currentExercise().isMt) renderMtBoard(); }catch(e){} }, zaRotD(150)); });
 /* KURAL (akan oyun yeniden çizilince sahnesi silinmez, 2026-12-04; kullanıcı bildirimi — Balon Patlat'ta balonlar hiç gelmiyordu): Balon Patlat, Kelime Avcısı ve Meyve Sepeti'nde balonlar / sözcükler / meyveler sahneye (#pkArea) kodla tek tek eklenir; Hareketli Hedefe Dokun'da top (#chaseBox), Parmakla İzle'de nokta (#ftArea) sahneye bir kez konup kodla yürütülür. Çalışma başlayınca üstteki satırların boyu değiştiği için (ya da ekran dönünce) tahta yeniden çiziliyor, sahne baştan kuruluyor, o ana kadar eklenenler ve sonradan eklenecekler eski, ekranda olmayan sahnede kalıyordu: çocuk boş gökyüzü görüyor, hedefler kaçmış sayılıp hata yazılıyordu. Tahta yeniden çizilirken koşan oyunun sahnesi olduğu gibi korunur (yalnız boyu yeni ekrana uyar); yeni tur / yeniden başlatma yeni sahne kurar */
 (function(){ const core = renderMtBoard, CANLI = ["pkArea", "chaseBox", "ftArea"]; renderMtBoard = function(){ const st = mtState, live = []; try{ if(st && st.phase === "run") CANLI.forEach(id => { const a = document.getElementById(id); if(a && a.__zaSt === st && a.__zaTi === st.ti) live.push(a); }); }catch(e){} const r = core.apply(this, arguments);
-  try{ if(st && mtState === st) CANLI.forEach(id => { const yeni = document.getElementById(id); if(!yeni) return; const eski = live.find(a => a.id === id); if(eski && yeni !== eski){ eski.style.height = yeni.style.height; yeni.replaceWith(eski); } else if(st.phase === "run"){ yeni.__zaSt = st; yeni.__zaTi = st.ti; } }); }catch(e){} return r; }; })();
+  try{ if(st && mtState === st) CANLI.forEach(id => { const yeni = document.getElementById(id); if(!yeni) return; const eski = live.find(a => a.id === id); if(eski && yeni !== eski){ eski.style.height = yeni.style.height; yeni.replaceWith(eski); } else if(st.phase === "run"){ yeni.__zaSt = st; yeni.__zaTi = st.ti; } }); }catch(e){}
+  try{ if(st && mtState === st && st.kind === "mol" && st.phase === "run" && st.cur) molDraw(); }catch(e){}   /* Köstebek: tahta yeniden çizilince (ekran dönünce) o an çıkmış olan köstebek de çizilir — önceden görünmez oluyor, vurulamadığı için hata yazılıyordu */
+  return r; }; })();
 
 const Q = (t) => `<b>"${t}"</b>`;
 const EYE = (d) => Q(`Ekranda bir top var. Başını hiç oynatma; top nereye giderse sadece gözlerinle onu takip et. ${d}`);
@@ -844,15 +846,16 @@ const INSTR_SHORT = {
 "pk-redlight":      [() => Q("Işık yeşilken düğmeye basılı tut, Zihni koşsun. Kırmızı olunca hemen bırak!")],
 "pk-waiter":        [() => Q("Siparişi dinle ve aklında tut. Tepsiye doğru sayıda meyve koy, sonra Servis Et'e bas.")],
 "pk-drum":          [() => Q("Önce ritmi dinle. Sonra her vuruşla aynı anda davula vur.")],
-"pk-word":          [() => Q(isPre() ? "Akan resimlerden yalnızca söylenen gruptakilere dokun." : "Akan kelimelerden yalnızca söylenen gruba girenlere dokun.")],
+/* KURAL (Oyun Parkı yönergesi düzeye uyar, 2026-12-04; tam oyun denetimi): yönerge, o düzeyde gerçekten olan şeyi söyler — renk / grup değişimi, şapkalı köstebek, fazla vagon ve iki tahta yalnız bunların olduğu düzeylerde anılır (önceden Balon Patlat her düzeyde "Renk değişirse dikkat et!" diyor, Köstebek şapkalı köstebek çıkmayan düzeyde de şapkadan söz ediyor, Köprü Kur iki tahta seçilen düzeyde tek tahta istiyordu) */
+"pk-word":          [() => Q((isPre() ? "Akan resimlerden yalnızca söylenen gruptakilere dokun." : "Akan kelimelerden yalnızca söylenen gruba girenlere dokun.") + (kaCfg().sw ? " Grup değişirse dikkat et!" : ""))],
 "pk-rhyme":         [() => Q("Söylenen kelimeyle sonu benzeyen kelimeyi taşıyan balığı yakala.")],
-"pk-train":         [() => Q("Resmin adını dinle. Hece vagonlarını sırayla takarak treni kur.")],
+"pk-train":         [() => Q("Resmin adını dinle. Hece vagonlarını sırayla takarak treni kur." + (currentCombo().t === 2 ? " Fazla bir vagon var, dikkat et!" : ""))],
 "pk-slide":         [() => Q("Resme bak. Parçaları boşluğa kaydırarak resmi yeniden tamamla.")],
-"pk-bridge":        [() => Q("Zihni karşıya geçsin. Boşluğa tam uyan tahtayı seç.")],
+"pk-bridge":        [() => Q(!isPre() && currentCombo().t === 2 ? "Zihni karşıya geçsin. Boşluğu birlikte tam kapatan iki tahtayı seç." : "Zihni karşıya geçsin. Boşluğa tam uyan tahtayı seç.")],
 "pk-shadow":        [() => Q("Resme bak ve onun gölgesini bul.")],
 "pk-escape":        [() => Q("Zihni'yi yıldıza götür. Gideceğin kareye dokun, bulutlara yakalanma.")],
-"pk-balloon":       [() => Q("Yalnızca söylenen renkteki balonları patlat. Renk değişirse dikkat et!")],
-"pk-mole":          [() => Q("Delikten çıkan köstebeğe hızlıca dokun. Şapkalı köstebeğe dokunma!")],
+"pk-balloon":       [() => Q("Yalnızca söylenen renkteki balonları patlat." + (blnCfg().sw ? " Renk değişirse dikkat et!" : ""))],
+"pk-mole":          [() => Q("Delikten çıkan köstebeğe hızlıca dokun." + (molCfg().hat ? " Şapkalı köstebeğe dokunma!" : ""))],
 "pk-catch":         [() => Q("Parmağınla sepeti kaydır. Meyveleri yakala, taşları yakalama.")],
 "pk-bag":           [() => Q("Zihni bavuluna ne koyuyor, iyi bak. Bavul kapanınca soruyu cevapla.")],
 "pk-simon":         [() => Q("Renklerin sırasını izle ve dinle, sonra aynı sırayla dokun. Dizi her turda uzar.")],
