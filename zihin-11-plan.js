@@ -168,16 +168,19 @@ function ppMzSvg(n, wall, s, k, d, path, col, sz){ const u = 20; let r = `<rect 
   return `<svg viewBox="-2 -2 ${n * u + 4} ${n * u + 4}" style="width:${sz};height:${sz};display:block;margin:auto">${r}</svg>`; }
 function ppMzTrials(){ const t = yzT(), c = PP_MZ[isPre() ? "pre" : "post"], n = c.n[t], Wn = c.w[t], K = c.k[t], sh = c.short[t], N = YZ_N(), out = [], sig = new Set(), I = Array.from({length: n * n}, (_, i) => i);
   for(let g = 0; g < 600 && out.length < N; g++){ const [s, k, d] = shuffleArray(I).slice(0, 3); const wall = new Set(shuffleArray(I.filter(i => ![s, k, d].includes(i))).slice(0, Wn));
-    const sk = ppBfs(n, wall, s, k), kd = ppBfs(n, wall, k, d), sd = ppBfs(n, wall, s, d), dk = sd && ppBfs(n, wall, d, k); if(!sk || !kd || !sd || !dk) continue;
-    const good = sk.concat(kd.slice(1)); if(new Set(good).size < good.length - 2 || sd.includes(k)) continue;
+    /* KURAL (labirentte yol çizimi tek anlamlıdır, 2026-12-04; kullanıcı bildirimi — anahtar ve kapı çocuğun dibindeyken doğru yol çocuktan iki yana çıkan iki kısa çizgiydi, yanlış seçenek ise "önce anahtar, sonra kapı" gibi görünüyordu): çizgi sırayı göstermez; sıra ancak çizgi çocuktan başlayıp hiçbir kareden iki kez geçmeden ilerlerse okunur. Bu yüzden (1) çocuk, anahtar ve kapı birbirine bitişik olmaz (her parça görünür uzunluktadır); (2) doğru yol anahtara giderken kapıdan geçmez ve hiçbir kareden iki kez geçmez; (3) çeldirici yollar da hiçbir kareden iki kez geçmez — "önce kapı" yolu kapıdan anahtara geri dönmeden gider; (4) seçeneklerin çizimleri birbirinden farklıdır */
+    const man = (a, b) => Math.abs(a % n - b % n) + Math.abs(Math.floor(a / n) - Math.floor(b / n)); if(man(s, k) < 2 || man(k, d) < 2 || man(s, d) < 2) continue;
+    const simple = (p) => !!p && new Set(p).size === p.length;
+    const sk = ppBfs(n, new Set([...wall, d]), s, k), kd = sk && ppBfs(n, new Set([...wall, ...sk.slice(0, -1)]), k, d), sd = ppBfs(n, new Set([...wall, k]), s, d), dk = sd && ppBfs(n, new Set([...wall, ...sd.slice(0, -1)]), d, k); if(!sk || !kd || !sd) continue;
+    const good = sk.concat(kd.slice(1)); if(!simple(good)) continue;
     const cand = [];
     cand.push(sd);                                  /* anahtarı almadan kapıya */
-    cand.push(sd.concat(dk.slice(1)));              /* önce kapı, sonra anahtar */
+    if(dk) cand.push(sd.concat(dk.slice(1)));       /* önce kapı, sonra anahtar (geri dönmeden) */
     { const wl = [...wall].filter(w => { const x = w % n, y = Math.floor(w / n); return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => good.includes((y + dy) * n + x + dx) && x + dx >= 0 && x + dx < n); });   /* duvardan geçen kısa yol */
-      const w0 = randomItem(wl); if(w0 !== undefined){ const w2 = new Set(wall); w2.delete(w0); const a = ppBfs(n, w2, s, k), b = ppBfs(n, w2, k, d); if(a && b){ const p = a.concat(b.slice(1)); if(p.includes(w0)) cand.push(p); } } }
+      const w0 = randomItem(wl); if(w0 !== undefined){ const w2 = new Set(wall); w2.delete(w0); const a = ppBfs(n, w2, s, k), b = ppBfs(n, w2, k, d); if(a && b){ const p = a.concat(b.slice(1)); if(p.includes(w0) && simple(p)) cand.push(p); } } }
     let ans = good, extra = [];
     if(sh){ /* Zor: uzun ama doğru bir yol da var */ const mids = shuffleArray(I.filter(i => !wall.has(i) && ![s, k, d].includes(i) && !good.includes(i))); let longP = null;
-      for(const m of mids.slice(0, 12)){ const a = ppBfs(n, wall, s, m), b = a && ppBfs(n, wall, m, k); if(a && b){ const p = a.concat(b.slice(1), kd.slice(1)); if(p.length > good.length + 1 && !p.slice(0, p.indexOf(k)).includes(d)){ longP = p; break; } } }
+      for(const m of mids.slice(0, 12)){ const a = ppBfs(n, wall, s, m), b = a && ppBfs(n, wall, m, k); if(a && b){ const p = a.concat(b.slice(1), kd.slice(1)); if(p.length > good.length + 1 && simple(p) && !p.slice(0, p.indexOf(k)).includes(d)){ longP = p; break; } } }
       if(!longP) continue; extra = [longP]; }
     const pool = extra.concat(shuffleArray(cand)).filter((p, i, A) => A.findIndex(q => q.join() === p.join()) === i && p.join() !== ans.join()), dis = pool.slice(0, K - 1); if(dis.length < K - 1) continue;
     const key = [s, k, d, ...wall].join(); if(sig.has(key)) continue; sig.add(key);
