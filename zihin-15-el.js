@@ -39,8 +39,8 @@ const EL_COLS = ["#E5484D", "#2E6FD8", "#F5B700", "#1E9E5A", "#8E4EC6", "#F2780C
 
 /* --- parmak olayları: SVG koordinatına çevrilir; tahta yeniden çizilince yeniden bağlanır --- */
 function elPt(svg, e){ const m = svg.getScreenCTM && svg.getScreenCTM(); if(!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return [q.x, q.y]; }
-function elBind(id, h){ setTimeout(() => { const svg = document.getElementById(id); if(!svg || svg._elB) return; svg._elB = 1; const act = new Set();
-  svg.addEventListener("pointerdown", e => { e.preventDefault(); try{ svg.setPointerCapture(e.pointerId); }catch(x){} const p = elPt(svg, e); if(!p) return; act.add(e.pointerId); h.down && h.down(p, e); });
+function elBind(id, h){ setTimeout(() => { const svg = document.getElementById(id); if(!svg || svg._elB) return; svg._elB = 1; const act = new Set(); svg._elAct = act; try{ const es = window._elSonAlan; if(es && es !== svg && !es.isConnected && es._elAct) es._elAct.forEach(q => act.add(q)); window._elSonAlan = svg; }catch(x){}   /* basılıyken yeniden çizim kuralı: parmak ekrandayken tahta yeniden çizildiyse (ekran döndü) basılı parmak yeni alana devredilir — hareketi ve kalkışı tanınır */
+  svg.addEventListener("pointerdown", e => { e.preventDefault(); try{ svg.setPointerCapture(e.pointerId); }catch(x){} const p = elPt(svg, e); if(!p) return; if(e.isPrimary) act.clear(); act.add(e.pointerId); h.down && h.down(p, e); });
   svg.addEventListener("pointermove", e => { if(!act.has(e.pointerId)) return; e.preventDefault(); const p = elPt(svg, e); if(p && h.move) h.move(p, e); });
   const up = e => { if(!act.has(e.pointerId)) return; act.delete(e.pointerId); const p = elPt(svg, e); h.up && h.up(p, e); };
   svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up); }, 0); }

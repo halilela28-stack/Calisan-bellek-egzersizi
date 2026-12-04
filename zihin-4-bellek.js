@@ -1325,7 +1325,7 @@ else { const n = cfg.n, half = Math.ceil(n / 2); model = Array(n * n).fill(0);
 for(let r = 0; r < n; r++) for(let c = 0; c < half; c++){ const f = randomItem(cfg.faces); model[r * n + c] = f; const mc = n - 1 - c; model[r * n + mc] = ({ 2:3, 3:2, 4:5, 5:4 })[f] || f; }
 if(model.every(x => x === model[0])) model[0] = model[0] === 1 ? 0 : 1; }
 let rot = 0; if(stIx() === 1) rot = pre ? 2 : 1;
-return Object.assign({ model, rot }, cfg); }); }
+/* KURAL (Bloklarla Desen: modeldeki her blok yapılabilir, 2026-12-04; tam oyun denetimi 4. grup — oynanarak bulundu): okul öncesi Zor'da ev modeli her tur başka yöne döner; dönünce üçgen bloklar da döner, ama çocuğun bloğu yalnız iki üçgeni gösterebiliyordu — dört yönden üçünde model yapılamıyor, doğru oynayana hata yazılıyordu. Çocuğun bloğunda, o turun modelinde geçen üçgenler bulunur (yine dört yüz: boş, dolu, iki üçgen) */ return Object.assign({ model, rot }, cfg, cfg.house ? { faces: [0, 1].concat([2, 3, 4, 5].filter(f => model.includes(f))) } : {}); }); }
 const blkRotFace = (f, k) => { let x = f; for(let i = 0; i < k; i++) x = ({ 2:3, 3:4, 4:5, 5:2 })[x] || x; return x; };
 function blkRotModel(model, n, k){ let m = model.slice(); for(let i = 0; i < k; i++){ const r = Array(n * n); for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) r[x * n + (n - 1 - y)] = blkRotFace(m[y * n + x], 1); m = r; } return m; }
 const MR_LETTERS = ["R","F","L","G","J","P","4","7"];
@@ -2904,7 +2904,7 @@ clue(){ const st = mtState, tr = st.trials[st.ti], ti = st.ti; st.phase = "clues
 sayChain(tr.clues, { rate: CLUE_RATE, gap: isPre() ? 1500 : 1200, lead: isPre() ? 1200 : 900, ok, each: (k) => { st.shown = k + 1; st.cur = k; renderMtBoard(); }, end: () => { st.cur = -1; document.querySelectorAll(".cf-chip.cur").forEach(e => e.classList.remove("cur")); },
 done: () => { st.phase = "ask"; st.cur = -1; st.pick = null; renderMtBoard(); if(zaSayOnce("Hangi şekil?")) sayTask("Hangi şekil?", CLUE_RATE); } }); },
 ctab(){ const st = mtState; st.placed = {}; st.sel = null; st.bad = null; st.phase = "input"; renderMtBoard(); },
-cobj(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.qi = 0; renderMtBoard(); mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); sayTask("Bu hangi renk karttaydı?"); }, tr.ms); },
+cobj(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.qi = 0; renderMtBoard(); mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); /* KURAL (Renkli Nesneler sorusu bir kez, 2026-12-04; tam oyun denetimi 4. grup): "Bu hangi renk karttaydı?" her turda yeniden okunuyordu; değişmeyen soru oyunda bir kez okunur */ if(zaSayOnce("Bu hangi renk karttaydı?")) sayTask("Bu hangi renk karttaydı?"); }, tr.ms); },
 porder(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.si = -1; st.pos = 0; renderMtBoard(); tr.seq.forEach((x, k) => mtLater(() => { st.si = k; renderMtBoard(); }, 300 + k * tr.ms)); mtLater(() => { st.si = -1; renderMtBoard(); }, 300 + tr.seq.length * tr.ms - 200);
 mtLater(() => { st.phase = "input"; renderMtBoard(); }, 300 + tr.seq.length * tr.ms + 300); },
 ftrace(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "run"; st.inN = 0; st.totN = 0; st.finger = null; renderMtBoard();
