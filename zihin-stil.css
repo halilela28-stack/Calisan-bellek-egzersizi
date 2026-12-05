@@ -1064,6 +1064,38 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
   #categoryScreen.cat-v2 #catTop .ct-tx b{font-size:14px}
   #categoryScreen.cat-v2 #catTop .ct-tx small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* KURAL (Aile / Uzman sayfası 18 alanla da tek ekrana sığar, 2026-12-05; kullanıcı kararı — "nedenine bak ve düzelt"): alan sayısı 11'den 18'e çıkınca tek sütunlu liste dikey telefonda ekrana sığmaz olmuş, sayfa 570 px kayıyordu. Tek sütun sığmıyorsa (dikeyde) alan listesi iki sütuna geçer (cat-2s): grup başlıkları gizlenir, alan adı gerekirse iki satıra iner, etkinlik sayısı yazılmaz; açılan alan kartı iki sütunu kaplar. Sığan sayfa kaymaz (sığan sayfa tam sığar kuralı) */
+#categoryScreen.cat-v2.cat-2s .category-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(var(--c2h,48px),auto);gap:7px 8px;align-content:start}
+#categoryScreen.cat-v2.cat-2s .category-group-header{display:none}
+#categoryScreen.cat-v2.cat-2s .category-card{flex:none;min-height:48px;max-height:none;padding:5px 8px 5px 10px;gap:4px}
+#categoryScreen.cat-v2.cat-2s .category-card .category-card-title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;font-size:15px}
+#categoryScreen.cat-v2.cat-2s .category-card:not(.open) .cat-count{display:none}
+#categoryScreen.cat-v2.cat-2s .category-card.open{grid-column:1 / -1}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-list{grid-auto-rows:minmax(44px,auto);gap:5px 8px}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-card{min-height:44px;padding:3px 8px 3px 10px}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-card .category-card-title{font-size:14px;line-height:1.12}
+/* yatay telefonda 18 alan: dört sütun × beş ince satır — yalnız alan adı ve ok; üst renk şeridi kalır */
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){
+  #categoryScreen.cat-v2.cat-5r #categoryList{grid-auto-rows:minmax(max(40px, calc(((100dvh - 98px - var(--yB)) / var(--cz,1) - 28px) / 5)),auto);gap:7px 9px}
+  html.text-lg #categoryScreen.cat-v2.cat-5r{--cz:1.1}
+  html.text-xl #categoryScreen.cat-v2.cat-5r{--cz:1.2}
+  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:13px}
+  html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:12px}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);padding:0 8px 0 10px;border-top-width:6px;border-radius:13px}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open)::before{display:none}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count{display:none}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-text{grid-column:1;grid-row:1}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-chev{grid-column:2;grid-row:1}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:14.5px;line-height:1.1}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px) and (max-width:760px){
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:13px;line-height:1.08;overflow-wrap:normal}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open){padding:0 5px 0 8px;gap:0 3px}
+  #categoryScreen.cat-v2.cat-5r #categoryList{gap:6px 7px}
+  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11.5px}
+  html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11px}
+}
+
 /* ===== ZİHİN ADALARI · tek blok ===== */
 /* KURAL (Zihin Adaları stilleri tek blokta, 2026-11-27; toparlama 3): Zihin Adaları haritasının ve ada durakları sayfasının (#islandScreen, #islandStopsScreen: üst satır, sekmeler, adalar, adacıklar, rota kartı, duraklar, yatay telefon düzeni A1) bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları, satır içi rengi ezmesi gereken kurallar ve ortak sınıfları ezen birkaç kuraldır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları (en sonda yatay telefon düzeni A1). */
 .game-screen#islandScreen{contain:paint;background:radial-gradient(120px 18px at 15% 22%, rgba(255,255,255,.35), transparent 70%),
