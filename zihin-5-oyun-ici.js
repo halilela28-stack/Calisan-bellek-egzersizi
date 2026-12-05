@@ -851,7 +851,7 @@ const INSTR_SHORT = {
 "pk-word":          [() => Q((isPre() ? "Akan resimlerden yalnızca söylenen gruptakilere dokun." : "Akan kelimelerden yalnızca söylenen gruba girenlere dokun.") + (kaCfg().sw ? " Grup değişirse dikkat et!" : ""))],
 "pk-rhyme":         [() => Q("Söylenen kelimeyle sonu benzeyen kelimeyi taşıyan balığı yakala.")],
 "pk-train":         [() => Q("Resmin adını dinle. Hece vagonlarını sırayla takarak treni kur." + (currentCombo().t === 2 ? " Fazla bir vagon var, dikkat et!" : ""))],
-"pk-slide":         [() => Q("Resme bak. Parçaları boşluğa kaydırarak resmi yeniden tamamla.")],
+"pk-slide":         [() => Q(`Resme bak. Parçaları boşluğa kaydırarak resmi yeniden tamamla. En fazla ${slLimit()} hamle yapabilirsin.`)],   /* Kayan Yapboz: hamle sınırı kuralı — sınır yönergede yazar */
 "pk-bridge":        [() => Q(!isPre() && currentCombo().t === 2 ? "Zihni karşıya geçsin. Boşluğu birlikte tam kapatan iki tahtayı seç." : "Zihni karşıya geçsin. Boşluğa tam uyan tahtayı seç.")],
 "pk-shadow":        [() => Q("Resme bak ve onun gölgesini bul.")],
 "pk-escape":        [() => Q("Zihni'yi yıldıza götür. Gideceğin kareye dokun, bulutlara yakalanma.")],
@@ -903,7 +903,7 @@ const INSTR_SHORT = {
 "sent-verify":      [() => Q(currentCombo().t === 2 ? "Ekrana iki cümle gelecek. İkisini de oku; ikinci cümle ilkine uyuyorsa Doğru'ya, ters düşüyorsa Yanlış'a dokun." : "Ekrana cümleler tek tek gelecek. Cümleyi oku; doğruysa Doğru'ya, yanlışsa Yanlış'a hızlıca dokun.")],
 "periph":           [() => Q("Ortada kırmızı bir nokta var; gözünü ondan hiç ayırma. Kenarlardan bir yıldız belirince, gözünü ortadan ayırmadan parmağınla yıldıza dokun." + (!isPre() && currentCombo().t === 2 ? " Mavi daire çıkarsa ona dokunma." : ""))],
 
-"dual-task":        [() => Q("İki işi birden yapacaksın: ekranda çıkan yıldızlara dokun, aynı anda duyduğun bip seslerini içinden say. Sonunda kaç bip duyduğunu söyle.")],
+"dual-task":        [() => Q("İki işi birden yapacaksın: ekranda çıkan yıldızlara dokun, aynı anda duyduğun bip seslerini içinden say. " + ((typeof gameMode !== "undefined" && gameMode) ? "Sonunda duyduğun bip sayısına dokun." : "Sonunda kaç bip duyduğunu söyle."))],   /* İki İş Birden: oyunda çocuk sayıyı seçer kuralı — yönerge çocuğun yaptığı işi söyler */
 "stop-signal":      [() => Q("Ekrana oklar gelecek. Ok hangi yöne bakıyorsa alttan o yönün düğmesine hızlıca bas. Ama ok kırmızıya dönerse hiçbir düğmeye basma, bekle.")],
 "look-first":       [() => Q("Tek başına duran bir ev var. Yanındaki evlerden sadece biri onun birebir aynısı, diğerlerinde küçük bir fark var. Dokunmadan önce hepsine dikkatle bak ve karşılaştır; sonra aynı olana dokun.")],
 "keep-track":       [() => `${Q("Resimler tek tek gelecek; her biri üstte yazan gruplardan birinden. Her gruptan en son gelen resmi aklında tut. Resimler bitince her grubun en son gelenini söyle.")}`],
@@ -947,7 +947,7 @@ const INSTR_SHORT = {
 "phon-manip":       [() => `Okuyun: ${Q("Sana bir kelime söyleyeceğim, sonra ne yapacağını söyleyeceğim: bir sesi çıkar, bir ses ekle ya da bir sesi değiştir. Kelimenin yeni hâlini söyle.")}`],
 "sent-build":       [() => Q("Ekranda karışık kelimeler var. Kelimelere doğru sırayla dokunarak anlamlı bir cümle kur. Yanlış kelimeye dokunursan geri alınır.")],
 "wh-scene":         [() => Q("Ekranda bir resim ve bir soru var. Resme bak, soruyu oku ya da dinle. Sorunun cevabı olan seçeneğe dokun.")],
-"spot-diff":        [() => Q("Yan yana iki resim var; birbirine çok benziyorlar ama aralarında farklar var. İkisini dikkatle karşılaştır. Sağdaki resimde farklı olan yerleri bul ve her birine dokun.")],
+"spot-diff":        [() => Q("İki resim var; birbirine çok benziyorlar ama aralarında farklar var. İkisini dikkatle karşılaştır. Mavi çerçeveli resimde farklı olan yerleri bul ve her birine dokun.")],   /* Farkı Bul: yön söylenmez kuralı */
 "paper-fold":       [() => Q("Ekranda katlanmış ve bir yerinden delinmiş bir kâğıt var; nasıl katlandığına ve deliğin yerine iyi bak. Kâğıt açılınca delikler nerede olur? Doğru görünen seçeneğe dokun.")],
 "view-from":        [() => Q("Ekranda küplerden yapılmış bir yapı var. Sana hangi yönden bakacağın sorulacak. O yönden bakınca ne görünür? Doğru seçeneğe dokun.")],
 "cause-effect":     [() => Q("Üstte bir olay resmi var; ona iyi bak. Bu olayın sonunda ne olur? Alttaki resimlerden bunun sonucunu gösterene dokun.")],

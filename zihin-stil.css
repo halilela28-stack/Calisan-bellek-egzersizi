@@ -6,7 +6,7 @@
 /* ===== 04 · za-tone-keys ===== */
 .tone-k{opacity:.32 !important;filter:saturate(.5) brightness(.97);transition:opacity .06s, filter .06s, transform .08s, box-shadow .08s}
 .tone-k[data-mt]{opacity:.78 !important;filter:saturate(.85)}
-.tone-k.lit{opacity:1 !important;filter:saturate(1.45) brightness(1.2) !important;transform:scale(1.09) !important;box-shadow:0 0 0 6px #fff, 0 0 26px 12px var(--kc, rgba(255,255,255,.9)), 0 10px 18px rgba(0,0,0,.25) !important;position:relative;z-index:2}
+.tone-k.lit{opacity:1 !important;filter:saturate(1.45) brightness(1.2) !important;transform:none !important;box-shadow:inset 0 0 0 5px rgba(255,255,255,.62), inset 0 0 26px 4px rgba(255,255,255,.42), 0 5px 0 rgba(0,0,0,.2) !important;position:relative;z-index:2}/* KURAL (yanan tuşun ışığı karenin içinde kalır, 2026-12-05; kullanıcı kararı): Fener / Simon ve ses–renk dizisi tuşlarında yanan tuş büyümez, ışığı dışarı taşmaz — parlaklık, beyaz iç çerçeve ve iç ışıltı karenin içindedir (önceden tuş %9 büyüyor, 26 px'lik ışık komşu karelerin üstüne taşıyordu) */
 
 /* ===== 05 · za-tap-css ===== */
 #board [data-mt], #board [data-mtbtn], #board [data-judge]{transition:transform .08s, box-shadow .08s, filter .08s} #board .za-tap-ring{box-shadow:0 0 0 4px rgba(20,105,163,.55), inset 0 0 0 2px #1469A3 !important;filter:brightness(.94)} #board .za-tap{transform:translateY(2px) !important;box-shadow:0 0 0 4px rgba(20,105,163,.55), inset 0 0 0 2px #1469A3 !important;filter:brightness(.94)}
@@ -2188,3 +2188,6 @@ html.tabui .ag-wrap,html.tabui .ts-wrap{zoom:var(--tabZ,1);width:min(1180px,calc
   .ts-wrap .ag-top .ts-dur{margin-left:auto}
 }
 
+
+/* KURAL (tek düğme ortada, 2026-12-05; kullanıcı kararı): düğme satırında tek düğme varsa ("Sonraki", "Bitti", "Servis et") satırın ortasında durur; iki sütunlu ızgaranın sol yarısında kalmaz */
+.wm-btns:has(> :only-child){grid-template-columns:minmax(0,260px);justify-content:center}
