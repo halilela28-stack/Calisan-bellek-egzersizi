@@ -1287,8 +1287,8 @@ ${hcAile ? `<button type="button" class="ha-b ha-b1" id="hmToday">${hcI("bugun")
 <div class="hc-isl" id="hmGame" role="button" tabindex="0" aria-label="Zihin Adaları"><span class="hc-islimg" id="hcIslImg">${(typeof GAME_IMAGES !== "undefined" && GAME_IMAGES && GAME_IMAGES.isl_hiz) ? `<img src="${GAME_IMAGES.isl_hiz}" alt="">` : ""}</span><span class="ha-z">${zihniSVG("cheer")}</span><span class="hc-gt"><b>Zihin Adaları</b><small>Rota ve duraklar</small></span></div>
 <button type="button" class="hc-all" id="hmAllGames">${hcI("kolaj")}<span class="hc-gt"><b>Tüm Oyunlar</b><small>${zaAgCats().length}&nbsp;kategori · ${zaAllGamesList().length}&nbsp;oyun</small></span></button>
 </div></div>
-<div class="ha-card hc-p hc-tests" id="hmTests" role="group" aria-label="Testler"><div class="hc-lbl"><span>TESTLER</span><button type="button" class="hc-res" id="hmTestRes">Sonuçlarım ›</button></div><div class="hc-tg">
-${ZA_TESTS.filter(t => t.home !== false).map(t => `<button type="button" class="hc-t" data-htest="${t.id}">${hcI("t_" + t.id)}<b>${t.short}</b></button>`).join("")}</div></div>
+<div class="ha-card hc-p hc-tests" id="hmTests" role="group" aria-label="Testler"><div class="hc-lbl"><span>TESTLER</span><button type="button" class="hc-res" id="hmTestRes">Sonuçlarım ›</button></div>${(() => { const T = ZA_TESTS.filter(t => t.home !== false), n = T.length, r1 = n > 4 ? Math.ceil(n / 2) : n, r2 = Math.max(1, n - r1);   /* KURAL (ana sayfada bütün testler görünür, 2026-12-05): kartlar iki satıra bölünür, her satır kutuyu doldurur */
+return `<div class="hc-tg${n > 4 ? " hc-t2" : ""}" style="--tr:${Math.ceil(n / 2)}">` + T.map((t, i) => `<button type="button" class="hc-t" data-htest="${t.id}" style="--sp:${Math.floor(12 / (i < r1 ? r1 : r2))};--sl:${n % 2 && i === n - 1 ? 2 : 1}">${hcI("t_" + t.id)}<b>${t.short}</b></button>`).join("") + `</div>`; })()}</div>
 </div>
 <div class="hc-foot">
 ${cur && L && MODE_NAMES[L.mode] ? `<button type="button" class="hc-cont" id="hmResume"><span class="hc-ct"><b>Kaldığın Yerden Devam Et</b><small>${MODE_NAMES[L.mode]}</small></span><span class="hc-cplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></span></button>` : ""}</div>
@@ -1615,7 +1615,7 @@ document.getElementById("failThresholdValue").textContent = FAIL_SEC_PER_ITEM.to
 });
 
 /* Soru-cevap: aynı doğru cevap art arda en çok 2 kez (oluşturucu sarılır; ısınma da aynı yoldan geçer) */
-try{ QZ_NORUN.forEach(id => { const f = NEW_MT.build[id]; if(typeof f !== "function") return; NEW_MT.build[id] = function(){ const T = f.apply(this, arguments); try{ if(Array.isArray(T) && T.length && T[0] && T[0].opts){ const R = limitRuns(T, qzAnsKey, 2); T.splice(0, T.length, ...R); } }catch(e){} return T; }; }); }catch(e){}
+try{ QZ_NORUN.forEach(id => { const f = NEW_MT.build[id]; if(typeof f !== "function") return; NEW_MT.build[id] = function(){ const T = f.apply(this, arguments); try{ if(Array.isArray(T) && T.length && T[0] && T[0].opts){ const ks = T.map(qzAnsKey); if(!ks.some((k, i) => i >= 2 && k === ks[i - 1] && k === ks[i - 2])) return T;   /* KURAL (sıra gereksiz yere bozulmaz, 2026-12-05; oynanarak bulundu): aynı cevap zaten art arda ikiden çok gelmiyorsa sorular kurulduğu sırada kalır — yeniden dizme, Aklında Hesapla'nın "ardışık iki sorunun cevabı aynı olmaz" güvencesini bozuyor, yüz turda bir iki soru art arda aynı cevabı veriyordu */ const R = limitRuns(T, qzAnsKey, 2); T.splice(0, T.length, ...R); } }catch(e){} return T; }; }); }catch(e){}
 
 /* ===== Ödevlerim (aile) ===== */
 /* Uzman ödev verdiğinde/kaldırdığında tarih damgası: hwLog = [{ id, at, end? }] */

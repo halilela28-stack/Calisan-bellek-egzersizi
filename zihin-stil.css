@@ -816,6 +816,27 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-prow .avatar-chip{transform:scale(.9)}
 }
 
+/* KURAL (ana sayfada bütün testler görünür, 2026-12-05; kullanıcı kararı — 30 Kasım'daki "yana kayan şerit" düzeninin yerine): Testler kutusunda testlerin hepsi kaydırmadan görünür. Dikeyde iki satır (7 testte 4 + 3; her satır kutuyu doldurur), yatayda iki sütun (tek kalan son kart iki sütunu kaplar); kutunun yüksekliği değişmez, simge ve yazı satıra göre küçülür */
+.hc .hc-tests .hc-tg.hc-t2{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;scroll-snap-type:none;padding-bottom:0;margin-bottom:0;gap:7px 8px}
+.hc .hc-tests .hc-tg.hc-t2 .hc-t{grid-column:span var(--sp,3);min-height:44px;padding:3px 2px;gap:1px;scroll-snap-align:none}
+.hc .hc-tests .hc-tg.hc-t2 .hc-t .hc-art{width:clamp(22px,3.4vh,34px);height:clamp(22px,3.4vh,34px)}
+.hc .hc-tests .hc-tg.hc-t2 .hc-t b{font-size:12px;line-height:1.1;text-align:center}
+@media (orientation:landscape) and (min-width:600px){
+  .hc .hc-tests .hc-tg.hc-t2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--tr,4),minmax(0,1fr));gap:6px 8px}
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t{grid-column:span var(--sl,1);min-height:40px}
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t .hc-art{width:clamp(22px,7vh,56px);height:clamp(22px,7vh,56px);flex:0 0 auto}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-height:520px){
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t{flex-direction:row;gap:5px;padding:2px 6px}
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t .hc-art{width:clamp(22px,7vh,40px);height:clamp(22px,7vh,40px)}
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t b{text-align:left;font-size:12.5px}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-height:520px) and (max-width:760px){
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t{gap:3px;padding:2px 3px}
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t .hc-art{width:22px;height:22px}
+  .hc .hc-tests .hc-tg.hc-t2 .hc-t b{font-size:11.5px}
+}
+
 /* ===== AİLE / UZMAN ETKİNLİK SAYFASI · tek blok ===== */
 /* KURAL (Aile / Uzman etkinlik sayfası stilleri tek blokta, 2026-11-27; toparlama 2): alan sayfasının (#categoryScreen: üst çubuk, Aile ve Uzman panosu, alan kartları, açık kartın içi, alt çubuk / yan ray) bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu sayfanın kuralı yazılmaz. Sayfayla ilgili her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 17 tanesi durum kuralları ile başka ekranlarla ortak sınıfları ezmesi gereken birkaç kuraldır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları (en sonda yatay telefon düzeni U1 / F1). */
 .category-card .category-card-sub,.category-card .cat-hint{display:none}

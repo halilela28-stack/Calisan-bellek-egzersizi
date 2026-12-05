@@ -2678,11 +2678,10 @@ stages: [ { label: "Dikkatini Koru", instruction: () => ``, example: () => `` } 
 id: "pos-nback",
 readingLevel: ["pre","post"],
 label: "Konum N-Geri",
-isMt: true, maxTier: 3, attrs: [], speedFactor: 2.5,
-noAdaptive: true,
+isMt: true, maxTier: 3, attrs: [], speedFactor: 2.5, adaptErrorsOnly: true,
 isDone: () => !!mtState && mtState.phase === "done",
 randomItem: () => ({}),
-stages: [ { label: "Aynı Yer mi?", instruction: () => ``, example: () => `` } ]
+stages: [ { label: "Neredeydi?", instruction: () => ``, example: () => `` } ]
 },
 {
 id: "count-span",

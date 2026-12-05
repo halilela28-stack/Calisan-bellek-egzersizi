@@ -657,7 +657,7 @@ const STORY_EXTRA = [0, 1, 2];
 function storyOrderTrials(){ const t = currentCombo().t, ids = shuffleArray([0, 1, 2, 3]).slice(0, isPre() ? 2 : 3);
 return ids.map(si => { const cards = [0, 1, 2].map(k => ({ si, k }));
 if(!isPre()){ shuffleArray([0, 1, 2, 3].filter(x => x !== si)).slice(0, STORY_EXTRA[Math.min(t, 2)]).forEach(o => cards.push({ si: o, k: Math.floor(Math.random() * 3), extra:true })); }
-const gv = isPre() ? [2, 1, 0][Math.min(t, 2)] : 0; let sh, g = 0; do{ sh = shuffleArray(cards); } while(g++ < 40 && (() => { const kal = sh.filter(c => !c.extra && c.k >= gv); return kal.length >= 2 && kal.every((c, j) => !j || c.k > kal[j - 1].k); })());   /* KURAL (Hikâyeyi Sırala verilen kart dışı karışık, 2026-12-03; Ardıl İşlemleme denetimi): yerine konmuş kart dışındakiler de sıralı gelmez — okul öncesi Orta'da ilk kart verilince kalan iki kart sıralı gelebiliyordu */   /* KURAL (Hikâyeyi Sırala karışık, 2026-12-02): hikâye resimleri doğru sırada gelmez (karışmamış tur çıkabiliyordu) */
+const gv = isPre() ? [2, 1, 0][Math.min(t, 2)] : 0; let sh, g = 0; do{ sh = shuffleArray(cards); } while(g++ < 40 && (() => { const kal = sh.filter(c => !c.extra && c.k >= gv); return kal.length >= 2 && kal.every((c, j) => !j || c.k > kal[j - 1].k); })()); for(let g2 = 0; g2 < 40 && sh.every((c, j) => !c.extra && c.k === j); g2++) sh = shuffleArray(cards);   /* 2026-12-05: kartların tamamı da doğru sırada gelmez (iki kartın verildiği düzeyde seyrek de olsa sıralı çıkıyordu) */   /* KURAL (Hikâyeyi Sırala verilen kart dışı karışık, 2026-12-03; Ardıl İşlemleme denetimi): yerine konmuş kart dışındakiler de sıralı gelmez — okul öncesi Orta'da ilk kart verilince kalan iki kart sıralı gelebiliyordu */   /* KURAL (Hikâyeyi Sırala karışık, 2026-12-02): hikâye resimleri doğru sırada gelmez (karışmamış tur çıkabiliyordu) */
 return { si, cards: sh, given: gv }; }); }
 const WHATDO = [
 { img:0, q:"Yağmur yağıyor, çocuk ıslanıyor. Ne yapmalı?", a:"Şemsiye açmalı ya da kapalı bir yere girmeli.", why:"Islanıp üşümemek, hasta olmamak için." },
@@ -943,7 +943,8 @@ const test = shuffleArray(items.slice()), mode = Math.min(stIx(), 2);   /* Kim S
 if(mode === 2) test.forEach(it => { it.opts = shuffleArray([it].concat(shuffleArray(items.filter(o => o.p !== it.p)).slice(0, 2))); });   /* doğru resim + başka çocukların söylediği iki resim */
 return { ppl, study: shuffleArray(items), test, mode }; }
 function rhyTrials(){ const t = currentCombo().t, L = (isPre() ? [3, 4, 5] : [4, 5, 6])[t];
-return Array.from({length: isPre() ? 3 : 4}, () => { let iv; do{ iv = Array.from({length: L - 1}, () => Math.random() < 0.4 ? 2 : 1); } while(!(iv.includes(1) && iv.includes(2))); return { L, iv }; }); }
+let onc = "";   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar kuralı: okul öncesi 3 – 4 – 5, okul sonrası 4 – 5 – 6 ritim; aynı ritim art arda gelmez */
+return Array.from({length: (isPre() ? [3, 4, 5] : [4, 5, 6])[t]}, () => { let iv, g = 0; do{ iv = Array.from({length: L - 1}, () => Math.random() < 0.4 ? 2 : 1); } while((!(iv.includes(1) && iv.includes(2)) || iv.join() === onc) && g++ < 200); onc = iv.join(); return { L, iv }; }); }
 /* KURAL (uyaran sesi, 2026-11-15): çocuğun duyup sayması ya da izlemesi gereken sesler (İki İş Birden bipleri, Ritim Tekrarı ve Ritim Davulu vuruşları, Ton Dizisi, Renk Simon) ses efektlerinden ayrı, güçlü bir yoldan çalınır — genel efekt sıkıştırıcısından ve 0,75 kısmadan geçmez, yalnız taşmayı önleyen bir sınırlayıcıdan geçer; telefon hoparlörünün iyi duyurduğu üst ses (2. harmonik) eklenir. Tepe seviyesi en az 0,6; ses efektleri kapalı olsa da çalar (çalışmanın kendisidir) */
 let _stimBus = null;
 function stimBus(ctx){ if(_stimBus && _stimBus.context === ctx) return _stimBus; try{ const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 2; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.1; const g = ctx.createGain(); g.gain.value = 1; g.connect(lim); lim.connect(ctx.destination); _stimBus = g; return g; }catch(e){ return ctx.destination; } }
@@ -1255,9 +1256,13 @@ const ANALOGY_TXT = [
 { t:1, a:"gece", b:"ay", c:"gündüz", ans:"güneş", lure:["yıldız","sabah","bulut","gökyüzü"] },
 { t:1, a:"un", b:"ekmek", c:"süt", ans:"peynir", lure:["inek","bardak","beyaz","çay"] }, { t:1, a:"doktor", b:"hasta", c:"öğretmen", ans:"öğrenci", lure:["okul","kitap","ders","tahta"] },
 { t:1, a:"yağmur", b:"şemsiye", c:"güneş", ans:"şapka", lure:["yaz","sıcak","bulut","mont"] }, { t:1, a:"eczane", b:"ilaç", c:"kütüphane", ans:"kitap", lure:["sessizlik","okul","raf","ekmek"] },
+/* KURAL (Analoji Tamamla: her düzeyin benzetmesi kendi düzeyinden, 2026-12-05; kullanıcı onayı): Orta 8, Zor 10 benzetme — 6 – 8 – 10 soruluk turlarda alt düzeyden tamamlama gerekmez */
+{ t:1, a:"yumurta", b:"tavuk", c:"yün", ans:"koyun", lure:["kazak","ip","çoban","beyaz"] }, { t:1, a:"terzi", b:"elbise", c:"fırıncı", ans:"ekmek", lure:["un","fırın","sıcak","market"] }, { t:1, a:"kitap", b:"okumak", c:"müzik", ans:"dinlemek", lure:["şarkı","gitar","kulak","izlemek"] },
 { t:2, a:"dakika", b:"saat", c:"gün", ans:"hafta", lure:["gece","takvim","saniye","sabah"] }, { t:2, a:"az", b:"çok", c:"küçük", ans:"büyük", lure:["minik","kısa","orta","uzun"] },
 { t:2, a:"tohum", b:"ağaç", c:"yumurta", ans:"tavuk", lure:["kabuk","kahvaltı","yuva","sepet"] }, { t:2, a:"ressam", b:"tablo", c:"yazar", ans:"kitap", lure:["kalem","okumak","kütüphane","sayfa"] },
-{ t:2, a:"susuzluk", b:"su", c:"yorgunluk", ans:"dinlenmek", lure:["koşmak","spor","esnemek","ter"] } ];
+{ t:2, a:"susuzluk", b:"su", c:"yorgunluk", ans:"dinlenmek", lure:["koşmak","spor","esnemek","ter"] },
+{ t:2, a:"sayfa", b:"kitap", c:"basamak", ans:"merdiven", lure:["yukarı","ayak","asansör","kat"] }, { t:2, a:"ılık", b:"sıcak", c:"serin", ans:"soğuk", lure:["kış","buz","rüzgâr","mont"] }, { t:2, a:"ilkbahar", b:"yaz", c:"sonbahar", ans:"kış", lure:["yağmur","yaprak","soğuk","mevsim"] },
+{ t:2, a:"ateş", b:"duman", c:"bulut", ans:"yağmur", lure:["gökyüzü","beyaz","şemsiye","rüzgâr"] }, { t:2, a:"saat", b:"zaman", c:"terazi", ans:"ağırlık", lure:["market","elma","cetvel","kefe"] } ];
 let anlUsed = new Set();
 function anlTrials(){ const t = currentCombo().t;
 if(isPre()){ const N = [3, 4, 4][t]; anlUsed = new Set();
@@ -1322,12 +1327,14 @@ function blkTrials(){ const t = currentCombo().t, pre = isPre();
 const cfg = pre ? [ { n:2, faces:[0, 1], A:BLK_COL.a, B:BLK_COL.c }, { n:2, faces:[0, 1, 4, 5], A:BLK_COL.a, B:BLK_COL.d }, { n:2, faces:[0, 1, 4, 5], A:BLK_COL.a, B:BLK_COL.d, house:true } ][t]
 : [ { n:2, faces:[0, 1, 2, 3, 4, 5], A:BLK_COL.a, B:BLK_COL.b }, { n:3, faces:[0, 1, 2, 3, 4, 5], A:BLK_COL.a, B:BLK_COL.b }, { n:4, faces:[0, 1, 2, 3, 4, 5], A:BLK_COL.a, B:BLK_COL.b } ][t];
 const preEasy = shuffleArray([[1, 0, 1, 0], [1, 0, 0, 1], [0, 1, 0, 1], [1, 1, 0, 0], [0, 0, 1, 1], [0, 1, 1, 0]]), houseRot = shuffleArray([0, 1, 2, 3]);   /* turlarda aynı içerik gelmez kuralı: okul öncesi Başlangıç'ta iki dolu bloklu altı desenden, Zor'da evin dört yönünden her tur başka biri (zorluk aynı) */
-return Array.from({length: pre ? 3 : 3}, (_, ti) => { let model;
-if(cfg.house){ model = blkRotModel([4, 5, 1, 1], 2, houseRot[ti]); }
+const blkGor = new Set();   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar kuralı: 3 – 4 – 5 desen; turda aynı desen iki kez gelmez (evin dört yönü bitince beşinci desen aynı bloklarla karışık bir desendir) */
+return Array.from({length: [3, 4, 5][Math.min(t, 2)]}, (_, ti) => { let model;
+if(cfg.house && ti < houseRot.length){ model = blkRotModel([4, 5, 1, 1], 2, houseRot[ti]); }
 else if(pre && t === 0){ model = preEasy[ti]; }
-else { const n = cfg.n, half = Math.ceil(n / 2); model = Array(n * n).fill(0);
+else { for(let dn = 0; dn < 40; dn++){ const n = cfg.n, half = Math.ceil(n / 2); model = Array(n * n).fill(0);
 for(let r = 0; r < n; r++) for(let c = 0; c < half; c++){ const f = randomItem(cfg.faces); model[r * n + c] = f; const mc = n - 1 - c; model[r * n + mc] = ({ 2:3, 3:2, 4:5, 5:4 })[f] || f; }
-if(model.every(x => x === model[0])) model[0] = model[0] === 1 ? 0 : 1; }
+if(model.every(x => x === model[0])) model[0] = model[0] === 1 ? 0 : 1; if(!blkGor.has(model.join())) break; } }
+blkGor.add(model.join());
 let rot = 0; if(stIx() === 1) rot = pre ? 2 : 1;
 /* KURAL (Bloklarla Desen: modeldeki her blok yapılabilir, 2026-12-04; tam oyun denetimi 4. grup — oynanarak bulundu): okul öncesi Zor'da ev modeli her tur başka yöne döner; dönünce üçgen bloklar da döner, ama çocuğun bloğu yalnız iki üçgeni gösterebiliyordu — dört yönden üçünde model yapılamıyor, doğru oynayana hata yazılıyordu. Çocuğun bloğunda, o turun modelinde geçen üçgenler bulunur (yine dört yüz: boş, dolu, iki üçgen) */ return Object.assign({ model, rot }, cfg, cfg.house ? { faces: [0, 1].concat([2, 3, 4, 5].filter(f => model.includes(f))) } : {}); }); }
 const blkRotFace = (f, k) => { let x = f; for(let i = 0; i < k; i++) x = ({ 2:3, 3:4, 4:5, 5:2 })[x] || x; return x; };
@@ -1437,7 +1444,7 @@ while(st.length){ const c = st[st.length - 1], r = Math.floor(c / n), k = c % n,
 if(r > 0 && !seen.has(c - n)) nb.push(["n", c - n]); if(k < n - 1 && !seen.has(c + 1)) nb.push(["e", c + 1]); if(r < n - 1 && !seen.has(c + n)) nb.push(["s", c + n]); if(k > 0 && !seen.has(c - 1)) nb.push(["w", c - 1]);
 if(!nb.length){ st.pop(); continue; } const [d, x] = randomItem(nb), op = { n:"s", s:"n", e:"w", w:"e" }[d]; W[c][d] = 0; W[x][op] = 0; seen.add(x); st.push(x); }
 return W; }
-function mazeTrials(){ const t = currentCombo().t, n = isPre() ? [4, 5, 6, 7][t] : [6, 7, 8, 9][t]; /* 10×10 ve 11×11 telefonda 30 noktalık hücre veriyordu */ return Array.from({length: isPre() ? 2 : 2}, () => ({ n, walls: mazeGen(n) })); }
+function mazeTrials(){ const t = currentCombo().t, n = isPre() ? [4, 5, 6, 7][t] : [6, 7, 8, 9][t]; /* 10×10 ve 11×11 telefonda 30 noktalık hücre veriyordu */ return Array.from({length: [2, 3, 4, 5][t]}, () => ({ n, walls: mazeGen(n) })); }   /* KURAL (dizi ve yapım oyunlarında soru sayısı düzeyle artar, 2026-12-05; kullanıcı kararı — "düzeye göre birer aşama arttır"): Labirent 2 – 3 – 4 (– 5), Resimli Sudoku 2 – 3 – 4 (– 5), Bloklarla Desen 3 – 4 – 5, Ritim Tekrarı okul öncesi 3 – 4 – 5, okul sonrası 4 – 5 – 6; önceden her düzeyde aynı sayıdaydı */
 
 const AA_SH = ["circle","square","triangle"], AA_COL = [ACC.kirmizi,ACC.mavi,ACC.sari,ACC.yesil], AA_SHN = { circle:"daire", square:"kare", triangle:"üçgen" };
 function aaShape(sh, cx, cy, r, col, opt){ opt = opt || {}; const fill = opt.outline ? "none" : col, st = `stroke="${col}" stroke-width="${opt.outline ? 4 : 0}"`, rot = opt.rot ? ` transform="rotate(${opt.rot} ${cx} ${cy})"` : "";
@@ -1660,10 +1667,12 @@ const seq = Array.from({length:N}, (_, i) => { const tg = i > 2 && Math.random()
 if(!pre && Math.random() < 0.35) return Math.random() < 0.5 ? { sh:"circle", col:ACC.kirmizi } : { sh:"star", col:ACC.mavi };
 return { sh: randomItem(["circle","square","triangle","heart"]), col: randomItem([ACC.mavi,ACC.yesil,ACC.turuncu,ACC.mor]) }; });
 /* KURAL (Nadir Hedef sayısı, 2026-12-02; Yürütücü İşlev denetimi): sayfada en az 3 (okul öncesi 2) hedef vardır; hedefler art arda gelmez */ for(let i = 1; i < N; i++) if(seq[i].tg && seq[i - 1].tg) seq[i] = { sh: randomItem(["circle","square","triangle","heart"]), col: randomItem([ACC.mavi,ACC.yesil,ACC.turuncu,ACC.mor]) }; { const enAz = pre ? 2 : 3; let g = 0; while(seq.filter(x => x.tg).length < enAz && g++ < 200){ const i = 3 + Math.floor(Math.random() * (N - 3)); if(!seq[i].tg && !(seq[i - 1] && seq[i - 1].tg) && !(seq[i + 1] && seq[i + 1].tg)) seq[i] = { sh:"star", col:"#E5484D", tg:true }; } } return { seq, ms }; }
-function pnbBuild(){ const t = currentCombo().t, pre = isPre(), n = pre ? [1, 1, 1, 2][t] : [1, 2, 2, 3][t], L = pre ? [10, 12, 14, 14][t] : [14, 16, 20, 22][t], seq = [];
-const N = L - n, T = Math.max(2, Math.round(N * 0.3)); let fl, g = 0; do{ fl = shuffleArray(Array.from({length:N}, (_, i) => i < T)); let r = 0, ok = true; for(const f of fl){ r = f ? r + 1 : 0; if(r > (n === 1 ? 1 : 2)) ok = false; } if(ok) break; } while(++g < 300);   /* KURAL (Aynı Yer mi? hedefleri dengeli, 2026-12-02): hedef oranı her turda %30 (rastgele değil; 0/11 ya da 6/13 çıkabiliyordu), hedefler 1-geride art arda gelmez, 2-geride en çok iki; aynı kare üç kez art arda yanmaz, iki kare uzun süre gidip gelmez */
-for(let i = 0; i < L; i++){ if(i >= n && fl[i - n]) seq.push(seq[i - n]); else { let v, h = 0; do{ v = Math.floor(Math.random() * 9); h++; } while(h < 60 && ((i >= n && v === seq[i - n]) || (i >= 2 && v === seq[i - 1] && v === seq[i - 2]) || (i >= 1 && v === seq[i - 1] && n > 1))); seq.push(v); } }
+/* KURAL (Konum N-Geri öteki N-Geri'ler gibi, 2026-12-05; kullanıcı kararı — "evet olsun"): mavi kare 3 × 3 tabloda tek tek belirip kaybolur; ilk kare (2-Geri'de ilk iki kare) yalnız akılda tutulur. Sonra her kare kaybolunca çocuk bir önceki (2-Geri'de iki önceki) karenin YERİNE dokunur; cevap süresizdir, uygulama sayar. İlk soru örnektir: doğru yer kesik yeşil çerçeveyle işaretlidir, hata yazmaz. Yanlışta dokunulan kare kırmızı, doğru yer yeşil gösterilir. Art arda aynı kare gelmez; 2-Geri'de son iki kareden biri yinelenmez. Eski düzen ("Aynı yer!" düğmesi, süre dolunca kaçan hedef hata) kaldırıldı. Kare sayısı: okul öncesi 6 – 8 – 10 – 12 (hep 1-Geri), okul sonrası 10 – 12 – 12 – 14 (1 – 1 – 2 – 2 Geri) */
+function pnbBuild(){ const t = currentCombo().t, pre = isPre(), n = pre ? 1 : [1, 1, 2, 2][t], L = pre ? [6, 8, 10, 12][t] : [10, 12, 12, 14][t], seq = [];
+for(let i = 0; i < L; i++){ const son = seq.slice(-n); let v, h = 0; do{ v = Math.floor(Math.random() * 9); h++; } while(h < 80 && (son.includes(v) || (i >= 3 && v === seq[i - 2] && seq[i - 1] === seq[i - 3]))); seq.push(v); }   /* iki kare art arda gidip gelmez (A B A B) */
 return { n, seq, ms: zaPace("pos-nback") }; }
+function pnbShow(){ const st = mtState; if(!st || st.kind !== "pnb" || st.phase === "done") return; st.i++; if(st.i >= st.seq.length){ st.phase = "done"; mtFinish(); return; } st.phase = "show"; st.pick = -1; renderMtBoard(); try{ gameSfx("pop"); }catch(e){}
+mtLater(() => { if(mtState !== st || st.phase !== "show") return; if(st.i < st.n){ st.phase = "gap"; renderMtBoard(); mtLater(() => { if(mtState === st && st.phase === "gap") pnbShow(); }, 320); } else { st.phase = "ask"; renderMtBoard(); } }, Math.max(700, st.ms - 400)); }
 /* KURAL (Say ve Hatırla kart değişimi, 2026-11-16): art arda iki kartta aynı sayı olmaz (bir önceki turun son kartı dahil); her kart farklı renkte noktalarla ve kayarak gelir — kart değiştiği her zaman görülür. Sayı aralığı ve kart sayısı değişmedi. */
 function cspTrials(){ const t = currentCombo().t, L = (isPre() ? [2, 3, 3, 4] : [2, 3, 4, 5])[t], R = isPre() ? (t >= 2 ? 4 : 3) : 5; let prev = -1;
 return Array.from({length:3}, () => ({ counts: Array.from({length:L}, () => { let n, g = 0; do{ n = 2 + Math.floor(Math.random() * R); }while(n === prev && g++ < 50); prev = n; return n; }) })); }
@@ -1757,8 +1766,9 @@ const img = (src) => `<img class="eq-img" src="${src}" alt="" style="width:100%;
 return qzMake(img(stories[i][0]), [i].concat(oth).map(k => img(stories[k][1])), 0, { stimImg: img(stories[i][0]), prompt:"Bu olayın <b>sonunda</b> ne olur?", raw:true, fixed:true, cell:110, ar:0.75 }); }); }   /* Neden–Sonuç resim boyları kuralı: olay resmi ve seçenekler 4 : 3 kart */
 function sdkTrials(){ const t = currentCombo().t, pre = isPre(), n = pre ? [3, 3, 4, 4][t] : [3, 4, 4, 4][t], blanks = pre ? [2, 3, 4, 5][t] : [4, 6, 9, 12][t];
 const fr = shuffleArray([FRUIT_VEG_IMAGES.apple, FRUIT_VEG_IMAGES.banana, FRUIT_VEG_IMAGES.strawberry, FRUIT_VEG_IMAGES.grapes].filter(Boolean)).slice(0, n);
-return Array.from({length:2}, () => { const p = shuffleArray([...Array(n).keys()]), rows = shuffleArray([...Array(n).keys()]), cols = shuffleArray([...Array(n).keys()]);
-const sol = Array.from({length: n * n}, (_, i) => p[(rows[Math.floor(i / n)] + cols[i % n]) % n]); let hide, g = 0; do{ hide = new Set(shuffleArray([...Array(n * n).keys()]).slice(0, blanks)); }while(g++ < 80 && sdkSols(n, sol.map((v, i) => hide.has(i) ? null : v)) !== 1);   /* KURAL (Resimli Sudoku tek çözüm, 2026-12-03; Algısal Akıl Yürütme denetimi): boş kutular, sudokunun tek çözümü kalacak biçimde seçilir — okul sonrası Orta ve Zor'da (4 × 4, 6 ve 9 boş) sudokuların bir kısmının iki çözümü vardı; çocuk doğru bir çözüm kursa da beklenenden farklıysa yanlış sayılıyordu */
+const sdkGor = new Set();   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar kuralı: 2 – 3 – 4 (– 5) sudoku; turda aynı sudoku iki kez gelmez */
+return Array.from({length: [2, 3, 4, 5][t]}, () => { let sol, hide, g = 0, anh; for(let dn = 0; dn < 30; dn++){ const p = shuffleArray([...Array(n).keys()]), rows = shuffleArray([...Array(n).keys()]), cols = shuffleArray([...Array(n).keys()]);
+sol = Array.from({length: n * n}, (_, i) => p[(rows[Math.floor(i / n)] + cols[i % n]) % n]); g = 0; do{ hide = new Set(shuffleArray([...Array(n * n).keys()]).slice(0, blanks)); }while(g++ < 80 && sdkSols(n, sol.map((v, i) => hide.has(i) ? null : v)) !== 1); anh = sol.map((v, i) => hide.has(i) ? "_" : v).join(""); if(!sdkGor.has(anh)) break; } sdkGor.add(anh);   /* KURAL (Resimli Sudoku tek çözüm, 2026-12-03; Algısal Akıl Yürütme denetimi): boş kutular, sudokunun tek çözümü kalacak biçimde seçilir — okul sonrası Orta ve Zor'da (4 × 4, 6 ve 9 boş) sudokuların bir kısmının iki çözümü vardı; çocuk doğru bir çözüm kursa da beklenenden farklıysa yanlış sayılıyordu */
 return { n, sol, given: sol.map((v, i) => hide.has(i) ? null : v), pics: fr }; }); }
 function sdkSols(n, given){ const a = given.slice(); let k = 0; const ok = (i, v) => { const r = Math.floor(i / n), c = i % n; for(let j = 0; j < n; j++) if(a[r * n + j] === v || a[j * n + c] === v) return false; return true; }; const go = (i) => { if(k > 1) return; if(i === n * n){ k++; return; } if(a[i] != null) return go(i + 1); for(let v = 0; v < n; v++) if(ok(i, v)){ a[i] = v; go(i + 1); a[i] = null; } }; go(0); return k; }   /* sudokunun çözüm sayısı (en çok 2'ye kadar sayar) */
 function npTrials(){ const t = currentCombo().t;
@@ -1971,19 +1981,19 @@ const tek = () => { const gap = pre ? [2, 2, 3][Math.min(t, 2)] + Math.floor(Mat
 if(two){ for(let g = 0; g < 200; g++){ const a = 1 + Math.floor(Math.random() * (gap - 1)), b = gap - a, d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6); if(d1 === d2 || [a, b].includes(d1) || [a, b].includes(d2)) continue;   /* çeldiriciler birbirinden ve doğru tahtalardan farklı */ const opts = shuffleArray([a, b, d1, d2]);
 let pairs = 0; for(let i = 0; i < 4; i++) for(let j = i + 1; j < 4; j++) if(opts[i] + opts[j] === gap) pairs++; if(pairs === 1) return { gap, opts, two }; } }
 const dis = shuffleArray([gap - 2, gap - 1, gap + 1, gap + 2, gap + 3].filter(x => x >= 1 && x <= 9)).slice(0, pre ? 2 : 3); return { gap, opts: shuffleArray([gap].concat(dis)), two:false }; };
-return Array.from({length:5}, () => { let x = tek(); for(let g = 0; g < 60; g++){ const k = x.gap + ":" + x.opts.slice().sort().join(); if(!gorulen.has(k) && x.gap !== onceki) break; x = tek(); } gorulen.add(x.gap + ":" + x.opts.slice().sort().join()); onceki = x.gap; return x; }); }
+return Array.from({length: (pre ? [5, 6, 7] : [5, 7, 9])[Math.min(t, 2)]}, () => { let x = tek();   /* KURAL (kısa turlar düzeyle uzar, 2026-12-05; kullanıcı kararı — "aşamalı uzasın"): Köprü Kur okul öncesi 5 – 6 – 7, okul sonrası 5 – 7 – 9 köprü; Gölge Eşleştir 5 – 6 – 7 ve 6 – 8 – 10 soru; Ritim Davulu 12 – 14 – 16 ve 12 – 16 – 20 vuruş; Bul ve Kaç 1 – 2 – 3 ve 2 – 3 – 4 labirent. Önceden her düzeyde aynıydı (5 köprü, 5 / 6 soru, 12 vuruş, tek labirent) */ for(let g = 0; g < 60; g++){ const k = x.gap + ":" + x.opts.slice().sort().join(); if(!gorulen.has(k) && x.gap !== onceki) break; x = tek(); } gorulen.add(x.gap + ":" + x.opts.slice().sort().join()); onceki = x.gap; return x; }); }
 /* KURAL (resim havuzları, 2026-11-04): birleştirilen resim havuzlarında aynı resim iki kez bulunmaz — Değerlendirme turunun geniş havuzu vahşi hayvanları zaten içerdiği için gölge sorusunda aynı gölge iki seçenekte çıkıyordu; havuzlar resim kimliğine (k) ve kaynağına göre tekilleştirilir */
 function picUniq(arr){ const seen = new Set(); return (arr || []).filter(x => { if(!x) return false; const k = x.k || "", s = (typeof srcKey === "function" && x.src) ? srcKey(x.src) : (x.src || ""); if((k && seen.has("k:" + k)) || (s && seen.has("s:" + s))) return false; if(k) seen.add("k:" + k); if(s) seen.add("s:" + s); return true; }); }
 /* KURAL (gölge eşleme): gölge, resmin saydam (zemini silinmiş) hâlinden yapılır; saydam hâli olmayan resim gölge sorusunda kullanılmaz (aksi hâlde kare siyah leke çıkar) */
 function geCut(x){ try{ return (typeof CUTOUT_BY_SRC !== "undefined" && CUTOUT_BY_SRC[srcKey(x.src)]) || null; }catch(e){ return null; } }
 (function silFilterDefs(){ try{ /* stil: zihin-stil.css */ const add = () => { if(document.getElementById("zSilDefs")) return; const d = document.createElement("div"); d.id = "zSilDefs"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"; d.innerHTML = '<svg width="0" height="0"><filter id="zSil" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 -5 -5 0 12.4"/><feMorphology operator="dilate" radius="1.5"/><feMorphology operator="erode" radius="1.5"/></filter><filter id="zSilCut" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 4 -1.6"/><feMorphology operator="dilate" radius="1.5"/><feMorphology operator="erode" radius="1.5"/></filter></svg>'; document.body.appendChild(d); }; if(document.body) add(); else document.addEventListener("DOMContentLoaded", add); }catch(e){} })();
-function geTrials(){ const t = currentCombo().t, pre = isPre(), N = pre ? 5 : 6, pool0 = picUniq(picPool().concat(qzCats().wild.items)), pool1 = pool0.filter(x => geCut(x)), pool = pool1.length >= 8 ? pool1 : pool0;
-return Array.from({length:N}, () => { const [a, ...rest] = shuffleArray(pool).slice(0, pre ? 3 : 4), rot = t === 2 ? randomItem([90, 180, -90]) : 0, flip = t >= 1 && Math.random() < 0.5;
+function geTrials(){ const t = currentCombo().t, pre = isPre(), N = (pre ? [5, 6, 7] : [6, 8, 10])[Math.min(t, 2)], geGor = new Set(),   /* kısa turlar düzeyle uzar kuralı; turda aynı resim iki kez sorulmaz */ pool0 = picUniq(picPool().concat(qzCats().wild.items)), pool1 = pool0.filter(x => geCut(x)), pool = pool1.length >= 8 ? pool1 : pool0;
+return Array.from({length:N}, () => { let sec = shuffleArray(pool).slice(0, pre ? 3 : 4); for(let dn = 0; dn < 40 && geGor.has(sec[0]); dn++) sec = shuffleArray(pool).slice(0, pre ? 3 : 4); geGor.add(sec[0]); const [a, ...rest] = sec, rot = t === 2 ? randomItem([90, 180, -90]) : 0, flip = t >= 1 && Math.random() < 0.5;
 const sil = (x, r, f) => { const c = geCut(x); return `<div class="ge-sil${c ? " cut" : ""}" style="width:100%;height:100%;transform:rotate(${r}deg)${f ? " scaleX(-1)" : ""}">${qzPic(c || x.src)}</div>`; };   /* saydam hâli yoksa beyaz zemini saydamlaştıran süzgeçle gölge yapılır */
 const opts = [sil(a, rot, flip)].concat(rest.map(x => sil(x, t === 2 ? randomItem([0, 90, 180]) : 0, false)));
 return qzMake(`<div style="width:120px;height:120px;margin:0 auto">${qzPic(a.src)}</div>`, opts, 0, { prompt: t === 2 ? "Hangi gölge onun? (Gölge dönmüş olabilir)" : "Hangi <b>gölge</b> onun?", raw:true, fixed:true, cell:100 }); }); }
 function bkCfg(){ const t = currentCombo().t, pre = isPre(), n = pre ? [4, 5, 5][t] : [5, 6, 7][t], clouds = pre ? [1, 1, 2][t] : [1, 2, 3][t], ms = zaPace("pk-escape");
-return { n, walls: escBraid(mazeGen(n), n), clouds, ms }; }
+return { n, walls: escBraid(mazeGen(n), n), clouds, ms, rounds: (pre ? [1, 2, 3] : [2, 3, 4])[Math.min(t, 2)], ri: 0 }; }   /* kısa turlar düzeyle uzar kuralı: yıldıza ulaşınca sıradaki labirent gelir */
 /* KURAL (Kaçış): labirentte birkaç ek geçit (döngü) açılır — bulut tek yolu kapatıp oyunu bitirilemez yapmasın. Gerçek hızda 200'er oyunluk benzetimde bütün düzeylerde 10 dakikada bitmeyen oyun 0 */
 function escBraid(W, n){ try{ let k = n, g = 0; while(k > 0 && g++ < 500){ const i = Math.floor(Math.random() * n * n), d = []; if(i % n < n - 1 && W[i].e) d.push("e"); if(i + n < n * n && W[i].s) d.push("s"); if(!d.length) continue; const x = d[Math.floor(Math.random() * d.length)]; if(x === "e"){ W[i].e = 0; W[i + 1].w = 0; } else { W[i].s = 0; W[i + n].n = 0; } k--; } }catch(e){} return W; }
 
@@ -1993,7 +2003,7 @@ const fr = shuffleArray(qzCats().meyve.items.slice()).slice(0, 4);
 const gorulen = new Set();   /* KURAL (Garson Zihni: turda aynı sipariş iki kez gelmez, 2026-12-04; tam oyun denetimi): okul öncesi 1. düzeyde tek çeşit × 1 – 2 adet olduğu için dört siparişlik turda aynı sipariş yinelenebiliyordu */
 return Array.from({length:4}, () => { let order, k; for(let g = 0; g < 60; g++){ const pick = shuffleArray(fr.slice()).slice(0, kinds); order = pick.map(x => ({ x, n: 1 + Math.floor(Math.random() * (pre ? 2 : 3)) })); k = order.map(o => o.n + ":" + fr.indexOf(o.x)).sort().join(); if(!gorulen.has(k)) break; } gorulen.add(k);
 return { order, shelf: fr, hide, ms: (pre ? 4500 : [4500, 3800, 3200][t]) }; }); }
-function drCfg(){ const t = currentCombo().t, pre = isPre(); return { beat: zaPace("pk-drum.vurus"), win: zaPace("pk-drum.pay"), demo: 4, taps: 12 }; }
+function drCfg(){ const t = currentCombo().t, pre = isPre(); return { beat: zaPace("pk-drum.vurus"), win: zaPace("pk-drum.pay"), demo: 4, taps: (pre ? [12, 14, 16] : [12, 16, 20])[Math.min(t, 2)] }; }   /* kısa turlar düzeyle uzar kuralı */
 const COOP_IDS = ["pk-mole","pk-simon","pk-slide","pk-redlight","pk-drum"];
 function coopScore(st){ if(st.kind === "slide") return { v: st.moves, unit:"hamle", low:true }; if(st.kind === "rl") return { v: st.caught, unit:"yakalanma", low:true }; return { v: st.score || 0, unit:"puan", low:false }; }
 function coopAfter(st, errors){ const c = gameStop.coop, sc = coopScore(st); c.res.push(Object.assign({ errors }, sc));
@@ -2863,10 +2873,10 @@ requestAnimationFrame(frame); },
 htrn(){ const st = mtState, tr = st.trials[st.ti]; st.placed = []; st.bad = {}; st.phase = "input"; renderMtBoard(); sayTask(tr.pic.n, HT_RATE); },   /* KURAL (Hece Treni yavaş okuma, 2026-11-24; kullanıcı isteği): çalışma sırasında resmin adı daha yavaş okunur (hız 0,85 → 0,7); tren tamamlanınca okunan ad bitmeden sonraki resme geçilmez */
 slide(){ const st = mtState; st.phase = "input"; st.peek = true; renderMtBoard(); mtLater(() => { st.peek = false; renderMtBoard(); }, 1800); },
 kopru(){ const st = mtState; st.sel = []; st.phase = "input"; renderMtBoard(); },
-esc(){ const st = mtState, n = st.n; st.pos = 0; st.phase = "run"; st.cl = []; const used = new Set([0, n * n - 1, 1, n]);
+esc(){ const st = mtState, n = st.n; st.pos = 0; st.phase = "run"; st.cl = []; const used = new Set([0, n * n - 1, 1, n]), gen = st.gen = (st.gen || 0) + 1;
 for(let k = 0; k < st.clouds; k++){ let c; do{ c = Math.floor(Math.random() * n * n); } while(used.has(c)); used.add(c); st.cl.push(c); }
 renderMtBoard(); const my = mtState;
-const tick = () => { if(!pkAlive(st) || st.phase !== "run") return; st.cl = st.cl.map(c => { const W = st.walls[c], nb = []; if(!W.n) nb.push(c - n); if(!W.s) nb.push(c + n); if(!W.e) nb.push(c + 1); if(!W.w) nb.push(c - 1); return nb.length ? randomItem(nb.filter(x => x !== n * n - 1).concat([c])) : c; });
+const tick = () => { if(!pkAlive(st) || st.phase !== "run" || st.gen !== gen) return; st.cl = st.cl.map(c => { const W = st.walls[c], nb = []; if(!W.n) nb.push(c - n); if(!W.s) nb.push(c + n); if(!W.e) nb.push(c + 1); if(!W.w) nb.push(c - 1); return nb.length ? randomItem(nb.filter(x => x !== n * n - 1).concat([c])) : c; });
 if(st.cl.includes(st.pos)) escHit(); escPaint(); mtLater(tick, st.ms); };
 mtLater(tick, st.ms); },
 bln(){ const st = mtState, c = st.cfg; st.phase = "run"; renderMtBoard(); sayTask(`Yalnızca ${PK_COLS[st.tgt][0]} balonları patlat!`);
@@ -2969,11 +2979,7 @@ vig(){ const st = mtState; st.phase = "run"; renderMtBoard(); const step = () =>
 st.i++; st.resp = false; if(st.i >= st.seq.length){ st.phase = "done"; mtFinish(` İsabet: ${st.hits} · kaçırılan: ${st.miss} · yanlış alarm: ${st.fa}`); return; }
 const it = st.seq[st.i], b = document.getElementById("vigShape"); if(b) b.innerHTML = shapeSVG(it.sh, it.col); const c = document.getElementById("vigCnt"); if(c) c.textContent = `${st.i + 1}/${st.seq.length}`; mtLater(step, st.ms); };
 mtLater(step, 500); },
-pnb(){ const st = mtState; st.phase = "run"; renderMtBoard(); const step = () => { if(st.phase !== "run") return;
-if(st.i >= st.n && st.seq[st.i] === st.seq[st.i - st.n] && !st.resp[st.i]){ mtErr(); }
-st.i++; if(st.i >= st.seq.length){ st.phase = "done"; mtFinish(); return; } const g = document.getElementById("pnbGrid"); if(g){ g.querySelectorAll(".pnb-c").forEach((c, k) => c.classList.toggle("on", k === st.seq[st.i])); mtLater(() => { const g2 = document.getElementById("pnbGrid"); if(g2) g2.querySelectorAll(".pnb-c").forEach(c => c.classList.remove("on")); }, st.ms - 400); }
-const c = document.getElementById("pnbCnt"); if(c) c.textContent = `${st.i + 1}/${st.seq.length}`; mtLater(step, st.ms); };
-mtLater(step, 600); },
+pnb(){ const st = mtState; st.i = -1; st.pick = -1; pnbShow(); },
 csp(){ const st = mtState; st.ci = 0; st.pos = 0; st.phase = "count"; renderMtBoard(); },
 tone(){ const st = mtState, seq = st.trials[st.ti]; st.pos = 0; st.phase = "play"; st.lit = -1; renderMtBoard();
 seq.forEach((k, j) => { mtLater(() => { toneBeep((st.keys || TONE_KEYS)[k].f); if(st.lights){ st.lit = k; renderMtBoard(); mtLater(() => { st.lit = -1; renderMtBoard(); }, 420); } }, 400 + j * 700); });
@@ -3052,6 +3058,7 @@ else { st.bad[i] = 1; mtErr(); renderMtBoard(); } return; }
 const want = tr.order[st.qi], ok = i === want; st.pick = i; st.phase = "fb"; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard();
 mtLater(() => { st.pick = null; st.qi++; if(st.qi >= tr.order.length){ NEW_MT.next(); return; } st.phase = "input"; sayTask("Hangisi " + tr.ppl[tr.order[st.qi]].nm + "?"); renderMtBoard(); }, ok ? 600 : 1300); },
 quiz(i){ qzTap(i); },
+pnb(i){ const st = mtState; if(st.phase !== "ask") return; i = Number(i); const ans = st.seq[st.i - st.n], ornek = st.i === st.n, ok = i === ans; st.pick = i; st.phase = "fb"; if(ok) gameSfx("correct"); else if(ornek) gameSfx("wrong"); else mtErr(); renderMtBoard(); mtLater(() => { if(mtState === st && st.phase === "fb") pnbShow(); }, ok ? 520 : 1400); },   /* Konum N-Geri öteki N-Geri'ler gibi kuralı */
 dots(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; const ok = i === tr.n; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, ok ? 500 : 1100); },
 chase(i){ const st = mtState; if(st.phase !== "run") return; if(i === 1){ st.hits++; gameSfx("correct"); const b = document.getElementById("chaseBall"); if(b){ b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); }
 const c = document.getElementById("chaseCnt"); if(c) c.textContent = `${st.hits}/${st.need}`; if(st.hits >= st.need){ st.phase = "done"; mtFinish(); } }
@@ -3110,7 +3117,7 @@ if(!tr.two){ st.pick = i; const ok = tr.opts[i] === tr.gap; st.phase = "fb"; if(
 if(st.sel.includes(i)) return; st.sel.push(i); renderMtBoard(); if(st.sel.length === 2){ const ok = tr.opts[st.sel[0]] + tr.opts[st.sel[1]] === tr.gap; st.phase = "fb"; st.okTwo = ok; if(ok){ st.score++; gameSfx("correct"); } else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, 1300); } },
 esc(i){ const st = mtState, n = st.n; if(st.phase !== "run") return; const c = st.pos, d = i - c; const dir = d === -n ? "n" : d === n ? "s" : (d === 1 && c % n < n - 1) ? "e" : (d === -1 && c % n > 0) ? "w" : null;
 if(!dir || st.walls[c][dir]) return; st.pos = i; gameSfx("pop"); if(st.cl.includes(i)){ escHit(); escPaint(); return; }
-if(i === n * n - 1){ st.phase = "done"; gameSfx("correct"); mtFinish(" Yıldıza ulaştın!"); return; } escPaint(); },
+if(i === n * n - 1){ gameSfx("correct"); if((st.ri || 0) + 1 < (st.rounds || 1)){ st.ri = (st.ri || 0) + 1; st.phase = "ara"; escPaint(); mtLater(() => { if(mtState !== st || st.phase !== "ara") return; st.walls = escBraid(mazeGen(n), n); NEW_MT.start.esc(); }, 700); return; }   /* kısa turlar düzeyle uzar kuralı: sıradaki labirent */ st.phase = "done"; mtFinish(" Yıldıza ulaştın!"); return; } escPaint(); },
 bln(i){ const st = mtState; if(st.phase !== "run") return; const b = st.items.find(x => x.id === i); if(!b) return; if(b.col === st.tgt){ st.score++; gameSfx("pop"); } else if(pkSwGrace(st, b.col === st.prevTgt)){ gameSfx("pop"); } else mtErr();
 b.el.style.transform += " scale(1.35)"; b.el.classList.add("pop"); st.items.splice(st.items.indexOf(b), 1); setTimeout(() => b.el.remove(), 160); const hd = document.getElementById("pkScore"); if(hd) hd.textContent = st.score; },
 mol(i){ const st = mtState; if(st.phase !== "run" || !st.cur || st.cur.hit || st.cur.h !== i) return; st.cur.hit = true; if(st.cur.hat){ mtErr(); } else { st.score++; gameSfx("pop"); } molDraw(); },
@@ -3225,7 +3232,6 @@ st.phase = "fb"; renderMtBoard(); mtLater(() => { st.sel = {}; NEW_MT.next(); },
 "sc-done"(){ const st = mtState; if(!st || st.kind !== "selfchk" || st.phase !== "review") return; let miss = 0, fa = 0, hit = 0; st.trials.forEach(it => { if(!it.ok && it.mark) hit++; else if(!it.ok && !it.mark) miss++; else if(it.ok && it.mark) fa++; }); for(let k = 0; k < miss + fa; k++) mtErr(); st.res = { hit, miss, fa, errs: st.trials.filter(it => !it.ok).length }; st.phase = "done"; renderMtBoard(); stopTimer(); showLevelFlash(`Bitti! Yaptığı hata: ${st.res.errs} · fark ettiği: ${hit} · fark etmediği: ${miss} · yanlış işaret: ${fa}`, miss + fa ? "down" : "levelup"); },
 "kt-next"(){ const st = mtState; if(!st || st.kind !== "ktrack" || st.phase !== "ask") return; if(st.ti + 1 >= st.trials.length){ st.ti++; st.phase = "done"; renderMtBoard(); stopTimer(); showLevelFlash("Bitti! Hata sayısını kontrol edin.", "levelup"); return; } NEW_MT.next(); },
 "vig-hit"(){ const st = mtState; if(st.phase !== "run" || st.i < 0 || st.resp) return; st.resp = true; if(st.seq[st.i].tg){ st.hits++; gameSfx("correct"); } else { st.fa++; mtErr(); } const b = document.getElementById("vigShape"); if(b){ b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); } },
-"pnb-same"(){ const st = mtState; if(st.phase !== "run" || st.i < 0 || st.resp[st.i]) return; st.resp[st.i] = true; if(st.i >= st.n && st.seq[st.i] === st.seq[st.i - st.n]) gameSfx("correct"); else mtErr(); },
 "csp-ok"(){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "count") return; st.ci++; if(st.ci >= tr.counts.length){ st.phase = "recall"; st.pos = 0; } gameSfx("pop"); renderMtBoard(); },
 ...Object.fromEntries([0, 1, 2, 3].map(k => ["sdk-" + k, () => { const st = mtState; if(st.phase !== "input") return; st.sel = k; renderMtBoard(); }])),
 "sdk-done"(){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; const n = tr.n, bad = new Set();
@@ -3452,7 +3458,7 @@ const planks = `<div style="display:flex;flex-direction:column;gap:${isLs ? 6 : 
 body = isLs ? `<div style="display:flex;gap:20px;align-items:center;justify-content:center"><div style="min-width:55%">${scene}</div>${planks}</div>` : scene + planks;
 } else if(st.kind === "esc"){
 const n = st.n, w = (isLs ? Math.min(H - 30, W - 20) : W - 20) * (window._fitK || 1), c = w / n;
-info = `Zihni'yi <b>yıldıza</b> götür, bulutlara yakalanma`;
+info = `Zihni'yi <b>yıldıza</b> götür, bulutlara yakalanma` + ((st.rounds || 1) > 1 ? ` · <b>${Math.min((st.ri || 0) + 1, st.rounds)} / ${st.rounds}</b>` : "");
 let walls = ""; st.walls.forEach((wl, i) => { const x = (i % n) * c, y = Math.floor(i / n) * c; if(wl.n) walls += `<line x1="${x}" y1="${y}" x2="${x + c}" y2="${y}"/>`; if(wl.w) walls += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + c}"/>`; if(i % n === n - 1 && wl.e) walls += `<line x1="${x + c}" y1="${y}" x2="${x + c}" y2="${y + c}"/>`; if(Math.floor(i / n) === n - 1 && wl.s) walls += `<line x1="${x}" y1="${y + c}" x2="${x + c}" y2="${y + c}"/>`; });
 const ctr = (i) => [((i % n) + 0.5) * c, (Math.floor(i / n) + 0.5) * c], [gx, gy] = ctr(n * n - 1), [px, py] = ctr(st.pos);
 const taps = Array.from({length: n * n}, (_, i) => `<rect data-mt="${i}" style="cursor:pointer" x="${(i % n) * c}" y="${Math.floor(i / n) * c}" width="${c}" height="${c}" fill="${st.flash && i === 0 ? "#FCE3E3" : "transparent"}"/>`).join("");
@@ -3555,11 +3561,10 @@ info = `Yalnızca <b>kırmızı yıldız</b> görünce bas · <span id="vigCnt">
 const sz = Math.min(isLs ? H - 120 : 170, 170);
 body = `<div id="vigShape" class="wm-card" style="width:${sz}px;height:${sz}px;margin:0 auto;padding:16px">${st.i >= 0 ? shapeSVG(st.seq[st.i].sh, st.seq[st.i].col) : ""}</div><button type="button" class="flu-ok" data-mtbtn="vig-hit" style="margin-top:12px">Gördüm!</button>`;
 } else if(st.kind === "pnb"){
-const sz = Math.min(isLs ? H - 80 : 240, W * 0.7);
-info = `Kare <b>${st.n === 1 ? "bir önceki" : "iki önceki"}</b> ile aynı yerde mi? · <span id="pnbCnt">${Math.max(0, st.i + 1)}/${st.seq.length}</span>`;
-const grid = `<div id="pnbGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:${sz}px;height:${sz}px">${Array.from({length:9}, (_, k) => `<div class="pnb-c${st.i >= 0 && st.seq[st.i] === k ? " on" : ""}"></div>`).join("")}</div>`;
-const b = `<button type="button" class="flu-ok" data-mtbtn="pnb-same" style="margin-top:10px;width:220px">Aynı yer!</button>`;
-body = isLs ? `<div style="display:flex;gap:18px;align-items:center;justify-content:center">${grid}${b}</div>` : `<div style="display:flex;flex-direction:column;align-items:center">${grid}${b}</div>`;
+const sz = Math.min(isLs ? H - 46 : 320, W * 0.86), sor = st.phase === "ask" || st.phase === "fb", ornek = st.i === st.n, ans = st.i >= st.n ? st.seq[st.i - st.n] : -1, kac = st.i - st.n, top = st.seq.length - st.n - 1;
+info = st.phase === "idle" ? (st.n === 2 ? "İlk iki kareyi aklında tut; sonra <b>iki önceki</b> karenin yerine dokun" : "İlk kareyi aklında tut; sonra <b>bir önceki</b> karenin yerine dokun") : st.phase === "show" ? (st.i < st.n ? "<b>Aklında tut</b>" : "İyi bak…") : st.phase === "gap" ? "&nbsp;" : `<b>${st.n === 2 ? "İki önceki" : "Bir önceki"}</b> kare neredeydi?` + (ornek ? " · <b>örnek</b>, sayılmaz" : ` · ${kac} / ${top}`);
+const cls = (k) => st.phase === "show" ? (st.seq[st.i] === k ? " on" : "") : st.phase === "ask" ? " sor" + (ornek && k === ans ? " ornek" : "") : st.phase === "fb" ? (k === ans ? " ok" : k === st.pick ? " bad" : "") : "";
+body = `<div style="display:flex;flex-direction:column;align-items:center"><div id="pnbGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:${sz}px;height:${sz}px">${Array.from({length:9}, (_, k) => `<div class="pnb-c${cls(k)}"${st.phase === "ask" ? ` data-mt="${k}"` : ""}></div>`).join("")}</div></div>`;
 } else if(st.kind === "csp"){
 const tr = st.trials[ti];
 if(st.phase === "count"){ const n = tr.counts[st.ci], sz = Math.min(isLs ? H - 110 : 190, 190), pts = [[30,30],[70,30],[50,50],[30,70],[70,70],[50,20],[50,80]].slice(0, n);

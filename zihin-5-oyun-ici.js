@@ -159,7 +159,7 @@ return mtState.pairs;
 }
 if(id === "pic-seq-say" || id === "pic-seq-touch"){
 const L = (isPre() ? [2, 3, 4] : [3, 4, 5])[currentCombo().t];
-mtState = { kind: id === "pic-seq-say" ? "picsay" : "picseq", audio: id === "pic-seq-touch", trials: Array.from({length: isPre() ? 3 : 4}, () => shuffleArray(picPool()).slice(0, L)), ti:0, pos:0, wrong:0, phase:"idle" };
+mtState = { kind: id === "pic-seq-say" ? "picsay" : "picseq", audio: id === "pic-seq-touch", trials: (() => { const out = [], gor = new Set(), n = isPre() ? 3 : 4; for(let g = 0; out.length < n && g < 200; g++){ const s = shuffleArray(picPool()).slice(0, L), k = s.map(x => x.k || x.src).join("|"); if(gor.has(k) && g < 150) continue; gor.add(k); out.push(s); } return out; })(), ti:0, pos:0, wrong:0, phase:"idle" };   /* turlarda aynı içerik gelmez kuralı (2026-12-05): iki resimlik dizilerde aynı dizi art arda gelebiliyordu */
 return mtState.trials;
 }
 if(NEW_MT.build[id]){ let r0 = NEW_MT.build[id](); if(MT_UNIQ_IDS.includes(id) || (mtState && mtState.kind === "quiz" && !MT_STREAM_IDS.includes(id))){ let best = mtState, bs = mtDupScore(mtState && mtState.trials); for(let g = 0; g < 40 && bs; g++){ const r = NEW_MT.build[id](), sc = mtDupScore(mtState && mtState.trials); if(sc < bs){ best = mtState; bs = sc; r0 = r; } } mtState = best; }   /* turlarda aynı içerik gelmez kuralı: olanaklar yetmezse (ör. 3 vuruşlu ritimde yalnız iki desen) en azından art arda aynısı gelmez */
@@ -854,7 +854,7 @@ const INSTR_SHORT = {
 "pk-slide":         [() => Q(`Resme bak. Parçaları boşluğa kaydırarak resmi yeniden tamamla. En fazla ${slLimit()} hamle yapabilirsin.`)],   /* Kayan Yapboz: hamle sınırı kuralı — sınır yönergede yazar */
 "pk-bridge":        [() => Q(!isPre() && currentCombo().t === 2 ? "Zihni karşıya geçsin. Boşluğu birlikte tam kapatan iki tahtayı seç." : "Zihni karşıya geçsin. Boşluğa tam uyan tahtayı seç.")],
 "pk-shadow":        [() => Q("Resme bak ve onun gölgesini bul.")],
-"pk-escape":        [() => Q("Zihni'yi yıldıza götür. Gideceğin kareye dokun, bulutlara yakalanma.")],
+"pk-escape":        [() => Q("Zihni'yi yıldıza götür. Gideceğin kareye dokun, bulutlara yakalanma." + (mtState && mtState.rounds > 1 ? " Yıldıza ulaşınca sıradaki labirent gelir." : ""))],
 "pk-balloon":       [() => Q("Yalnızca söylenen renkteki balonları patlat." + (blnCfg().sw ? " Renk değişirse dikkat et!" : ""))],
 "pk-mole":          [() => Q("Delikten çıkan köstebeğe hızlıca dokun." + (molCfg().hat ? " Şapkalı köstebeğe dokunma!" : ""))],
 "pk-catch":         [() => Q("Parmağınla sepeti kaydır. Meyveleri yakala, taşları yakalama.")],
@@ -939,7 +939,7 @@ const INSTR_SHORT = {
 "hand-game":        [() => `Elinizle gösterin: ${Q(oppKidText("hand"))}`],
 "tap-reverse":      [() => Q("Ekranda yumruk resmi göreceksin. Bir yumruk görürsen büyük düğmeye iki kez vur. İki yumruk görürsen bir kez vur. Yani hep gördüğünün tersi kadar vur.")],
 "vigilance":        [() => Q("Ekrana şekiller tek tek gelecek; çoğu başka şekil olacak. Sadece kırmızı yıldız gelince Gördüm'e bas; diğerlerinde basma. Uzun sürse de dikkatini bırakma.")],
-"pos-nback":        [() => Q(mtState && mtState.n === 2 ? "Ekranda mavi bir kare tek tek belirip kaybolacak. İlk iki kareyi sadece aklında tut. Sonra kare iki önceki karenin olduğu yerde belirirse ‘Aynı yer’e bas; başka yerde belirirse basma." : "Ekranda mavi bir kare tek tek belirip kaybolacak. İlk kareyi sadece aklında tut. Sonra kare bir önceki karenin olduğu yerde belirirse ‘Aynı yer’e bas; başka yerde belirirse basma.")],
+"pos-nback":        [() => Q(mtState && mtState.n === 2 ? "Mavi bir kare tek tek belirip kaybolacak. İlk iki kareyi sadece aklında tut. Sonra her kare kaybolunca, ondan iki önceki karenin olduğu yere dokun." : "Mavi bir kare tek tek belirip kaybolacak. İlk kareyi sadece aklında tut. Sonra her kare kaybolunca, ondan bir önceki karenin olduğu yere dokun.")],
 "count-span":       [() => Q("Kartlar tek tek gelecek. Her karttaki noktaları say, sayıyı aklında tut ve Saydım'a bas. Kartlar bitince saydığın sayıları sırayla seç.")],
 "tone-seq":         [() => Q("Ekranda tuşlar var. Tuşlar sırayla yanacak ve her biri bir ses çıkaracak; sırayı izle ve dinle. Bitince tuşlara aynı sırayla dokun."), () => Q("Tuşlar yanmayacak, sadece sesler çalacak. Sesleri dikkatle dinle; bitince tuşlara aynı sırayla dokun.")],
 "which-seen":       [() => Q("Ekranda bir resim var; ona iyice bak ve ayrıntılarını aklında tut. Sonra birbirine çok benzeyen resimler gelecek. Az önce gördüğün resmin tıpatıp aynısına dokun.")],
