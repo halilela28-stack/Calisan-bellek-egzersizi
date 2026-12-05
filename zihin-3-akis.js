@@ -1120,7 +1120,7 @@ wmState = { kind:"same", n, seq, idx:0, wrong:0, answered:0, total:T, phase:"idl
 return seq.map((k, i) => ({ k, judged: i >= n, target: i >= n && seq[i] === seq[i - n] }));
 }
 if(id === "wm-seq"){
-const K = (pre ? sp.prePics : sp.pics)[t], L0 = stIx() === 1 ? backLen() : (pre ? sp.preStartLen : sp.startLen)[t], R = pre ? sp.preRounds : sp.rounds;
+const K = (pre ? sp.prePics : sp.pics)[t], L0 = stIx() === 1 ? backLen() : (pre ? sp.preStartLen : sp.startLen)[t], R = (pre ? sp.preRounds : sp.rounds) + Math.min(3, t);   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar · benzer oyunlar kuralı (dzSay ile aynı; bu dosya daha önce yüklenir) */
 const fr = rid !== id, pics = shuffleArray(fr ? Object.keys(FRUIT_VEG_IMAGES) : TOY_KEYS).slice(0, K);   /* Parlayan Meyveler: oyuncak yerine meyve ve sebze */
 wmState = { kind:"seq", fr, pics, maxLen:Math.min(K, L0), len:Math.min(L0, K), round:0, rounds:R, wrong:0, phase:"idle", seq:[], pos:0, back: stIx() === 1, res:[] };
 return Array.from({length:R}, (_, i) => ({ round:i }));

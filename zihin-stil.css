@@ -1090,31 +1090,44 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #categoryScreen.cat-v2.cat-2s .category-group-header{display:none}
 #categoryScreen.cat-v2.cat-2s .category-card{flex:none;min-height:48px;max-height:none;padding:5px 8px 5px 10px;gap:4px}
 #categoryScreen.cat-v2.cat-2s .category-card .category-card-title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;font-size:15px}
-#categoryScreen.cat-v2.cat-2s .category-card:not(.open) .cat-count{display:none}
+/* KURAL (sık düzende etkinlik sayısı küçük sayı olarak görünür, 2026-12-05; kullanıcı kararı — "evet sayı görünsün"): iki sütunlu (dikey) ve ince satırlı (yatay) düzende alan adının yanında etkinlik sayısı küçük bir rozet olarak durur ("24"); "etkinlik" sözcüğü yalnız geniş düzende yazar */
+#categoryScreen.cat-v2 .cat-count .cc-n{font:inherit;font-weight:inherit}
+#categoryScreen.cat-v2.cat-2s .category-card:not(.open) .cat-count, #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 6px;border-radius:10px;background:rgba(46,84,111,.11);color:#2E546F;font-size:12px;font-weight:800;line-height:1;flex:0 0 auto}
+#categoryScreen.cat-v2.cat-2s .category-card:not(.open) .cat-count .cc-w, #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count .cc-w{display:none}
 #categoryScreen.cat-v2.cat-2s .category-card.open{grid-column:1 / -1}
 #categoryScreen.cat-v2.cat-2s.cat-2d .category-list{grid-auto-rows:minmax(44px,auto);gap:5px 8px}
 #categoryScreen.cat-v2.cat-2s.cat-2d .category-card{min-height:44px;padding:3px 8px 3px 10px}
-#categoryScreen.cat-v2.cat-2s.cat-2d .category-card .category-card-title{font-size:14px;line-height:1.12}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-card .category-card-title{font-size:13px;line-height:1.12}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-card:not(.open) .cat-count{min-width:20px;height:18px;padding:0 4px;font-size:11px}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-card{gap:3px;padding-left:8px;padding-right:6px}
 /* yatay telefonda 18 alan: dört sütun × beş ince satır — yalnız alan adı ve ok; üst renk şeridi kalır */
 @media (orientation:landscape) and (max-height:520px) and (min-width:600px){
-  #categoryScreen.cat-v2.cat-5r #categoryList{grid-auto-rows:minmax(max(40px, calc(((100dvh - 98px - var(--yB)) / var(--cz,1) - 28px) / 5)),auto);gap:7px 9px}
+  #categoryScreen.cat-v2.cat-5r #categoryList{grid-auto-rows:minmax(max(40px, calc(((100dvh - 98px - var(--yB)) / var(--cz,1) - 36px) / 5)),auto);gap:7px 9px}
   html.text-lg #categoryScreen.cat-v2.cat-5r{--cz:1.1}
   html.text-xl #categoryScreen.cat-v2.cat-5r{--cz:1.2}
-  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:13px}
-  html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:12px}
-  #categoryScreen.cat-v2.cat-5r .category-card:not(.open){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);padding:0 8px 0 10px;border-top-width:6px;border-radius:13px}
+  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:12.5px}
+  html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11.5px}
+  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count, html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count{min-width:20px;height:18px;padding:0 4px;font-size:11px}
+  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open), html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open){padding:2px 6px 3px 8px;gap:0 3px}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-content:center;min-height:min-content;padding:2px 8px 3px 10px;border-top-width:6px;border-radius:13px}
   #categoryScreen.cat-v2.cat-5r .category-card:not(.open)::before{display:none}
-  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count{display:none}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open){grid-template-columns:minmax(0,1fr) auto auto}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count{grid-column:2;grid-row:1;justify-self:end;align-self:center}
   #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-text{grid-column:1;grid-row:1}
-  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-chev{grid-column:2;grid-row:1}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-chev{grid-column:3;grid-row:1}
   #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:14.5px;line-height:1.1}
 }
 @media (orientation:landscape) and (max-height:520px) and (min-width:600px) and (max-width:760px){
-  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:13px;line-height:1.08;overflow-wrap:normal}
-  #categoryScreen.cat-v2.cat-5r .category-card:not(.open){padding:0 5px 0 8px;gap:0 3px}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:12px;line-height:1.1;overflow-wrap:normal}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open){padding:2px 5px 3px 8px;gap:0 3px}
   #categoryScreen.cat-v2.cat-5r #categoryList{gap:6px 7px}
-  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11.5px}
-  html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11px}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-chev{display:none}
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .cat-count{min-width:20px;height:18px;padding:0 4px;font-size:11px}
+  html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11px;overflow-wrap:anywhere}
+  html.text-xl #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11px;overflow-wrap:anywhere}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px) and (max-width:660px){
+  #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:11px}
 }
 
 /* ===== ZİHİN ADALARI · tek blok ===== */

@@ -147,7 +147,7 @@ mtState = { kind:id, sets, si:0, ii:0, wrong:0, phase:"idle" };
 return sets;
 }
 if(id === "lns-touch"){
-const n = 4;
+const n = dzSay(4, 4);   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar · benzer oyunlar kuralı */
 mtState = { kind:id, trials: uniqSeqs(n, () => makeLnsSeq(lnsLen())), ti:0, pos:0, wrong:0, phase:"idle", sorted: stIx() === 1 };   /* turlarda aynı içerik gelmez kuralı */
 return mtState.trials;
 }
@@ -159,7 +159,7 @@ return mtState.pairs;
 }
 if(id === "pic-seq-say" || id === "pic-seq-touch"){
 const L = (isPre() ? [2, 3, 4] : [3, 4, 5])[currentCombo().t];
-mtState = { kind: id === "pic-seq-say" ? "picsay" : "picseq", audio: id === "pic-seq-touch", trials: (() => { const out = [], gor = new Set(), n = isPre() ? 3 : 4; for(let g = 0; out.length < n && g < 200; g++){ const s = shuffleArray(picPool()).slice(0, L), k = s.map(x => x.k || x.src).join("|"); if(gor.has(k) && g < 150) continue; gor.add(k); out.push(s); } return out; })(), ti:0, pos:0, wrong:0, phase:"idle" };   /* turlarda aynı içerik gelmez kuralı (2026-12-05): iki resimlik dizilerde aynı dizi art arda gelebiliyordu */
+mtState = { kind: id === "pic-seq-say" ? "picsay" : "picseq", audio: id === "pic-seq-touch", trials: (() => { const out = [], gor = new Set(), n = id === "pic-seq-touch" ? dzSay(3, 4) : (isPre() ? 3 : 4); for(let g = 0; out.length < n && g < 200; g++){ const s = shuffleArray(picPool()).slice(0, L), k = s.map(x => x.k || x.src).join("|"); if(gor.has(k) && g < 150) continue; gor.add(k); out.push(s); } return out; })(), ti:0, pos:0, wrong:0, phase:"idle" };   /* turlarda aynı içerik gelmez kuralı (2026-12-05): iki resimlik dizilerde aynı dizi art arda gelebiliyordu */
 return mtState.trials;
 }
 if(NEW_MT.build[id]){ let r0 = NEW_MT.build[id](); if(MT_UNIQ_IDS.includes(id) || (mtState && mtState.kind === "quiz" && !MT_STREAM_IDS.includes(id))){ let best = mtState, bs = mtDupScore(mtState && mtState.trials); for(let g = 0; g < 40 && bs; g++){ const r = NEW_MT.build[id](), sc = mtDupScore(mtState && mtState.trials); if(sc < bs){ best = mtState; bs = sc; r0 = r; } } mtState = best; }   /* turlarda aynı içerik gelmez kuralı: olanaklar yetmezse (ör. 3 vuruşlu ritimde yalnız iki desen) en azından art arda aynısı gelmez */
@@ -170,7 +170,7 @@ mtState = { kind:id, trials: makeRunStreams(R), ti:0, pos:0, wrong:0, phase:"idl
 return mtState.trials;
 }
 if(id === "zihni"){
-const R = isPre() ? 3 : 4;
+const R = dzSay(3, 4);   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar · benzer oyunlar kuralı */
 mtState = { kind:id, rounds: makeZihniRounds(R), ri:0, wrong:0, phase:"idle", res:[] };   /* Zihni turları farklı kuralı */
 return mtState.rounds;
 }

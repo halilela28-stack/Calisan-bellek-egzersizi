@@ -608,7 +608,7 @@ card.innerHTML = `
 <span class="cat-hint">Bölüm adına dokununca çalışmaları açılır, yeniden dokununca kapanır · kartı kapatmak için başlığa dokunun</span>
 ${badge}
 </span>
-<span class="cat-count" aria-hidden="true">${isComingSoon ? "Yakında" : (card.dataset.count || "") + " etkinlik"}</span><span class="cat-chev" aria-hidden="true">›</span>
+<span class="cat-count" aria-hidden="true">${isComingSoon ? "Yakında" : `<b class="cc-n">${card.dataset.count || ""}</b><span class="cc-w"> etkinlik</span>`}</span><span class="cat-chev" aria-hidden="true">›</span>
 `;
 card.addEventListener("click", (ev)=>{ if(ev.target.closest(".cat-groups")) return;   /* bölüm/çalışma dokunuşları kendi işleyicisinde */
 if(card.classList.contains("open")){ card.classList.remove("open"); card.setAttribute("aria-expanded", "false"); return; } /* KURAL (alan kartı aç-kapa, 2026-11-09): açık alan kartının başlığına dokununca kart kapanır (açıldığı gibi); alanın çalışmalarına bölüm içindeki çalışma düğmeleriyle ya da en alttaki "Bu alanın bütün çalışmaları" düğmesiyle gidilir. Önceden açık karta ikinci dokunuş alana geçiyor, kart kapatılamıyordu */

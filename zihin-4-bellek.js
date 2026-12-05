@@ -380,6 +380,8 @@ vehicle:{ n:"taşıt",          items: Object.keys(VEHICLE_NAMES).map(k => ({ k:
 const QZ_CLOSE = { meyve:"sebze", sebze:"meyve", wild:"sea", sea:"wild" };
 const qzPic = (src, sc) => `<img src="${src}" alt="" style="width:${Math.round((sc || 1) * 100)}%;height:${Math.round((sc || 1) * 100)}%;object-fit:contain">`;
 const qzTrials = (post, pre) => isPre() ? pre : post;
+/* KURAL (dizi ve yapım oyunlarında soru sayısı düzeyle artar · benzer oyunlar, 2026-12-05; kullanıcı kararı — "tamam uygula"): Simetriyi Tamamla, Çizgiyi Hatırla, Yolu Hatırla, Ses Dizisi Belleği, Hangi Yöne Bakıyordu?, Resim Sırası, Sırayı Hatırla, Duyduğun Sırayla Dokun, Boyut Sırasıyla Dokun, Say ve Hatırla, Zihni Nerede?, Harf-Sayı Sıralama (dokunmalı): soru sayısı Başlangıç'taki sayıdan başlar, her düzeyde bir artar (önce her düzeyde aynıydı). Deseni Kopyala bu kuralın dışındadır: 3 / 5 desen iki ayrı kullanıcı kararıdır (kural 387 ve 13. karar) */
+function dzSay(pre, post){ return (isPre() ? pre : post) + Math.max(0, Math.min(3, currentCombo().t || 0)); }
 const qzOpts = (post, pre) => isPre() ? pre : post;
 function qzMake(stim, opts, ans, extra){ const order = shuffleArray(opts.map((o, i) => i)); return Object.assign({ stim, opts: order.map(i => opts[i]), ans: order.indexOf(ans) }, extra || {}); }
 const trSyl = (w) => (w.match(/[aeıioöuüâîû]/gi) || []).length;
@@ -637,7 +639,7 @@ function qzSceneFit(){ try{ const bd = document.getElementById("board"), sc = bd
 }catch(e){} }
 function szBuild(){ const t = currentCombo().t, N = (isPre() ? [3, 4, 4] : [3, 4, 5])[t], close = t === 2;
 const pics = shuffleArray(picPool());   /* turlarda aynı içerik gelmez kuralı: her turda başka resim */
-return Array.from({length: qzTrials(5, 3)}, (_, ti) => { const p = pics[ti % pics.length], base = close ? 0.5 : 0.35, step = (1 - base) / (N - 1);
+return Array.from({length: dzSay(3, 5)}, (_, ti) => { const p = pics[ti % pics.length], base = close ? 0.5 : 0.35, step = (1 - base) / (N - 1);
 const sizes = Array.from({length:N}, (_, i) => +(base + step * i).toFixed(2)); let order, g = 0; do{ order = shuffleArray(sizes.map((s, i) => i)); } while(g++ < 40 && (order.every((v, i) => v === i) || order.every((v, i) => v === N - 1 - i)));   /* KURAL (Boyut Sırası karışık, 2026-12-03): resimler küçükten büyüğe ya da büyükten küçüğe dizili gelmez (üç resimli turların üçte biri zaten sıralıydı) */
 return { src: p.src, sizes, order }; }); }
 
@@ -1436,7 +1438,7 @@ stim = `<div style="position:relative;width:100%;height:100%;overflow:hidden">${
 const o = shuffleArray(opts.map((h, i) => i)); out.push({ stim, opts: o.map(i => opts[i]), ans: o.indexOf(0), prompt, fixed:true, cell:100 }); }
 return out; }
 function symTrials(){ const t = currentCombo().t, pre = isPre(), n = (pre ? [4, 4, 6][t] : [6, 6, 8][t]) - ((!pre && t === 2 && Math.min(innerWidth, innerHeight) < 400 && innerWidth < innerHeight) ? 2 : 0), fill = [0.3, 0.45, 0.4][Math.min(t, 2)];   /* KURAL: küçük telefonda (dar ekran) Simetri Zor ızgarası 8→6 — hücreler dokunulabilir boyda kalır */ /* Orta: aynı ızgara, daha çok kare */
-return Array.from({length:3}, () => { const half = n / 2, cells = Array(n * n).fill(0), horiz = !pre && t === 2 && Math.random() < 0.5;
+return Array.from({length: dzSay(3, 3)}, () => { const half = n / 2, cells = Array(n * n).fill(0), horiz = !pre && t === 2 && Math.random() < 0.5;
 for(let r = 0; r < n; r++) for(let c = 0; c < n; c++){ const given = horiz ? r < half : c < half; if(given && Math.random() < fill) cells[r * n + c] = 1; }
 if(!cells.some(Boolean)) cells[0] = 1; return { n, cells, horiz }; }); }
 function mazeGen(n){ const W = Array.from({length: n * n}, () => ({ n:1, e:1, s:1, w:1 })), seen = new Set([0]), st = [0];
@@ -1675,14 +1677,14 @@ function pnbShow(){ const st = mtState; if(!st || st.kind !== "pnb" || st.phase 
 mtLater(() => { if(mtState !== st || st.phase !== "show") return; if(st.i < st.n){ st.phase = "gap"; renderMtBoard(); mtLater(() => { if(mtState === st && st.phase === "gap") pnbShow(); }, 320); } else { st.phase = "ask"; renderMtBoard(); } }, Math.max(700, st.ms - 400)); }
 /* KURAL (Say ve Hatırla kart değişimi, 2026-11-16): art arda iki kartta aynı sayı olmaz (bir önceki turun son kartı dahil); her kart farklı renkte noktalarla ve kayarak gelir — kart değiştiği her zaman görülür. Sayı aralığı ve kart sayısı değişmedi. */
 function cspTrials(){ const t = currentCombo().t, L = (isPre() ? [2, 3, 3, 4] : [2, 3, 4, 5])[t], R = isPre() ? (t >= 2 ? 4 : 3) : 5; let prev = -1;
-return Array.from({length:3}, () => ({ counts: Array.from({length:L}, () => { let n, g = 0; do{ n = 2 + Math.floor(Math.random() * R); }while(n === prev && g++ < 50); prev = n; return n; }) })); }
+return Array.from({length: dzSay(3, 3)}, () => ({ counts: Array.from({length:L}, () => { let n, g = 0; do{ n = 2 + Math.floor(Math.random() * R); }while(n === prev && g++ < 50); prev = n; return n; }) })); }
 const CSP_DOT_COLORS = ["#2E6FD8", "#D97F12", "#7A3FB5", "#BE3788"];   // öncesi Zor: aynı uzunluk, daha büyük sayılar
 
 const TONE_KEYS = [ { c:ACC.kirmizi, f:392 }, { c:ACC.mavi, f:494 }, { c:ACC.yesil, f:587 }, { c:ACC.turuncu, f:698 } ];
 function toneBeep(f){ zaAudioPlay((ctx) => stimTone(ctx, f, ctx.currentTime + 0.005, 0.32, 0.55), 150); }   /* uyaran sesi kuralı: rhyBeep üstünde */
 /* KURAL (Ses Dizisi ayırt edilir, 2026-12-02): bir dizide aynı ses üç kez art arda gelmez, iki ses gidip gelmez (1-0-1-0), dizide en az üç farklı ses olur (kısa dizide uzunluğun bir eksiği); art arda iki dizi aynı olmaz — önceden "3-3-0-0-3" gibi iki sesli diziler çıkıyordu */
 function toneOk(x){ for(let j = 2; j < x.length; j++) if(x[j] === x[j-1] && x[j] === x[j-2]) return false; for(let j = 3; j < x.length; j++) if(x[j] === x[j-2] && x[j-1] === x[j-3] && x[j] !== x[j-1]) return false; return new Set(x).size >= Math.min(3, x.length - 1); }
-function toneTrials(){ const t = currentCombo().t, L = (isPre() ? [2, 3, 4] : [3, 4, 5])[t], out = []; for(let i = 0; i < 4; i++){ let x, g = 0; do{ x = Array.from({length:L}, () => Math.floor(Math.random() * 4)); } while(g++ < 200 && (!toneOk(x) || (out.length && x.join() === out[out.length - 1].join()))); out.push(x); } return out; }
+function toneTrials(){ const t = currentCombo().t, L = (isPre() ? [2, 3, 4] : [3, 4, 5])[t], out = [], N = dzSay(4, 4); for(let i = 0; i < N; i++){ let x, g = 0; do{ x = Array.from({length:L}, () => Math.floor(Math.random() * 4)); } while(g++ < 200 && (!toneOk(x) || (out.length && x.join() === out[out.length - 1].join()))); out.push(x); } return out; }
 const WS_MIRROR_OK = new Set(["t-car","t-train","t-kite","t-puzzle","t-ball","h-cup","h-scissors","h-lamp","h-comb","h-broom","h-clock","f-banana","f-grapes","f-cucumber","f-apple"]);   /* ayna görüntüsü belirgin farklı olan resimler (gözle seçildi); simetrik nesnelerde ayna = aslı */
 function wsTrials(){ const t = currentCombo().t, pre = isPre(), N = pre ? 5 : 6, pool = picPool();
 return Array.from({length:N}, () => { const usesFlip = pre ? t >= 1 : true; let a, b, c; if(usesFlip){ const ok = pool.filter(x => WS_MIRROR_OK.has(x.k)); a = randomItem(ok.length ? ok : pool); [b, c] = shuffleArray(pool.filter(x => x !== a)).slice(0, 2); } else [a, b, c] = shuffleArray(pool).slice(0, 3);
@@ -1690,7 +1692,7 @@ const im = (x, o) => `<div style="width:100%;height:100%;position:relative;${o.f
 const orig = im(a, {}); let lures = pre ? [[im(b, {}), im(c, {})], [im(a, { flip:true }), im(b, {})], [im(a, { flip:true }), im(a, { hue:150 }), im(b, {})]][Math.min(t, 2)] : t === 0 ? [im(a, { flip:true }), im(b, {})] : t === 1 ? [im(a, { flip:true }), im(a, { hue:150 }), im(b, {})] : [im(a, { flip:true }), im(a, { hue:150 }), im(a, { patch:[30 + Math.random() * 20, 25 + Math.random() * 30] }), im(b, {})];   /* seçenek: Okul Öncesi 3-3-4, Okul Sonrası 3-4-5 */
 const opts = shuffleArray([orig].concat(lures)); return { study: orig, opts, ans: opts.indexOf(orig), ms: pre ? [3000, 2600, 2200][Math.min(t, 2)] : [2200, 1800, 1500][t] }; }); }
 function routeTrials(){ const t = currentCombo().t, pre = isPre(), n = pre ? [3, 4, 4, 5][t] : [4, 5, 5, 6][t], L = pre ? [3, 4, 5, 6][t] : [4, 6, 8, 10][t];
-return Array.from({length:3}, () => { let path; let g = 0; do{ path = [Math.floor(Math.random() * n * n)];
+return Array.from({length: dzSay(3, 3)}, () => { let path; let g = 0; do{ path = [Math.floor(Math.random() * n * n)];
 while(path.length < L){ const c = path[path.length - 1], r = Math.floor(c / n), k = c % n, nb = [[r - 1, k], [r + 1, k], [r, k - 1], [r, k + 1]].filter(([y, x]) => y >= 0 && y < n && x >= 0 && x < n).map(([y, x]) => y * n + x).filter(x => !path.includes(x)); if(!nb.length) break; path.push(randomItem(nb)); } } while(path.length < L && g++ < 50);
 return { n, path }; }); }
 const TR_V = "aeıioöuüAEIİOÖUÜ";
@@ -1829,7 +1831,7 @@ function coTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3,
 return Array.from({length: pre ? 2 : 3}, () => { const pics = shuffleArray(picPool()).slice(0, K), cols = shuffleArray(CO_COL.map((_, i) => i)).slice(0, Math.min(K, 5)); const items = pics.map((p, i) => ({ p, ci: cols[i % cols.length] }));
 return { items, ms, test: shuffleArray(items.slice()), nOpt: pre ? 3 : 4 }; }); }
 function poTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 5][t], lures = (!pre && t === 2) ? 2 : (t === 2 ? 1 : 0);
-return Array.from({length:3}, () => { const pool = shuffleArray(picPool()), seq = pool.slice(0, K); let opts, g = 0; do{ opts = shuffleArray(seq.concat(pool.slice(K, K + lures))); } while(g++ < 40 && opts.filter(x => seq.includes(x)).every((x, j) => x === seq[j]));   /* KURAL (Resim Sırası karışık, 2026-12-02): seçenekler geliş sırasıyla dizilmez (cevap ekranda hazır duruyordu) */
+return Array.from({length: dzSay(3, 3)}, () => { const pool = shuffleArray(picPool()), seq = pool.slice(0, K); let opts, g = 0; do{ opts = shuffleArray(seq.concat(pool.slice(K, K + lures))); } while(g++ < 40 && opts.filter(x => seq.includes(x)).every((x, j) => x === seq[j]));   /* KURAL (Resim Sırası karışık, 2026-12-02): seçenekler geliş sırasıyla dizilmez (cevap ekranda hazır duruyordu) */
 return { seq, opts, ms: pre ? 1300 : 1000 }; }); }
 function ftTrials(){ const t = currentCombo().t, pre = isPre(), dur = (pre ? [11, 9, 8] : [9, 7, 6])[t], R = pre ? 46 : [40, 34, 30][t];
 const paths = ["wave","loop","zig"].concat(!pre && t === 2 ? ["eight"] : []); return shuffleArray(paths).slice(0, 3).map(p => ({ p, dur, R })); }
@@ -2762,7 +2764,7 @@ mtState = { kind:"scene", sc, qs: sceneQs(sc), qi:0, wrong:0, ok:0, phase:"idle"
 const qs = shuffleArray(sc.objs).slice(0, N).map(o => ({ ans:o, opts: shuffleArray([o].concat(shuffleArray(others).slice(0, D))) }));
 mtState = { kind:"scenet", sc, qs, qi:0, wrong:0, phase:"idle" }; return [sc]; },
 "vis-draw": () => { const t = currentCombo().t, n = !isPre() && t === 2 ? 4 : 3, segs = (isPre() ? [2, 3, 4] : [3, 4, 6])[t];
-mtState = { kind:"draw", n, trials: Array.from({length: isPre() ? 3 : 4}, () => drawPattern(n, segs)), ti:0, wrong:0, phase:"idle", mine:new Set(), sel:-1 }; return mtState.trials; }
+mtState = { kind:"draw", n, trials: Array.from({length: dzSay(3, 4)}, () => drawPattern(n, segs)), ti:0, wrong:0, phase:"idle", mine:new Set(), sel:-1 }; return mtState.trials; }
 },
 start: {
 hear(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "listen"; st.found = {}; st.bad = {}; renderMtBoard();
@@ -4130,7 +4132,7 @@ function ybCardRow(items, W, Hh, isLs, fn){ const n = items.length; let best = n
 
 /* --- 1. Hangi Yöne Bakıyordu?: yön belleği. Yandan görünen hayvan/taşıt resimleri sağa ya da sola bakar; kapanınca her biri için gördüğü yön seçilir --- */
 const YB_DIR_SRC = () => [["FLK","cow"],["FLK","elephant"],["WILD","giraffe"],["WILD","lion"],["WILD","zebra"],["WILD","monkey"],["WILD","bear"],["WILD","fox"],["WILD","hedgehog"],["SEA","dolphin"],["SEA","shark"],["SEA","turtle"],["SEA","fish"],["LIVING","car"]].map(([g, k]) => { try{ const O = { FLK: FLK_IMAGES, WILD: WILD_IMAGES, SEA: SEA_IMAGES, LIVING: LIVING_IMAGES }[g]; return O && O[k] ? { k: g + ":" + k, src: O[k] } : null; }catch(e){ return null; } }).filter(Boolean);   /* yalnız yandan görünen, aynası ayırt edilen resimler (meyve, top gibi simetrik resimler yok) */
-const YD_CFG = { pre:{ k:[1, 2, 2], sets:[3, 3, 3], ms:2000 }, post:{ k:[2, 3, 4], sets:[3, 3, 3], ms:1500 } };
+const YD_CFG = { pre:{ k:[1, 2, 2], sets:[3, 4, 5], ms:2000 }, post:{ k:[2, 3, 4], sets:[3, 4, 5], ms:1500 } };   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar · benzer oyunlar kuralı: 3 – 4 – 5 tur */
 function ydTrials(){ const t = yzT(), c = isPre() ? YD_CFG.pre : YD_CFG.post, K = c.k[t], cyc = mkCycle(YB_DIR_SRC()), side = mkCycle([0, 1]), fl = mkCycle([true, false]);
   return Array.from({length: c.sets[t]}, () => { const seen = new Set(), items = []; while(items.length < K){ const x = cyc(); if(seen.has(x.k)) continue; seen.add(x.k); items.push({ src: x.src, k: x.k, flip: fl(), left: side() }); } return { items, ms: c.ms }; }); }
 function ydRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), Hh = yzFit(isLs, H);
