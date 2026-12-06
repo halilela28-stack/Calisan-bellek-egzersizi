@@ -48,14 +48,23 @@ ${lastG ? `<button type="button" class="hc-cont ag-cont" id="agCont" data-agplay
   if(!zaIconUrl()){ const w = setInterval(() => { if(zaIconUrl()){ clearInterval(w); const s = document.getElementById("allGamesScreen"); if(s && s.style.display !== "none"){ const go = (n) => { if(window.__zaTouchOn && n < 20){ setTimeout(() => go(n + 1), 300); return; } if(s.style.display === "none") return; const y = s.scrollTop; showAllGames(); try{ s.scrollTop = y; }catch(e){} }; go(0); } } }, 700);   /* KURAL (simge yüklenince yeniden çizim bekler, 2026-11-29): simgeler yüklenince sayfa yeniden çizilirken parmak ekrandaysa çizim parmak kalkana dek bekler, kaydırma yeri korunur (önceden kaydırırken sayfa yenilenip parmağın altındaki öğe değişebiliyordu) */ setTimeout(() => clearInterval(w), 60000); }
 }
 
-/* KURAL (Testler, 2026-11-25; kullanıcı isteği): dört test — Hafıza, Hız, Görsel, Bütüncül. Her testte 5, 10 ya da 15 dakika seçilir; süre boyunca farklı oyunlar birbirine bağlanarak gelir (süre dolmadan test bitmez; süre dolunca o anki oyun bitince sonuç gelir, çocuk yarıda kesilmez). Düzey her oyundan sonra uyarlanır (iyi giderse bir üst, zorlanırsa bir alt; Başlangıç'tan başlar). Puan 0–100: %50 doğruluk + %30 hız (oyunun beklenen süresine göre) + %20 ulaşılan düzey; Bütüncül'de dört beceri ayrı ayrı da puanlanır. Sonuç kişiye ve süreye göre saklanır, öncekiyle karşılaştırılır. Türkiye karşılaştırması isteğe bağlıdır (veli kilidi ve onayla açılır); bu sürümde hiçbir veri gönderilmez */
+/* KURAL (Testler, 2026-11-25; 2026-12-06'da yenilendi — kullanıcı kararı: "sabit test sayısı, zekâ testlerindeki gibi"): testler Hafıza, Hız, Görsel, Bütüncül, Sıra ve Plan, Dil ve Ses, Sayı. Her testte sabit sayıda oyun vardır (tek alan testlerinde 9; Bütüncül'de beceri başına 2); oyunlar ve sıraları herkes için aynıdır (kolaydan zora: Başlangıç → Orta → Zor; Bütüncül'de bir tur Başlangıç, bir tur Zor), içerik her seferinde yeniden üretilir. Süre seçimi, süre sınırı ve geri sayım yoktur — erken bitiren erken bitirir; kartta oyun sayısı ve ortalama süre yazar. Düzey kişiye göre uyarlanmaz (puanlar karşılaştırılabilsin diye). İki ölçek vardır: Doğruluk (doğru – yanlış sayısı) ve Hız (süre; oyunun beklenen süresine göre); genel puan 0–100 = %60 doğruluk + %40 hız; Bütüncül'de beceriler ayrı ayrı da puanlanır. Yarıda bırakılan oyun 0 doğruluk sayılır, yerine başka oyun gelmez. Sonuç kişiye kaydedilir ve aynı biçimdeki önceki ölçümle karşılaştırılır; eski süreli (5 / 10 / 15 dk) sonuçlar listede kalır. Türkiye karşılaştırması isteğe bağlıdır (veli kilidi ve onayla açılır); bu sürümde hiçbir veri gönderilmez */
 const ZA_TESTS = [
   { id:"hafiza", name:"Hafıza Testi", short:"Hafıza", desc:"Gördüğünü ve duyduğunu aklında tutma", isl:["bellek","resim"] },
   { id:"hiz", name:"Hız Testi", short:"Hız", desc:"İşaret gelince ne kadar çabuk ve doğru dokunuyorsun", isl:["hiz","dikkat"] },
   { id:"gorsel", name:"Görsel Test", short:"Görsel", desc:"Şekli tanıma, döndürme, farkı görme ve gözle izleme", isl:["bulmaca","goz"] },
   { id:"butuncul", name:"Bütüncül Test", short:"Bütüncül", desc:"Dört beceriden sırayla oyunlar; genel puan ve beceri profili", isl:["bellek","resim","hiz","dikkat","bulmaca","mantik"], areas:[["Hafıza",["bellek","resim"]],["Hız",["hiz","dikkat"]],["Görsel",["bulmaca"]],["Akıl yürütme",["mantik"]]] }
 ];
-const ZA_TEST_MIN = [5, 10, 15];
+/* KURAL (sabit test, 2026-12-06; kullanıcı kararı): ZA_TEST_N tek alan testlerindeki oyun sayısı; ZA_TEST_ROUNDS Bütüncül'de her becerinin oynandığı turların düzeyi (0 Başlangıç, 2 Zor); ZA_TEST_DK kartta yazan ortalama süre (dk; [okul sonrası, okul öncesi]) — oyunların beklenen sürelerinden hesaplanmıştır, süre sınırı değildir */
+const ZA_TEST_N = 9, ZA_TEST_ROUNDS = [0, 2];
+const ZA_TEST_DK = { hafiza:[12, 11], hiz:[6, 5], gorsel:[13, 9], butuncul:[13, 10], siraplan:[9, 8], dilses:[10, 7], sayi:[8, 7] };
+function zaTestBattery(T){ const pool = zaTestPool(T), grp = (isls) => isls.map(id => pool.filter(g => g.isl === id)).filter(a => a.length), at = (L, j, q) => L[Math.min(L.length - 1, Math.floor((j + 0.5) * L.length / q))], out = [], add = (g, tier) => { if(g && !out.some(o => o.id === g.id)) out.push({ id: g.id, isl: g.isl, tier }); };
+  if(T.areas){ ZA_TEST_ROUNDS.forEach((tier, r) => T.areas.forEach(a => { const G = grp(a[1]); if(!G.length) return; const L = G[r % G.length]; let g = at(L, r, ZA_TEST_ROUNDS.length); if(out.some(o => o.id === g.id)) g = L.find(x => !out.some(o => o.id === x.id)); add(g, tier); })); return out; }
+  const G = grp(T.isl), N = Math.min(ZA_TEST_N, pool.length), q = G.map((L, j) => Math.min(L.length, Math.floor(N / G.length) + (j < N % G.length ? 1 : 0)));
+  for(let k = 0; k < N && out.length < N; k++) G.forEach((L, j) => { if(k < q[j] && out.length < N) add(at(L, k, q[j]), 0); });
+  return out.map((g, i) => ({ id: g.id, isl: g.isl, tier: Math.min(2, Math.floor(i * 3 / out.length)) })); }
+function zaTestMeta(T){ const n = zaTestBattery(T).length, d = ZA_TEST_DK[T.id]; return { n, dk: (d && d[readingLevel === "pre" ? 1 : 0]) || Math.max(3, Math.round(n * 1.1)) }; }
+function zaFmtDur(sec){ const s = Math.max(0, Math.round(sec || 0)), m = Math.floor(s / 60); return m ? `${m} dk ${s % 60} sn` : `${s} sn`; }
 const ZA_TEST_SKIP = new Set(["delay-mem","three-tasks","design-fluency","free-sort","time-est","zoo-map","plan-tol","plan-cubes","story-order","class-table","sudoku","pattern-build"]);
 const ZA_TEST_KEY = "za_tests_v1", ZA_TEST_CMP = "za_test_cmp_v1", ZA_TEST_DUR = "za_test_dur_v1";
 function zaTestAll(){ try{ return JSON.parse(localStorage.getItem(ZA_TEST_KEY) || "{}"); }catch(e){ return {}; } }
@@ -63,32 +72,30 @@ function zaTestList(n){ return (zaTestAll()[n] || []); }
 function zaTestSave(n, rec){ const d = zaTestAll(); d[n] = (d[n] || []).concat([rec]).slice(-60); try{ localStorage.setItem(ZA_TEST_KEY, JSON.stringify(d)); }catch(e){} }
 function zaTestCmp(n){ try{ return !!(JSON.parse(localStorage.getItem(ZA_TEST_CMP) || "{}")[n] || {}).on; }catch(e){ return false; } }
 function zaTestCmpSet(n, on){ try{ const d = JSON.parse(localStorage.getItem(ZA_TEST_CMP) || "{}"); d[n] = { on: !!on, t: Date.now() }; localStorage.setItem(ZA_TEST_CMP, JSON.stringify(d)); }catch(e){} }
-function zaTestDur(){ try{ const v = Number(localStorage.getItem(ZA_TEST_DUR)); return ZA_TEST_MIN.includes(v) ? v : 5; }catch(e){ return 5; } }
 function zaTestBand(s){ return s >= 80 ? "Çok iyi" : s >= 60 ? "İyi" : s >= 40 ? "Orta" : "Gelişiyor"; }
 function zaFmtDate(t){ try{ return new Date(t).toLocaleDateString("tr-TR", { day:"numeric", month:"long" }); }catch(e){ return ""; } }
 function zaTestPool(T){ const out = []; T.isl.forEach(islId => { const isl = GAME_ISLANDS.find(i => i.id === islId); if(!isl) return; gameIslandStops(isl).forEach(id => { const ex = exerciseById(id); if(!ex || ZA_TEST_SKIP.has(id) || ex.isMotion || ex.coop || !isInteractiveExercise(ex)) return; if(!out.some(o => o.id === id)) out.push({ id, isl: islId }); }); }); return out; }
-/* KURAL (test puanı, 2026-11-25): puan 0–100 = doğru cevap %50 + hız %30 + ulaşılan düzey %20; hız, oyunun öğe başına beklenen süresine göre ölçülür; düzey her oyundan sonra başarıya göre bir artar/azalır */
-function zaTestScore(items){ if(!items.length) return { score:0, acc:0, speed:0, tier:0 };
-  const m = (f) => items.reduce((a, x) => a + f(x), 0) / items.length; const acc = m(x => x.acc), speed = m(x => x.speed), tier = m(x => (x.tier + 1) / 3);
-  return { score: Math.round(100 * (0.5 * acc + 0.3 * speed + 0.2 * tier)), acc: Math.round(acc * 100), speed: Math.round(speed * 100), tier: Math.round(tier * 100) }; }
+/* KURAL (test puanı, 2026-11-25; 2026-12-06'da yenilendi — test ölçekleri, 2026-12-06; kullanıcı kararı): iki ölçek — Doğruluk (doğru – yanlış sayısı; her oyunun doğru oranının ortalaması, yarıda bırakılan oyun 0) ve Hız (tamamlanan oyunlarda süre, oyunun öğe başına beklenen süresine göre); genel puan 0–100 = %60 doğruluk + %40 hız. "Ulaşılan düzey" puanı yoktur (düzey herkes için aynıdır) */
+function zaTestScore(items){ if(!items.length) return { score:0, acc:0, speed:0, ok:0, bad:0, sec:0, done:0 };
+  const done = items.filter(x => !x.skip), sum = (A, f) => A.reduce((a, x) => a + f(x), 0), acc = sum(items, x => x.acc) / items.length, speed = done.length ? sum(done, x => x.speed) / done.length : 0;
+  return { score: Math.round(100 * (0.6 * acc + 0.4 * speed)), acc: Math.round(acc * 100), speed: Math.round(speed * 100), ok: sum(done, x => Math.max(0, x.n - x.errors)), bad: sum(done, x => x.errors), sec: Math.round(sum(done, x => x.ms) / 1000), done: done.length }; }
 window.zaTest = null;
 function showTests(focus){ ZA_LIFE.leave(); try{ hideGameScreens(); exitGameMode(); }catch(e){} ["whoScreen","mainApp","allGamesScreen","testResultScreen","testInterScreen"].forEach(id => { const e = document.getElementById(id); if(e) e.style.display = "none"; });
   let el = document.getElementById("testsScreen"); if(!el){ el = document.createElement("div"); el.id = "testsScreen"; el.className = "za-scr"; document.body.appendChild(el); }
-  const n = gameProfile(), list = zaTestList(n), dur = zaTestDur();
+  const n = gameProfile(), list = zaTestList(n);
   const last = (id) => { const L2 = list.filter(r => r.kind === id); return L2[L2.length - 1]; };
-  const cards = ZA_TESTS.map(t => { const r = last(t.id); return `<article class="ts-card" data-tcol="${t.id}"><div class="ts-art">${ZA_ART["t_" + t.id]}</div><div class="ts-in"><h2>${t.name}</h2><p>${t.desc}</p><span class="ts-last${r ? " on" : ""}">${r ? `Son: ${zaFmtDate(r.t)} · ${r.score} puan` : "Henüz yapılmadı"}</span><button type="button" class="ts-go" data-tgo="${t.id}">Başla · ${dur} dk</button></div></article>`; }).join("");
-  const hist = list.slice().reverse().slice(0, 12).map(r => { const T = ZA_TESTS.find(x => x.id === r.kind); return `<button type="button" class="ts-hrow" data-thist="${r.t}"><span>${T ? T.short : r.kind}</span><span>${zaFmtDate(r.t)} · ${r.min} dk</span><b>${r.score}</b></button>`; }).join("");
+  const cards = ZA_TESTS.map(t => { const r = last(t.id), M = zaTestMeta(t); return `<article class="ts-card" data-tcol="${t.id}"><div class="ts-art">${ZA_ART["t_" + t.id]}</div><div class="ts-in"><h2>${t.name}</h2><p>${t.desc}</p><span class="ts-last${r ? " on" : ""}">${r ? `Son: ${zaFmtDate(r.t)} · ${r.score} puan` : "Henüz yapılmadı"}</span><span class="ts-meta">${M.n} oyun · <span>ortalama ${M.dk} dk</span></span><button type="button" class="ts-go" data-tgo="${t.id}">Başla</button></div></article>`; }).join("");
+  const hist = list.slice().reverse().slice(0, 12).map(r => { const T = ZA_TESTS.find(x => x.id === r.kind); return `<button type="button" class="ts-hrow" data-thist="${r.t}"><span>${T ? T.short : r.kind}</span><span>${zaFmtDate(r.t)} · ${r.fmt === 2 ? `${r.n} oyun` : `${r.min} dk`}</span><b>${r.score}</b></button>`; }).join("");
   el.innerHTML = `<div class="ts-wrap"><div class="ag-top"><button type="button" class="ag-home ts-home" id="tsHome" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg></button><div class="ag-tt"><small>${escHTML(n)} · ${(readingLevel === "pre") ? "Okul Öncesi" : "Okul Sonrası"}</small><b>Testler</b></div><button type="button" class="ts-info" id="tsInfo" aria-expanded="false" aria-controls="tsInfoBox" aria-label="Nasıl puanlanır?">!</button>
-<div class="ts-dur" role="radiogroup" aria-label="Test süresi">${ZA_TEST_MIN.map(m => `<button type="button" role="radio" aria-checked="${m === dur}" class="${m === dur ? "on" : ""}" data-tdur="${m}">${m} dk</button>`).join("")}</div></div>
-<div class="ts-infobox" id="tsInfoBox" hidden><b>Nasıl puanlanır?</b> Süre boyunca farklı oyunlar gelir. Her test 0 – 100 puan verir: doğru cevap (%50), hız (%30) ve ulaşılan düzey (%20). Türkiye karşılaştırması isteğe bağlıdır; ad ve kişisel bilgi paylaşılmaz.</div>
+</div>
+<div class="ts-infobox" id="tsInfoBox" hidden><b>Nasıl puanlanır?</b> Her testte sabit sayıda oyun vardır; oyunlar herkese aynı sırayla, kolaydan zora gelir. Süre sınırı yoktur; erken bitiren erken bitirir. İki ölçek vardır: <b>Doğruluk</b> (doğru – yanlış sayısı) ve <b>Hız</b> (süre). Genel puan 0 – 100: doğruluk %60, hız %40. Yarıda bırakılan oyun 0 sayılır. Türkiye karşılaştırması isteğe bağlıdır; ad ve kişisel bilgi paylaşılmaz.</div>
 <div class="ts-grid">${cards}</div>
 <section class="ts-hist" id="tsHist"><h2>Sonuçlarım</h2>${hist || '<p class="ag-empty">Henüz test sonucu yok.</p>'}</section></div>`;
   el.style.display = "block"; window.scrollTo(0, 0);
   el.querySelector("#tsHome").onclick = () => { el.style.display = "none"; showWho(); };
   /* KURAL (Testler bilgisi, 2026-11-25): "Nasıl puanlanır?" açıklaması sayfanın altında durmaz; başlığın sağ üst köşesindeki ünlem (!) düğmesindedir — dokununca başlığın altında aşağı doğru açılır, yeniden dokununca kapanır; ayrı bir sayfa açılmaz */
   { const ib = el.querySelector("#tsInfo"), bx = el.querySelector("#tsInfoBox"); if(ib && bx) ib.onclick = () => { const on = bx.hidden; bx.hidden = !on; ib.setAttribute("aria-expanded", String(on)); ib.classList.toggle("on", on); try{ sfx("tap"); }catch(e){} }; }
-  el.querySelectorAll("[data-tdur]").forEach(b => b.onclick = () => { try{ localStorage.setItem(ZA_TEST_DUR, b.dataset.tdur); }catch(e){} showTests(); });
-  el.querySelectorAll("[data-tgo]").forEach(b => b.onclick = () => zaTestIntro(b.dataset.tgo, zaTestDur()));
+  el.querySelectorAll("[data-tgo]").forEach(b => b.onclick = () => zaTestIntro(b.dataset.tgo));
   el.querySelectorAll("[data-thist]").forEach(b => b.onclick = () => { const r = zaTestList(n).find(x => String(x.t) === b.dataset.thist); if(r) showTestResult(r); });
   if(focus === "__res"){ const h = document.getElementById("tsHist"); if(h) setTimeout(() => h.scrollIntoView({ block:"start" }), 50); }
   else if(focus){ const c = el.querySelector(`[data-tcol="${focus}"]`); if(c){ c.classList.add("ts-focus"); setTimeout(() => c.scrollIntoView({ block:"nearest" }), 50); } }
@@ -96,44 +103,37 @@ function showTests(focus){ ZA_LIFE.leave(); try{ hideGameScreens(); exitGameMode
 function zaTestInter(html, buttons){ let el = document.getElementById("testInterScreen"); if(!el){ el = document.createElement("div"); el.id = "testInterScreen"; el.className = "za-scr"; document.body.appendChild(el); }
   el.innerHTML = `<div class="ti-card"><span class="ti-z">${zihniSVG("cheer")}</span>${html}<div class="ti-btns">${buttons.map((b, i) => `<button type="button" class="${b.cls || ""}" data-tib="${i}">${b.t}</button>`).join("")}</div></div>`;
   el.style.display = "flex"; el.querySelectorAll("[data-tib]").forEach(x => x.onclick = () => { const b = buttons[Number(x.dataset.tib)]; if(b && b.fn) b.fn(); }); return el; }
-function zaTestIntro(kind, min){ const T = ZA_TESTS.find(t => t.id === kind); if(!T) return; if(!imagesReady()){ imgWait(() => zaTestIntro(kind, min)); return; }
-  /* KURAL (test kişisi, 2026-11-25): test kişi seçilmeden başlamaz (yoksa kişi seçtirilir); test sonucu o kişiye kaydedilir */ if(!(currentPlayerName || "").trim()){ withPerson((n) => { try{ whoSelSet(n); }catch(e){} currentPlayerName = n; readingLevel = getPlayerLevel(n) || "post"; zaTestIntro(kind, min); }); return; }
-  const pool = zaTestPool(T); if(pool.length < 3){ showToast("Bu okul döneminde bu test için yeterli oyun yok."); return; }
+function zaTestIntro(kind){ const T = ZA_TESTS.find(t => t.id === kind); if(!T) return; if(!imagesReady()){ imgWait(() => zaTestIntro(kind)); return; }
+  /* KURAL (test kişisi, 2026-11-25): test kişi seçilmeden başlamaz (yoksa kişi seçtirilir); test sonucu o kişiye kaydedilir */ if(!(currentPlayerName || "").trim()){ withPerson((n) => { try{ whoSelSet(n); }catch(e){} currentPlayerName = n; readingLevel = getPlayerLevel(n) || "post"; zaTestIntro(kind); }); return; }
+  const bat = zaTestBattery(T), M = zaTestMeta(T); if(bat.length < 3){ showToast("Bu okul döneminde bu test için yeterli oyun yok."); return; }
   const ts = document.getElementById("testsScreen"); if(ts) ts.style.display = "none";
-  zaTestInter(`<h2>${T.name} · ${min} dakika</h2><p>Süre boyunca farklı oyunlar gelecek. Her oyunu dikkatle ve elinden geldiğince hızlı yap. Süre dolunca sonucunu göreceksin.</p>`,
-    [{ t:"Başla", cls:"ti-go", fn: () => zaTestBegin(T, min, pool) }, { t:"Vazgeç", cls:"ti-alt", fn: () => { document.getElementById("testInterScreen").style.display = "none"; showTests(); } }]);
-  try{ speakText(`${T.name}. Süre boyunca farklı oyunlar gelecek. Hazırsan başla!`); }catch(e){}
+  zaTestInter(`<h2>${T.name}</h2><p class="ti-meta">${bat.length} oyun · ortalama ${M.dk} dakika</p><p>Oyunlar kolaydan zora sırayla gelecek. Her oyunu dikkatle ve elinden geldiğince hızlı yap. Süre sınırı yok; hepsini bitirince sonucunu göreceksin.</p>`,
+    [{ t:"Başla", cls:"ti-go", fn: () => zaTestBegin(T, bat) }, { t:"Vazgeç", cls:"ti-alt", fn: () => { document.getElementById("testInterScreen").style.display = "none"; showTests(); } }]);
+  try{ speakText(`${T.name}. ${bat.length} oyun var. Hazırsan başla!`); }catch(e){}
 }
-function zaTestBegin(T, min, pool){ const now = Date.now();
-  window.zaTest = { kind: T.id, min, t0: now, deadline: now + min * 60000, tier: 0, items: [], pool, used: [], areaIdx: 0, player: gameProfile(), level: readingLevel === "pre" ? "pre" : "post" };
-  clearInterval(window.zaTestTick); window.zaTestTick = setInterval(zaTestClock, 1000); document.documentElement.classList.add("za-testing"); zaTestNext(); }
-function zaTestPick(){ const Z = window.zaTest, T = ZA_TESTS.find(t => t.id === Z.kind); let cand = Z.pool;
-  if(T.areas){ const a = T.areas[Z.areaIdx % T.areas.length]; Z.areaIdx++; const c2 = cand.filter(g => a[1].includes(g.isl)); if(c2.length) cand = c2; }
-  const fresh = cand.filter(g => !Z.used.includes(g.id)); const from = fresh.length ? fresh : cand.filter(g => g.id !== Z.used[Z.used.length - 1]);
-  const lastIsl = Z.items.length ? Z.items[Z.items.length - 1].isl : null; const pref = from.filter(g => g.isl !== lastIsl);
-  const L2 = (pref.length && !T.areas) ? pref : from; return L2[Math.floor(Math.random() * L2.length)] || cand[0]; }
+function zaTestBegin(T, bat){
+  window.zaTest = { kind: T.id, fmt: 2, t0: Date.now(), bat, idx: 0, items: [], skipped: 0, player: gameProfile(), level: readingLevel === "pre" ? "pre" : "post" };
+  document.documentElement.classList.add("za-testing"); zaTestNext(); }
 function zaTestNext(){ const Z = window.zaTest; if(!Z) return; const it = document.getElementById("testInterScreen"); if(it) it.style.display = "none";
-  const g = zaTestPick(); Z.used.push(g.id); Z.cur = g; window.gxReturnTo = "test";
-  startGameStop(g.id, g.isl, { test: true, tier: Z.tier });
-  try{ const T = ZA_TESTS.find(t => t.id === Z.kind); document.getElementById("gameStopTitle").textContent = `${T.short} · ${Z.items.length + 1}. oyun`; document.getElementById("gameStopTitle").title = gameChildLabel(exerciseById(g.id)); }catch(e){}
+  const g = Z.bat[Z.idx]; if(!g) return zaTestFinish(); Z.cur = g; Z.tier = g.tier; window.gxReturnTo = "test";
+  startGameStop(g.id, g.isl, { test: true, tier: g.tier });
+  try{ const T = ZA_TESTS.find(t => t.id === Z.kind); document.getElementById("gameStopTitle").textContent = `${T.short} · ${Z.idx + 1}. oyun`; document.getElementById("gameStopTitle").title = gameChildLabel(exerciseById(g.id)); }catch(e){}
   zaTestClock(); }
-function zaTestClock(){ const Z = window.zaTest; if(!Z) return; const left = Math.max(0, Z.deadline - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
-  const el = document.getElementById("gameStopStars"); if(el && gameMode) el.innerHTML = `<span class="tt-clock${left ? "" : " tt-last"}" aria-label="Kalan süre">${left ? `${m}:${String(s).padStart(2, "0")}` : "Son oyun"}</span>`;
-  /* KURAL (test saati şerit gizliyken de görünür, 2026-11-28): oyun çalışırken üst şerit gizlenen ekranlarda (yatay telefon, kısa dikey ekran) testin kalan süresi "Hata sayısı" satırında gösterilir; şerit görünürken yalnız şeritte durur (iki saat yan yana olmaz) */
-  try{ let c = document.getElementById("ttClockRun"); if(!c){ const er = document.getElementById("errorRow"), lb = document.getElementById("errorRowLabel"); if(er){ c = document.createElement("span"); c.id = "ttClockRun"; c.className = "tt-clock"; c.setAttribute("aria-hidden", "true"); er.insertBefore(c, lb ? lb.nextSibling : er.firstChild); } } if(c){ c.textContent = left ? `${m}:${String(s).padStart(2, "0")}` : "Son oyun"; c.classList.toggle("tt-last", !left); } }catch(e){}
-  /* KURAL (test süresi, 2026-11-25): süre dolunca o anki oyun bitince sonuç gelir; çocuk son oyunda 90 sn'den fazla kalırsa (takıldıysa) tamamlanan oyunlarla test kendiliğinden biter — test planlanan 5/10/15 dk'yı fazla aşmaz */
-  if(!left && Z.items.length && Date.now() - Z.deadline > 90000){ Z.cur = null; zaTestFinish(); } }
+/* KURAL (test sayacı, 2026-12-06; kullanıcı kararı — geri sayım yok): test sırasında kalan süre değil, kaçıncı oyunda olunduğu görünür ("3 / 9"); son oyunda turuncu olur */
+function zaTestClock(){ const Z = window.zaTest; if(!Z) return; const N = Z.bat.length, txt = `${Math.min(N, Z.idx + 1)} / ${N}`, last = Z.idx >= N - 1;
+  const el = document.getElementById("gameStopStars"); if(el && gameMode) el.innerHTML = `<span class="tt-clock${last ? " tt-last" : ""}" aria-label="Kaçıncı oyun">${txt}</span>`;
+  /* KURAL (test saati şerit gizliyken de görünür, 2026-11-28): oyun çalışırken üst şerit gizlenen ekranlarda (yatay telefon, kısa dikey ekran) testin sayacı (2026-12-06'dan beri "3 / 9") "Hata sayısı" satırında gösterilir; şerit görünürken yalnız şeritte durur (iki sayaç yan yana olmaz) */
+  try{ let c = document.getElementById("ttClockRun"); if(!c){ const er = document.getElementById("errorRow"), lb = document.getElementById("errorRowLabel"); if(er){ c = document.createElement("span"); c.id = "ttClockRun"; c.className = "tt-clock"; c.setAttribute("aria-hidden", "true"); er.insertBefore(c, lb ? lb.nextSibling : er.firstChild); } } if(c){ c.textContent = txt; c.classList.toggle("tt-last", last); } }catch(e){} }
 function zaTestAfter(ex, ms, errors){ const Z = window.zaTest; if(!Z || !Z.cur) return;
   const n = ex.isTouch ? Math.max(1, touchGoTotal()) : Math.max(1, Array.isArray(currentGrid) ? currentGrid.length : 1);
   const allowed = Math.max(1, Math.floor(n * 0.1)) + adaptInevitable(ex), good = errors <= allowed;
   const k = ex.speedFactor || (ex.isSeqRows ? 3 : (ex.isScatter ? 2 : 1)), nn = ex.isSeqRows ? Math.max(1, n * 2) : n;
-  const r = ((ms / 1000) / nn) / (SUCCESS_SEC_PER_ITEM * k), speed = r <= 0.6 ? 1 : r >= 2 ? 0.15 : 1 - (r - 0.6) / 1.4 * 0.85;
-  const tier = currentCombo().t; Z.items.push({ id: ex.id, isl: Z.cur.isl, tier: Math.min(2, tier), n, errors, ms, acc: Math.max(0, 1 - errors / n), speed });
-  Z.tier = good ? Math.min(2, tier + 1) : Math.max(0, tier - 1); Z.cur = null;
-  const left = Z.deadline - Date.now();
-  if(left < 45000) return zaTestFinish();
+  const exp = nn * SUCCESS_SEC_PER_ITEM * k, r = (ms / 1000) / exp, speed = r <= 0.6 ? 1 : r >= 2 ? 0.15 : 1 - (r - 0.6) / 1.4 * 0.85;
+  const tier = currentCombo().t; Z.items.push({ id: ex.id, isl: Z.cur.isl, tier: Math.min(2, tier), n, errors, ms, exp, acc: Math.max(0, 1 - errors / n), speed });
+  Z.cur = null; Z.idx++;
+  if(Z.idx >= Z.bat.length) return zaTestFinish();
   sfx(good ? "solved" : "soft");
-  zaTestInter(`<h2>${good ? "Harika!" : "Güzel deneme!"}</h2><p>Sıradaki oyun geliyor…</p>`, [{ t:"Devam", cls:"ti-go", fn: zaTestNext }]);
+  zaTestInter(`<h2>${good ? "Harika!" : "Güzel deneme!"}</h2><p>${Z.idx} / ${Z.bat.length} oyun bitti. Sıradaki oyun geliyor…</p>`, [{ t:"Devam", cls:"ti-go", fn: zaTestNext }]);
   clearTimeout(window.zaTestAuto); window.zaTestAuto = setTimeout(() => { const it = document.getElementById("testInterScreen"); if(window.zaTest && it && it.style.display !== "none") zaTestNext(); }, 1800); }
 /* KURAL (oyunlarda düzey, 2026-11-25): Zihin Adaları, Tüm Oyunlar ve Testler'de oyunun düzeyi (Başlangıç · Orta · Zor) Başlat'tan önce görünür — Aile/Uzman sayfasındaki gibi; Tüm Oyunlar'da çocuk/yetişkin düzeyi seçer (seçim o kişi ve oyun için hatırlanır), Zihin Adaları'nda düzeyi durak, Testler'de testin kendisi belirler (yalnız gösterilir); çalışırken düzey satırı gizlenir */
 const ZA_AG_TIER_KEY = "za_ag_tier_v1", ZA_TIER_NAMES = ["Başlangıç", "Orta", "Zor"];
@@ -146,39 +146,41 @@ function gmLevelRender(){ let el = document.getElementById("gmLevel"); const bar
   let cur = 0; try{ cur = currentCombo().t | 0; }catch(e){}
   const ex = exerciseById(gameStop.exId) || {}, mode = gmLevelMode(); let e = -1; try{ e = currentCategoryExercises().findIndex(x => x.id === gameStop.exId); }catch(err){}
   const can = (t) => { if(t < (ex.minTier || 0)) return false; try{ const k = findSeqIndex(t, e); return k !== undefined && k >= 0; }catch(err){ return false; } };
-  const note = mode === "pick" ? "" : (gameStop.test ? "Testin düzeyi kendiliğinden ayarlanır" : "Düzeyi durak belirler");
+  const note = mode === "pick" ? "" : (gameStop.test ? "Testte düzey herkes için aynıdır" : "Düzeyi durak belirler");
   el.className = "gm-level" + (mode === "pick" ? "" : " ro");
   el.innerHTML = `<span class="gm-lv-l">Düzey</span><span class="gm-lv-seg">${ZA_TIER_NAMES.map((nm, t) => `<button type="button" data-gml="${t}" class="${t === cur ? "on" : ""}"${(mode === "pick" && can(t)) || t === cur ? "" : " disabled"} aria-pressed="${t === cur}">${nm}</button>`).join("")}</span>${note ? `<small class="gm-lv-n">${note}</small>` : ""}`;
   if(mode === "pick") el.querySelectorAll("[data-gml]").forEach(b => b.onclick = () => { const t = Number(b.dataset.gml); if(t === cur || timerRunning || !can(t)) return; try{ sfx("tap"); }catch(err){} zaAgTierSet(gameStop.exId, t); startGameStop(gameStop.exId, gameStop.islandId, { tier: t }); }); }
-function zaTestSkip(){ const Z = window.zaTest; if(!Z) return; Z.skipped = (Z.skipped || 0) + 1; Z.cur = null; const left = Z.deadline - Date.now();
-  if(left < 45000){ if(Z.items.length) return zaTestFinish(); }
-  zaTestInter(`<h2>Sıradaki oyuna geçiyoruz</h2><p>Yarıda bırakılan oyun puana girmez.</p>`, [{ t:"Devam", cls:"ti-go", fn: zaTestNext }]);
+/* KURAL (testte yarıda bırakma, 2026-12-06; kullanıcı kararı — sabit test): Bitir ile yarıda bırakılan oyun testten çıkarılmaz; 0 doğruluk sayılır (hız ölçeğine girmez), yerine başka oyun gelmez, sıradaki oyuna geçilir */
+function zaTestSkip(){ const Z = window.zaTest; if(!Z || !Z.cur) return; Z.skipped = (Z.skipped || 0) + 1; Z.items.push({ id: Z.cur.id, isl: Z.cur.isl, tier: Z.cur.tier, n: 0, errors: 0, ms: 0, exp: 0, acc: 0, speed: 0, skip: true }); Z.cur = null; Z.idx++;
+  if(Z.idx >= Z.bat.length) return zaTestFinish();
+  zaTestInter(`<h2>Sıradaki oyuna geçiyoruz</h2><p>Yarıda bırakılan oyun 0 puan sayılır.</p>`, [{ t:"Devam", cls:"ti-go", fn: zaTestNext }]);
   clearTimeout(window.zaTestAuto); window.zaTestAuto = setTimeout(() => { const it = document.getElementById("testInterScreen"); if(window.zaTest && it && it.style.display !== "none") zaTestNext(); }, 1800); }
 function zaTestStopAll(){ clearInterval(window.zaTestTick); clearTimeout(window.zaTestAuto); document.documentElement.classList.remove("za-testing"); try{ const st = document.getElementById("gameStopStars"); if(st) st.innerHTML = ""; const c = document.getElementById("ttClockRun"); if(c) c.remove(); }catch(e){} const Z = window.zaTest; window.zaTest = null; window.gxReturnTo = null; try{ resetTimer(); exitGameMode(); }catch(e){} const m = document.getElementById("mainApp"); if(m) m.style.display = "none"; const it = document.getElementById("testInterScreen"); if(it) it.style.display = "none"; return Z; }
 async function zaTestQuit(){ const ok = await zaConfirm("Test yarıda kalsın mı? Bu testin sonucu kaydedilmez."); if(!ok) return; zaTestStopAll(); showTests(); }
 function zaTestFinish(){ const Z = zaTestStopAll(); if(!Z || !Z.items.length){ showTests(); return; }
+  if(!Z.items.some(x => !x.skip)){ showTests(); try{ showToast("Hiç oyun tamamlanmadı; sonuç kaydedilmedi."); }catch(e){} return; }
   const T = ZA_TESTS.find(t => t.id === Z.kind), sc = zaTestScore(Z.items);
-  const parts = [["Doğruluk", 50, sc.acc], ["Hız", 30, sc.speed], ["Ulaşılan düzey", 20, sc.tier]];
+  const parts = [["Doğruluk", 60, sc.acc, `${sc.ok} doğru · ${sc.bad} yanlış`], ["Hız", 40, sc.speed, `Toplam süre ${zaFmtDur(sc.sec)}`]];
   const prof = T.areas ? T.areas.map(([nm, isls]) => { const its = Z.items.filter(x => isls.includes(x.isl)); return its.length ? [nm, zaTestScore(its).score] : [nm, null]; }) : null;
-  const prev = zaTestList(Z.player).filter(r => r.kind === Z.kind && r.min === Z.min).pop();
-  const rec = { kind: Z.kind, min: Z.min, t: Date.now(), score: sc.score, parts, prof, games: Z.items.length, prev: prev ? prev.score : null, level: Z.level, items: Z.items.map(x => ({ id: x.id, tier: x.tier, n: x.n, e: x.errors, ms: Math.round(x.ms) })) };
+  const prev = zaTestList(Z.player).filter(r => r.kind === Z.kind && r.fmt === 2 && r.level === Z.level).pop();
+  const rec = { kind: Z.kind, fmt: 2, n: Z.bat.length, t: Date.now(), score: sc.score, parts, prof, games: sc.done, skipped: Z.skipped || 0, sec: sc.sec, ok: sc.ok, bad: sc.bad, prev: prev ? prev.score : null, level: Z.level, items: Z.items.map(x => ({ id: x.id, tier: x.tier, n: x.n, e: x.errors, ms: Math.round(x.ms), s: x.skip ? 1 : 0 })) };
   zaTestSave(Z.player, rec); try{ sfx("fanfare"); }catch(e){} showTestResult(rec); }
-/* KURAL (test sonucu, 2026-11-25): sonuçta puan, bant (Çok iyi / İyi / Orta / Gelişiyor), aynı süreli önceki ölçümle fark, puan parçaları ve (Bütüncül'de) beceri profili görünür; Türkiye karşılaştırması varsayılan kapalı, yalnız ebeveyn kilidi + onayla açılır; bu sürümde hiçbir veri gönderilmez */
+/* KURAL (test sonucu, 2026-11-25; 2026-12-06'da yenilendi): sonuçta genel puan, bant (Çok iyi / İyi / Orta / Gelişiyor), aynı biçimdeki önceki ölçümle fark, iki ölçek — Doğruluk (altında doğru ve yanlış sayısı) ve Hız (altında toplam süre) — ve (Bütüncül'de) beceri profili görünür; üst satırda oyun sayısı ve toplam süre yazar, yarıda bırakılan oyun varsa belirtilir; eski süreli kayıtlar eski biçimleriyle açılır; Türkiye karşılaştırması varsayılan kapalı, yalnız ebeveyn kilidi + onayla açılır; bu sürümde hiçbir veri gönderilmez */
 function showTestResult(rec){ ["testsScreen","testInterScreen","allGamesScreen","whoScreen"].forEach(id => { const e = document.getElementById(id); if(e) e.style.display = "none"; });
   let el = document.getElementById("testResultScreen"); if(!el){ el = document.createElement("div"); el.id = "testResultScreen"; el.className = "za-scr"; document.body.appendChild(el); }
   const T = ZA_TESTS.find(t => t.id === rec.kind) || ZA_TESTS[0], n = gameProfile(), on = zaTestCmp(n), C = 2 * Math.PI * 50, col = { hafiza:"#E0A100", hiz:"#FF9F43", gorsel:"#9C82F0", butuncul:"#2D7DB3" }[T.id] || T.col || "#2D7DB3";
-  const delta = rec.prev == null ? "İlk ölçüm (bu süre için)" : `${rec.score - rec.prev >= 0 ? "+" : ""}${rec.score - rec.prev} · önceki ${rec.prev}`;
-  const bar = (nm, w, v) => `<div class="tr-part"><div><span>${nm}${w ? ` <i>· %${w}</i>` : ""}</span><b>${v == null ? "–" : v}</b></div><span class="tr-bar"><span style="width:${v || 0}%;background:${col}"></span></span></div>`;
-  el.innerHTML = `<div class="ts-wrap tr-wrap"><div class="ag-top"><button type="button" class="ag-home ts-home" id="trBack" aria-label="Testlere dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ag-tt"><small>${escHTML(n)} · ${zaFmtDate(rec.t)} · ${rec.min} dk · ${rec.games} oyun</small><b>${T.name} · Sonuç</b></div></div>
+  const yeni = rec.fmt === 2, delta = rec.prev == null ? (yeni ? "İlk ölçüm" : "İlk ölçüm (bu süre için)") : `${rec.score - rec.prev >= 0 ? "+" : ""}${rec.score - rec.prev} · önceki ${rec.prev}`;
+  const bar = (nm, w, v, sub) => `<div class="tr-part"><div><span>${nm}${w ? ` <i>· %${w}</i>` : ""}</span><b>${v == null ? "–" : v}</b></div><span class="tr-bar"><span style="width:${v || 0}%;background:${col}"></span></span>${sub ? `<small class="tr-sub">${sub}</small>` : ""}</div>`;
+  el.innerHTML = `<div class="ts-wrap tr-wrap"><div class="ag-top"><button type="button" class="ag-home ts-home" id="trBack" aria-label="Testlere dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ag-tt"><small>${escHTML(n)} · ${zaFmtDate(rec.t)} · ${yeni ? `${rec.n} oyun · ${zaFmtDur(rec.sec)}` : `${rec.min} dk · ${rec.games} oyun`}</small><b>${T.name} · Sonuç</b></div></div>
 <div class="tr-grid"><section class="tr-box tr-score"><span class="tr-art">${ZA_ART["t_" + T.id]}</span><div class="tr-ring"><svg viewBox="0 0 118 118" aria-hidden="true"><circle cx="59" cy="59" r="50" fill="none" stroke="#E8ECF8" stroke-width="12"/><circle cx="59" cy="59" r="50" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * rec.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 59 59)"/></svg><span><b>${rec.score}</b><small>/ 100</small></span></div><span class="tr-band">${zaTestBand(rec.score)}</span><span class="tr-delta">${delta}</span></section>
-<section class="tr-box"><h2>Puan nasıl hesaplandı?</h2>${rec.parts.map(p => bar(p[0], p[1], p[2])).join("")}${rec.prof ? `<h3>Beceri profili</h3><div class="tr-prof${rec.prof.length > 4 ? " two" : ""}">${rec.prof.map(p => bar(p[0], 0, p[1])).join("")}</div>` : ""}</section>
+<section class="tr-box"><h2>${yeni ? "Puan ölçekleri" : "Puan nasıl hesaplandı?"}</h2>${rec.parts.map(p => bar(p[0], p[1], p[2], p[3])).join("")}${yeni && rec.skipped ? `<p class="tr-skip">${rec.skipped} oyun yarıda bırakıldı (0 sayıldı).</p>` : ""}${rec.prof ? `<h3>Beceri profili</h3><div class="tr-prof${rec.prof.length > 4 ? " two" : ""}">${rec.prof.map(p => bar(p[0], 0, p[1])).join("")}</div>` : ""}</section>
 <section class="tr-box"><div class="tr-ch"><h2>Türkiye karşılaştırması</h2><button type="button" role="switch" aria-checked="${on}" aria-label="Türkiye karşılaştırması" class="tr-sw${on ? " on" : ""}" id="trCmp"><span></span></button></div>
 ${on ? `<p class="tr-p"><b>Açık.</b> Yeterli adsız puan toplandığında aynı yaş grubundaki yerin burada görünecek. Bu sürümde hiçbir veri gönderilmiyor.</p>` : `<p class="tr-p"><b>Kapalı.</b> Puan yalnız bu cihazda ve hesabında görünür.</p>`}
 <ul class="tr-ul"><li>Açılırsa yalnız puan, yaş grubu ve sınıf düzeyi adsız gönderilir.</li><li>Ad, fotoğraf, okul ve konum paylaşılmaz.</li><li>Veli onayıyla açılır; istenince kapatılır ve gönderilenler silinir.</li><li>Kıyas uygulamayı kullananlarla yapılır, resmî norm değildir.</li></ul></section></div>
-<div class="tr-btns"><button type="button" class="ts-go" id="trAgain">Yeniden yap · ${rec.min} dk</button><button type="button" class="ti-alt" id="trList">Testlere dön</button></div></div>`;
+<div class="tr-btns"><button type="button" class="ts-go" id="trAgain">Yeniden yap</button><button type="button" class="ti-alt" id="trList">Testlere dön</button></div></div>`;
   el.style.display = "block"; window.scrollTo(0, 0);
   el.querySelector("#trBack").onclick = el.querySelector("#trList").onclick = () => { el.style.display = "none"; showTests(); };
-  el.querySelector("#trAgain").onclick = () => { el.style.display = "none"; zaTestIntro(rec.kind, rec.min); };
+  el.querySelector("#trAgain").onclick = () => { el.style.display = "none"; zaTestIntro(rec.kind); };
   el.querySelector("#trCmp").onclick = () => { if(on){ zaTestCmpSet(n, false); showTestResult(rec); return; }
     showParentLock(async () => { const ok = await zaConfirm("Türkiye karşılaştırması açılsın mı? Açılırsa yalnız puan, yaş grubu ve sınıf düzeyi adsız olarak kullanılır; ad ve kişisel bilgi paylaşılmaz. İstediğiniz zaman kapatabilirsiniz."); if(ok){ zaTestCmpSet(n, true); } showTestResult(rec); }, "Karşılaştırmayı açmak için cevabı yazın"); };
 }
@@ -629,7 +631,7 @@ home: { key: "wm_tour_home_seen_v4", steps: [   /* KURAL (ana sayfa · C tanıt�
 {sel:"#hmHw", title:"Ödevlerim", text:"Uzmanın verdiği ödevler ve çalışmalara göre önerilen sonraki adımlar."},
 {sel:"#hmGame", title:"Zihin Adaları", text:"Çocuğun tek başına oynadığı oyun rotası: adalar ve duraklar. Oyundan çıkış ebeveyn kontrolüyle korunur."},
 {sel:"#hmAllGames", title:"Tüm Oyunlar", text:"Bütün oyunlar kategorilere ayrılmış olarak burada. Çocuk istediği oyunu seçip oynar."},
-{sel:"#hmTests", title:"Testler", text:"Hafıza, Hız, Görsel ve Bütüncül test: 5, 10 ya da 15 dakika süren, art arda gelen oyunlar. Puan doğru cevaba, hıza ve ulaşılan düzeye göre verilir."},
+{sel:"#hmTests", title:"Testler", text:"Hafıza, Hız, Görsel, Bütüncül ve öteki testler: her testte sabit sayıda oyun art arda gelir; süre sınırı yoktur. Sonuç iki ölçekle verilir: doğruluk (doğru – yanlış sayısı) ve hız (süre)."},
 {sel:"#hmModeNote", title:"Aile ve Uzman modu", text:"Hangi modda olduğunuzu gösterir. Uzman modunda danışanlar, programlar ve ödev verme açılır; geçmeden önce onay sorulur."},
 {sel:"#hmSet", title:"Ayarlar", text:"Ses, görünüm ve yazı boyutu, hesap ve bulut eşitleme, Uzman PIN'i ve tanıtımları yeniden gösterme burada."}
 ] },

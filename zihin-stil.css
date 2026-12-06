@@ -1708,7 +1708,7 @@ html.game-mode .app{background:linear-gradient(180deg, #C1E8F8, var(--bg) 220px)
 @media (max-width: 360px){
   #mainApp .top h1{font-size:17px;flex-shrink:0;letter-spacing:-.2px}
 }
-/* KURAL (test saati ve kilit, 2026-11-25): test sırasında oyun çubuğunda kalan süre görünür (normal oyunda yıldız alanı gizli kalır); ebeveyn kilidi Tüm Oyunlar/Testler/sonuç sayfalarının ve ana sayfanın üstünde açılır */
+/* KURAL (test saati ve kilit, 2026-11-25): test sırasında oyun çubuğunda testin sayacı görünür (2026-12-06'dan beri kalan süre değil, "3 / 9"; normal oyunda yıldız alanı gizli kalır); ebeveyn kilidi Tüm Oyunlar/Testler/sonuç sayfalarının ve ana sayfanın üstünde açılır */
 html.za-testing #gameStopStars{display:inline-flex !important;align-items:center;flex:0 0 auto}
 /* KURAL (test çubuğu, 2026-11-25): test sırasında oyuncu değiştirilemez (kişi düğmesi gizli); dar dikey ekranda ana menü düğmesi de gizlenir, çıkış "Testi bitir" ile olur — başlık ve saat okunur kalır */
 html.za-testing #gameWhoBtn{display:none !important}
@@ -2201,9 +2201,11 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 #testsScreen .ag-home,#testResultScreen .ag-home{color:#4F6BD8;box-shadow:0 3px 0 #C3CCEE}
 #testsScreen .ag-tt b,#testResultScreen .ag-tt b{color:#2B3A8C}
 #testsScreen .ag-tt small,#testResultScreen .ag-tt small{color:#56677A}
-.ts-dur{display:flex;gap:4px;padding:4px;border-radius:999px;background:#fff;box-shadow:0 3px 0 #C3CCEE}
-.ts-dur button{height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#2B3A8C;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
-.ts-dur button.on{background:#4F6BD8;color:#fff}
+/* KURAL (sabit test, 2026-12-06; kullanıcı kararı): süre seçimi yok; kartta oyun sayısı ve ortalama süre, sonuçta iki ölçeğin altında doğru – yanlış sayısı ve toplam süre yazar */
+.ts-meta{color:#2B3A8C;font-size:12px;font-weight:900;line-height:1.25}.ts-meta span{white-space:nowrap}
+.ti-meta{font-weight:900;color:#2B3A8C}
+.tr-sub{display:block;margin-top:2px;font-size:12px;font-weight:800;color:#56677A}
+.tr-skip{margin:0;font-size:12px;font-weight:800;color:#8A4E10}
 .ts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ts-card{display:flex;flex-direction:column;border-radius:20px;background:#fff;box-shadow:0 5px 0 #C3CCEE;overflow:hidden}
 .ts-card.ts-focus{outline:4px solid #4F6BD8;outline-offset:2px}
@@ -2235,7 +2237,6 @@ html.tabui .ag-wrap,html.tabui .ts-wrap{zoom:var(--tabZ,1);width:min(1180px,calc
 .ts-info{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:#F3A64A;color:#fff;font-family:inherit;font-weight:900;font-size:24px;line-height:1;box-shadow:0 3px 0 #C07020;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .ts-info.on{background:#C07020;box-shadow:0 1px 0 #8A4E10;transform:translateY(2px)}
 .ts-wrap .ag-top .ag-tt{flex:1 1 auto}
-.ts-wrap .ag-top .ts-dur{order:5}
 .ts-infobox{padding:10px 14px;border-radius:16px;background:#FFF6EA;border:2px solid #F3C98F;font-size:14px;font-weight:700;line-height:1.45;color:#5A3A10;animation:tsInfoIn .22s ease-out;transform-origin:top}
 .ts-infobox b{color:#7A3E00}
 @media (max-width:520px){
@@ -2250,8 +2251,7 @@ html.tabui .ag-wrap,html.tabui .ts-wrap{zoom:var(--tabZ,1);width:min(1180px,calc
 /* KURAL (yatayda Tüm Oyunlar / Testler üst satırı kenara dayanmaz, 2026-12-04; yatay tarama): yatay telefonda Tüm Oyunlar, Testler, test sonucu ve ara kart sayfalarının üst satırı (ana sayfa düğmesi, bilgi) ekranın üst kenarından en az 16 px aşağıda başlar (önceden 10 px; yatayda üst kenara düğme konmaz kuralı bu sayfalara uygulanmamıştı) */
 @media (orientation:landscape) and (max-height:520px){ .ag-wrap,.ts-wrap{padding-top:16px} }
 @media (orientation:landscape) and (min-width:600px){
-  .ts-wrap .ag-top .ts-info{order:6;margin-left:0}
-  .ts-wrap .ag-top .ts-dur{margin-left:auto}
+  .ts-wrap .ag-top .ts-info{order:6}
 }
 
 
