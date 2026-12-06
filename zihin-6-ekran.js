@@ -1477,7 +1477,7 @@ startTimer();
 });
 
 document.getElementById("timerResetBtn").addEventListener("click", ()=>{ if(timerRunning){ showToast("Yinelemek için önce Bitir'e basın", "err"); return; }
-resetTimer();
+try{ zaBoardHold(); }catch(e){} resetTimer();
 });
 
 document.getElementById("errorMinusBtn").addEventListener("click", ()=>{
@@ -1817,7 +1817,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.06-c";
+const APP_VERSION = "2026.12.06-d";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -2326,6 +2326,7 @@ if(w) w.innerHTML = `${avatarHTML(name, 30)}<span>${String(name).replace(/</g, "
 }
 
 
+/* KURAL (Kıyas notu Aile / Uzman sayfalarında, 2026-12-06; kullanıcı kararı): "Kıyas yalnızca … önceki sonuçlarıyla yapılır" notu çocuğun gördüğü oyun sonu ekranında yoktur; yalnız yetişkin sayfalarında (Bu hafta, Gelişim) yazar */
 function showWeek(){
 exitSessionMode();
 document.getElementById("categoryScreen").style.display = "none";
@@ -2379,6 +2380,7 @@ document.getElementById("weekWrap").innerHTML = `
 <div class="fam-card"><div style="font-size:15px;font-weight:900">Öne çıkanlar</div>${insightHtml}</div>
 <div class="fam-card"><div style="font-size:15px;font-weight:900;margin-bottom:6px">Gelecek hafta önerisi</div>
 <div class="fam-sub" style="font-weight:600;line-height:1.5">Haftada 4–5 gün, günde 10–15 dakika. ${nextTarget ? `Hedef alanı <b style="color:var(--ink)">${nextTarget}</b> olabilir.` : ""}</div></div>
+<div class="fam-sub wk-kiyas" style="font-weight:600;line-height:1.5;margin:2px 4px 8px">Kıyas yalnızca çocuğun kendi önceki sonuçlarıyla yapılır; başka çocuklarla karşılaştırma yapılmaz.</div>
 <button type="button" class="fam-cta ghost" id="weekTodayBtn">Bugünün etkinliklerine dön</button>`;
 document.getElementById("weekScreen").style.display = "flex";
 document.getElementById("weekScreen").scrollTop = 0;

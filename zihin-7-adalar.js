@@ -597,6 +597,11 @@ if(jumped) gx.unshift({ k:"up", t:"Çok hızlı ve hatasızdın! Orta'yı atlay�
 if(skipped) gx.unshift({ k:"up", t:"Zor düzeyi başardığın için Orta da tamamlandı." });
 showGameReward({ ex, t, good, newStar, faster, r, gx });
 }
+/* KURAL (oyun sonu sığar, 2026-12-06): oyun sonu ekranı açılınca ve ekran dönünce grFit çalışır — taşma varsa k1, k2, k3 sırayla eklenir; "Sıradaki …" yazısı 18 px'ten 14 px'e kadar küçülür, yine sığmazsa iki satıra dengeli bölünür */
+function grFit(){ try{ const g = document.getElementById("gameReward"); if(!g || g.style.display === "none") return; g.classList.remove("k1", "k2", "k3"); const rb = document.getElementById("grRouteBtn"), rl = rb && rb.querySelector(".gr-rl");
+  if(rl){ rb.classList.remove("wrap"); rl.style.fontSize = ""; let fs = 18; rl.style.fontSize = fs + "px"; while(rl.scrollWidth > rl.clientWidth + 1 && fs > 14){ fs--; rl.style.fontSize = fs + "px"; } if(rl.scrollWidth > rl.clientWidth + 1) rb.classList.add("wrap"); }
+  const tas = () => g.scrollHeight - g.clientHeight > 1; for(const k of ["k1", "k2", "k3"]){ if(!tas()) break; g.classList.add(k); } }catch(e){} }
+window.addEventListener("resize", () => { clearTimeout(window.__grFitT); window.__grFitT = setTimeout(grFit, 120); });
 function showGameReward({ ex, t, good, newStar, faster, r, gx }){
 const isl = GAME_ISLANDS.find(x => x.id === (gameStop && gameStop.islandId));
 const agEnd = window.gxReturnTo === "all"; let agCat = null; try{ if(agEnd){ const g0 = zaAllGamesList().find(g => g.id === ex.id); const ck = g0 ? g0.isl : (isl && isl.id); agCat = ZA_AG_CATS[ck] ? ZA_AG_CATS[ck][0] : null; } }catch(e){}   /* KURAL (Tüm Oyunlar oyun sonu kendi adıyla, 2026-11-29; kullanıcı bildirimi — Tüm Oyunlar'daki oyunun sonu Zihin Adaları gibi "Hız Adası · Durak tamam!" diyordu): Tüm Oyunlar'dan açılan oyunun sonunda üst yazı Tüm Oyunlar kategori adını ("Hız Oyunları · …") ve başlık "Oyun tamam!" gösterir; ekran ag-rw sınıfını alır. Ada adı ve "Durak tamam!" yalnız Zihin Adaları'ndan girilince */
@@ -635,7 +640,7 @@ let nxt = over ? null : (agCtx ? (() => { try{ const all = zaAllGamesList(), cur
 if(!nxt && !over && !agCtx){ try{ const isl = GAME_ISLANDS.find(i => i.id === gameStop.islandId); if(isl && !isl.special){ const ids = gameIslandStops(isl), k = ids.indexOf(ex.id); const order = ids.slice(k + 1).concat(ids.slice(0, Math.max(0, k)));
 const nid = order.find(id => gameStars(id) < 3) || null; if(nid) nxt = { id: nid, isl: isl.id }; } }catch(e){} }
 const rb = document.getElementById("grRouteBtn"); rb.style.display = nxt ? "" : "none";
-if(nxt){ rb.dataset.play = nxt.id; rb.dataset.isl = nxt.isl; rb.dataset.ret = nxt.ag ? "all" : "map"; const nx = exerciseById(nxt.id); rb.innerHTML = `<span class="gr-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C8.9 3.9 8 4.4 8 5.2z" fill="currentColor"/></svg></span><span>${nxt.ag ? "Sıradaki oyun" : "Sıradaki durak"}: ${nx ? escHTML(gameChildLabel(nx)) : ""}</span>`; rb.classList.add("gr-primary"); /* KURAL (ödül ekranı, 2026-11-06): "Sıradaki durak" düğmesi Haritaya dön · Bir daha satırının hemen üstündedir; başlama üçgeni beyaz yuvarlak içinde belirgin */ { const row = document.querySelector("#gameReward .gr-btns"); if(row && row.firstElementChild !== rb) row.insertBefore(rb, row.firstChild); } /* alttaki sabit (yapışık) düğme alanının içinde, iki düğmenin üstünde tam genişlik */ }
+if(nxt){ rb.dataset.play = nxt.id; rb.dataset.isl = nxt.isl; rb.dataset.ret = nxt.ag ? "all" : "map"; const nx = exerciseById(nxt.id); rb.innerHTML = `<span class="gr-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C8.9 3.9 8 4.4 8 5.2z" fill="currentColor"/></svg></span><span class="gr-rl">${nxt.ag ? "Sıradaki oyun" : "Sıradaki durak"}: ${nx ? escHTML(gameChildLabel(nx)) : ""}</span>`; rb.classList.add("gr-primary"); /* KURAL (ödül ekranı, 2026-11-06): "Sıradaki durak" düğmesi Haritaya dön · Bir daha satırının hemen üstündedir; başlama üçgeni beyaz yuvarlak içinde belirgin */ { const row = document.querySelector("#gameReward .gr-btns"); if(row && row.firstElementChild !== rb) row.insertBefore(rb, row.firstChild); } /* alttaki sabit (yapışık) düğme alanının içinde, iki düğmenin üstünde tam genişlik */ }
 const leftSec = (() => { try{ return gxAllowedSec() - gxUsedSec(); }catch(e){ return 9999; } })();
 let mb = document.getElementById("grMolaNear"); if(mb) mb.remove();
 if(!over && !agCtx && leftSec > 0 && leftSec <= 180){ lines.push(L(I_SP, "#2E5F7D", "Son bir durak daha, sonra Mola Adası'nda dinlenelim 🌿").replace('class="gr-line"', 'class="gr-line gx"'));
@@ -648,7 +653,7 @@ document.getElementById("grCard").innerHTML = lines.join(""); }
 document.getElementById("grAgainBtn").style.display = over ? "none" : "";
 document.getElementById("grMapBtn").textContent = over ? "Zihni uyusun" : (window.gxReturnTo === "all" ? "Oyunlara dön" : "Haritaya dön");
 document.getElementById("gameReward").style.display = "block";
-document.getElementById("gameReward").scrollTop = 0;
+document.getElementById("gameReward").scrollTop = 0; grFit(); requestAnimationFrame(grFit);
 const allDone = r.stars.every(Boolean);
 sfx(good ? (newStar ? "fanfare" : "solved") : "soft");
 if(newStar) setTimeout(() => sfx("star"), 650);
