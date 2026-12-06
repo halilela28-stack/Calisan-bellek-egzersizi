@@ -1137,14 +1137,14 @@ return { W, H, isLs };
 /* Tablet katsayısı: ekranın kısa kenarı 700 noktayı geçiyorsa (iPad) resimler ve alanlar %50 büyür; telefonda 1 */
 function tabletScale(){ const m = Math.min(window.innerWidth, window.innerHeight); return m >= 700 ? 1.5 : m >= 600 ? 1.25 : 1; }
 function wmGridDims(count, W, H, maxCell, cap){ maxCell = Math.min(cap || 170, Math.max(maxCell, 110) * tabletScale()) * (window._fitK || 1);   /* yer varsa hücreler en az 110 noktaya kadar büyüyebilir; genişlik/yükseklik yine sınırlar */
-const cands = [];
+const cands = [], dar = (window._fitK || 1) <= 0.61;   /* KURAL (en küçük ekranda seçenekler tek sıraya geçer, 2026-12-06; iPhone SE'de Kaç Küp Var?, Hangi Parça Uyar? Zor): tahta küçültme adımlarının sonuna gelindiyse (ölçek 0,6) uzun tek sıra da uygun sayılır — beş seçenek 3 + 2 yerine tek sıraya dizilir, tahta daha az küçülür, seçenekler 34 – 37 noktadan 44 noktaya yaklaşır. Öteki ekranlarda dizilim değişmez */
 for(let cols = 1; cols <= count; cols++){
 const rows = Math.ceil(count / cols);
 const cell = Math.min(maxCell, Math.floor(Math.min((W - (cols - 1) * 10) / cols, (H - (rows - 1) * 10) / rows)));
 cands.push({ cols, cell, empty: cols * rows - count });
 }
 /* KURAL: ızgarada son satır eksik kalmaz — hücre boyu en iyinin %60'ından (en az 56 nokta) küçük olmayan ve en/boy oranı 3'ü aşmayan dizilimler arasında boş hücresi en az olan seçilir (yalnız asal sayılarda kaçınılmaz) */
-const best = Math.max(...cands.map(c => c.cell)); const ok = cands.filter(c => { const rows = Math.ceil(count / c.cols); return c.cell >= Math.max(best * 0.6, Math.min(56, best)) && Math.max(rows / c.cols, c.cols / rows) <= 3; });
+const best = Math.max(...cands.map(c => c.cell)); const ok = cands.filter(c => { const rows = Math.ceil(count / c.cols); return c.cell >= Math.max(best * 0.6, Math.min(dar ? 44 : 56, best)) && Math.max(rows / c.cols, c.cols / rows) <= (dar ? 6 : 3); });
 const pool = ok.length ? ok : cands;
 return pool.sort((a, b) => a.empty - b.empty || b.cell - a.cell || Math.abs(Math.ceil(count / a.cols) - a.cols) - Math.abs(Math.ceil(count / b.cols) - b.cols) || b.cols - a.cols)[0];
 }
