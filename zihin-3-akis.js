@@ -591,7 +591,7 @@ const ZA_LIFE = {
   /* yeni deneme (süre 0'dan): hata sayısı 0'dan başlar; Oluş Sırası'nda eski işaret kaldıysa temizlenir */
   freshAttempt(ex){ currentErrorCount = 0; const ce0 = document.getElementById("errorCount"); if(ce0){ ce0.textContent = "0"; ce0.classList.remove("err-held"); } window.__zaHeldErr = null; try{ if(ex.isSeqRows && osProg.some(r => r && r.length)){ osProg = currentGrid.map(() => []); osProgGrid = currentGrid; renderOsBoard(); } }catch(e){} try{ if(ex.id === "group-say" && (gsSt.k || gsSt.done || Object.keys(gsSt.ok).length)){ gsReset(); renderBoard(); } }catch(e){} },
   /* etkinlikten/oyundan çıkış: konuşma susar, altyazı kapanır */
-  leave(){ try{ zaStopSpeech(); }catch(e){} },
+  leave(){ try{ zaStopSpeech(); }catch(e){} try{ zaAraGecis(); }catch(e){} },   /* ara geçişte arada bir bilgi kartı (kural: ara geçişlerde bilgi kartı) */
   /* sayfa çizildi: yönerge hoparlörü kurulur, yönerge (gerekiyorsa) okunur */
   afterRender(){ try{ zaSpeakGuard(); }catch(e){} try{ zaInstrSpk(); }catch(e){} try{ zaFitLsBar(); }catch(e){} } /* yönerge kendiliğinden okunmaz (KURAL yönerge elle, 2026-11-09) */
 };

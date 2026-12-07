@@ -777,7 +777,7 @@ if(gameIsland && window.gxReturnTo !== "map") showIslandStops(gameIsland); else 
 /* KURAL (tek hoparlör, 2026-11-09): Zihin Adaları sayfalarında başlıktaki oyun hoparlörü kaldırıldı; yönerge kutusundaki hoparlör yeterli */
 renderSpeakBtn();
 document.getElementById("grRouteBtn").addEventListener("click", (e) => {
-const b = e.currentTarget; document.getElementById("gameReward").style.display = "none"; resetTimer(); sfx("go"); const ag = b.dataset.ret === "all"; window.gxReturnTo = ag ? "all" : "map";
+const b = e.currentTarget; document.getElementById("gameReward").style.display = "none"; resetTimer(); sfx("go"); try{ zaAraGecis(); }catch(err){} const ag = b.dataset.ret === "all"; window.gxReturnTo = ag ? "all" : "map";
 if(ag){ try{ zaAgTouch(b.dataset.play); }catch(e){} let __t = null; try{ __t = zaAgTierGet(b.dataset.play); }catch(e){} startGameStop(b.dataset.play, b.dataset.isl, __t == null ? undefined : { tier: __t }); return; }
 startGameStop(b.dataset.play, b.dataset.isl);
 });

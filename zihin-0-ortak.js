@@ -258,23 +258,40 @@ const ZA_KART_IL = [
   { id:"uzun", e:"📏", t:"Türkçe eklerle uzayan bir dildir: “Çekoslovakyalılaştıramadıklarımızdanmışsınız” tek bir kelimedir!" }
 ];
 const ZA_KART_IL_BASLIK = ["Bunu biliyor muydun?", "Vay canına!", "Şaşırtıcı ama gerçek!", "İlginç bilgi"];
-function zaKartSec(simdi){ const d = zaBilimGet(); d.kart = d.kart || {}; d.ozSay = d.ozSay || {}; const n = d.kartN || 0, now = simdi || Date.now(), G = 14 * 864e5, son = (k) => d.kart[k] || 0;
+/* KURAL (kartlar düzensiz sırada, 2026-12-07; kullanıcı isteği — "bilgi kartları düzensiz sırada çıksın"): kart türü sabit döngüyle değil, ağırlıklı rastgele seçilir (ilginç bilgi biraz daha sık, özellik kartları daha seyrek); aynı tür art arda en çok iki kez gelir; tür içinde de taze kartlardan rastgele biri gelir. 14 gün kuralı ve özellik kartlarının en çok 2 kez çıkması aynen geçerlidir */
+function zaKartSec(simdi, rnd){ const R = rnd || Math.random, d = zaBilimGet(); d.kart = d.kart || {}; d.ozSay = d.ozSay || {}; const n = d.kartN || 0, now = simdi || Date.now(), G = 14 * 864e5, son = (k) => d.kart[k] || 0;
   const havuz = { bilim: ZA_BILIM_SIRA.map(id => "b:" + id), oz: ZA_KART_OZ.filter(x => (d.ozSay[x.id] || 0) < 2).map(x => "o:" + x.id), il: ZA_KART_IL.map(x => "i:" + x.id) };
-  const sira = [["oz", "bilim", "il"], ["il", "bilim", "oz"], ["bilim", "il", "oz"]][n % 3];
-  const enEski = (L) => L.slice().sort((a, b) => son(a) - son(b))[0];
-  let k = null; for(const t of sira){ const taze = havuz[t].filter(x => now - son(x) > G); if(taze.length){ k = enEski(taze); break; } }
-  if(!k) k = enEski(havuz.bilim.concat(havuz.il, havuz.oz));
-  d.kart[k] = now; d.kartN = n + 1; if(k[0] === "o"){ const id = k.slice(2); d.ozSay[id] = (d.ozSay[id] || 0) + 1; } zaBilimSet(d); return k; }
+  const taze = (t) => havuz[t].filter(x => now - son(x) > G), agirlik = { il: 4, bilim: 3, oz: 2 }, son2 = d.sonTur || [];
+  let turler = ["il", "bilim", "oz"].filter(t => taze(t).length); if(son2.length >= 2 && son2[0] === son2[1] && turler.length > 1) turler = turler.filter(t => t !== son2[0]);   /* aynı tür üçüncü kez art arda gelmez */
+  let k = null; if(turler.length){ const top = turler.reduce((a, t) => a + agirlik[t], 0); let r = R() * top, tur = turler[turler.length - 1]; for(const t of turler){ r -= agirlik[t]; if(r < 0){ tur = t; break; } } const L = taze(tur); k = L[Math.floor(R() * L.length)]; }
+  if(!k) k = havuz.bilim.concat(havuz.il, havuz.oz).sort((a, b) => son(a) - son(b))[0];
+  d.kart[k] = now; d.kartN = n + 1; d.sonTur = [k[0] === "b" ? "bilim" : k[0] === "o" ? "oz" : "il"].concat(son2).slice(0, 2); if(k[0] === "o"){ const id = k.slice(2); d.ozSay[id] = (d.ozSay[id] || 0) + 1; } zaBilimSet(d); return k; }
 const ZA_KART_IC = { bilim:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>', oz:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>' };
 function zaKartHTML(k){ const t = k[0], id = k.slice(2), esc = zaBilimEsc;
   if(t === "b"){ const b = ZA_BILIM[id], m = zaBilimMetin(id); return { tur:"bilim", h:`<div class="zsb-tur">${m.ev ? "Evde deneyin" : "Bilim ne diyor?"}</div><div class="zsb-ust"><span class="zsb-ic">${ZA_KART_IC.bilim}</span><div class="zsb-a">${esc(b.ad)}</div></div><div class="zsb-t">${esc(m.t)}</div>${m.k ? `<div class="zsb-s">${esc(m.k)}</div>` : ""}` }; }
   if(t === "o"){ const o = ZA_KART_OZ.find(x => x.id === id); return { tur:"oz", h:`<div class="zsb-tur">Uygulamada neler var?</div><div class="zsb-ust"><span class="zsb-ic">${ZA_KART_IC.oz}</span><div class="zsb-a">${esc(o.ad)}</div></div><div class="zsb-t">${esc(o.t)}</div><div class="zsb-s">Nerede: ${esc(o.yer)}</div>` }; }
   const i = ZA_KART_IL.find(x => x.id === id), bi = ZA_KART_IL.indexOf(i) % ZA_KART_IL_BASLIK.length; return { tur:"il", h:`<div class="zsb-tur">${ZA_KART_IL_BASLIK[bi]}</div><div class="zsb-ust"><span class="zsb-ic zsb-emo">${i.e}</span><div class="zsb-t zsb-tb">${esc(i.t)}</div></div>` }; }
+/* KURAL (ara geçişlerde bilgi kartı, 2026-12-07; kullanıcı isteği — "ara geçişlerde bilgi kartları belirli aralıklarla düzensiz sırada çıksın, sakin bir akışı olsun"): ekranlar arasında geçerken (ana sayfaya dönüş, adalar haritası, Tüm Oyunlar, alan listesi, oyun sonunda "Sıradaki") arada bir bilgi kartı çıkar.
+   Sakin akış: son karttan en az 6 – 12 dakika (her seferinde rastgele) ve 3 – 6 geçiş (rastgele) sonra; günde en çok 6 ara kart; açılış kartından sonraki ilk ara kart en erken 6 dakika sonra. Kart hafif karartılmış zeminde yavaşça belirir, ses çıkarmaz, kendiliğinden kalkmaz: "Devam etmek için dokun".
+   Çıkmadığı yerler: oyun sürerken (süre işlerken), Testler ve test oyunları, Değerlendirme turu, açık pencere ya da tanıtım turu varken; otomatik denetimde (webdriver) çıkmaz */
+function zaAraKur(acilis){ const d = zaBilimGet(), now = Date.now(); d.ara = d.ara || {}; d.ara.son = now; d.ara.sonraki = now + (6 + Math.random() * 6) * 60000; d.ara.gecis = 0; d.ara.hedef = 3 + Math.floor(Math.random() * 4); zaBilimSet(d); }
+function zaAraUygun(){ try{ if(!zaBilimOto() || document.getElementById("zaSplash") || document.getElementById("zaAraKart")) return false;
+  if(typeof timerRunning !== "undefined" && timerRunning) return false; if(typeof gameStop !== "undefined" && gameStop && gameStop.test && typeof gameMode !== "undefined" && gameMode) return false;
+  const gor = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().height > 0; };
+  if(["testsScreen", "testResultScreen", "testInterScreen", "placeScreen", "placeOffer", "whoSheet", "gameWhoSheet", "zaDlg", "parentLock", "closetSheet", "odulSheet", "gameReward"].some(gor)) return false;
+  if(typeof tourState !== "undefined" && tourState) return false; return true; }catch(e){ return false; } }
+function zaAraGecis(){ try{ if(!zaBilimOto()) return; const d = zaBilimGet(), now = Date.now(); d.ara = d.ara || {}; if(!d.ara.sonraki){ zaAraKur(); return; } d.ara.gecis = (d.ara.gecis || 0) + 1; const gun = new Date().toDateString(); if(d.ara.gun !== gun){ d.ara.gun = gun; d.ara.say = 0; } zaBilimSet(d);
+  if(now < d.ara.sonraki || d.ara.gecis < (d.ara.hedef || 3) || (d.ara.say || 0) >= 6) return;
+  setTimeout(() => { if(!zaAraUygun()) return; const d2 = zaBilimGet(); d2.ara.say = (d2.ara.say || 0) + 1; zaBilimSet(d2); zaAraGoster(); zaAraKur(); }, 900); }catch(e){} }
+function zaAraGoster(k0){ try{ const k = k0 || zaKartSec(), c = zaKartHTML(k); const o = document.createElement("div"); o.id = "zaAraKart"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+  o.innerHTML = `<div class="zak-kart zsb-${c.tur}">${c.h}<div class="zsb-g"><span class="zsb-devam">Devam etmek için dokun ›</span></div></div>`; document.body.appendChild(o); window.__zaAraKart = k;
+  let acik = Date.now(); o.addEventListener("click", () => { if(Date.now() - acik < 700) return; o.classList.add("kalk"); setTimeout(() => { try{ o.remove(); }catch(e){} }, 380); });   /* açılır açılmaz gelen dokunuş (ekran geçişindeki dokunuş) sayılmaz */
+  requestAnimationFrame(() => o.classList.add("on")); return o; }catch(e){ return null; } }
 /* durak 1: açılış kartı — yüklenirken; dokununca geçer */
 function zaBilimAcilis(){ try{ const sp = document.getElementById("zaSplash"), kt = document.getElementById("zaSpBilim"); if(!sp || !kt || sp.__off || !zaBilimOto()) return;
-  const k = zaKartSec(), c = zaKartHTML(k); window.__zaSpKart = k;
+  const k = (navigator.webdriver && window.__zaKartZorla) || zaKartSec(), c = zaKartHTML(k); window.__zaSpKart = k;   /* __zaKartZorla: yalnız otomatik denetimde belirli kartı göstermek için */
   kt.className = "zsb-" + c.tur; kt.innerHTML = c.h + `<div class="zsb-g" id="zaSpDevam"><span class="zsb-bekle">Hazırlanıyor…</span><span class="zsb-devam">Devam etmek için dokun ›</span></div>`;
-  kt.style.display = ""; window.__zaSpTapOnly = true; sp.classList.add("bilim"); }catch(e){} }
+  kt.style.display = ""; window.__zaSpTapOnly = true; sp.classList.add("bilim"); zaAraKur(true); }catch(e){} }
 zaBilimAcilis();
 /* durak 2: alan kartı — Bilim ne diyor? */
 function zaBilimSheet(catId, oto){ const b = ZA_BILIM[catId]; if(!b || typeof whoSheet !== "function") return null;
