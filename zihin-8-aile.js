@@ -199,7 +199,7 @@ ${on ? `<p class="tr-p"><b>Açık.</b> Yeterli adsız puan toplandığında ayn�
     showParentLock(async () => { const ok = await zaConfirm("Türkiye karşılaştırması açılsın mı? Açılırsa yalnız puan, yaş grubu ve sınıf düzeyi adsız olarak kullanılır; ad ve kişisel bilgi paylaşılmaz. İstediğiniz zaman kapatabilirsiniz."); if(ok){ zaTestCmpSet(n, true); } showTestResult(rec); }, "Karşılaştırmayı açmak için cevabı yazın"); };
 }
 /* Zihin Adaları kartındaki ada resmi resimler geldikten sonra yerleşir */
-function zaHomeIslImg(){ const b = document.getElementById("hcIslImg"); if(!b || b.firstChild) return; if(typeof GAME_IMAGES !== "undefined" && GAME_IMAGES && GAME_IMAGES.isl_hiz){ b.innerHTML = `<img src="${GAME_IMAGES.isl_hiz}" alt="">`; return; } setTimeout(zaHomeIslImg, 800); }
+function zaHomeIslImg(){ const b = document.getElementById("hcIslImg"); if(!b || b.firstChild) return; if(gimg("isl_hiz")){ b.innerHTML = `<img src="${gimg("isl_hiz")}" alt="">`; return; } setTimeout(zaHomeIslImg, 800); }
 /* Zihin Atölyesi — zihin-8-aile.js (8/8): arayüz yardımcıları, sözcük verileri, ayarlar, kişi ekranı, Ödevlerim, gelişim planı. Dosyalar zihin-atolyesi.html'de bu sırayla yüklenir; sıra değiştirilemez (önceki tek dosyanın ardışık parçalarıdır). */
 function escHTML(v){ return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function avatarHTML(name, size){
@@ -549,7 +549,7 @@ function fitHomeTitles(box){ try{ if(!box) return; const fit = (el, min, oneLine
 /* Etkinlik Raporları düğmesi: büyük yeşil kartla aynı boy ve stil */
 function reportsBtnHtml(id){ return `<button type="button" class="fh-today fh-reports" id="${id}"><span class="fh-rep-ic">${uiIconSVG("chart")}</span><span class="fh-tx"><div class="fh-t1">Etkinlik Raporları</div><div class="fh-t2">Son sonuçlar · haftalık rapor · özet</div></span><span class="fh-rep-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M10.5 8l4 4-4 4"></path></svg></span></button>`; }
 /* KURAL (sadelik): bilgi (i) düğmesiyle açılan Hakkında ekranının başında kısa kavram sözlüğü; terimler arayüzdeki tek adlarla aynıdır */
-const GLOSSARY = [["Alan", "Uygulamadaki 10 beceri grubundan biri (ör. Çalışan Bellek, Sözel Kavrama)."], ["Bölüm", "Bir alanın içindeki çalışma grubu (ör. Yürütücü İşlev'de Ketleme)."], ["Çalışma ve aşama", "Her sayfa bir çalışmadır; aşamalar aynı çalışmanın adım adım zorlaşan hâlleridir."], ["Düzey", "Başlangıç, Orta, Zor. Çocuğun sonuçlarına göre kendiliğinden değişir."], ["Okul dönemi", "Okul Öncesi ya da Okul Sonrası içerik. Her alan için ayrı belirlenebilir."], ["Değerlendirme turu", "Her alanda çocuğun nereden başlayacağını belirleyen kısa tur."], ["Bugünün etkinlikleri", "Ailenin evde her gün uyguladığı yaklaşık 12 dakikalık plan."], ["Ödev ve önerilen çalışma", "Ödevi uzman verir; önerilen çalışmayı uygulama, çocuğun sonuçlarına göre hazırlar."], ["Zihin Adaları", "Çocuğun tek başına oynadığı oyun bölümü; duraklarda yıldız, macerada ışık toplar."]];
+const GLOSSARY = [["Alan", "Uygulamadaki 18 beceri grubundan biri (ör. Çalışan Bellek, Sözel Kavrama)."], ["Bölüm", "Bir alanın içindeki çalışma grubu (ör. Yürütücü İşlev'de Ketleme)."], ["Çalışma ve aşama", "Her sayfa bir çalışmadır; aşamalar aynı çalışmanın adım adım zorlaşan hâlleridir."], ["Düzey", "Başlangıç, Orta, Zor. Çocuğun sonuçlarına göre kendiliğinden değişir."], ["Okul dönemi", "Okul Öncesi ya da Okul Sonrası içerik. Her alan için ayrı belirlenebilir."], ["Değerlendirme turu", "Her alanda çocuğun nereden başlayacağını belirleyen kısa tur."], ["Bugünün etkinlikleri", "Ailenin evde her gün uyguladığı yaklaşık 12 dakikalık plan."], ["Ödev ve önerilen çalışma", "Ödevi uzman verir; önerilen çalışmayı uygulama, çocuğun sonuçlarına göre hazırlar."], ["Zihin Adaları", "Çocuğun tek başına oynadığı oyun bölümü; duraklarda yıldız, macerada ışık toplar."], ["Testler", "Sabit sayıda oyundan oluşan ölçüm; sonuç doğruluk ve hız olarak Sonuçlarım'da saklanır."], ["Bilim ne diyor?", "Her alanın neyi çalıştırdığını, günlük hayattaki karşılığını ve bilimsel kanıtını anlatan kart."], ["Bilgi kartı", "Açılışta ve ekran geçişlerinde arada bir çıkan kısa bilgi: bilim, uygulamadaki bir özellik ya da ilginç bir bilgi. Dokununca geçer."]];
 function renderGlossary(){ try{ const host = document.getElementById("aboutCategoryList"); if(!host || document.getElementById("aboutGlossary")) return; const d = document.createElement("details"); d.id = "aboutGlossary"; d.className = "gr-acc"; d.open = ABOUT_OPEN === "__gloss"; d.addEventListener("toggle", () => { if(d.dataset.sync){ delete d.dataset.sync; return; } if(d.open && ABOUT_OPEN !== "__gloss") aboutToggle("__gloss"); else if(!d.open && ABOUT_OPEN === "__gloss") ABOUT_OPEN = null; }); d.innerHTML = `<summary>${grIc("book", "#0A5284", "#DDEAF3")}<span class="gr-acc-t">Kavramlar</span><span class="gr-chev" aria-hidden="true"></span></summary><div class="gr-acc-b"><dl class="gloss">${GLOSSARY.map(([t, x]) => `<dt>${t}</dt><dd>${x}</dd>`).join("")}</dl></div>`; host.parentNode.insertBefore(d, host); }catch(e){} }
 function renderCatGroups(host, cat, realIndex){
 if(!host || host.dataset.built) return; host.dataset.built = "1";
@@ -638,16 +638,19 @@ try{ catV2Render(); }catch(e){ console.error(e); }
 
 
 const TOURS = {
-home: { key: "wm_tour_home_seen_v4", steps: [   /* KURAL (ana sayfa · C tanıtımı, 2026-11-25): tanıtım yeni ana sayfayı anlatır — Zihin Adaları, Tüm Oyunlar ve Testler adımları var; ana sayfa değiştiği için tanıtım bir kez yeniden gösterilir (v4) */
+home: { key: "wm_tour_home_seen_v5", steps: [   /* KURAL (tanıtımlar güncel, 2026-12-07; kullanıcı isteği — "tanıtım yazıları ilk yüklemede olacak standart olarak; yeni durumlara göre tanıtımı güncelle"): ilk yüklemede tanıtım ekranları ve sayfa tanıtımları standart olarak çıkar; içerik uygulamanın bugünkü hâlini anlatır (18 alan, Bilim ne diyor?, Testler ve Sonuçlarım, yeni Zihin Adaları ekranı, Ödüller, bilgi kartları). Tanıtımı değişen sayfaların anahtarı yükseltildi (ana sayfa v5, alanlar v4, etkinlik v4, adalar v3): eski kullanıcılar güncel tanıtımı bir kez görür. Dikeyde ve yatayda görünen düğmeler için ayrı adım vardır (ör. kişi: #hmPerson / #hcWho) */   /* KURAL (ana sayfa · C tanıtımı, 2026-11-25): tanıtım yeni ana sayfayı anlatır — Zihin Adaları, Tüm Oyunlar ve Testler adımları var; ana sayfa değiştiği için tanıtım bir kez yeniden gösterilir (v4) */
 {sel:"#hmPerson", title:"Kişi", text:"Çalışan çocuk burada görünür. Değiştir ile başka bir çocuğa geçin, + ile yeni çocuk ekleyin. Sonuçlar her çocuk için ayrı tutulur."},
-{sel:"#hmEtkBtn", title:"Bilişsel Etkinlik", text:"Yetişkinle birlikte yapılan çalışmalar: 10 beceri alanı ve her alanda çok sayıda etkinlik."},
+{sel:"#hcWho", title:"Kişi", text:"Çalışan çocuk burada görünür. Dokunarak başka bir çocuğa geçin, + ile yeni çocuk ekleyin. Sonuçlar her çocuk için ayrı tutulur."},
+{sel:"#hmEtkBtn", title:"Bilişsel Etkinlik", text:"Yetişkinle birlikte yapılan çalışmalar: 18 beceri alanı ve her alanda çok sayıda etkinlik. Her alanın \"Bilim ne diyor?\" kartında neyi çalıştırdığı, günlük hayattaki karşılığı ve bilimsel kanıtı yazar."},
 {sel:"#hmToday", title:"Bugünün etkinlikleri", text:"Günlük kısa oturum: dört etkinlik. Uygulama çocuğun düzeyine göre kendisi hazırlar."},
 {sel:"#hmHw", title:"Ödevlerim", text:"Uzmanın verdiği ödevler ve çalışmalara göre önerilen sonraki adımlar."},
-{sel:"#hmGame", title:"Zihin Adaları", text:"Çocuğun tek başına oynadığı oyun rotası: adalar ve duraklar. Oyundan çıkış ebeveyn kontrolüyle korunur."},
+{sel:"#hmGame", title:"Zihin Adaları", text:"Çocuğun tek başına oynadığı oyun haritası: her alan bir ada, her durak bir oyun. Her gün kısa bir rota hazırlanır; ödüller ve dolap da burada. Çıkış ebeveyn kontrolüyle korunur."},
 {sel:"#hmAllGames", title:"Tüm Oyunlar", text:"Bütün oyunlar kategorilere ayrılmış olarak burada. Çocuk istediği oyunu seçip oynar."},
-{sel:"#hmTests", title:"Testler", text:"Hafıza, Hız, Görsel, Bütüncül ve öteki testler: her testte sabit sayıda oyun art arda gelir; süre sınırı yoktur. Sonuç iki ölçekle verilir: doğruluk (doğru – yanlış sayısı) ve hız (süre)."},
+{sel:"#hmTests", title:"Testler", text:"Hafıza, Hız, Görsel, Sıra ve Plan, Dil ve Ses, Sayı ve Bütüncül testler: her testte sabit sayıda oyun art arda gelir; süre sınırı yoktur. Sonuç iki ölçekle verilir: doğruluk (doğru – yanlış sayısı) ve hız (süre)."},
+{sel:"#hmTestRes", title:"Sonuçlarım", text:"Yapılan testlerin sonuçları burada, yeniden eskiye sıralı. Bir sonuca dokununca ayrıntısı açılır."},
 {sel:"#hmModeNote", title:"Aile ve Uzman modu", text:"Hangi modda olduğunuzu gösterir. Uzman modunda danışanlar, programlar ve ödev verme açılır; geçmeden önce onay sorulur."},
-{sel:"#hmSet", title:"Ayarlar", text:"Ses, görünüm ve yazı boyutu, hesap ve bulut eşitleme, Uzman PIN'i ve tanıtımları yeniden gösterme burada."}
+{sel:"#hmSet", title:"Ayarlar", text:"Günlük oyun süresi, ses, görünüm ve yazı boyutu, hesap ve bulut eşitleme, Uzman PIN'i ve tanıtımları yeniden gösterme burada. Açılışta ve ekran geçişlerinde arada bir bilgi kartı çıkar; dokununca geçer."},
+{sel:"#hcSet", title:"Ayarlar", text:"Günlük oyun süresi, ses, görünüm ve yazı boyutu, hesap ve bulut eşitleme, Uzman PIN'i ve tanıtımları yeniden gösterme burada. Açılışta ve ekran geçişlerinde arada bir bilgi kartı çıkar; dokununca geçer."}
 ] },
 modes: {
 key: "wm_tour_modes_seen_v2",
@@ -665,23 +668,24 @@ steps: [
 {sel:"#readingLevelScreen .player-row", title:"Kim çalışıyor?", text:"İstersen çalışacak kişiyi şimdi seç ya da yeni kişi ekle. Seçtiğin düzey o kişiye kaydedilir, sonraki sefer aynı düzey önerilir. Seçmezsen çalışma ekranında da seçebilirsin."}
 ]
 },
-category: { key: "wm_tour_category_seen_v3", steps: [
+category: { key: "wm_tour_category_seen_v4", steps: [
 {sel:"#categoryList .category-card", title:"Alanlar", text:"Her kart bir beceri alanı. Dokununca o alanın etkinlikleri açılır; kartın üstündeki sayı, bu alanda yapılan etkinlikleri gösterir."},
 {sel:"#fhTodayBtn", title:"Bugünün etkinlikleri", text:"Günün dört etkinliğine buradan başlayın; kaçının yapıldığı yanında yazar."},
 {sel:"#catTopInfo", title:"Alanlar hakkında", text:"Her alanın neyi çalıştırdığını ve hangi durumlarda önerildiğini buradan okuyabilirsiniz."},
-{sel:"#catDock", title:"Alt çubuk", text:"Ödevlerim, Gelişim (alanlara göre ilerleme), Bu hafta (haftalık özet) ve Uzmana bağlan."},
+{sel:"#catDock", title:"Alt çubuk", text:"Ödevlerim, Gelişim (alanlara göre ilerleme), Bu hafta (haftalık özet ve Haftanın bilgisi) ve Uzmana bağlan."},
 {sel:"#catTopHome", title:"Ana sayfa", text:"Ana sayfaya dönmek için."}
 ] },
 islands: {
-key: "wm_tour_islands_seen_v2",
+key: "wm_tour_islands_seen_v3",
 steps: [
-{sel:"#islandScreen .isl-head", title:"Zihin Adaları", text:"Çocuğun tek başına oynadığı harita. Toplam yıldız sağ üstte görünür; kıyas yalnızca çocuğun kendi önceki sonuçlarıyla yapılır."},
-{sel:"#islandScreen .isl-who", title:"Kim oynuyor?", text:"Oynamadan önce çocuğu seçin. Yıldızlar ve düzey her çocuğa özeldir; aynı cihazı kardeşler de kullanabilir."},
-{sel:"#islandMap .isl-island", title:"Adalar ve duraklar", text:"Her ada bir beceri alanı. Her durakta Başlangıç, Orta ve Zor için üç yıldız var; zorluk kazanılan yıldıza göre kendiliğinden seçilir. İlk günlerde birkaç ada açıktır; diğerleri toplam yıldız arttıkça keşfedilir. Kilitli adaya dokununca kaç yıldız gerektiği yazar."},
-{sel:"#islandRoute .rt-card", title:"Bugünün Rotası", text:"Her gün 3–4 duraklık rota: başlangıç durağı, haftanın hedef alanı (uzman seçtiyse 'özel görev') ve çocuğun sevdiği adadan kapanış. Zorlandığı durakta ipucu verilir; iki kez zorlanırsa bir alt düzeyden devam eder."},
-{sel:"#islandRoute .rt-row", title:"Işık, hafta ve dolap", text:"Işık; bitirmek, başarmak ve kendini geçmek için verilir, adalar ışıkla büyür. Süre hedefi tutturulursa ayrıca ⚡ şimşek rozeti kazanılır; tutturulamazsa hiçbir şey kaybedilmez. Haftalık hedef 4 gün; kaçırılan gün sıfırlamaz. Aksesuarlar satın alınmaz, hedeflerle açılır. Günlük süre Ayarlar'dan değişir."},
-{sel:"#islandNext", title:"Sıradaki durak", text:"'Oyna' ile durak açılır. Yönerge sesli okunur; oyun ekranındaki hoparlörle konuşma kapatılabilir. Çalışma bitince kronometre kendiliğinden durur ve ödül ekranı çıkar."},
-{sel:"#islandBackBtn", title:"Ebeveyn kontrolü", text:"Oyundan çıkmak için bir işlem sorusu sorulur; çocuk yanlışlıkla çıkamaz."}
+{sel:"#islWhoBtn", title:"Kim oynuyor?", text:"Oynamadan önce çocuğu seçin. Yıldızlar, ışıklar ve düzey her çocuğa özeldir; aynı cihazı kardeşler de kullanabilir. Çevresindeki halka haftalık hedefi gösterir."},
+{sel:"#islTop .it-stats", title:"Yıldız, ışık, gün, dakika", text:"Toplam yıldız, toplanan ışık, haftalık hedefte oynanan gün (4 gün) ve bugün kalan oyun süresi. Kıyas yalnızca çocuğun kendi önceki sonuçlarıyla yapılır."},
+{sel:"#islTop .it-route", title:"Bugünün Rotası", text:"Her gün 3–4 duraklık rota: başlangıç durağı, haftanın hedef alanı (uzman seçtiyse 'özel görev') ve çocuğun sevdiği adadan kapanış. Dokununca sıradaki durak açılır. Zorlandığı durakta ipucu verilir; iki kez zorlanırsa bir alt düzeyden devam eder."},
+{sel:"#placeCard", title:"Değerlendirme turu", text:"Her alanda çocuğun başlangıç düzeyini bulan kısa tur; çocuk oyun gibi oynar, duraklar bu düzeyden başlar."},
+{sel:"#islandMap .isl-island", title:"Adalar ve duraklar", text:"Her ada bir beceri alanı. Her durakta Başlangıç, Orta ve Zor için üç yıldız var; zorluk kazanılan yıldıza göre kendiliğinden seçilir. Macera, Usta, Gezgin ve Mola adaları özel adalardır."},
+{sel:'#islTabs [data-isltab="dolap"]', title:"Dolap", text:"Kazanılan eşyalarla Zihni'yi giydirin, isterseniz adını değiştirin."},
+{sel:'#islTabs [data-isltab="odul"]', title:"Ödüller", text:"Haftalık üç kolay görev, ışık kesesi, rozetler, ödül hedefi ve yazdırılabilir başarı belgesi. Ödüller yalnız kazanılır, hiçbir şey geri alınmaz."},
+{sel:'#islTabs [data-isltab="cikis"]', title:"Ebeveyn kontrolü", text:"Adalardan çıkmak için bir işlem sorusu sorulur; çocuk yanlışlıkla çıkamaz."}
 ]
 },
 today: { key: "wm_tour_today_seen_v3", steps: [
@@ -697,10 +701,11 @@ steps: [
 ]
 },
 main: {
-key: "wm_tour_seen_v3",
+key: "wm_tour_seen_v4",
 steps: [
 {sel:"#lsToggleBtn", title:"Üst bölüm", text:"Ekran kısa olduğu için etkinlik, kişi, düzey ve aşama seçicileri bu düğmenin içinde. Dokununca açılır."},
 {sel:"#exhExBtn", title:"Etkinlik", text:"Şu anki etkinliğin adı. Dokununca bu alandaki bütün etkinlikler listelenir; aradığınızı yazarak bulabilirsiniz.", menu:true},
+{sel:"#exhBilim", title:"Bilim ne diyor?", text:"Alan adının köşesindeki i: alanın neyi çalıştırdığı, günlük hayattaki karşılığı, bilimsel kanıtı ve evde deneyebileceğiniz bir öneri.", menu:true},
 {sel:"#exhWho", title:"Kişi", text:"Sonuçların kaydedileceği çocuk.", menu:true},
 {sel:"#exhTier", title:"Düzey", text:"Başlangıç, Orta, Zor. Uygulama başarıya göre düzeyi kendisi önerir; buradan elle de değiştirebilirsiniz.", menu:true},
 {sel:"#exhStage", title:"Aşama", text:"Bazı etkinliklerin birden çok aşaması vardır; her aşamanın yönergesi farklıdır.", menu:true},
@@ -1300,7 +1305,7 @@ ${hcAile ? `<button type="button" class="ha-b ha-b1" id="hmToday">${hcI("bugun")
  : `<button type="button" class="ha-b ha-b1" data-hview="aile">${hcI("aile")}<span class="ha-bt">Aile</span><i aria-hidden="true">›</i></button><button type="button" class="ha-b ha-b2" data-hview="uzman"><span class="hc-art-w">${hcI("uzman")}</span><span class="ha-bt">Uzman</span><i aria-hidden="true">›</i></button>`}</div>
 </div>
 <div class="ha-card hc-p hc-game" id="hmGamePanel" role="group" aria-label="Bilişsel Oyun"><div class="hc-lbl"><span>BİLİŞSEL OYUN</span>${hcStatHtml ? `<span class="hc-gs">${hcStatHtml}</span>` : ""}</div><div class="hc-gg">
-<div class="hc-isl" id="hmGame" role="button" tabindex="0" aria-label="Zihin Adaları"><span class="hc-islimg" id="hcIslImg">${(typeof GAME_IMAGES !== "undefined" && GAME_IMAGES && GAME_IMAGES.isl_hiz) ? `<img src="${GAME_IMAGES.isl_hiz}" alt="">` : ""}</span><span class="ha-z">${zihniSVG("cheer")}</span><span class="hc-gt"><b>Zihin Adaları</b><small>Rota ve duraklar</small></span></div>
+<div class="hc-isl" id="hmGame" role="button" tabindex="0" aria-label="Zihin Adaları"><span class="hc-islimg" id="hcIslImg">${gimg("isl_hiz") ? `<img src="${gimg("isl_hiz")}" alt="">` : ""}</span><span class="ha-z">${zihniSVG("cheer")}</span><span class="hc-gt"><b>Zihin Adaları</b><small>Rota ve duraklar</small></span></div>
 <button type="button" class="hc-all" id="hmAllGames">${hcI("kolaj")}<span class="hc-gt"><b>Tüm Oyunlar</b><small>${zaAgCats().length}&nbsp;kategori · ${zaAllGamesList().length}&nbsp;oyun</small></span></button>
 </div></div>
 <div class="ha-card hc-p hc-tests" id="hmTests" role="group" aria-label="Testler"><div class="hc-lbl"><span>TESTLER</span><button type="button" class="hc-res" id="hmTestRes">Sonuçlarım ›</button></div>${(() => { const T = ZA_TESTS.filter(t => t.home !== false), n = T.length, r1 = n > 4 ? Math.ceil(n / 2) : n, r2 = Math.max(1, n - r1);   /* KURAL (ana sayfada bütün testler görünür, 2026-12-05): kartlar iki satıra bölünür, her satır kutuyu doldurur */

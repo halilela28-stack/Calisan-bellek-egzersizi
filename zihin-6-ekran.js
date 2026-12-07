@@ -1552,7 +1552,7 @@ document.getElementById("readingLevelScreen").style.display = "flex";
 /* KURAL (Zihni): Zihni kullanıcının ürettiği 3B görsellerle gösterilir (9 poz: happy, cheer, encourage, sleepy, wave, think, point, again, listen); her pozda kafa aynı yere oturtulmuştur, giysiler (7 adet) her pozda kafaya ve gözlere göre yerleşir; görsel yoksa eski çizim yedek olarak kullanılır */
 /* KURAL (Zihni): eski çizim hiçbir yerde kalmaz — görsel paketi yüklenmeden çizilmiş Zihni'ler, paket gelince yeni görselle (giysileriyle) değiştirilir */
 function zihniRefresh(){ try{ if(typeof ZIHNI_IMG === "undefined") return false; document.querySelectorAll("svg.zmascot:not(.zimg)").forEach(sv => { const m = sv.getAttribute("data-mood") || "happy"; const t = document.createElement("div"); t.innerHTML = sv.getAttribute("data-zw") ? zihniSVG(m) : mascotSVG(m); const n = t.firstElementChild; if(n){ n.setAttribute("class", (sv.getAttribute("class") || "zmascot").replace(/\bzmascot\b/, "zmascot zimg")); sv.replaceWith(n); } }); return true; }catch(e){ return false; } }
-(function zihniWait(){ let k = 0; const tick = () => { if(zihniRefresh()){ setTimeout(zihniRefresh, 1500); return; } if(++k < 120) setTimeout(tick, 250); }; setTimeout(tick, 200); })();
+(function zihniWait(){ let k = 0; const tick = () => { if(zihniRefresh()){ setTimeout(zihniRefresh, 1500); return; } if(++k < 2400) setTimeout(tick, 250); }; setTimeout(tick, 200); window.addEventListener("za-paket0", () => { zihniRefresh(); setTimeout(zihniRefresh, 800); }); })();   /* öncelikli paket gelince hemen; yavaş bağlantıda 10 dk boyunca yoklar */
 /* KURAL (Zihni aksesuarı): göz noktası kayıtlı olmayan pozlarda (sevinç) gözlük, gözlerin ölçülen yerine ve genişliğine oturur; gözlük iki gözü eşit örter, kaş/göz çizgisi tek tarafta dışarıda kalmaz */
 const ZIHNI_EYES = { cheer: { ex: 63.4, ey: 43.0, es: 30.5, er: -8 } };   /* sevinç pozu: göz merkezleri (47.9, 43.5) ve (79.0, 38.9) ölçüldü; baş yana eğik, gözlük de aynı açıyla eğilir */
 function zihniPose(mood){ try{ if(typeof ZIHNI_IMG === "undefined" || !ZIHNI_IMG || !ZIHNI_IMG.poses) return null; const P = ZIHNI_IMG.poses[mood] || ZIHNI_IMG.poses.happy || null; const F = ZIHNI_EYES[mood]; if(P && F && P.ex == null) Object.assign(P, F); return P; }catch(e){ return null; } }
@@ -1562,34 +1562,8 @@ function zihniAcc(id, p){ try{ const A = ((typeof ZIHNI_IMG !== "undefined" && Z
   if(id === "glasses" || YZ){ const cx = p.ex || 60, cy = (p.ey || 49) + (YZ ? YZ[1] : 0); w = Math.max(40, (p.es || 22) * (YZ ? YZ[0] : 2.05)); const h = w * A.ar; x = cx - w / 2; y = cy - h / 2 - 1; if(p.er) return `<image href="${A.u}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none" transform="rotate(${p.er} ${cx} ${cy})"/>`; }
   else { const g = G[id] || [50, 30, 1]; w = g[0]; const h = w * A.ar; x = 60 - w / 2; y = g[1] - h * g[2]; }
   return `<image href="${A.u}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * A.ar).toFixed(1)}" preserveAspectRatio="none"/>`; }catch(e){ return ACC_SVG[id] || ""; } }
-function mascotSVGOld(mood){ mood = mood || "happy"; return mascotSVGOldDraw(mood).replace('<svg class="zmascot"', `<svg data-mood="${mood}" class="zmascot"`); }
-function mascotSVGOldDraw(mood){
-mood = mood || "happy";
-const body = "#3D94CF", shade = "#2276AF", dark = "#1C2B39";
-const arm = (d, cls) => `<path class="${cls || ""}" d="${d}" fill="none" stroke="${shade}" stroke-width="13" stroke-linecap="round"/><path class="${cls || ""}" d="${d}" fill="none" stroke="${body}" stroke-width="9" stroke-linecap="round"/>`;
-const armsDown = arm("M34 78 C 22 88, 18 98, 26 104") + arm("M48 84 C 44 96, 46 104, 54 106") + arm("M72 84 C 76 96, 74 104, 66 106") + arm("M86 78 C 98 88, 102 98, 94 104");
-const armsCheer = arm("M30 70 C 16 62, 10 48, 16 38", "wave") + arm("M48 84 C 44 96, 46 104, 54 106") + arm("M72 84 C 76 96, 74 104, 66 106") + arm("M90 70 C 104 62, 110 48, 104 38", "wave");
-const eyes = mood === "sleepy"
-? `<path d="M37 52 Q45 58 53 52" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/><path d="M67 52 Q75 58 83 52" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>`
-: mood === "cheer"
-? `<path d="M37 50 Q45 40 53 50" fill="none" stroke="${dark}" stroke-width="4.5" stroke-linecap="round"/><path d="M67 50 Q75 40 83 50" fill="none" stroke="${dark}" stroke-width="4.5" stroke-linecap="round"/>`
-: `<g class="blink"><ellipse cx="45" cy="50" rx="11" ry="12.5" fill="#fff"/><ellipse cx="75" cy="50" rx="11" ry="12.5" fill="#fff"/>
-<circle cx="47" cy="52" r="6.2" fill="${dark}"/><circle cx="77" cy="52" r="6.2" fill="${dark}"/><circle cx="49.5" cy="49" r="2.3" fill="#fff"/><circle cx="79.5" cy="49" r="2.3" fill="#fff"/></g>`;
-const brows = mood === "encourage" ? `<path d="M36 34 Q44 30 52 33" fill="none" stroke="${dark}" stroke-width="3" stroke-linecap="round"/><path d="M68 33 Q76 30 84 34" fill="none" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>` : "";
-const mouth = mood === "sleepy" ? `<ellipse cx="60" cy="68" rx="4.5" ry="5.5" fill="${dark}"/>`
-: mood === "cheer"
-? `<path d="M48 64 Q60 80 72 64 Z" fill="${dark}"/><path d="M53 70 Q60 76 67 70" fill="#FF7A8A"/>`
-: mood === "encourage" ? `<path d="M51 67 Q60 73 69 67" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>`
-: `<path d="M50 65 Q60 75 70 65" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>`;
-return `<svg class="zmascot" viewBox="0 0 120 120" aria-hidden="true"><g class="bob">
-${mood === "cheer" ? armsCheer : armsDown}
-<ellipse cx="60" cy="50" rx="38" ry="35" fill="${shade}"/>
-<ellipse cx="60" cy="47" rx="37" ry="33" fill="${body}"/>
-<ellipse cx="46" cy="26" rx="13" ry="7" fill="#fff" opacity=".35" transform="rotate(-18 46 26)"/>
-${brows}${eyes}
-<ellipse cx="33" cy="63" rx="6" ry="3.6" fill="#FF8FA3" opacity=".75"/><ellipse cx="87" cy="63" rx="6" ry="3.6" fill="#FF8FA3" opacity=".75"/>
-${mouth}</g></svg>`;
-}
+/* KURAL (eski çizim Zihni yok, 2026-12-07 i; kullanıcı bildirimi — yeni yüklemede eski Zihni görünüyordu): Zihni resmi henüz gelmediyse eski çizim yerine aynı boyda boş yer tutucu konur; resim gelince zihniRefresh onu gerçek Zihni ile değiştirir */
+function mascotSVGOld(mood){ mood = mood || "happy"; return `<svg data-mood="${mood}" data-zbos="1" class="zmascot" viewBox="0 0 120 120" aria-hidden="true"></svg>`; }
 const PALM_SVG = '<svg class="palm" viewBox="0 0 40 48" aria-hidden="true"><path d="M21 46 C 22 34, 20 24, 18 16" fill="none" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><path d="M18 16 C 10 8, 2 10, 0 16 C 8 13, 13 14, 18 16 Z M18 16 C 22 6, 32 4, 38 9 C 30 9, 24 12, 18 16 Z M18 16 C 12 4, 18 -1, 24 1 C 20 5, 19 10, 18 16 Z M18 16 C 28 14, 36 18, 37 25 C 30 20, 24 18, 18 16 Z" fill="#2E9E4F"/></svg>';
 
 const CALM_KEY = "wm_calm_v1";
@@ -1819,7 +1793,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.07-h";
+const APP_VERSION = "2026.12.07-i";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

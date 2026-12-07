@@ -5,7 +5,7 @@
    - Betikler (zihin-*.js) ve resim dosyaları: önce önbellek; yoksa ağdan alınıp saklanır; aynı dosyanın eski sürümleri silinir.
    - Diğer aynı kaynaklı istekler: önbellekten ver, arkada yenile.
    Sürüm değişince (SW_VERSION) eski önbellekler temizlenir. */
-const SW_VERSION = "2026.12.07-h";
+const SW_VERSION = "2026.12.07-i";
 const CACHE = "za-" + SW_VERSION;
 const CACHE_IMG = "za-img";   /* KURAL: resim paketleri sürüm değişince silinmez; yalnızca içeriği değişen paket (adresindeki özet değişir) yeniden indirilir */
 const CORE = ["./zihin-atolyesi.html", "./zihin-0-ortak.js", "./zihin-1-tahtalar.js", "./zihin-2-calismalar.js", "./zihin-3-akis.js", "./zihin-4-bellek.js", "./zihin-5-oyun-ici.js", "./zihin-6-ekran.js", "./zihin-7-adalar.js", "./zihin-8-aile.js", "./zihin-9-zaman.js", "./zihin-10-butun.js", "./zihin-11-plan.js", "./zihin-12-ses.js", "./zihin-13-sayi.js", "./zihin-14-sosyal.js", "./zihin-15-el.js", "./zihin-16-tur.js", "./zihin-stil.css", "./manifest.json"];
@@ -64,12 +64,13 @@ async function networkFirstHtml(req){
   }
 }
 
-async function cacheFirst(req, url){
+/* KURAL (resim paketi hemen verilir, 2026-12-07 i; kullanıcı bildirimi — yeni ana ekran uygulamasında resimler hiç inemedi): ağdan gelen dosya sayfaya HEMEN verilir, cihaza kaydı arkada sürer (ev.waitUntil). Önceden dosyanın tamamı inip kaydedilmeden sayfaya verilmiyordu; 4G'de 10 MB'lık paketlerde bu çok uzun sürüyor ve iPhone isteği yarıda kesiyordu. Kayıt başarısız olsa da (yer yok vb.) sayfa dosyayı alır */
+async function cacheFirst(req, url, ev){
   const cache = await caches.open(/zihin-gorsel-/.test(url.pathname) ? CACHE_IMG : CACHE);
   const hit = await cache.match(req);
   if(hit) return hit;
   const res = await fetch(req);
-  if(res && res.ok){ await cache.put(req, res.clone()); pruneOld(cache, url); }
+  if(res && res.ok){ const kayit = cache.put(req, res.clone()).then(() => pruneOld(cache, url)).catch(() => {}); try{ if(ev) ev.waitUntil(kayit); }catch(e){} }
   return res;
 }
 
@@ -83,8 +84,9 @@ async function staleWhileRevalidate(req){
 self.addEventListener("fetch", (ev) => {
   const req = ev.request; if(req.method !== "GET") return;
   const url = new URL(req.url); if(!sameOrigin(url)) return;
+  if(url.searchParams.has("nosw")) return;   /* yeniden deneme isteği doğrudan ağa gider */
   if(isHtml(req, url)) ev.respondWith(networkFirstHtml(req));
-  else if(isScript(url)) ev.respondWith(cacheFirst(req, url));
+  else if(isScript(url)) ev.respondWith(cacheFirst(req, url, ev));
   else ev.respondWith(staleWhileRevalidate(req));
 });
 
