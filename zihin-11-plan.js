@@ -182,7 +182,9 @@ function ppMzTrials(){ const t = yzT(), c = PP_MZ[isPre() ? "pre" : "post"], n =
     if(sh){ /* Zor: uzun ama doğru bir yol da var */ const mids = shuffleArray(I.filter(i => !wall.has(i) && ![s, k, d].includes(i) && !good.includes(i))); let longP = null;
       for(const m of mids.slice(0, 12)){ const a = ppBfs(n, wall, s, m), b = a && ppBfs(n, wall, m, k); if(a && b){ const p = a.concat(b.slice(1), kd.slice(1)); if(p.length > good.length + 1 && simple(p) && !p.slice(0, p.indexOf(k)).includes(d)){ longP = p; break; } } }
       if(!longP) continue; extra = [longP]; }
-    const pool = extra.concat(shuffleArray(cand)).filter((p, i, A) => A.findIndex(q => q.join() === p.join()) === i && p.join() !== ans.join()), dis = pool.slice(0, K - 1); if(dis.length < K - 1) continue;
+    /* KURAL (İki Hedefli Labirent seçenekleri birbirinden ayırt edilir, 2026-12-07; kullanıcı bildirimi — "seçenekler aynı geliyor"): çizgi yön göstermediği için iki yol aynı karelerden geçiyorsa resimde aynı görünür; seçeneklerin çizgileri (geçtiği kareler) birbirinden en az iki kare farklıdır, aynı görünen yol seçenek olmaz */
+    const kume = (p) => new Set(p), fark = (a, b) => { const A = kume(a), B = kume(b); let n = 0; A.forEach(x => { if(!B.has(x)) n++; }); B.forEach(x => { if(!A.has(x)) n++; }); return n; };
+    const pool = []; extra.concat(shuffleArray(cand)).forEach(p => { if(p.join() !== ans.join() && fark(p, ans) >= 2 && pool.every(q => fark(p, q) >= 2)) pool.push(p); }); const dis = pool.slice(0, K - 1); if(dis.length < K - 1) continue;
     const key = [s, k, d, ...wall].join(); if(sig.has(key)) continue; sig.add(key);
     const q = sh ? "Önce <b>anahtar</b>, sonra <b>kapı</b>. Doğru yollardan <b>en kısa</b> olanı hangisi?" : "Çocuk önce <b>anahtarı</b> alıp sonra <b>kapıya</b> gitmeli. Hangi yol doğru?";
     out.push(qzMake(ppMzSvg(n, wall, s, k, d, null, "", "min(46vw, 150px)"), [ans].concat(dis).map(p => ppMzSvg(n, wall, s, k, d, p, "#E5487B", "92%")), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: isPre(), ppAns: ans.join() })); }

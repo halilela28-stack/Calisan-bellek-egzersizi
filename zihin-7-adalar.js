@@ -366,6 +366,7 @@ function ttsCSoft(x){ try{ return x.replace(/([aeıioöuüâîûAEIİOÖUÜÂÎ�
 const TTS_KURALLAR = [
   { id:"duzeltme", ad:"Okunuş düzeltmeleri (Ayarlar'da kullanıcının yazdıkları)", f:(x, vp) => { (vp.fixes || []).concat(TTS_BASE_FIX).forEach(fx => { if(!fx || !fx.a) return; const esc = fx.a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); const re = new RegExp("(^|[^\\p{L}])(" + esc + ")(?=$|[^\\p{L}])", "giu"); x = x.replace(re, (m, pre) => pre + (fx.b || "")); }); return x; } },
   { id:"simge", ad:"Tırnaklar okunmaz; “…” ve “·” kısa duraklama", f:(x) => x.replace(/[“”"«»„]/g, "").replace(/(\d)\s*…/g, "$1, ").replace(/…/g, ". ").replace(/\s·\s/g, ", ").replace(/\s+/g, " ").trim() },
+  { id:"hece-ses", ad:"Şapkalı harfler düz okunur (kâğıt → kağıt); ğ ile başlayan hece ğ'siz okunur (kâ … ğıt → ka … ıt)", f:(x) => x.replace(/[âÂ]/g, (c) => c === "â" ? "a" : "A").replace(/[îÎ]/g, (c) => c === "î" ? "i" : "İ").replace(/[ûÛ]/g, (c) => c === "û" ? "u" : "U").replace(/(^|[^\p{L}])[ğĞ](?=\p{L})/gu, "$1") },   /* KURAL (hece okunuşu, 2026-12-07; kullanıcı bildirimi — Heceleri Birleştir'de "kâğıt" "tağıt" diye okunuyordu): şapkalı ünlüler (â, î, û) sesli okumada düz ünlüye çevrilir; Türkçede ğ ile başlayan kelime olmadığından tek başına okunan ğ'li hece (ğıt, ğaç, ğurt) ğ'siz okunur — "kâ … ğıt" → "ka … ıt", "a … ğaç" → "a … aç" */
   { id:"tek-harf", ad:"Tek harf Türkçe harf adıyla (B → be, Ğ → yumuşak ge)", f:(x) => { try{ const m1 = x.match(/^(\p{L})[.!?]?$/u); if(m1){ const L1 = m1[1].toLocaleUpperCase("tr-TR"); if(TR_LETTER[L1]) x = TR_LETTER[L1]; } }catch(e){} return ttsLoneLetters(x); } },
   { id:"vurgu", ad:"Türkçe okuma vurgusu: noktalama, soru ezgisi, ✓ / ✗, simgeler", f:(x) => ttsTurkish(x) },
   /* KURAL (büyük harfli kelime okunuşu, 2026-11-16): yönergedeki BÜYÜK HARFLİ kelimeler (GERİ SAY, UÇAR, BÜYÜK…) okunmadan önce Türkçe küçük harfe çevrilir — ses motoru onları uzatıp vurgulayarak ("sayyy") okumaz; ekrandaki yazı değişmez. Ünlem ve art arda noktalama tek noktaya iner */
@@ -395,6 +396,7 @@ function ttsPrep(t, vpOver){ const vp = vpOver || voicePref(); let x = ttsDots(S
 /* okuma kuralları tek yapıda kuralı: her kuralın örnekleri — [okunacak yazı, varsayılan ayarlarla beklenen okunuş (cümle arası duraklama kapalı), (seçenek kuralıysa) yalnız bu seçenek açıkken beklenen] */
 const TTS_ORNEKLER = [
   ["simge", "Zihni’nin “kedi” resmi… Bak · dinle.", "Zihni'nin kedi resmi. Bak, dinle."],
+  ["hece-ses", "kâğıt", "kağıt."], ["hece-ses", "Heceleri birleştir. kâ ğıt", "Heceleri birleştir. ka ıt."], ["hece-ses", "ğaç hecesi nerede?", "aç hecesi nerede."],
   ["tek-harf", "B", "be."], ["tek-harf", "Ğ harfini bul.", "yumuşak ge harfini bul."],
   ["vurgu", "Kitap neredeydi?", "Kitap neredeydi."], ["vurgu", "Çiftçi neler yapar?", "Çift-çi neler yapar."], ["vurgu", "Kedi uyuyor mu?", "Kedi uyuyor mu?"], ["vurgu", "✓'e dokun; sonra bekle.", "tik işaretine dokun. sonra bekle."],
   ["buyuk", "GERİ SAY!", "geri say bakalım."], ["buyuk", "GÜNEŞ'e dokun.", "güneşe dokun."],

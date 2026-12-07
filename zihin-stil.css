@@ -2150,6 +2150,8 @@ html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);ma
 .od-roz,.od-st{width:50px;height:50px}
 .od-it small{font-size:11px}
 @media (orientation:landscape) and (max-height:520px){#odulSheet .od-card{max-height:calc(var(--vvh,100vh) - 16px)}}
+.cl-x::after, #odKart .ok-x::after{content:"";position:absolute;inset:-6px;border-radius:50%}   /* çarpının dokunma alanı en az 44 px (2026-12-07) */
+.cl-x, #odKart .ok-x{touch-action:manipulation}
 /* ===== ÖTEKİ EKRANLAR · tek blok ===== */
 /* KURAL (öteki ekranlar tek blokta, 2026-11-27; toparlama 6): Tüm Oyunlar, Testler, Ayarlar, Hakkında, Bugün, Bu hafta, Gelişim, Raporlar, Ödevlerim ve Danışanlar ekranlarının kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 98 tanesi durum kuralları, denenemeyen alt durumların kurallarıyla aynı öğeye dokunan kurallar ve ortak sınıfları ezmesi gereken kurallardır). Birden çok ekranın paylaştığı sınıflara bağlı kurallar bu blokta değildir. */
 #growthScreen{position:fixed;inset:0;z-index:420;display:none;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));background:linear-gradient(#CFE2EF 0%,#E4EEF5 22%,#F0F5FB 48%);background-color:#F0F5FB}
@@ -2450,6 +2452,9 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 .ts-card[data-tcol="siraplan"] .ts-art{background:#DFEDF7}
 .ts-card[data-tcol="dilses"] .ts-art{background:#FCE4EF}   /* Dil ve Ses Testi (2026-11-30) */
 .ts-card[data-tcol="sayi"] .ts-art{background:#DDEBF3}   /* Sayı Testi (2026-11-30) */
+.ts-card[data-tcol="sonuc"] .ts-art{background:#E3F4EA}   /* Sonuçlarım kartı (2026-12-07) */
+.ts-card[data-tcol="sonuc"] .ts-go{background:#2FA36B;box-shadow:0 4px 0 #1E7A4E}
+.ts-card[data-tcol="sonuc"] .ts-go:active{box-shadow:0 1px 0 #1E7A4E}
 .ts-in{flex:1;display:flex;flex-direction:column;gap:5px;padding:10px 12px 12px}
 .ts-in h2{margin:0;font-size:17px;font-weight:900;color:#1C2B39}
 .ts-in p{margin:0;font-size:13px;font-weight:700;line-height:1.3;color:#56677A;flex:1}
