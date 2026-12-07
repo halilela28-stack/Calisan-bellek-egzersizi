@@ -2190,6 +2190,11 @@ html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);ma
 #zaAraKart .zsb-g{padding:10px 18px 0;text-align:right;font-weight:900;font-size:14px}#zaAraKart .zsb-devam{color:var(--zk)}
 @media (orientation:landscape) and (max-height:520px){#zaAraKart .zak-kart{width:min(560px,86%)}#zaAraKart .zsb-t{font-size:15px}}
 @media (prefers-reduced-motion:reduce){#zaAraKart,#zaAraKart .zak-kart{transition:none}}
+/* Değerlendirme turu giriş, ara ve bitiş kartları (2026-12-07 k): beyaz kart, lacivert başlık — mola-h / mola-s burada kalır */
+#placeScreen .pl-intro,#placeScreen .pl-card{align-self:center;width:min(460px,100%);background:#fff;border-radius:28px;padding:16px 18px 20px;box-sizing:border-box;box-shadow:0 5px 0 #C3CCEE,0 16px 36px rgba(43,58,140,.14);text-align:center}
+#placeScreen .pl-intro .mola-h,#placeScreen .pl-card .mola-h{margin:2px 0 0;font-size:24px;font-weight:900;color:#2B3A8C;line-height:1.2}
+#placeScreen .pl-intro .mola-s,#placeScreen .pl-card .mola-s{margin:6px 4px 14px;font-size:15.5px;font-weight:700;color:#3D4A7A;line-height:1.45}
+#placeScreen .pl-card .place-done-top{justify-content:center}
 /* ===== ÖTEKİ EKRANLAR · tek blok ===== */
 /* KURAL (öteki ekranlar tek blokta, 2026-11-27; toparlama 6): Tüm Oyunlar, Testler, Ayarlar, Hakkında, Bugün, Bu hafta, Gelişim, Raporlar, Ödevlerim ve Danışanlar ekranlarının kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 98 tanesi durum kuralları, denenemeyen alt durumların kurallarıyla aynı öğeye dokunan kurallar ve ortak sınıfları ezmesi gereken kurallardır). Birden çok ekranın paylaştığı sınıflara bağlı kurallar bu blokta değildir. */
 #growthScreen{position:fixed;inset:0;z-index:420;display:none;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));background:linear-gradient(#CFE2EF 0%,#E4EEF5 22%,#F0F5FB 48%);background-color:#F0F5FB}
@@ -2538,3 +2543,109 @@ html.tabui .ag-wrap,html.tabui .ts-wrap{zoom:var(--tabZ,1);width:min(1180px,calc
 
 /* KURAL (tek düğme ortada, 2026-12-05; kullanıcı kararı): düğme satırında tek düğme varsa ("Sonraki", "Bitti", "Servis et") satırın ortasında durur; iki sütunlu ızgaranın sol yarısında kalmaz */
 .wm-btns:has(> :only-child){grid-template-columns:minmax(0,260px);justify-content:center}
+
+/* --- Değerlendirme turu · yeni görünüş (2026-12-07 k) --- */
+/* KURAL (Değerlendirme turu görünüşü, 2026-12-07 k; kullanıcı isteği): Testler'in renk dili — lavanta-mavi geçişli zemin, beyaz kartlar (alt gölge #C3CCEE), çivit düğmeler (#4F6BD8 / #2E46A8), lacivert yazı (#2B3A8C). Üstte sabit ilerleme çubuğu, içerik kalan alanın ortasında */
+#placeScreen{background:radial-gradient(110% 55% at 100% 0%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 60%),radial-gradient(90% 45% at 0% 100%,rgba(255,201,77,.22) 0%,rgba(255,201,77,0) 65%),linear-gradient(180deg,#B9C5F7 0%,#CBDCF8 55%,#E4EEFB 100%)}
+#placeScreen .adv-wrap:has(> .place-top){margin-top:0 !important;margin-bottom:0 !important;min-height:100%;display:flex;flex-direction:column;box-sizing:border-box}
+#placeScreen .adv-wrap:has(> .place-top) > .place-top + *{margin-top:auto !important}
+#placeScreen .adv-wrap:has(> .place-top) > :last-child{margin-bottom:auto !important}
+#placeScreen .adv-wrap:has(> .place-top) > .place-opts:has(.qz-txt),#placeScreen .adv-wrap:has(> .place-top) > .place-q{width:100%;box-sizing:border-box}
+#placeScreen .adv-wrap:has(> .place-top) > *{flex-shrink:0}   /* esnek sütunda uyaran kutusu sıkışıp kesilmez */
+#placeScreen .wm-pic.qz-txt{font-size:19px;font-weight:800;color:#22306E}
+@media (orientation:portrait) and (max-height:720px){ #placeScreen .wm-pic.qz-txt svg{max-height:11vh;width:auto;max-width:100%} #placeScreen .wm-pic.qz-txt:has(svg){min-height:0 !important} }   /* küçük telefonda resimli yazılı seçenekler (sayı doğrusu) ekrana sığar */
+#placeScreen .pl-lsrow{display:flex;gap:16px;align-items:center;justify-content:center;width:100%}#placeScreen .pl-lsrow > .place-stim{flex:0 1 auto;max-width:54%;margin:0}#placeScreen .pl-lsrow > .place-opts{flex:0 1 auto;margin:0}#placeScreen .pl-lsrow > .place-opts:has(.qz-txt){flex:1 1 0;max-width:46%}   /* yazılı seçenekler sütun boyunca geniş kalır (esnek sütunda daralmaz) */
+#placeScreen .place-top{margin:calc(2px + var(--sat,0px)) 60px 12px 0;flex:0 0 auto}
+#placeScreen .pl-bar{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;box-shadow:0 3px 0 #C3CCEE}
+#placeScreen .pl-cnt{font-size:13px;font-weight:900;color:#3D4A7A;white-space:nowrap;font-variant-numeric:tabular-nums}#placeScreen .pl-cnt b{font-size:17px;color:#2B3A8C}
+#placeScreen .place-dots{flex:1 1 auto;gap:3px;min-width:0}#placeScreen .place-dots span{flex:1 1 0;width:auto;min-width:3px;height:9px;border-radius:5px;background:#DCE2F7}
+#placeScreen .place-dots span.done{background:#8FA2EE}#placeScreen .place-dots span.cur{background:#4F6BD8;box-shadow:0 0 0 2px rgba(79,107,216,.25)}#placeScreen .place-dots span.pl-half{margin-left:5px}
+#placeScreen .place-q{background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 3px 0 #C3CCEE;color:#22306E;line-height:1.3}
+#placeScreen .place-q.place-q-z{padding-left:54px}#placeScreen .place-q-z .pq-z{left:10px;width:36px;height:36px}
+#placeScreen .qz-replay{background:#fff;border:2px solid #C3CCEE;color:#2B3A8C;border-radius:999px;font-weight:800;box-shadow:0 3px 0 #C3CCEE}
+#placeScreen .wm-pic{box-shadow:0 4px 0 #C3CCEE,0 8px 16px rgba(43,58,140,.06)}
+#placeScreen .place-x{background:#fff;color:#2B3A8C;border:2px solid #C3CCEE;box-shadow:0 3px 0 #C3CCEE}
+/* giriş ekranı */
+#placeScreen .pl-hero{position:relative;height:170px;border-radius:22px;background:linear-gradient(160deg,#E4E9FD 0%,#F1F4FE 70%);overflow:hidden;margin-bottom:12px}
+#placeScreen .pl-hero.pl-hero-s{height:130px}
+#placeScreen .pl-net{position:absolute;inset:0;width:100%;height:100%}
+#placeScreen .pl-hz{position:absolute;left:50%;bottom:6px;width:136px;height:136px;transform:translateX(-50%)}#placeScreen .pl-hero-s .pl-hz{width:112px;height:112px}
+#placeScreen .pl-hz svg,#placeScreen .pl-hz img{width:100%;height:100%}
+#placeScreen .pl-bub{position:absolute;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+#placeScreen .pl-bub svg{width:22px;height:22px}
+#placeScreen .pl-bub.b1{left:16px;top:18px;background:#FFF2C6;color:#E0A21B;transform:rotate(-8deg)}#placeScreen .pl-bub.b2{right:18px;top:26px;background:#FFE1D2;color:#E8590C;transform:rotate(7deg)}#placeScreen .pl-bub.b3{left:30px;bottom:18px;background:#DDF3E6;color:#1E9E5A;transform:rotate(5deg)}
+#placeScreen .pl-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+#placeScreen .pl-facts > div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:16px;background:#F4F6FE}
+#placeScreen .pl-facts b{font-size:14px;font-weight:900;color:#2B3A8C;line-height:1.15}#placeScreen .pl-facts small{font-size:11.5px;font-weight:700;color:#5A668F;line-height:1.2}
+#placeScreen .pf-i{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+#placeScreen .pf-i.f1{background:#E4E9FD;color:#4F6BD8}#placeScreen .pf-i.f2{background:#FFE9D6;color:#E8590C}#placeScreen .pf-i.f3{background:#DDF3E6;color:#1E9E5A}
+#placeScreen button.pl-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:999px;background:#4F6BD8;color:#fff;font-family:inherit;font-size:19px;font-weight:900;box-shadow:0 5px 0 #2E46A8;cursor:pointer;padding:0 20px}
+#placeScreen button.pl-go:active{transform:translateY(3px);box-shadow:0 2px 0 #2E46A8}
+#placeScreen .pl-go svg{flex:0 0 auto;color:#fff}
+#placeScreen button.pl-alt{border:2px solid #C3CCEE;color:#2B3A8C;background:#fff;min-height:48px;border-radius:999px;font-weight:900;font-family:inherit;font-size:16px;cursor:pointer}
+/* dinleme sahnesi */
+#placeScreen .pl-listen{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px auto}
+#placeScreen .pl-ring{position:relative;width:min(200px,46vw,30vh);aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle,#FFFFFF 0%,#FFFFFF 55%,#E7ECFE 100%);box-shadow:0 6px 0 #C3CCEE}
+#placeScreen .pl-ring > i{position:absolute;inset:0;border-radius:50%;border:3px solid #8FA2EE;opacity:0;animation:plRing 2.4s ease-out infinite}
+#placeScreen .pl-ring > i:nth-child(2){animation-delay:.8s}#placeScreen .pl-ring > i:nth-child(3){animation-delay:1.6s}
+@keyframes plRing{0%{transform:scale(.8);opacity:.75}100%{transform:scale(1.38);opacity:0}}
+html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
+@media (prefers-reduced-motion:reduce){ #placeScreen .pl-ring > i{animation:none;opacity:0} }
+#placeScreen .pl-lz{position:absolute;inset:13%}#placeScreen .pl-lz svg,#placeScreen .pl-lz img{width:100%;height:100%}
+#placeScreen .pl-wd{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+#placeScreen .pl-wd span{width:18px;height:18px;border-radius:50%;background:#DCE2F7;box-shadow:0 2px 0 #C3CCEE;transition:background .2s,transform .2s}
+#placeScreen .pl-wd span.on{background:#4F6BD8;transform:scale(1.12)}
+#placeScreen .pl-lt{font-size:14px;font-weight:900;color:#3D4A7A}
+#placeScreen .pl-dig{display:block;font-size:clamp(44px,12vw,72px);font-weight:900;color:#2B3A8C;line-height:1}
+/* yatay telefon: alçak ekranda giriş kartı ve dinleme sahnesi küçülür */
+@media (orientation:landscape) and (max-height:500px){ #placeScreen .pl-hero{height:110px;margin-bottom:8px}#placeScreen .pl-hz{width:96px;height:96px}#placeScreen .pl-bub{display:none}#placeScreen .pl-intro .mola-s{margin:4px 4px 10px;font-size:14.5px}#placeScreen .pl-facts{margin-bottom:10px}#placeScreen .pl-facts > div{padding:6px 4px}#placeScreen .pf-i{width:34px;height:34px}#placeScreen .pl-intro{width:min(640px,100%)}#placeScreen .pl-ring{width:min(150px,32vh)} }
+@media (orientation:landscape) and (max-height:560px){ #placeScreen .pl-intro{display:grid;grid-template-columns:minmax(150px,34%) minmax(0,1fr);column-gap:16px;align-items:center;text-align:left;width:min(720px,100%);padding:14px 16px} #placeScreen .pl-intro > .pl-hero{grid-row:1 / span 4;height:100%;min-height:190px;margin:0} #placeScreen .pl-intro > .pl-hero .pl-hz{width:120px;height:120px} #placeScreen .pl-intro .mola-h{font-size:21px} #placeScreen .pl-intro .pl-facts{margin-bottom:10px} }   /* yatay telefonda giriş kartı iki sütun: solda Zihni, sağda yazı; kart ekrana sığar */
+@media (orientation:landscape) and (max-height:500px){ #placeScreen .place-top{margin-bottom:6px} #placeScreen .pl-bar{min-height:40px;padding:4px 12px} #placeScreen .place-q{padding:6px 12px;font-size:16px;margin:4px 0 8px} #placeScreen .place-q.pq-stable{min-height:0} #placeScreen .qz-replay{margin:0 auto 6px} }   /* yatay telefonda üst çubuk ve soru kartı ince: oyun alanı küçülmez */
+
+/* --- Tanıtım · yeni görünüş (2026-12-07 k) --- */
+/* KURAL (tanıtım görünüşü, 2026-12-07 k; kullanıcı isteği): ilk açılış tanıtımı Testler'in renk dilinde — lavanta-mavi geçişli zemin, beyaz kart, renkli resimli üst pano, çivit "Devam" düğmesi ve çivit noktalar; yazılar lacivert, vurgular çivit */
+#onboardScreen{background:radial-gradient(110% 55% at 100% 0%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 60%),radial-gradient(90% 45% at 0% 100%,rgba(255,201,77,.22) 0%,rgba(255,201,77,0) 65%),linear-gradient(180deg,#B9C5F7 0%,#CBDCF8 55%,#E4EEFB 100%) !important;gap:14px}
+#onboardScreen .onboard-inner{max-width:440px;background:#fff;border-radius:28px;padding:14px 16px 18px;box-sizing:border-box;box-shadow:0 5px 0 #C3CCEE,0 16px 36px rgba(43,58,140,.14)}
+#onboardScreen .onboard-slide.ob-v2{width:100%}
+#onboardScreen .ob-hero{position:relative;height:clamp(150px,24vh,200px);border-radius:22px;overflow:hidden;margin-bottom:14px}
+#onboardScreen .ob-kick{display:inline-block;padding:4px 12px;border-radius:999px;background:#E4E9FD;color:#3B53C4;font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+#onboardScreen .onboard-slide h2{font-size:28px;font-weight:900;color:#22306E;margin:0 0 8px;letter-spacing:-.01em}
+#onboardScreen .onboard-slide p{font-size:16px;font-weight:600;color:#3D4A7A;line-height:1.5}
+#onboardScreen .onboard-slide p b{color:#3B53C4;font-weight:800}
+#onboardScreen .onboard-slide p.disclaimer-note{font-size:12.5px;font-weight:600;color:#5A668F;background:#F4F6FE;border-radius:14px;padding:8px 10px;margin-top:12px}
+#onboardScreen .ob-stats{display:flex;justify-content:center;gap:8px;margin-top:14px}
+#onboardScreen .ob-stats span{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:8px 6px;border-radius:16px;background:#F4F6FE;font-size:12.5px;font-weight:800;color:#5A668F}
+#onboardScreen .ob-stats b{font-size:24px;font-weight:900;color:#2B3A8C;line-height:1.05}
+#onboardScreen .ob-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+#onboardScreen .ob-pills span{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800}
+#onboardScreen .ob-pills .p1{background:#FFF2C6;color:#8A5A00}#onboardScreen .ob-pills .p2{background:#FFE1D2;color:#A5410B}#onboardScreen .ob-pills .p3{background:#DDF3E6;color:#16653A}
+#onboardScreen .onboard-dots .dot{width:9px;height:9px;background:rgba(43,58,140,.22)}#onboardScreen .onboard-dots .dot.on{width:24px;border-radius:5px;background:#4F6BD8}
+#onboardScreen .onboard-next-btn{max-width:440px;background:#4F6BD8 !important;border-radius:999px !important;box-shadow:0 5px 0 #2E46A8 !important;min-height:56px}
+#onboardScreen .onboard-next-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2E46A8 !important}
+#onboardScreen #onboardBackBtn{background:#fff;color:#2B3A8C;box-shadow:0 3px 0 #C3CCEE}
+@media (orientation:portrait){ #onboardScreen:has(#onboardBackBtn[style*="flex"]){padding-top:calc(64px + var(--sat,0px))} }   /* geri düğmesi kartın üstüne binmez */
+@media (orientation:portrait) and (max-height:700px){ #onboardScreen .ob-hero{height:140px} #onboardScreen .onboard-slide h2{font-size:25px} #onboardScreen .onboard-slide p{font-size:15px;line-height:1.42} }
+/* pano 1: uygulama simgesi ve beceri etiketleri */
+#onboardScreen .ob-h0{background:linear-gradient(160deg,#0A2F63 0%,#123F7E 60%,#1C5CA6 100%)}
+#onboardScreen .obh-ring{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(47,211,200,.35) 0%,rgba(47,211,200,0) 70%)}
+#onboardScreen .obh-icon{position:absolute;left:50%;top:50%;width:min(124px,52%);aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:28px;box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.18)}
+#onboardScreen .obh-chip{position:absolute;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.18);white-space:nowrap}
+#onboardScreen .obh-chip.c1{background:#FFC94D;color:#5A3B00}#onboardScreen .obh-chip.c2{background:#2FD3C8;color:#053C3A}#onboardScreen .obh-chip.c3{background:#FF9AA2;color:#5E1018}#onboardScreen .obh-chip.c4{background:#9FB4FF;color:#14246B}#onboardScreen .obh-chip.c5{background:#FFB27A;color:#5A2600}#onboardScreen .obh-chip.c6{background:#B8F0A0;color:#1E4A0E}
+#onboardScreen .obh-chip.k0{left:6%;top:12%;transform:rotate(-6deg)}#onboardScreen .obh-chip.k1{right:6%;top:10%;transform:rotate(5deg)}#onboardScreen .obh-chip.k2{left:4%;top:44%}#onboardScreen .obh-chip.k3{right:5%;top:46%;transform:rotate(-4deg)}#onboardScreen .obh-chip.k4{left:9%;bottom:10%;transform:rotate(4deg)}#onboardScreen .obh-chip.k5{right:8%;bottom:11%;transform:rotate(-5deg)}
+/* pano 2: ada, Zihni ve yıldızlar */
+#onboardScreen .ob-h1{background:radial-gradient(120% 80% at 50% 120%,#7FD3F7 0%,#BDE7FB 55%,#E3F4FE 100%)}
+#onboardScreen .obh-isl{position:absolute;bottom:-6%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(10,60,100,.25))}
+#onboardScreen .obh-isl.i1{left:6%;width:58%;height:88%}#onboardScreen .obh-isl.i2{right:2%;bottom:30%;width:30%;height:42%;opacity:.95}
+#onboardScreen .obh-z{position:absolute;right:8%;bottom:4%;width:34%;height:66%}#onboardScreen .obh-z svg,#onboardScreen .obh-z img{width:100%;height:100%;object-fit:contain}
+#onboardScreen .obh-star{position:absolute;color:#FFC94D;font-size:26px;text-shadow:0 2px 0 #E0A21B,0 0 10px rgba(255,255,255,.8)}
+#onboardScreen .obh-star.s1{left:9%;top:9%;font-size:30px}#onboardScreen .obh-star.s2{left:44%;top:6%;font-size:22px}#onboardScreen .obh-star.s3{right:40%;top:30%;font-size:18px}
+/* pano 3 ve 4: Aile/Uzman ve Testler çizimleri */
+#onboardScreen .ob-h2,#onboardScreen .ob-h3{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;box-sizing:border-box;background:linear-gradient(160deg,#E4E9FD 0%,#F1F4FE 100%)}
+#onboardScreen .obh-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px;background:#fff;box-shadow:0 3px 0 #C3CCEE;min-height:0}
+#onboardScreen .obh-tile.t1{background:#FFF0E0}#onboardScreen .obh-tile.t2{background:#E6F4EC}#onboardScreen .obh-tile.t3{background:#FFF6D6}#onboardScreen .obh-tile.t4{background:#FDE8EC}
+#onboardScreen .obh-tile b{font-size:12.5px;font-weight:900;color:#2B3A8C}
+#onboardScreen .obh-art{width:clamp(26px,5.6vh,52px);height:clamp(26px,5.6vh,52px)}#onboardScreen .obh-art svg{width:100%;height:100%}
+#onboardScreen .ob-h3{position:relative}#onboardScreen .obh-test{display:flex;align-items:center;justify-content:center;min-height:0}#onboardScreen .obh-test svg{width:auto;height:100%;max-height:78px}
+#onboardScreen .obh-rep{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 4px 0 #C3CCEE,0 6px 14px rgba(43,58,140,.18);display:flex;align-items:center;justify-content:center}#onboardScreen .obh-rep svg{width:40px;height:40px}
+/* yatay telefon: pano solda, yazı sağda */
+@media (orientation:landscape) and (max-height:560px){ #onboardScreen{gap:8px;padding-top:8px;padding-bottom:8px} #onboardScreen .onboard-inner{max-width:720px;padding:12px 14px} #onboardScreen .onboard-slide.ob-v2.active{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);column-gap:16px;align-items:center;text-align:left} #onboardScreen .ob-v2 > .ob-hero{grid-row:1 / span 5;height:100%;min-height:200px;margin:0} #onboardScreen .ob-v2 > :not(.ob-hero){grid-column:2} #onboardScreen .ob-kick{justify-self:start} #onboardScreen .onboard-slide h2{font-size:23px;margin-bottom:4px} #onboardScreen .onboard-slide p{font-size:14.5px;line-height:1.4} #onboardScreen .ob-stats,#onboardScreen .ob-pills{justify-content:flex-start;margin-top:8px} #onboardScreen .ob-stats span{min-width:70px;padding:5px 6px} #onboardScreen .onboard-dots{margin:4px 0} #onboardScreen .onboard-next-btn{min-height:48px;max-width:720px} }

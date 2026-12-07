@@ -10,7 +10,7 @@ const trTs = () => { try{ return tabletScale(); }catch(e){ return 1; } };
 const trSay = (t) => { try{ speakText(t); }catch(e){} };
 /* KURAL (tur oyunlarının yerleşimi, 2026-12-01): dikeyde uyaran üstte, seçenekler altta; yatayda uyaran solda, seçenekler sağda yan yana. Seçenek kutusu genişliğe ve kalan yüksekliğe göre küçülür; hepsi ekranda görünür, kaydırma gerekmez */
 const trLs = () => window.innerWidth > window.innerHeight;
-const trAvH = () => window.innerHeight - (trLs() ? 112 : 196);
+const trAvH = () => window.innerHeight - (trLs() ? 128 : 204);   /* 2026-12-07 k: üst ilerleme çubuğu ve beyaz soru kartı için pay */
 const trQ = (o, txt, stim, opts) => { const ls = trLs() && stim && opts; o.el.innerHTML = `<div class="adv-wrap">${o.head}<div class="place-q pq-stable"><span>${txt}</span></div>${ls ? `<div style="display:flex;gap:18px;align-items:center;justify-content:center">${`<div style="flex:0 0 auto">${stim}</div>`}<div style="flex:0 0 auto">${opts}</div></div>` : (stim || "") + (opts || "")}</div>`; };
 /* seçenek kutusu: n seçenek, cols sütun (yatayda lsCols), mx en büyük, stimH (dikeyde uyaranın yüksekliği) */
 const trCell = (n, cols, mx, stimH, lsCols) => { const ls = trLs(), c = ls && lsCols ? lsCols : cols, rows = Math.ceil(n / c), W = ls ? window.innerWidth * (stimH === 0 ? .9 : .5) : window.innerWidth - 48, H = trAvH() - (ls ? 0 : (stimH || 0));
@@ -70,7 +70,7 @@ function trCards(o){ const T = o.TT, sh = shuffleArray(["yıldız","daire","kalp
 /* ---------- 4. Çalışan bellek — Geriye Rakam Dizisi: rakamlar okunur; çocuk tuş takımında sondan başa dokunur (en kolay basamakta rakamlar ekranda da görünür) ---------- */
 function trBack(o){ const T = o.TT, n = [2, 2, 3, 3, 4, 5][T], seq = []; while(seq.length < n){ const d = 1 + Math.floor(Math.random() * 9); if(!seq.includes(d) && Math.abs(d - (seq[seq.length - 1] || -5)) !== 1) seq.push(d); }
   const vis = T === 0, gap = 1000 * (window.__wmSpeed || 1); let k = 0;
-  const step = () => { if(!o.alive()) return; if(k < n){ trQ(o, "İyi <b>dinle</b>…", `<div style="display:flex;align-items:center;justify-content:center;gap:16px"><div style="width:110px;height:110px;margin:12px 0" aria-hidden="true">${zihniSVG("listen")}</div>${vis ? `<div style="font-size:${Math.round(64 * trTs())}px;font-weight:900;color:#1F3A5C;text-align:center">${seq[k]}</div>` : ""}</div>`); trSay(String(seq[k])); k++; setTimeout(step, gap); return; }
+  const step = () => { if(!o.alive()) return; if(k < n){ trQ(o, "İyi <b>dinle</b>…", placeListenHTML(k + 1, n, vis ? `<b class="pl-dig">${seq[k]}</b>` : "")); trSay(String(seq[k])); k++; setTimeout(step, gap); return; }
     const want = seq.slice().reverse(), cw = trCell(9, 3, 78, 70); let pos = 0; const fin = trOnce(o);
     trQ(o, "Duyduğun rakamlara <b>sondan başa</b> doğru dokun", `<div style="display:flex;justify-content:center;gap:6px;margin:8px auto 12px">${want.map((_, i) => `<div id="trBk${i}" style="width:40px;height:46px;border:2px solid ${i ? "#D5DEE8" : "#1E9E5A"};border-radius:8px;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;color:#1F3A5C"></div>`).join("")}</div>`, `${trGrid([1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<b style="font-size:${Math.round(cw * .42)}px">${d}</b>`), 3, cw, "data-tr-k")}`);
     trSay("Sondan başa doğru dokun."); trKey("data-tr-k", want.map(d => d - 1));
@@ -84,8 +84,8 @@ function trLearn(o){ const T = o.TT, K = [3, 4, 5, 6, 7, 8][T], need = T >= 3 ? 
   for(let i = 0; words.length < K && i < 40; i++){ const c = cats[i % cats.length], x = B[c].shift(); if(x) words.push(Object.assign({ c }, x)); }
   const wc = [...new Set(words.map(w => w.c))]; for(let i = 0; dis.length < D && i < 40; i++){ const c = wc[i % wc.length], x = (B[c] || []).shift(); if(x) dis.push(x); }
   const opts = shuffleArray(words.concat(dis)), gap = (T < 3 ? 1100 : 900) * (window.__wmSpeed || 1); let k = 0, round = 0;
-  const step = () => { if(!o.alive()) return; if(k === 0) trQ(o, round ? "Bir daha <b>dinle</b>…" : "İyi <b>dinle</b>, aklında tut…", `<div style="width:120px;height:120px;margin:26px auto" aria-hidden="true">${zihniSVG("listen")}</div>`);
-    if(k < K){ trSay(words[k].n); k++; setTimeout(step, gap); return; } if(round === 0){ round = 1; k = 0; setTimeout(step, 900 * (window.__wmSpeed || 1)); return; }
+  const step = () => { if(!o.alive()) return; if(k === 0) trQ(o, round ? "Bir daha <b>dinle</b>…" : "İyi <b>dinle</b>, aklında tut…", placeListenHTML(0, K, round ? "2. dinleme" : "1. dinleme"));
+    if(k < K){ placeListenSet(o.el, k + 1); trSay(words[k].n); k++; setTimeout(step, gap); return; } if(round === 0){ round = 1; k = 0; setTimeout(step, 900 * (window.__wmSpeed || 1)); return; }
     const cols = opts.length > 9 ? 4 : 3, lc = Math.ceil(opts.length / 2), cw = trCell(opts.length, cols, 96, 0, lc); let picked = 0, hits = 0; const fin = trOnce(o);
     trQ(o, `Duyduğun <b>${K} resme</b> dokun`, "", trGrid(opts.map(x => qzPic(x.src)), trCols(cols, lc), cw, "data-tr-l")); trSay(`Duyduğun ${K} resme dokun.`); trKey("data-tr-l", words.map(w => opts.indexOf(w)));
     o.el.querySelectorAll("[data-tr-l]").forEach(b => b.onclick = () => { if(b.dataset.used || picked >= K) return; b.dataset.used = 1; const x = opts[Number(b.dataset.trL)], ok = words.includes(x); b.classList.add(ok ? "ok" : "bad"); picked++; if(ok) hits++; if(picked >= K) setTimeout(() => fin(hits >= need), 300); }); };
@@ -167,8 +167,8 @@ function trMatrix(o){ const T = o.TT, N = T < 2 ? 2 : 3, NO = [3, 4, 4, 4, 5, 6]
 
 /* ---------- 11. Ardıl işlemleme — Kelime Dizisi: sözcükler yalnız okunur (resim yok); sonra resimlere duyulan sırayla dokunulur ---------- */
 function trSeries(o){ const T = o.TT, K = [2, 3, 3, 4, 5, 6][T], D = T < 3 ? 2 : 3, B = trNamedByCat(), all = shuffleArray(Object.values(B).flat()), words = all.slice(0, K), opts = shuffleArray(words.concat(all.slice(K, K + D))), gap = (T < 3 ? 1100 : 950) * (window.__wmSpeed || 1); let k = 0;
-  const step = () => { if(!o.alive()) return; if(k === 0) trQ(o, "Sözcükleri <b>sırasıyla</b> dinle…", `<div style="width:120px;height:120px;margin:26px auto" aria-hidden="true">${zihniSVG("listen")}</div>`);
-    if(k < K){ trSay(words[k].n); k++; setTimeout(step, gap); return; }
+  const step = () => { if(!o.alive()) return; if(k === 0) trQ(o, "Sözcükleri <b>sırasıyla</b> dinle…", placeListenHTML(0, K));
+    if(k < K){ placeListenSet(o.el, k + 1); trSay(words[k].n); k++; setTimeout(step, gap); return; }
     const cols = opts.length > 6 ? 3 : opts.length === 4 ? 2 : 3, lc = Math.ceil(opts.length / 2), cw = trCell(opts.length, cols, 100, 0, lc); let pos = 0; const fin = trOnce(o);
     trQ(o, "Resimlere <b>duyduğun sırayla</b> dokun", "", trGrid(opts.map(x => qzPic(x.src)), trCols(cols, lc), cw, "data-tr-w")); trSay("Duyduğun sırayla dokun."); trKey("data-tr-w", words.map(w => opts.indexOf(w)));
     o.el.querySelectorAll("[data-tr-w]").forEach(b => b.onclick = () => { if(pos < 0 || b.dataset.used) return; b.dataset.used = 1; const x = opts[Number(b.dataset.trW)]; if(x !== words[pos]){ pos = -1; return fin(false, b); } b.classList.add("ok"); pos++; if(pos >= K){ pos = -1; fin(true); } }); };
@@ -190,14 +190,14 @@ function placePartSet(name, rec){ const a = placePartAll(), n = (name || "").tri
 const _placeNext0 = placeNext, _placeStart0 = placeStart, _placeFinish0 = placeFinish;
 placeNext = function(){ const R = placeRun; if(R && !R.half && R.order && R.order.length && Object.keys(R.res).length >= PLACE_HALF()){ R.half = true; return placeHalfBreak(R); } return _placeNext0(); };
 function placeHalfBreak(R){ const el = document.getElementById("placeScreen"); placePartSet(R.name, { t: Date.now(), res: R.res, items: R.items, base: R.base, qn: R.qn || {} });
-  el.innerHTML = `<div class="adv-wrap" style="text-align:center"><div style="width:100px;height:100px;margin:18px auto 6px">${zihniSVG("cheer")}</div><div class="mola-h">Birinci bölüm bitti!</div><div class="mola-s">Çok iyi gidiyorsun. İstersen şimdi devam et, istersen biraz dinlenip sonra kaldığın yerden sürdür.</div>
-  <div class="mola-list" style="max-width:300px;margin:0 auto"><button type="button" id="placeGoOn" class="place-cta">İkinci bölüme geç</button><button type="button" id="placeLater" class="fam-chip" style="margin-top:12px;width:100%">Sonra devam ederim</button></div></div>`;
+  el.innerHTML = `<div class="adv-wrap pl-card" style="text-align:center"><div class="pl-hero pl-hero-s"><div class="pl-hz">${zihniSVG("cheer")}</div></div><div class="mola-h">Birinci bölüm bitti!</div><div class="mola-s">Çok iyi gidiyorsun. İstersen şimdi devam et, istersen biraz dinlenip sonra kaldığın yerden sürdür.</div>
+  <div class="mola-list" style="max-width:300px;margin:0 auto"><button type="button" id="placeGoOn" class="pl-go">İkinci bölüme geç</button><button type="button" id="placeLater" class="pl-alt" style="margin-top:12px;width:100%">Sonra devam ederim</button></div></div>`;
   trSay("Birinci bölüm bitti! Çok iyi gidiyorsun.");
   document.getElementById("placeGoOn").onclick = () => _placeNext0();
   document.getElementById("placeLater").onclick = () => { placeRun = null; el.style.display = "none"; const x = document.getElementById("placeX"); if(x) x.style.display = "none"; try{ speechSynthesis.cancel(); }catch(e){} placeAfterClose(); }; }
 placeStart = function(name){ _placeStart0(name); const p = placePartGet(name), R = placeRun; if(!p || !R) return;
   R.res = Object.assign({}, p.res); R.items = p.items || 0; R.base = p.base; R.qn = Object.assign({}, p.qn || {}); R.half = true; R.order = PLACE_DOMS.map((_, i) => i).filter(i => R.res[PLACE_DOMS[i].k] == null); if(!R.order.length) return;
-  R.di = R.order[0]; R.step = placeNextStart(R); R.dir = 0; R.visits = 0; R.n = 0; R.hits = 0;
+  R.di = R.order[0]; R.step = placeNextStart(R); R.dir = 0; R.visits = 0; R.n = 0; R.hits = 0; R.wr = 0;
   const h = document.querySelector("#placeScreen .mola-h"), s = document.querySelector("#placeScreen .mola-s"); if(h) h.textContent = "Kaldığın yerden devam!"; if(s) s.textContent = "Değerlendirme turunun ikinci bölümü seni bekliyor.";
   const g = document.getElementById("placeGo"); if(g) g.lastChild.textContent = "Devam et"; };
 placeFinish = function(){ const R = placeRun; if(R) placePartSet(R.name, null); return _placeFinish0(); };

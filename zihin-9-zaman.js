@@ -597,6 +597,11 @@ GAME_ISLAND_ICONS.zaman = '<svg viewBox="0 0 24 24" fill="none" stroke="#0B5566"
 const SZ_ARR_COL = [["#E5484D","kırmızı"], ["#2F6FDE","mavi"], ["#F5B700","sarı"], ["#2E9E4F","yeşil"]];
 const SZ_ARR = { pre:{ L:[3, 3, 4], K:[2, 4, 4], near:[false, false, false] }, post:{ L:[4, 4, 4], K:[4, 4, 4], near:[false, "mix", true] } };   /* seçenek sayısı çift: turun yazılı seçenekleri iki sütuna dizilir, yatayda da sığar */
 const szDot = (c) => `<span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:${SZ_ARR_COL[c][0]};border:2px solid rgba(0,0,0,.25);vertical-align:middle"></span>`;
+/* KURAL (Resim Düzenleme kareleri büyük, 2026-12-07 k; kullanıcı bildirimi — turda kareler çok küçüktü, ilk açılışta resimler görünmüyordu, "Bir daha dinle"den sonra beliriyordu): kareler genişliği önceden belli bir ızgarada durur (resim yüklenmeden kutu çökmez). Dikey ekranda 4 kare 2 × 2, 3 kare yan yana; yatayda tek sıra. Kare boyu ekranın genişliğine ve yüksekliğine göre en büyük seçilir */
+function szArrStim(lay, seq){ const L = lay.length, ls = window.innerWidth > window.innerHeight, cols = (!ls && L === 4) ? 2 : L, rows = Math.ceil(L / cols), gap = 8;
+  const byW = ((ls ? Math.min(window.innerWidth * 0.62, 640) : Math.min(window.innerWidth - 56, 420)) - gap * (cols - 1)) / cols, byH = ((ls ? window.innerHeight * 0.27 : window.innerHeight * 0.36) - gap * (rows - 1)) / rows;
+  const c = Math.max(64, Math.floor(Math.min(byW, byH, 200))), W = c * cols + gap * (cols - 1);
+  return `<div class="sz-arr" style="display:grid;grid-template-columns:repeat(${cols}, ${c}px);gap:${gap}px;width:${W}px;margin:0 auto">${lay.map((p, j) => `<div class="wm-card" style="width:${c}px;height:${c}px;padding:3px;box-sizing:border-box;position:relative">${szPic(seq[p])}<span style="position:absolute;left:5px;top:5px;width:${Math.round(Math.max(22, c * .17))}px;height:${Math.round(Math.max(22, c * .17))}px;border-radius:50%;background:${SZ_ARR_COL[j][0]};border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)"></span></div>`).join("")}</div>`; }
 function szArrTrials(){ const t = yzT(), pre = isPre(), c = SZ_ARR[pre ? "pre" : "post"], L = c.L[t], K = c.K[t], out = [], sig = new Set(), S = szStoryOk();
   const srcC = mkCycle(S.length ? ["s","r","s"] : ["r"]);
   for(let g = 0; g < 300 && out.length < 12; g++){ const src = srcC(), SP = src === "s" ? szStoryPick(L) : null, seq = SP ? SP.items.map(x => x.k) : szRoutinePick(L, L === 3 ? 2 : 1).map(r => r.k);
@@ -607,7 +612,7 @@ function szArrTrials(){ const t = yzT(), pre = isPre(), c = SZ_ARR[pre ? "pre" :
     const nearAll = [...perms.values()]; if(c.near[t] !== true){ add(right.slice().reverse()); for(let k = 0; k < 20; k++) add(shuffleArray(right.slice())); }
     if(c.near[t] === "mix"){ const far = [...perms.values()].filter(a => !nearAll.includes(a)); perms.clear(); shuffleArray(nearAll).slice(0, 2).concat(shuffleArray(far)).forEach(add); }
     const dis = (c.near[t] === "mix" ? [...perms.values()] : shuffleArray([...perms.values()])).slice(0, K - 1); if(dis.length < K - 1) continue;
-    const stim = `<div style="display:flex;gap:6px;justify-content:center;max-width:470px;margin:0 auto">${lay.map((p, j) => `<div class="wm-card" style="flex:0 1 96px;aspect-ratio:1/1;min-width:0;padding:3px;box-sizing:border-box;position:relative">${szPic(seq[p])}<span style="position:absolute;left:5px;top:5px;width:22px;height:22px;border-radius:50%;background:${SZ_ARR_COL[j][0]};border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)"></span></div>`).join("")}</div>`;
+    const stim = szArrStim(lay, seq);
     const optHtml = (a) => `<span style="display:inline-flex;gap:6px;align-items:center">${a.map(szDot).join(`<b style="color:#7A8CA0">›</b>`)}</span>`;
     out.push(qzMake(stim, [right].concat(dis).map(optHtml), 0, { prompt:"Resimler karışık. <b>Doğru sıra</b> hangisi?", say:"Resimler karışık. Hangi renk sırası hikâyeyi doğru anlatır?", replay:true, raw:true, text:true, szAns: right.join() })); }
   return out; }

@@ -249,6 +249,7 @@ o.start(t0); o.stop(t0 + dur + 0.02);
 function sfx(kind){
 if(typeof soundEnabled !== "undefined" && !soundEnabled) return;
 try{ if(zaOzSus()) return; }catch(e){}
+window.__zaSfxT = Date.now();   /* konuşma, efekt sesinin hemen ardından başlamaz (bkz. _ttsSpeak) */
 zaAudioPlay((ctx) => {   /* ses zamanında çalar kuralı: bağlam hazır değilse ses sıraya konmaz, kısa sürede açılmazsa atlanır */
 const t = ctx.currentTime + 0.005;
 const N = { C5:523.25, D5:587.33, E5:659.25, G5:783.99, A5:880, C6:1046.5, E6:1318.5, G6:1568, C7:2093 };
@@ -460,8 +461,10 @@ function renderVoiceSettings(){ try{ let g = document.getElementById("voiceGroup
 }catch(e){} }
 try{ if(window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { _trVoice = pickTurkishVoice(); try{ if(document.getElementById("voiceGroup")) renderVoiceSettings(); }catch(e){} }; }catch(e){}
 (function voiceSettingsHook(){ const tryIt = () => { try{ renderVoiceSettings(); }catch(e){} }; setTimeout(tryIt, 600); setTimeout(tryIt, 3000); try{ new MutationObserver(() => { const sc = document.getElementById("settingsScreen"); if(sc && sc.style.display !== "none" && !document.getElementById("voiceGroup")) tryIt(); }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["style"] }); }catch(e){} })();
-function _ttsSpeak(u){ try{ zaAudioAfterSpeech(); }catch(e){} try{ const busy = speechSynthesis.speaking || speechSynthesis.pending; if(busy){ window.__zaCancelN = (window.__zaCancelN || 0) + 1; speechSynthesis.cancel(); u.__zc = window.__zaCancelN;   /* altyazı yalnız ses gelmezse kuralı: kesilen eski konuşmadır, yenisi değil */ } try{ speechSynthesis.resume(); }catch(e){}
-if(busy){ const g0 = window.__zaSpGen || 0; setTimeout(() => { if((window.__zaSpGen || 0) !== g0) return; try{ speechSynthesis.speak(u); }catch(e){} }, 120); } else speechSynthesis.speak(u); }catch(e){} }
+/* KURAL (konuşmanın başı kesilmez, 2026-12-07 k; kullanıcı bildirimi — Değerlendirme turunda "Temiz tişört" sorusunda "temiz" okunmadı): iPhone'da efekt sesi (doğru/yanlış sesi) çalarken ya da hemen ardından başlayan konuşmanın ilk sözcüğü yutuluyordu. Değerlendirme turunda ve yönergelerde konuşma son efekt sesinden en az 650 ms sonra başlar; önceki konuşma kesildiyse en az 250 ms beklenir (süre ölçen oyunların uyaranları kaymaz) */
+function _ttsSpeak(u, sfxBekle){ try{ zaAudioAfterSpeech(); }catch(e){} try{ const busy = speechSynthesis.speaking || speechSynthesis.pending; if(busy){ window.__zaCancelN = (window.__zaCancelN || 0) + 1; speechSynthesis.cancel(); u.__zc = window.__zaCancelN;   /* altyazı yalnız ses gelmezse kuralı: kesilen eski konuşmadır, yenisi değil */ } try{ speechSynthesis.resume(); }catch(e){}
+const bekle = sfxBekle ? Math.max(busy ? 250 : 0, (window.__zaSfxT || 0) + 650 - Date.now()) : (busy ? 120 : 0);   /* bekleme yalnız Değerlendirme turunda ve yönergede: süre ölçen oyunlarda uyaranın zamanı kaymaz */
+if(bekle > 0){ const g0 = window.__zaSpGen || 0; setTimeout(() => { if((window.__zaSpGen || 0) !== g0) return; try{ speechSynthesis.speak(u); }catch(e){} }, bekle); return bekle; } speechSynthesis.speak(u); return 0; }catch(e){ return 0; } }
 function speakText(t, opts){
 try{
 if(!t) return;
@@ -469,13 +472,13 @@ if(!t) return;
 if(!("speechSynthesis" in window) || speechMuted()) return;
 if(!_ttsUnlocked) _ttsMissed = { t, opts, at: Date.now(), g: window.__zaSpGen || 0 };
 const isInstr = !!(opts && opts.instr); let instrG = 0; if(isInstr){ instrG = window.__zaInstrG = (window.__zaInstrG || 0) + 1; window.__zaInstrActive = true; clearTimeout(window.__zaInstrT); window.__zaInstrT = setTimeout(() => { if(window.__zaInstrG === instrG) zaInstrDone(); }, Math.min(30000, 1500 + String(t).length * 75)); } else if(window.__zaInstrActive){ window.__zaInstrActive = false; } /* yönerge okunurken başka bir konuşma başlarsa yönerge bitmiş sayılır */
-try{ zaSpeakMark(); }catch(e){} const chunks = ttsPrep(t); _trVoice = _trVoice || pickTurkishVoice();
+try{ zaSpeakMark(); }catch(e){} const chunks = ttsPrep(t); _trVoice = _trVoice || pickTurkishVoice(); let d0 = 0;
 chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c);
   if(i === 0){ u.onstart = () => { if(_ttsMissed && _ttsMissed.t === t) _ttsMissed = null; }; ttsCaptionOnFail(u, t, !!(opts && opts.instr));   /* altyazı yalnız ses gelmezse kuralı: kesilen konuşma (iptal / kesme hatası, yeni konuşma, durdurma) altyazı göstermez */ }   // gerçekten çaldıysa tekrar okunmasın
   u.lang = "tr-TR"; u.rate = ((opts && opts.rate) || 0.85) * voiceRateMul(); u.pitch = voicePitch((opts && opts.pitch) || 1.0);
   if(_trVoice) u.voice = _trVoice;
   if(isInstr && i === chunks.length - 1){ const g1 = instrG; const done = () => { if(window.__zaInstrG === g1) setTimeout(() => { if(window.__zaInstrG === g1) zaInstrDone(); }, 250); }; u.onend = done; if(i > 0) u.onerror = done; }
-  if(i === 0) _ttsSpeak(u); else { const g0 = window.__zaSpGen || 0; setTimeout(() => { if((window.__zaSpGen || 0) !== g0) return; try{ zaAudioAfterSpeech(); }catch(e){} try{ speechSynthesis.speak(u); }catch(e){} }, 150); } });
+  if(i === 0) d0 = _ttsSpeak(u, isInstr || (typeof placeRun !== "undefined" && !!placeRun)) || 0; else { const g0 = window.__zaSpGen || 0; setTimeout(() => { if((window.__zaSpGen || 0) !== g0) return; try{ zaAudioAfterSpeech(); }catch(e){} try{ speechSynthesis.speak(u); }catch(e){} }, 150 + d0); } });   /* sonraki parçalar ilk parçanın beklemesi kadar kayar, sıra bozulmaz */
 }catch(e){}
 }
 let _ttsUnlocked = false, _ttsMissed = null;

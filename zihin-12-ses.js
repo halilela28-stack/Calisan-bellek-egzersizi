@@ -276,7 +276,7 @@ function phPairsTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 4][t]
 function phSwapTrials(){ const t = yzT(), pre = isPre(), K = pre && t === 0 ? 2 : 3, maxPos = pre ? t : [1, 2, 2][t], S = shuffleArray(SES_SWAP.filter(s => s.pos <= maxPos && sesSrc(s.a) && sesSrc(s.b))), out = [];
   for(let i = 0; i < Math.min(PH_N(), S.length * 2) && S.length; i++){ const s = S[i % S.length], other = shuffleArray(Object.keys(SES_KEY).filter(w => w !== s.a && w !== s.b && sesSrc(w)))[0];
     const [x, y] = pre ? s.pre : s.post, li = s.idx != null ? s.idx : s.pos === 2 ? s.a.length - 1 : 0, where = li === 0 ? "baştaki" : li === s.a.length - 1 ? "sondaki" : "ortadaki";
-    const say = pre ? `${s.a}. ${s.a} kelimesinde ${x} yerine ${y} dersen ne olur?` : `${s.a}. ${s.a} kelimesinin ${where} ${x} harfi yerine ${y} gelirse hangi kelime olur?`;
+    const say = pre ? `${s.a} kelimesinde ${x} yerine ${y} dersen ne olur?` : `${s.a} kelimesinin ${where} ${x} harfi yerine ${y} gelirse hangi kelime olur?`;   /* KURAL (hedef kelime bir kez okunur, 2026-12-07 k; kullanıcı bildirimi — "uçurtma uçurtma" diyordu): sesli soruda hedef kelime başta ayrıca tekrarlanmaz */
     const stim = `<div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:min(28vw, 15vh, 110px);aspect-ratio:1/1;border:3px solid #C2185B;border-radius:14px;overflow:hidden;background:#fff">${sesImg(s.a)}</div>${pre ? "" : `<div style="font-size:26px;font-weight:900;letter-spacing:2px">${[...s.a].map((c, j) => j === li ? `<span style="color:#C2185B;text-decoration:underline">${c}</span>` : c).join("")}</div><div style="font-size:18px;font-weight:900;color:#C2185B">${x} → ${y}</div>`}</div>`;
     out.push(phQ(stim, [s.b, s.a].concat(K >= 3 && other ? [other] : []).map(sesImg), 0, { raw:true, prompt: pre ? `“<b>${x}</b>” yerine “<b>${y}</b>” dersen <b>ne olur</b>?` : `<b>${x}</b> yerine <b>${y}</b> gelirse <b>hangi kelime</b> olur?`, replay:true, phAns: s.a + s.b + i, sayParts:[say], gap: 300 })); }
   return out; }
@@ -384,6 +384,7 @@ ZA_ART["t_dilses"] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1
 /* KURAL (Fonolojik İşlemleme değerlendirme oyunu, 2026-11-30; plan: "Ses Çıkarma (CTOPP tarzı)", kendi maddeleriyle): "kalem kelimesinden ka hecesini çıkar, ne kalır?"
    Seçenekler sesle okunur (Birinci … Dördüncü) ve numaralı düğmelerdir; çocuk okumadan cevaplar. Okul öncesi: iki heceli kelimede baş ya da son hece, Zor'da üç heceli kelimede baş hece.
    Okul sonrası: üç heceli kelimede baş/son hece, Orta ve Zor'da ortadaki hece (a-ra-ba → aba). Çeldiriciler: çıkarılan hece, yanlış hecenin çıkarıldığı hâl, kelimenin kendisi */
+/* KURAL (hedef kelime bir kez okunur, 2026-12-07 k; kullanıcı bildirimi — "uçurtma uçurtma" diyordu): Ses Çıkarma ve Ses Değiştirme sorularında kelime soruda bir kez okunur; önceden kelime başta ayrıca söylenip ardından soru içinde yeniden geçiyordu */
 const PH_ORD = ["Birinci","İkinci","Üçüncü","Dördüncü"];
 function phElTrials(){ const t = yzT(), pre = isPre(), K = pre ? 3 : 4, B = phBank(), out = [], sig = new Set();
   for(let g = 0; g < 500 && out.length < 12; g++){ const n = pre ? (t === 2 ? 3 : 2) : (t === 2 && Math.random() < 0.5 ? 4 : 3), P = B.filter(x => phSyl(x.w).length === n && !/\s/.test(x.w)), x = randomItem(P); if(!x) continue;
@@ -392,7 +393,7 @@ function phElTrials(){ const t = yzT(), pre = isPre(), K = pre ? 3 : 4, B = phBa
     const opts = [...new Set([rest, S[i], wrong, x.w])].slice(0, K); if(opts.length < K || sig.has(x.w + i)) continue; sig.add(x.w + i);
     const ord = shuffleArray(opts.map((_, j) => j)), j0 = ord.indexOf(0), p0 = phSlot(opts.length); [ord[j0], ord[p0]] = [ord[p0], ord[j0]]; const shown = ord.map(j => opts[j]), ans = shown.indexOf(rest);
     out.push({ stim: phEar(), raw:true, text:true, opts: shown.map((_, j) => phNumBtn(j)), ans, prompt:`<b>${x.w}</b> kelimesinden <b>“${S[i]}”</b> hecesini çıkar. <b>Ne kalır?</b>`,
-      say: `${x.w}. ${x.w} kelimesinden ${S[i]} hecesini çıkar. Ne kalır? ` + shown.map((o, j) => `${PH_ORD[j]}: ${o}.`).join(" "), phAns: rest }); }
+      say: `${x.w} kelimesinden ${S[i]} hecesini çıkar. Ne kalır? ` + shown.map((o, j) => `${PH_ORD[j]}: ${o}.`).join(" "), phAns: rest }); }
   return out; }
 QZ["ph-elision"] = () => phElTrials(); QZ_SPREAD_SKIP.add("ph-elision");   /* numaralı düğmeler sesle okunan sırayla eşleşir: turda yerleri değişmez */
 if(!PH_HIDDEN && !PLACE_DOMS.some(d => d.k === "ses")){ PLACE_DOMS.push({ k:"ses", nm:"Fonolojik işlemleme", cats:[PH_CAT], kind:"qz", q:"ph-elision" }); PLACE_TASK.ses = "ses çıkarma"; }

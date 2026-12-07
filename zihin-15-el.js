@@ -685,7 +685,17 @@ function elTurRun(o){ const { el, head, answer, TT, alive } = o, it = EL_TUR[Mat
   const g = `<path d="${elPathD(P)}" fill="none" stroke="${EL_LINE}" stroke-width="${elF(it.w * 2 + 1.4)}" stroke-linecap="butt" stroke-linejoin="round"/><path d="${elPathD(P)}" fill="none" stroke="#fff" stroke-width="${elF(it.w * 2 - .2)}" stroke-linecap="butt" stroke-linejoin="round"/>` + elStartDot(P[0]) + elFlag(P[P.length - 1]);
   el.innerHTML = `<div class="adv-wrap">${head}<div class="place-q pq-stable"><span>Yeşil noktadan bayrağa, <b>iki çizginin arasından</b> çiz</span></div><div style="margin:${ls ? 6 : 14}px auto 0;width:${side}px">${elSvg("elTurArea", side, g + elInkSvg(tc, "elTurInk"))}</div></div>`;
   try{ speakText("Yeşil noktadan bayrağa, iki çizginin arasından çiz."); }catch(e){}
-  let fin = false; const end = (ok) => { if(fin || !alive()) return; fin = true; setTimeout(() => answer(ok), 500); };
-  setTimeout(() => end(false), 30000);
-  elBind("elTurArea", { down(p){ if(fin) return; elTCDown(tc, p, "elTurInk"); }, move(p){ if(fin) return; if(elTCMove(tc, p, "elTurInk") === "done") end(tc.exits <= 1); }, up(){ tc.cur = null; tc.lp = null; } }); }
+  /* KURAL (çizme oyununda geri bildirim, 2026-12-07 k; kullanıcı bildirimi — "bitmedi, bitmeme veya yanlışla ilgili bir uyarı vermedi"): çocuk her durumda ne olduğunu görür —
+     şeritten çıkınca "Çizginin dışına çıktın", parmağını kaldırınca "Kaldığın yerden devam et", bayrağa vardığı hâlde yolun bir kısmı eksikse "Bir kısmı eksik kaldı" yazar (soru kartında, renkli).
+     Bayrağa varıp yolun en az %80'ini çizen bitirmiş sayılır (geçme ölçütü değişmedi: şeritten en çok bir kez çıkmak ve yolun %94'ü); 30 sn dolarsa "Süre doldu" yazar ve sonraki oyuna geçilir */
+  let fin = false, hT = 0; const q = el.querySelector(".place-q span"), q0 = q ? q.innerHTML : "";
+  const hint = (t, c) => { if(!q || fin) return; q.innerHTML = `<b style="color:${c || "#C2410C"}">${t}</b>`; clearTimeout(hT); hT = setTimeout(() => { if(!fin && q) q.innerHTML = q0; }, 2600); };
+  const end = (ok, msg) => { if(fin || !alive()) return; if(msg && q){ q.innerHTML = `<b style="color:${ok ? "#1E7A0A" : "#C2410C"}">${msg}</b>`; } fin = true; clearTimeout(hT); setTimeout(() => answer(ok), msg ? 900 : 500); };
+  setTimeout(() => end(false, "Süre doldu"), 30000);
+  const atEnd = (p) => { const L = tc.G[tc.G.length - 1], dx = L[0] - p[0], dy = L[1] - p[1]; return dx * dx + dy * dy <= Math.pow(tc.tol * 1.6, 2); };
+  elBind("elTurArea", { down(p){ if(fin) return; elTCDown(tc, p, "elTurInk"); },
+    move(p){ if(fin) return; const ex0 = tc.exits, r = elTCMove(tc, p, "elTurInk"); if(tc.exits > ex0) hint("Çizginin dışına çıktın, şeridin içinden devam et", "#C2410C");
+      if(r === "done") return end(tc.exits <= 1, tc.exits <= 1 ? "Bravo, bayrağa vardın!" : "Bitti!");
+      if(atEnd(p)){ const cov = tc.nc / tc.G.length; if(cov >= 0.8) return end(tc.exits <= 1 && cov >= tc.need, "Bitti!"); hint("Bayrağa vardın ama yolun bir kısmı eksik kaldı. Eksik yeri de çiz", "#C2410C"); } },
+    up(){ tc.cur = null; tc.lp = null; if(!fin && tc.nc > 0) hint("Parmağını kaldırdın. Kaldığın yerden devam et", "#2B3A8C"); } }); }
 if(!EL_HIDDEN && !PLACE_DOMS.some(d => d.k === "el")){ PLACE_DOMS.push({ k:"el", nm:"El–göz", cats:[EL_CAT], kind:"fn", run: elTurRun }); PLACE_TASK.el = "çizgiler arasında çizme"; }
