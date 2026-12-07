@@ -132,6 +132,9 @@ function mtTrialKey(x){ const q = x && Array.isArray(x.opts) && ("prompt" in x |
 const s = JSON.stringify(q, (k, v) => v instanceof Set ? [...v].sort() : v) || ""; let h = 7; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
 function mtDupCount(L){ if(!Array.isArray(L)) return 0; const ks = L.map(mtTrialKey); return ks.length - new Set(ks).size; }
 function uniqSeqs(n, make){ const out = [], seen = new Set(); for(let g = 0; out.length < n && g < 300; g++){ const x = make(), k = JSON.stringify(x); if(seen.has(k) && g < 250) continue; seen.add(k); out.push(x); } return out; }   /* aynı dizi bir çalışmada iki kez gelmez (olanak yetmezse en son yine de doldurulur) */
+/* KURAL (turda aynı soru üç kez gelmez, 2026-12-06; kullanıcı bildirimi — Haftanın Günleri'nde "sadece pazartesi ve salı soruluyor", Zihni'nin Eşyaları'nda "hep ilk resim soruluyor"; benzer oyun taraması): değişken içerikli sorularda aynı soru cümlesi bir turda en çok iki kez (soru çeşidi azsa eşit paya düşen kadar) gelir — tur kurulurken birkaç kurulum denenir, soruları en çeşitli olan seçilir (Dün Bugün Yarın'da beş kez "yarın", Kim Önce Geldi?'de dört kez aynı çocuk, Hangi Kapının Arkasında?'da altı kez aynı hayvan gibi) */
+function mtPromptPen(L){ if(!Array.isArray(L)) return 0; const c = {}; L.forEach(x => { const q = x && typeof x === "object" ? String(x.prompt || x.q || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : ""; if(q) c[q] = (c[q] || 0) + 1; }); const v = Object.values(c); if(v.length < 2) return 0; const es = Math.max(2, Math.ceil(L.length / v.length)); return v.reduce((a, n) => a + Math.max(0, n - es), 0); }   /* iki çeşit soru cümlesi varsa da dengelenir (ör. "Kim ilk geldi?" / "Kim en son geldi?") */
+function mtVarScore(L){ return mtDupScore(L) + mtPromptPen(L); }
 function mtDupScore(L){ if(!Array.isArray(L)) return 0; const ks = L.map(mtTrialKey); return mtDupCount(L) + 10 * ks.filter((k, i) => i && k === ks[i - 1]).length; }
 function mtBuild(){
 const id = currentExercise().id, t = currentCombo().t, pre = isPre();
@@ -162,7 +165,7 @@ const L = (isPre() ? [2, 3, 4] : [3, 4, 5])[currentCombo().t];
 mtState = { kind: id === "pic-seq-say" ? "picsay" : "picseq", audio: id === "pic-seq-touch", trials: (() => { const out = [], gor = new Set(), n = id === "pic-seq-touch" ? dzSay(3, 4) : (isPre() ? 3 : 4); for(let g = 0; out.length < n && g < 200; g++){ const s = shuffleArray(picPool()).slice(0, L), k = s.map(x => x.k || x.src).join("|"); if(gor.has(k) && g < 150) continue; gor.add(k); out.push(s); } return out; })(), ti:0, pos:0, wrong:0, phase:"idle" };   /* turlarda aynı içerik gelmez kuralı (2026-12-05): iki resimlik dizilerde aynı dizi art arda gelebiliyordu */
 return mtState.trials;
 }
-if(NEW_MT.build[id]){ let r0 = NEW_MT.build[id](); if(MT_UNIQ_IDS.includes(id) || (mtState && mtState.kind === "quiz" && !MT_STREAM_IDS.includes(id))){ let best = mtState, bs = mtDupScore(mtState && mtState.trials); for(let g = 0; g < 40 && bs; g++){ const r = NEW_MT.build[id](), sc = mtDupScore(mtState && mtState.trials); if(sc < bs){ best = mtState; bs = sc; r0 = r; } } mtState = best; }   /* turlarda aynı içerik gelmez kuralı: olanaklar yetmezse (ör. 3 vuruşlu ritimde yalnız iki desen) en azından art arda aynısı gelmez */
+if(NEW_MT.build[id]){ let r0 = NEW_MT.build[id](); if(MT_UNIQ_IDS.includes(id) || (mtState && mtState.kind === "quiz" && !MT_STREAM_IDS.includes(id))){ let best = mtState, bs = mtVarScore(mtState && mtState.trials); for(let g = 0; g < 40 && bs; g++){ const r = NEW_MT.build[id](), sc = mtVarScore(mtState && mtState.trials); if(sc < bs){ best = mtState; bs = sc; r0 = r; } } mtState = best; }   /* turlarda aynı içerik gelmez kuralı: olanaklar yetmezse (ör. 3 vuruşlu ritimde yalnız iki desen) en azından art arda aynısı gelmez */
 return (mtState && mtState.trials) || r0; }   /* ısınma turu yok kuralı: sorular kurulduğu gibi kalır */
 if(id === "running"){
 const R = isPre() ? 3 : 4;
@@ -1597,3 +1600,38 @@ function zaAreaFit(){ try{ const bd = document.getElementById("board"); if(!bd) 
   /* çalışma başlayınca / bitince (html sınıfı değişir: board-run, run-focus) tahta yeniden çizilmese de boy yeniden hesaplanır — arama tahtası başlarken yeniden çizilmez */
   try{ if(window.MutationObserver) new MutationObserver(() => { try{ zaBoardGrow(); }catch(e){} setTimeout(zaBoardGrow, 60); setTimeout(zaBoardGrow, 320); }).observe(document.documentElement, { attributes:true, attributeFilter:["class"] }); }catch(e){}
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur(); })();
+
+
+/* KURAL (Başlat'tan önce örnek tahta, 2026-12-06; kullanıcı kararı — "okunanın anlamlanması için çalışma görseli etkinlik tahtasında hazır olsun"; seçim: örnek tahta): sayfa açılınca yönerge okunurken tahtada yalnız "Başlat'a bas" yazısı değil, oyunun kendisi görünür — oyunun ayrı kurulmuş bir örneği ilk görünüşüyle çizilir, soluk ve dokunulamaz durur, ortasında "▶ Başlat'a bas" yazar. Başlat'a basınca oyun YENİ sorularla başlar (hafıza oyunlarında önceden ezber olmaz). Örnek kurulurken oyunun sesi ve konuşması çıkmaz; zamanlayıcıları çalışmaz. Sayfa yeniden çizilince (yatay / dikey, boyut) aynı örnek çizilir; ↺ ile yeni örnek kurulur. Örneği anlamlı olmayan (ilk görünüşü boş kalan) oyunlarda "Başlat'a bas" yazısı kalır */
+function zaOzSus(){ return !!window.__zaPvBusy || (typeof timerRunning !== "undefined" && !timerRunning && Date.now() < (window.__zaPvTill || 0)); }
+function zaOnizle(){ try{
+  if(timerRunning || !mtState || mtState.phase !== "idle" || window.__zaPvBusy) return; const ex = currentExercise(); if(!ex || !ex.isMt) return;
+  const real = mtState; let pvSt = null; window.__zaPvBusy = true; window.__zaPvTill = Date.now() + 1500;
+  try{ mtBuild(); pvSt = mtState; mtStart(); ["bi", "si", "ci", "pi", "ii"].forEach(f => { if(pvSt && pvSt[f] === -1) pvSt[f] = 0; });   /* gösterim "-1"den başlıyorsa (ilk resim zamanlayıcıyla gelir) örnekte ilk resim görünsün */ }catch(e){} finally{ window.__zaPvBusy = false; }
+  mtState = real;
+  if(!pvSt || pvSt === real || pvSt.phase === "idle" || pvSt.phase === "done"){ window.__zaPv = { real, st: null }; return; }
+  window.__zaPv = { real, st: pvSt }; renderMtBoard(); }catch(e){ window.__zaPvBusy = false; } }
+function zaOnizleIsaret(){ try{ const bd = document.getElementById("board"); if(!bd) return; bd.classList.add("za-onizle"); if(!bd.querySelector(":scope > .za-oz")){ const c = document.createElement("div"); c.className = "za-oz"; c.setAttribute("aria-hidden", "true"); c.innerHTML = `<span>▶</span> Başlat'a bas`; bd.appendChild(c); } }catch(e){} }
+(function zaOnizleKur(){ try{ const R0 = renderMtBoard;
+  renderMtBoard = function(){ const bd = document.getElementById("board"), pv = window.__zaPv;
+    if(!timerRunning && mtState && mtState.phase === "idle" && pv && pv.st && pv.real === mtState && !window.__zaPvBusy){ const real = mtState, nf = window.__zaNoFitReset; window.__zaPvBusy = true; window.__zaNoFitReset = true; try{ R0(); }catch(e){} finally{ window.__zaPvBusy = false; window.__zaNoFitReset = nf; }   /* gerçek tur da eskisi gibi çizilir (soru düzeni, cevap yeri dengesi ilk çizimde kurulur); hemen ardından üstüne örnek çizilir, arada ekran boyanmaz; gerçek turun çizimi sığdırma ölçeğini sıfırlamaz — ↺ sonrası örnek tahta 3 px büyüyüp küçülmez */ mtState = pv.st; window.__zaPvBusy = true; try{ R0(); }catch(e){} finally{ window.__zaPvBusy = false; mtState = real; } zaOnizleIsaret(); return; }
+    const pvGel = !timerRunning && !window.__zaPvBusy && mtState && mtState.phase === "idle" && !(pv && pv.real === mtState) && (currentExercise() || {}).isMt, nf = window.__zaNoFitReset;
+    if(pvGel) window.__zaNoFitReset = true; try{ R0(); }finally{ if(pvGel) window.__zaNoFitReset = nf; }   /* KURAL (örnek tahta ekranı oynatmaz, 2026-12-06; istek06d yeniden denetimi): örnek gelecekse boş tahta çizimi sığdırma ölçeğini sıfırlamaz (↺ ekranı oynatmaz) */
+    try{ if(bd){ bd.classList.remove("za-onizle"); const oz = bd.querySelector(":scope > .za-oz"); if(oz) oz.remove(); } }catch(e){}
+    if(pvGel){ clearTimeout(window.__zaPvT); zaOnizle(); } };   /* örnek aynı anda çizilir: araya boş tahta karesi girip tahta 3 px oynamaz (↺ ekranı oynatmaz kuralı) */
+}catch(e){} })();
+/* KURAL (Başlat'tan önce örnek tahta — Bak ve Hatırla oyunları, 2026-12-06; benzer oyun taraması): Şekilleri Hatırla, Renkleri Sırayla Seç, Yerleri Hatırla ve ardıl uyarlamaları da Başlat'tan önce boş "Başlat'a bas" kutusu değil, oyunun ayrı kurulmuş bir örneğini (gösterilecek şekiller / renkler / yerler) soluk ve dokunulamaz gösterir; Başlat'a basınca YENİ sorularla başlar; örnek ses çıkarmaz */
+function zaRtOnizle(){ try{
+  if(timerRunning || !rtState || rtState.phase !== "idle" || window.__zaPvBusy) return; const ex = currentExercise(); if(!ex || !ex.isRt) return;
+  const real = rtState; let pv = null; window.__zaPvBusy = true; window.__zaPvTill = Date.now() + 1500;
+  try{ rtState = Object.assign({}, real, { res: [], found: {}, marks: {} }); rtNewRound(); pv = rtState; }catch(e){} finally{ window.__zaPvBusy = false; rtState = real; }
+  window.__zaRtPv = { real, st: pv && pv.phase === "study" ? pv : null }; if(window.__zaRtPv.st) renderRtBoard(); }catch(e){ window.__zaPvBusy = false; } }
+(function zaRtOnizleKur(){ try{ const R0 = renderRtBoard;
+  renderRtBoard = function(){ if(window.__zaPvBusy) return; const bd = document.getElementById("board"), pv = window.__zaRtPv;
+    if(!timerRunning && rtState && rtState.phase === "idle" && pv && pv.st && pv.real === rtState){ const real = rtState; rtState = pv.st; try{ R0(); }catch(e){} finally{ rtState = real; } zaOnizleIsaret(); return; }
+    R0(); try{ if(bd){ bd.classList.remove("za-onizle"); const oz = bd.querySelector(":scope > .za-oz"); if(oz) oz.remove(); } }catch(e){}
+    if(!timerRunning && rtState && rtState.phase === "idle" && !(pv && pv.real === rtState)){ clearTimeout(window.__zaRtPvT); zaRtOnizle(); } };
+}catch(e){} })();
+/* KURAL (örnek tahta başka oyuna taşınmaz, 2026-12-06; istek06e denetimi): tahtanın içeriği değişip "Başlat'a bas" yazısı gidince soluk / dokunulamaz görünüş de hemen kalkar — örnek tahtalı bir oyundan kendi tahtası olan bir oyuna (Meyveleri Ayır, Sembol Ara…) geçince tahta soluk ve dokunulamaz kalmaz */
+(function zaOnizleGozcu(){ try{ const bd = document.getElementById("board"); if(!bd || !window.MutationObserver) return;
+  new MutationObserver(() => { if(bd.classList.contains("za-onizle") && !bd.querySelector(":scope > .za-oz")) bd.classList.remove("za-onizle"); }).observe(bd, { childList: true }); }catch(e){} })();

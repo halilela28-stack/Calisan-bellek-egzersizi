@@ -422,12 +422,17 @@ html.ins-xs .sdmt-pair > div{width:36px;height:36px;padding:4px}   /* küçük t
 .pa-slot img,.pa-cards .wm-pic img{width:100% !important;height:100% !important}
 /* KURAL (Hangisinde Çok Kaldı? tabakları, 2026-12-06; kullanıcı bildirimi — "görsel olarak küçük, seçimde güçlük"): tabak seçenek kartının tamamını kaplar (dikeyde ekran enince oval, yatayda yuvarlak); yiyecekler tabağın içini dolduran ızgarada büyür, çarpı nesnenin üstünde aynı boyda; iki tabakta da aynı sütun sayısı (nesneler aynı boyda) */
 html body #board[data-hold]{min-height:var(--zaHold) !important}   /* yenilemede ekran oynamaz kuralı (2026-12-06): ↺ sonrası tahta yeniden çizilirken eski boyunda tutulur */
+/* Başlat'tan önce örnek tahta kuralı (2026-12-06): örnek soluk ve dokunulamaz; ortasında "▶ Başlat'a bas" */
+#board.za-onizle{position:relative}
+#board.za-onizle > :not(.za-oz){opacity:.42;filter:saturate(.75);pointer-events:none}
+#board > .za-oz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:#fff;color:#0A5284;font-weight:900;font-size:17px;white-space:nowrap;box-shadow:0 4px 0 #BFD3E6,0 8px 18px rgba(10,82,132,.18);pointer-events:none}
+#board > .za-oz span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#0A5284;color:#fff;font-size:12px;padding-left:2px;box-sizing:border-box}
 #board .nml-plate{width:100%;height:100%;box-sizing:border-box;border-radius:50%;background:#fff;border:4px solid #C9D3DD;display:flex;align-items:center;justify-content:center;padding:12%}
 #board .nml-in{display:grid;grid-template-columns:repeat(var(--c1),minmax(0,1fr));gap:5%;width:100%;align-content:center;justify-items:center}
 #board .nml-in > span{position:relative;width:100%;aspect-ratio:1/1;display:block}
 #board .nml-in > span > svg{position:absolute;inset:0;width:100%;height:100%}
 @media not all and (orientation:landscape) and (max-height:520px){
-#board .nml-plate{padding:8% 15%}
+  #board .nml-plate{padding:8% 15%}
   #board .nml-in{grid-template-columns:repeat(var(--c2),minmax(0,1fr));gap:4% 5%}
 }
 /* KURAL (doğru/yanlış rozeti kesilmez, 2026-11-22): Resimleri Sırala kartında kırpma yok; resmin köşeleri kendisi yuvarlak */
@@ -1394,6 +1399,20 @@ html.game-mode #islDock{display:none !important}
 @media (orientation:landscape) and (max-height:520px) and (min-width:740px){
   #islandStopsScreen .isl-stops{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 }
+/* parlak yıldız: durak kartında yıldızlar ışıldar */
+.st.parlak svg{filter:drop-shadow(0 0 3px rgba(255,196,40,.95)) drop-shadow(0 0 6px rgba(255,220,90,.7));animation:odParla 2.6s ease-in-out infinite}
+@keyframes odParla{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.st.parlak svg{animation:none}}
+/* parlak yıldız: haritadaki adacıkta tamamlanmış durağın halkası ışıldar */
+.il-coin.done.parlak{box-shadow:0 0 0 3px #FFE27A,0 0 14px 5px rgba(255,205,60,.85)}
+.il-ring:has(.il-coin.parlak) svg{filter:drop-shadow(0 0 4px rgba(255,200,40,.95))}
+/* ada süsleri resimle (martılar, köprü, ev): çiçek / gökkuşağı / fener simgeleriyle aynı sütunda, biraz daha iri */
+.isl-grow img{width:28px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+.isl-island.has-art .isl-grow:has(img){top:6%;right:0;display:grid;grid-template-columns:repeat(2,auto);gap:1px 2px;align-items:center;justify-items:center}   /* altı süs iki sütunda, ada resminin içinde kalır; etiketin arkasına düşmez */
+/* haritada arkadaşlar (Zihni'nin yanında) ve mağaza süsleri (adaların boş yanında) */
+.isl-mascot .od-ark-m{position:absolute;top:66px;left:50%;transform:translateX(-50%);display:flex;gap:0}
+.isl-mascot .od-ark-m img{width:38px;height:38px;object-fit:contain}
+.od-mg-m{position:absolute;width:60px;height:60px;object-fit:contain;z-index:2;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(10,60,90,.18))}
 /* ===== ETKİNLİK SAYFASININ ÜSTÜ · tek blok ===== */
 /* KURAL (etkinlik sayfasının üstü tek blokta, 2026-11-27; toparlama 4): etkinlik sayfasında tahtanın dışında kalan her şeyin (başlık ve çipler, kişi / düzey / bölüm satırları, yönerge kutusu, süre ve hata satırları, alt düğmeler, oyun çubuğu, Bugün planı çubuğu, yatay düzen çubuğu) kimlik ve kendi sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu öğelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 88 tanesi durum kuralları, satır içi stili ezmesi gereken kurallar ve tahta / ortak sınıf kurallarını ezen kurallardır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Tahtanın (#board) ve çalışmaların kendi stilleri bu blokta değildir. */
 .app{max-width:520px;margin:0 auto;min-height:100%;min-width:0;display:flex;flex-direction:column;padding:14px 14px calc(90px + var(--hb, 0px) + env(safe-area-inset-bottom, 0px));overflow-x:hidden}
@@ -1886,13 +1905,26 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
 .cl-name{display:flex;align-items:center;gap:8px}
 .cl-name label{font-weight:800}
 .cl-name input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-weight:700}
-.cl-preview svg{width:130px;height:130px}
-.cl-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.cl-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font-family:inherit;cursor:pointer}
+.cl-preview svg{width:112px;height:112px}
+.cl-list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}   /* KURAL (dolap sığar, 2026-12-06; ödül dolabı 14 eşyaya çıktı): eşyalar dikeyde üç, yatayda beş sütun; dolap kartı kaymadan sığar */
+.cl-item{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font-family:inherit;cursor:pointer}
 .cl-item.on{border-color:#1FA463;background:#E3F6EC}
 .cl-item.locked{opacity:.6}
-.cl-ico{width:56px;height:56px}
-.cl-nm{font-weight:900;font-size:14px;color:var(--ink)}
+.cl-ico{width:48px;height:48px}
+.cl-nm{font-weight:900;font-size:13px;line-height:1.15;text-align:center;color:var(--ink)}
+.cl-name .btn-ghost{flex:none;width:auto;margin:0;padding:8px 14px}
+#closetSheet .cl-card{display:grid;overflow-x:hidden;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:12px;row-gap:8px;max-height:calc(var(--vvh,100vh) - 24px);padding:18px 14px 14px}
+#closetSheet .cl-card .pl-title{grid-column:1 / -1;justify-self:center;margin-right:40px}
+#closetSheet .cl-preview{grid-column:1;grid-row:2}
+#closetSheet .cl-preview svg{width:104px;height:104px}
+#closetSheet .cl-name{grid-column:2;grid-row:2;flex-wrap:nowrap;align-self:center;gap:6px}
+#closetSheet .cl-name input{width:auto;flex:1 1 60px;min-width:0}
+#closetSheet .cl-name .btn-ghost{padding:8px 10px}
+@media (orientation:portrait) and (max-height:700px){#closetSheet .cl-ico{width:40px;height:40px}#closetSheet .cl-preview svg{width:88px;height:88px}#closetSheet .cl-card{grid-template-columns:88px minmax(0,1fr);row-gap:6px;padding-top:14px}#closetSheet .cl-list{gap:5px}}
+#closetSheet .cl-list{grid-column:1 / -1;grid-row:3;grid-template-columns:repeat(4,minmax(0,1fr))}
+#closetSheet .cl-item{min-width:0;padding:5px 2px}
+#closetSheet .cl-nm{font-size:12px}
+@media (orientation:landscape) and (max-height:520px){#closetSheet{padding:8px}#closetSheet .cl-card{max-width:820px;max-height:calc(var(--vvh,100vh) - 16px);grid-template-columns:150px minmax(0,1fr);row-gap:6px;padding:12px 14px}#closetSheet .cl-preview{grid-row:2 / span 2;align-self:start}#closetSheet .cl-preview svg{width:140px;height:140px}#closetSheet .cl-list{grid-column:2;grid-template-columns:repeat(7,minmax(0,1fr))}#closetSheet .cl-ico{width:38px;height:38px}}
 .cl-need{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center}
 .game-reward{position:fixed;inset:0;z-index:200;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:radial-gradient(600px 300px at 50% 0%, #FFE7B8, transparent 70%), var(--bg)}
 .game-reward.many .gr-inner{padding-top:22px;gap:8px}
@@ -1990,6 +2022,134 @@ html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);ma
   .gr-burst{display:none}
 }
 
+/* KURAL (Ödüller sayfası, 2026-12-06; ödül sistemi): Zihin Adaları alt çubuğundaki Ödüller düğmesi Dolap gibi ortada bir kart açar — üstte ışık ve kese, sekmeler (görseller geldikçe Rozetler, Albüm, Arkadaşlar, Mağaza), Görevler: haftanın üç görevi, aile hedefi çubuğu, parlak yıldız, başarı belgesi. Kart sayfaya sığar; yatayda iki sütun */
+#odulSheet .od-card{max-width:420px;gap:10px;padding:20px 16px 16px}
+#odulSheet .od-title{align-self:center}
+.od-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.od-pill{display:inline-flex;align-items:center;gap:5px;background:#FFF6DA;border:2px solid #F2DC9A;border-radius:999px;padding:4px 12px 4px 6px;font-weight:800;font-size:14px;color:#6B4A00}
+.od-pill svg{width:22px;height:22px}
+.od-pill b{font-size:16px;color:#4A3300}
+.od-kese{background:#FFF0DC;border-color:#F1CF9F}
+.od-tabs{display:flex;gap:4px;background:#EEF3F6;border-radius:14px;padding:4px;overflow-x:auto}
+.od-tab{flex:1;border:0;background:transparent;border-radius:10px;padding:8px 6px;font:inherit;font-weight:800;font-size:13px;color:#456;cursor:pointer;white-space:nowrap}
+.od-tab.on{background:#fff;color:#137A47;box-shadow:0 2px 0 #D5E1E8}
+.od-body{width:100%}
+.od-cols{display:flex;flex-direction:column;gap:10px}
+.od-side{display:flex;flex-direction:column;gap:10px}
+.od-box{border:2px solid #E2EAF0;border-radius:18px;padding:10px 12px;background:#fff}
+.od-h{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;color:var(--ink);margin-bottom:6px}
+.od-h b{margin-left:auto;color:#137A47}
+.od-g{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #EEF2F5;font-weight:700;font-size:14px;color:var(--ink)}
+.od-g:first-of-type{border-top:0}
+.od-ck{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid #B9C8D2;display:flex;align-items:center;justify-content:center;color:#fff}
+.od-ck svg{width:15px;height:15px}
+.od-g.ok .od-ck{background:#1FA463;border-color:#1FA463}
+.od-g.ok .od-gt{color:#137A47}
+.od-gt{flex:1;min-width:0;line-height:1.25}
+.od-gv{flex:none;font-weight:900;font-size:13px;color:#5B6B76;background:#F1F5F8;border-radius:999px;padding:2px 9px}
+.od-g.ok .od-gv{background:#E3F6EC;color:#137A47}
+.od-bonus{margin-top:6px;font-size:13px;font-weight:800;color:#8A6400;background:#FFF6DA;border-radius:12px;padding:6px 10px;text-align:center}
+.od-bonus.ok{color:#137A47;background:#E3F6EC}
+.od-ht{font-weight:900;font-size:16px;color:#0A3C5F;margin-bottom:6px}
+.od-bar{height:12px;border-radius:999px;background:#E6EDF2;overflow:hidden}
+.od-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3CC47C,#1FA463)}
+.od-hs{margin-top:5px;font-size:13px;font-weight:800;color:#5B6B76}
+.od-hedef.ok{border-color:#9ED9B8;background:#F2FBF6}
+.od-pi{display:inline-flex;width:22px;height:22px;filter:drop-shadow(0 0 4px rgba(255,200,60,.9))}
+.od-pi svg{width:22px;height:22px}
+.od-s{font-size:13px;font-weight:600;color:#5B6B76;line-height:1.4}
+.od-belge{border:2px solid #C9D5DD;border-bottom-width:4px;background:#fff;border-radius:14px;padding:11px;font:inherit;font-weight:900;font-size:15px;color:#0A3C5F;cursor:pointer}
+@media (orientation:landscape) and (max-height:520px){
+  #odulSheet{padding:8px}
+  #odulSheet .od-card{max-width:760px;max-height:calc(100vh - 16px);padding:10px 14px 12px;gap:6px}
+  #odulSheet .od-title{font-size:18px}
+  .od-cols{flex-direction:row;align-items:flex-start}
+  .od-cols > .od-box{flex:1.2}
+  .od-side{flex:1}
+  .od-g{padding:4px 0}
+}
+/* Zihni'den kart: haritada alt çubuğun üstünde, oyunu engellemez */
+#odKart{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);opacity:0;transition:transform .3s ease,opacity .3s ease;z-index:240;width:min(360px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #FFD66B;border-radius:22px;padding:10px 40px 10px 10px;box-shadow:0 10px 28px rgba(10,40,70,.25);box-sizing:border-box;cursor:pointer}
+#odKart.on{transform:translate(-50%,0);opacity:1}
+#odKart .ok-z{flex:none;width:64px;height:64px}
+#odKart .ok-z svg{width:64px;height:64px}
+#odKart .ok-h{font-weight:900;font-size:13px;color:#B07D00}
+#odKart .ok-m{font-weight:800;font-size:15px;color:var(--ink);line-height:1.3}
+#odKart .ok-x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:#F1F5F8;color:#456;font-weight:900;cursor:pointer}
+@media (orientation:landscape) and (max-height:520px){#odKart{bottom:12px;left:auto;right:12px;transform:translate(0,24px)}#odKart.on{transform:translate(0,0)}}
+/* aile: ödül hedefi biçimi */
+.od-hf{display:flex;flex-direction:column;gap:8px}
+.od-hf input,.od-hf select{border:2px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-weight:700;font-size:15px;background:#fff;color:var(--ink);min-width:0}
+.od-hr{display:flex;gap:8px}
+.od-hr select:first-child{flex:1}
+.od-hsil{margin-top:10px}
+/* başarı belgesi */
+#zaBelge{position:fixed;inset:0;z-index:760;background:rgba(15,32,45,.55);display:none;align-items:center;justify-content:center;padding:12px;overflow:auto}
+#zaBelge .zb-k{width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px;margin:auto}
+#zaBelge .zb-s{background:#FFFDF6;border:10px solid #F4C64F;outline:3px solid #D79A12;outline-offset:-18px;border-radius:18px;padding:26px 22px;text-align:center;color:#3A2A00}
+#zaBelge .zb-z img{width:110px;height:auto}
+#zaBelge .zb-u{font-weight:800;font-size:14px;letter-spacing:.08em;color:#8A6400;text-transform:uppercase}
+#zaBelge h1{margin:4px 0 8px;font-size:30px;font-weight:900;color:#0A3C5F}
+#zaBelge .zb-ad{font-size:28px;font-weight:900;color:#B5470F;border-bottom:2px dashed #E8C774;display:inline-block;padding:0 18px 4px;margin-bottom:10px}
+#zaBelge .zb-m{font-size:15px;font-weight:600;line-height:1.5;margin:0 auto 12px;max-width:420px}
+#zaBelge .zb-l{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#zaBelge .zb-l div{background:#FFF3C9;border-radius:14px;padding:6px 12px;min-width:70px}
+#zaBelge .zb-l b{display:block;font-size:22px;font-weight:900;color:#6B4A00}
+#zaBelge .zb-l span{font-size:12px;font-weight:700}
+#zaBelge .zb-t{margin-top:12px;font-size:13px;font-weight:700;color:#8A6400}
+#zaBelge .zb-btn{display:flex;gap:10px}
+#zaBelge .zb-btn .fam-cta{flex:1;margin:0}
+@media print{
+  body *{visibility:hidden}
+  #zaBelge,#zaBelge *{visibility:visible}
+  #zaBelge{position:absolute;left:0;top:0;right:0;bottom:auto;display:block;background:#fff;padding:0}
+  #zaBelge .zb-btn{display:none}
+  #zaBelge .zb-s{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #zaBelge{padding:8px}
+  #zaBelge .zb-k{max-width:820px;flex-direction:row;align-items:stretch}
+  #zaBelge .zb-s{flex:1;display:grid;grid-template-columns:130px 1fr;column-gap:14px;align-items:center;padding:14px 16px;border-width:8px;outline-offset:-15px}
+  #zaBelge .zb-z{grid-row:1 / span 6}
+  #zaBelge .zb-z img{width:120px}
+  #zaBelge h1{font-size:24px;margin:2px 0 4px}
+  #zaBelge .zb-ad{font-size:22px;margin-bottom:6px}
+  #zaBelge .zb-m{font-size:13px;margin-bottom:8px}
+  #zaBelge .zb-l div{padding:4px 10px;min-width:60px}
+  #zaBelge .zb-l b{font-size:18px}
+  #zaBelge .zb-t{margin-top:6px}
+  #zaBelge .zb-btn{flex-direction:column;justify-content:center;width:130px}
+  #zaBelge .zb-btn .fam-cta{flex:none}
+}
+/* Ödüller: rozet, albüm, arkadaş, mağaza ızgarası */
+.od-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.od-it{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border:2px solid #E2EAF0;border-radius:16px;padding:8px 4px;background:#fff;min-width:0}
+.od-it b{font-size:13px;font-weight:900;color:var(--ink);line-height:1.15}
+.od-it small{font-size:11px;font-weight:700;color:#5B6B76;line-height:1.2}
+.od-it.kilit{background:#F5F8FA}
+.od-it.kilit img{filter:grayscale(1);opacity:.45}
+.od-roz{position:relative;width:64px;height:64px;display:block}
+.od-roz > img{width:100%;height:100%;object-fit:contain}
+.od-roz .od-roz-ic{position:absolute;left:22%;top:22%;width:56%;height:56%;object-fit:contain;border-radius:50%}
+.od-bos{display:block;width:100%;height:100%;border-radius:50%;border:3px dashed #C9D5DD}
+.od-st{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.od-st img{width:100%;height:100%;object-fit:contain}
+.od-st.ada img{border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.od-st.bos{border-radius:50%;border:3px dashed #C9D5DD;font-size:24px;font-weight:900;color:#B5C3CC}
+.od-ak{width:70px;height:70px;display:block}
+.od-ak img{width:100%;height:100%;object-fit:contain}
+.od-al{display:inline-flex;align-items:center;gap:3px;border:0;border-radius:999px;background:#1FA463;color:#fff;font:inherit;font-weight:900;font-size:14px;padding:5px 12px 5px 8px;margin-top:3px;cursor:pointer;box-shadow:0 3px 0 #137A47}
+.od-al svg{width:18px;height:18px}
+.od-al.az{background:#B9C5CD;box-shadow:0 3px 0 #94A3AD}
+@media (orientation:landscape) and (max-height:520px){.od-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.od-roz,.od-st{width:54px;height:54px}.od-ak{width:58px;height:58px}}
+/* uzun sekmelerde (rozetler, albüm) yalnız içerik kayar; başlık, kese ve sekmeler yerinde kalır */
+#odulSheet .od-card{overflow:hidden;max-height:calc(var(--vvh,100vh) - 32px)}
+#odulSheet .od-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.od-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.od-it{padding:6px 3px;border-radius:14px}
+.od-roz,.od-st{width:50px;height:50px}
+.od-it small{font-size:11px}
+@media (orientation:landscape) and (max-height:520px){#odulSheet .od-card{max-height:calc(var(--vvh,100vh) - 16px)}}
 /* ===== ÖTEKİ EKRANLAR · tek blok ===== */
 /* KURAL (öteki ekranlar tek blokta, 2026-11-27; toparlama 6): Tüm Oyunlar, Testler, Ayarlar, Hakkında, Bugün, Bu hafta, Gelişim, Raporlar, Ödevlerim ve Danışanlar ekranlarının kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 98 tanesi durum kuralları, denenemeyen alt durumların kurallarıyla aynı öğeye dokunan kurallar ve ortak sınıfları ezmesi gereken kurallardır). Birden çok ekranın paylaştığı sınıflara bağlı kurallar bu blokta değildir. */
 #growthScreen{position:fixed;inset:0;z-index:420;display:none;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));background:linear-gradient(#CFE2EF 0%,#E4EEF5 22%,#F0F5FB 48%);background-color:#F0F5FB}

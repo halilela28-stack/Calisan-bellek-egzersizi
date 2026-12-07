@@ -162,10 +162,10 @@ function islYatay(){ try{ return window.matchMedia("(orientation: landscape) and
 (function(){ const redo = () => { try{ const sc = document.getElementById("islandScreen"); if(!sc || getComputedStyle(sc).display === "none") return; const d = window.__islDraw || {}, ls = islYatay(); if(d.ls === ls && (!ls || (Math.abs((d.h || 0) - window.innerHeight) < 5 && Math.abs((d.w || 0) - window.innerWidth) < 5))) return; clearTimeout(window.__islRz); window.__islRz = setTimeout(() => { try{ const s2 = document.getElementById("islandScreen"); if(!s2 || getComputedStyle(s2).display === "none") return; window.__islSoft = true; try{ showIslandMap(); } finally { window.__islSoft = false; } }catch(e){} }, zaRotD(140)); }catch(e){} }; window.addEventListener("resize", redo); window.addEventListener("orientationchange", () => setTimeout(redo, zaRotD(200))); })();
 function islLagPlan(){ const id = window.islOpenId; if(!id) return null; const idx = GAME_ISLANDS.findIndex(x => x.id === id); const isl = GAME_ISLANDS[idx]; if(!isl || isl.legacy || isl.special || isl.mola || isl.adv || gameIslandLocked(isl)) { window.islOpenId = null; return null; } const stops = gameIslandStops(isl); if(!stops.length) return null; const STEP = 92; const pos = stops.map((sid, k) => ({ id: sid, cx: k % 2 === 0 ? 66 : 34, y: 14 + k * STEP })); return { idx, isl, stops, pos, h: 70 + stops.length * STEP + 30, top: 0 }; }
 function islLagHTML(L){ const cur = L.stops.find(x => gameStars(x) < 3) || null; const segs = (n) => ["M30 6 A24 24 0 0 1 50.8 42", "M48 47 A24 24 0 0 1 12 47", "M9.2 42 A24 24 0 0 1 30 6"].map((d, k) => `<path d="${d}" fill="none" stroke="${k < n ? "#FFC23A" : "rgba(255,255,255,.65)"}" stroke-width="6" stroke-linecap="round"/>`).join(""); const base = gimg("isl_base");
-  const items = L.pos.map((q, k) => { const ex = exerciseById(q.id), st = gameStars(q.id), isCur = q.id === cur, done = st >= 3; const coinCls = isCur ? "cur" : done ? "done" : st > 0 ? "part" : "new"; const inner = isCur ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : done ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : `<b>${k + 1}</b>`;
+  const items = L.pos.map((q, k) => { const ex = exerciseById(q.id), st = gameStars(q.id), isCur = q.id === cur, done = st >= 3; const coinCls = isCur ? "cur" : done ? (gameRecord(q.id).shine ? "done parlak" : "done") : st > 0 ? "part" : "new"; const inner = isCur ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : done ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : `<b>${k + 1}</b>`;
     return `<button type="button" class="isl-islet${isCur ? " cur" : ""}" data-play="${q.id}" data-isl="${L.isl.id}" style="left:calc(${q.cx}% - 62px);top:${L.top + q.y}px" aria-label="${escHTML(islName(ex))}, ${st} yıldız">${isCur ? '<span class="il-tag">Sıradaki</span>' : ""}<span class="il-pic">${base ? `<img src="${base}" alt="">` : '<span class="il-sand"></span>'}<span class="il-ring"><svg viewBox="0 0 60 60" aria-hidden="true">${segs(st)}</svg><span class="il-coin ${coinCls}">${inner}</span></span></span><span class="il-nm">${escHTML(islName(ex))}</span></button>`; }).join("");
   const info = gameIslandStarInfo(L.isl);
-  if(L.yatay){ const itemsY = L.px.map((q, k) => { const ex = exerciseById(q.id), st = gameStars(q.id), isCur = q.id === cur, done = st >= 3; const coinCls = isCur ? "cur" : done ? "done" : st > 0 ? "part" : "new"; const inner = isCur ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : done ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : `<b>${k + 1}</b>`;
+  if(L.yatay){ const itemsY = L.px.map((q, k) => { const ex = exerciseById(q.id), st = gameStars(q.id), isCur = q.id === cur, done = st >= 3; const coinCls = isCur ? "cur" : done ? (gameRecord(q.id).shine ? "done parlak" : "done") : st > 0 ? "part" : "new"; const inner = isCur ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : done ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : `<b>${k + 1}</b>`;
       return `<button type="button" class="isl-islet${isCur ? " cur" : ""}" data-play="${q.id}" data-isl="${L.isl.id}" style="left:${L.x0 + q.x}px;top:${q.y}px" aria-label="${escHTML(islName(ex))}, ${st} yıldız">${isCur ? '<span class="il-tag">Sıradaki</span>' : ""}<span class="il-pic">${base ? `<img src="${base}" alt="">` : '<span class="il-sand"></span>'}<span class="il-ring"><svg viewBox="0 0 60 60" aria-hidden="true">${segs(st)}</svg><span class="il-coin ${coinCls}">${inner}</span></span></span><span class="il-nm">${escHTML(islName(ex))}</span></button>`; }).join("");
     const cy = L.px.find(q => q.id === cur), up = cy && cy.y > 60; const zy = cy ? `<div class="isl-lag-zihni" style="left:${L.x0 + cy.x + 30}px;top:${up ? 34 : Math.max(96, L.YH - 126) + 34}px">${zihniSVG("wave")}</div>` : "";
     return zy + `<div class="isl-lagoon" style="left:${L.x0 + 138}px;top:2px;width:${L.w - 6}px;height:${L.YH - 6}px"></div><div class="isl-lag-tag" style="left:${L.x0 + 152}px;top:0">${escHTML(L.isl.name)} · ${L.stops.length} etkinlik · ${info.got}/${info.total} ★</div>${itemsY}`; }
@@ -180,7 +180,7 @@ function islToggle(id){ const isl = GAME_ISLANDS.find(x => x.id === id); if(!isl
   if(opening){ /* KURAL: açılan adanın kendisi ve ilk adacığı her zaman üst çubuğun hemen altına gelir (önceki ada kapanınca sayfa ortasında kalınmaz) */ const go = () => { const b = q(); if(!b) return; const d = b.getBoundingClientRect().top - th(); if(Math.abs(d) > 3) islScrollFix(scr, () => { scr.scrollTop += d; }); }; go(); requestAnimationFrame(go); setTimeout(go, 80); setTimeout(go, 320); }
   else { const b1 = q(); if(b1){ const d = b1.getBoundingClientRect().top - y0; islScrollFix(scr, () => { scr.scrollTop += d; }); } } }
 function islName(ex){ if(!ex) return ""; let l = String(ex.label || "").replace(/\s*\((dokunmalı|dokunarak)\)\s*$/i, ""); const i = l.indexOf(": "); if(i >= 0){ const a = l.slice(0, i), b = l.slice(i + 2); l = (b.length <= 7 || /^(dokun|dokunarak|seç|bul)$/i.test(b)) ? a : b; } return l; }   /* KURAL: adacık adı ayırt edici kalır ("Sıcak–Soğuk: Dokun" → "Sıcak–Soğuk", "Simge Arama: Harf Arama" → "Harf Arama") */
-function islTab(t){ if(t === "harita"){ window.islOpenId = null; showIslandMap(); return; } if(t === "rota"){ const n = gxRouteNext(); if(n){ sfx("go"); window.gxReturnTo = "map"; startGameStop(n.id, n.isl); } else { const r = document.getElementById("islTop"); if(r) r.scrollIntoView({ behavior: "smooth" }); showLevelFlashGame("Bugünün rotası tamam!"); } return; } if(t === "dolap"){ sfx("pop"); gxOpenCloset(); return; } if(t === "cikis"){ const b = document.getElementById("islandBackBtn"); if(b) b.click(); } }
+function islTab(t){ if(t === "harita"){ window.islOpenId = null; showIslandMap(); return; } if(t === "rota"){ const n = gxRouteNext(); if(n){ sfx("go"); window.gxReturnTo = "map"; startGameStop(n.id, n.isl); } else { const r = document.getElementById("islTop"); if(r) r.scrollIntoView({ behavior: "smooth" }); showLevelFlashGame("Bugünün rotası tamam!"); } return; } if(t === "dolap"){ sfx("pop"); gxOpenCloset(); return; } if(t === "odul"){ sfx("pop"); odulAc(); return; } if(t === "cikis"){ const b = document.getElementById("islandBackBtn"); if(b) b.click(); } }
 function islRenderV2(){ const sc = document.getElementById("islandScreen"); if(!sc) return; sc.classList.add("isl-v2"); const wrap = sc.querySelector(".isl-wrap"); let top = document.getElementById("islTop"); if(!top){ top = document.createElement("div"); top.id = "islTop"; sc.insertBefore(top, sc.firstChild); } const csS = getComputedStyle(sc), pl = parseFloat(csS.paddingLeft) || 0, pr = parseFloat(csS.paddingRight) || 0, pt = parseFloat(csS.paddingTop) || 0, pb = parseFloat(csS.paddingBottom) || 0; top.style.margin = `${-pt}px ${-pr}px 12px ${-pl}px`; top.style.top = `${-pt}px`;   /* yapışkan çubuk ekranın dolgusunu da örter: tam üstte ve tam genişlikte */ sc.style.setProperty("--islTopH", top.offsetHeight + "px"); if(!sc.__islMini){ sc.__islMini = true; const tgt = islScroller() === sc ? sc : window; const onS = () => { const y = islScroller().scrollTop; const t = document.getElementById("islTop"); if(t) t.classList.toggle("mini", y > 70); }; tgt.addEventListener("scroll", onS, { passive: true }); }   /* KURAL: harita kaydırılınca üst çubuktaki sayaç satırı gizlenir, yalnız rota şeridi kalır; en üste dönünce geri gelir */ try{ const mp = document.getElementById("islandMap"); if(mp) mp.classList.toggle("lag-open", !!window.islOpenId); }catch(e){}
   const nm = (currentPlayerName || "").trim(), lvl = readingLevel === "pre" ? "Okul Öncesi" : "Okul Sonrası", g = gxGet(), days = gxWeekDays(g), dn = Math.min(days.length, WEEK_GOAL), L = gxLimitMin(), leftMin = L ? Math.max(0, Math.ceil((gxAllowedSec() - gxUsedSec()) / 60)) : null;
   const av = nm ? (() => { try{ return avatarHTML(nm, 38); }catch(e){ return `<span class="it-av">${escHTML(nm[0])}</span>`; } })() : `<span class="it-av none">?</span>`;
@@ -195,9 +195,9 @@ function islRenderV2(){ const sc = document.getElementById("islandScreen"); if(!
   nb.style.display = oi && oc ? "" : "none"; sc.classList.toggle("isl-acik", !!(oi && oc)); if(oi && !window.__islSoft && islYatay()){ const wr = sc.querySelector(".isl-wrap"); const showY = () => { const t = document.querySelector(".isl-islet.cur") || document.querySelector(`#islandMap .isl-island[data-isl="${oi.id}"]`); if(!t || !wr) return; const d = t.getBoundingClientRect().left - (wr.getBoundingClientRect().left + 160); if(Math.abs(d) > 3) wr.scrollLeft += d; }; requestAnimationFrame(showY); setTimeout(showY, 200); } else if(oi && !window.__islSoft){ const scr2 = islScroller(); const show = () => { const t = document.querySelector(".isl-islet.cur") || document.querySelector(`#islandMap .isl-island[data-isl="${oi.id}"]`); if(!t) return; const d = t.getBoundingClientRect().top - (top.offsetHeight + 60); if(Math.abs(d) > 3) islScrollFix(scr2, () => { scr2.scrollTop += d; }); }; requestAnimationFrame(show); setTimeout(show, 200); }   /* KURAL: oyundan haritaya dönünce açık adada kalınır ve sıradaki adacık görünür */
   /* alt sekmeler */
   let tb = document.getElementById("islTabs"); if(!tb){ tb = document.createElement("nav"); tb.id = "islTabs"; tb.setAttribute("aria-label", "Zihin Adaları"); dock.appendChild(tb); }
-  const T = [["harita", "Harita", "#1469A3", '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'], ["rota", "Rota", "#8B6CF6", '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'], ["dolap", "Dolap", "#FF9F2E", '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 13h18M5 9a7 5 0 0 1 14 0M12 12v3"/>'], ["cikis", "Çıkış", "#3D9BF0", '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>']];
-  /* KURAL (ada alt çubuğu, 2026-11-06): Zihin Adaları'nın alt düğmeleri Aile/Uzman sayfasının alt çubuğuyla aynı tasarımdadır — bitişik dört renkli düğme, beyaz simge ve yazı, uçları yuvarlak, alt gölgeli; bulunulan sekme beyaz alt çizgiyle belirtilir */
-    const DARK = { harita:["#1469A3","#0A456E"], rota:["#7D5CF0","#5537C4"], dolap:["#E8861C","#A95A06"], cikis:["#3D8FE0","#1F63AE"] };
+  const T = [["harita", "Harita", "#1469A3", '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'], ["rota", "Rota", "#8B6CF6", '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'], ["dolap", "Dolap", "#FF9F2E", '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 13h18M5 9a7 5 0 0 1 14 0M12 12v3"/>'], ["odul", "Ödüller", "#1FA463", '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>'], ["cikis", "Çıkış", "#3D9BF0", '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>']];
+  /* KURAL (ada alt çubuğu, 2026-11-06): Zihin Adaları'nın alt düğmeleri Aile/Uzman sayfasının alt çubuğuyla aynı tasarımdadır — bitişik renkli düğmeler (Harita, Rota, Dolap, Ödüller, Çıkış; Ödüller 2026-12-06'da eklendi), beyaz simge ve yazı, uçları yuvarlak, alt gölgeli; bulunulan sekme beyaz alt çizgiyle belirtilir */
+    const DARK = { harita:["#1469A3","#0A456E"], rota:["#7D5CF0","#5537C4"], dolap:["#E8861C","#A95A06"], odul:["#1FA463","#137A47"], cikis:["#3D8FE0","#1F63AE"] };
     tb.classList.add("cd-like"); tb.innerHTML = T.map(([k, t, c, d]) => `<button type="button" data-isltab="${k}" class="cd-b${k === "harita" ? " on" : ""}" style="--c:${DARK[k] ? DARK[k][0] : c};--d:${DARK[k] ? DARK[k][1] : c};--tc:${c}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><span>${t}</span></button>`).join("");
   /* adaların etiketlerine Aç / Kapat */
   document.querySelectorAll("#islandMap .isl-island").forEach(b => { const isl = GAME_ISLANDS.find(x => x.id === b.dataset.isl); if(!isl || isl.legacy || isl.special || isl.mola || isl.adv || b.classList.contains("locked")) return; const lbl = b.querySelector(".isl-lbl") || b; const op = window.islOpenId === isl.id; if(op) b.classList.add("open"); lbl.insertAdjacentHTML("beforeend", `<span class="isl-oc" aria-hidden="true">${op ? "Kapat ▴" : "Aç ▾"}</span>`); b.setAttribute("aria-expanded", op ? "true" : "false"); });
@@ -222,7 +222,7 @@ const ex = exerciseById(id), r = gameRecord(id), t = gameNextTier(id);
 const done = r.stars.every(Boolean);
 return `<div class="isl-stop${done ? " complete" : ""}"><span class="num" style="background:${isl.color.replace(/^#/, "#")};color:#1C2B39;">${k + 1}</span><div class="tx"><div class="t1">${gameChildLabel(ex)}</div>
 <div class="t2">${done ? "Tüm yıldızlar tamam · yeniden oynayabilirsin" : "Sıradaki: " + GAME_TIER_NAMES[t]}</div>${devIslandMark(id)}
-<div class="st">${r.stars.map(GAME_STAR_SVG).join("")}${r.crown ? `<span class="st-bolt" title="Usta tacı">👑</span>` : ""}${(r.bolt || []).filter(Boolean).length ? `<span class="st-bolt" title="Şimşek rozeti">⚡${(r.bolt || []).filter(Boolean).length}</span>` : ""}</div></div>
+<div class="st${r.shine && r.stars.every(Boolean) ? " parlak" : ""}"${r.shine && r.stars.every(Boolean) ? ' title="Parlak yıldız: rekorunu geçtin"' : ""}>${r.stars.map(GAME_STAR_SVG).join("")}${r.crown ? `<span class="st-bolt" title="Usta tacı">👑</span>` : ""}${(r.bolt || []).filter(Boolean).length ? `<span class="st-bolt" title="Şimşek rozeti">⚡${(r.bolt || []).filter(Boolean).length}</span>` : ""}</div></div>
 <div style="display:flex;align-items:center"><button type="button" class="isl-play" data-play="${id}" data-isl="${islId}">Oyna</button>${COOP_IDS.includes(id) ? `<button type="button" class="isl-play coop" data-coop="${id}" data-isl="${islId}" title="Birlikte oyna">👥</button>` : ""}</div></div>`;
 }).join("");
 document.getElementById("islandStopsScreen").style.display = "flex";
@@ -248,6 +248,7 @@ o.start(t0); o.stop(t0 + dur + 0.02);
 }
 function sfx(kind){
 if(typeof soundEnabled !== "undefined" && !soundEnabled) return;
+try{ if(zaOzSus()) return; }catch(e){}
 zaAudioPlay((ctx) => {   /* ses zamanında çalar kuralı: bağlam hazır değilse ses sıraya konmaz, kısa sürede açılmazsa atlanır */
 const t = ctx.currentTime + 0.005;
 const N = { C5:523.25, D5:587.33, E5:659.25, G5:783.99, A5:880, C6:1046.5, E6:1318.5, G6:1568, C7:2093 };
@@ -872,7 +873,7 @@ let s = mascotSVG(mood); s = s.replace('<svg ', `<svg data-zw="1" data-mood="${m
 if(!(currentPlayerName || "").trim()) return s;
 const w = gxGet().worn || {}; const ids = Object.values(w).filter(Boolean);
 if(!ids.length) return s;
-s = s.replace('viewBox="0 0 120 120"', 'viewBox="0 -14 120 134"');
+s = s.replace('viewBox="0 0 120 120"', 'viewBox="0 -14 120 134"');   /* uzun başlıklar (sihirbaz şapkası, kulaklık) taşar; Zihni küçülmez (resim overflow:visible) */
 const pz = zihniPose(mood || "happy"); if(w.back) s = s.replace('<g class="bob">', '<g class="bob">' + zihniAcc(w.back, pz));
 const front = ["neck","face","head"].map(k => w[k] ? zihniAcc(w[k], pz) : "").join("");
 return s.replace(/<\/g><\/svg>\s*$/, front + "</g></svg>");
@@ -946,8 +947,8 @@ const g = gxGet(); gxUnlockNew(g); gxSave(g);
 const sheet = document.getElementById("closetSheet");
 const draw = () => { const g2 = gxGet();
 document.getElementById("closetPreview").innerHTML = zihniSVG("happy");
-document.getElementById("closetList").innerHTML = ACCS.map(a => { const own = g2.owned.includes(a.id), on = g2.worn[a.slot] === a.id;
-return `<button type="button" class="cl-item${own ? "" : " locked"}${on ? " on" : ""}" data-acc="${a.id}"><svg viewBox="0 -14 120 134" class="cl-ico">${a.slot === "back" ? zihniAcc(a.id) : ""}${(() => { const z = zihniPose("happy"); return z ? `<image href="${z.u}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" opacity="${own ? 0.4 : 0.18}" preserveAspectRatio="none"/>` : ""; })()}${a.slot !== "back" ? zihniAcc(a.id) : ""}</svg><span class="cl-nm">${a.nm}</span><span class="cl-need">${own ? (on ? "Takılı · çıkar" : "Tak") : "🔒 " + a.need}</span></button>`; }).join("");
+document.getElementById("closetList").innerHTML = ACCS.filter(a => !a.odul || (typeof odImg === "function" && odImg("acc", a.id))).map(a => { const own = g2.owned.includes(a.id), on = g2.worn[a.slot] === a.id;
+return `<button type="button" class="cl-item${own ? "" : " locked"}${on ? " on" : ""}" data-acc="${a.id}"><svg viewBox="${(typeof ZACC_UZUN !== "undefined" && ZACC_UZUN.includes(a.id)) ? "0 -30 120 150" : "0 -14 120 134"}" class="cl-ico">${a.slot === "back" ? zihniAcc(a.id) : ""}${(() => { const z = zihniPose("happy"); return z ? `<image href="${z.u}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" opacity="${own ? 0.4 : 0.18}" preserveAspectRatio="none"/>` : ""; })()}${a.slot !== "back" ? zihniAcc(a.id) : ""}</svg><span class="cl-nm">${a.nm}</span><span class="cl-need">${own ? (on ? "Takılı · çıkar" : "Tak") : "🔒 " + a.need}</span></button>`; }).join("");
 };
 draw(); sheet.style.display = "flex";
 const nin = document.getElementById("mascotNameIn"); nin.value = (gxGet().mname || "");
@@ -1343,3 +1344,194 @@ let hash = 0;
 for(let i=0;i<name.length;i++) hash = name.charCodeAt(i) + ((hash<<5)-hash);
 return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
+
+/* ===================== Ödüller (2026-12-06, 06-f) ===================== */
+/* KURAL (ödül sistemi, 2026-12-06; kullanıcı kararı — "Kazanılan ödüller ne işe yarıyor" denetiminden sonra önerilerin tümü): Zihin Adaları'nın alt çubuğunda "Ödüller" düğmesi vardır.
+   (1) Haftalık görevler: her hafta çocuğa üç kolay görev gelir (kişiye ve haftaya göre seçilir); her görev +2 ışık, üçü de bitince +5 ışık. (2) Işık kesesi: kazanılan her ışık keseye de girer;
+   mağazada keseden harcanır, toplam ışık (eşya, ada büyümesi) hiç azalmaz. (3) Parlak yıldız: üç yıldızı tamam bir durakta çocuk kendi rekorunu geçince durağın yıldızları parlar.
+   (4) Zihni'den kart: önemli anlarda (4 gün, üç görev, aile hedefi, ilk parlak yıldız, her 50 ışık) haritada Zihni'nin sesli kısa tebrik kartı çıkar; kart oyunu engellemez, dokununca ya da kendiliğinden kapanır.
+   (5) Aile ödül hedefi: Bu hafta sayfasından aile gerçek bir ödül yazar (gün / ışık / yıldız hedefi); çocuk ilerlemeyi Ödüller'de çubukla görür. (6) Başarı belgesi: yazdırılabilir belge.
+   Ödüller yalnız kazanılır, hiçbir şey geri alınmaz; seri bozulunca ceza yok; şans kutusu yok. Görselli kısımlar (rozet, albüm, arkadaşlar, mağaza süsleri, yeni dolap eşyaları, ada süsleri) görseller gelince açılır; ilerleme şimdiden sayılır */
+const OD_GOREV = [
+  { id:"adalar3",  t:"3 farklı adada oyna",            n:3 },
+  { id:"gecti",    t:"Bir oyunda kendini geç",         n:1 },
+  { id:"ipucusuz", t:"3 durağı ipucusuz başar",        n:3 },
+  { id:"yildiz2",  t:"2 yeni yıldız kazan",            n:2 },
+  { id:"durak8",   t:"8 durak bitir",                  n:8 },
+  { id:"rota",     t:"Bugünün rotasını bir kez bitir", n:1 },
+  { id:"gun3",     t:"Bu hafta 3 gün oyna",            n:3 },
+  { id:"simsek",   t:"Bir şimşek rozeti kazan",        n:1 }
+];
+const OD_GOREV_ISIK = 2, OD_HEPSI_ISIK = 5;
+function odGorevler(g, ad){ const wk = weekKey(); let q = g.wq;
+  if(!q || q.wk !== wk){ const rnd = gxSeeded(wk + "|gorev|" + (ad || gameProfile())); const ids = OD_GOREV.map(x => x.id).sort(() => rnd() - 0.5).slice(0, 3); q = g.wq = { wk, ids, c:{}, isl:[], ok:{}, all:false }; }
+  return q; }
+function odGorevSay(g, q, id){ if(id === "gun3") return (g.weeks[q.wk] || []).length; if(id === "adalar3") return (q.isl || []).length; return (q.c || {})[id] || 0; }
+function odKese(g){ return Math.max(0, (g.light || 0) - (g.spent || 0)); }
+function odHedefIlerle(g){ const h = g.hedef; if(!h) return null; let v = 0;
+  if(h.tur === "gun"){ v = h.ok ? h.n : (g.weeks[weekKey()] || []).length; }   /* gün hedefi: içinde bulunulan haftanın günleri */
+  else if(h.tur === "isik") v = (g.light || 0) - (h.base || 0);
+  else { try{ v = gameTotalStars() - (h.base || 0); }catch(e){ v = 0; } }
+  return Math.max(0, Math.min(h.n, v)); }
+const OD_HEDEF_TUR = { gun:["gün oyna", "bu hafta"], isik:["ışık kazan", ""], yildiz:["yıldız kazan", ""] };
+function odKart(g, t){ g.kartQ = (g.kartQ || []).concat([{ t, at: todayKey() }]).slice(-4); }
+(function odSarmala(){ try{ const A0 = gxAfterStop;
+  gxAfterStop = function(exId, islId, info){ const g0 = gxGet(), r0 = g0.routes || 0, w0 = g0.weekGoals || 0, l0 = g0.light || 0;
+    const lines = A0(exId, islId, info) || [];
+    try{ const g = gxGet(), q = odGorevler(g), add = [];
+      q.c = q.c || {}; const inc = (k, n) => { q.c[k] = (q.c[k] || 0) + (n || 1); };
+      inc("durak8"); if(islId && !(q.isl || []).includes(islId)){ q.isl = (q.isl || []).concat([islId]); }
+      if(info && info.faster) inc("gecti"); if(info && info.good && !info.hinted) inc("ipucusuz"); if(info && info.newStar) inc("yildiz2"); if(info && info.bolt) inc("simsek");
+      if((g.routes || 0) > r0) inc("rota");
+      g.cnt = g.cnt || {}; const cnt = (k) => { g.cnt[k] = (g.cnt[k] || 0) + 1; };
+      if(info && info.faster) cnt("faster"); if(info && info.good && !info.hinted) cnt("nohint"); if(window.__odUsta) cnt("usta");
+      let isik = 0;
+      q.ids.forEach(id => { const d = OD_GOREV.find(x => x.id === id); if(!d || q.ok[id]) return; if(odGorevSay(g, q, id) >= d.n){ q.ok[id] = todayKey(); isik += OD_GOREV_ISIK; add.push({ k:"gorev", t:`Görev tamam: ${d.t} · +${OD_GOREV_ISIK} ışık` }); } });
+      if(!q.all && q.ids.every(id => q.ok[id])){ q.all = todayKey(); isik += OD_HEPSI_ISIK; cnt("wqAll"); add.push({ k:"gorev", t:`Haftanın üç görevi de tamam! +${OD_HEPSI_ISIK} ışık` }); odKart(g, "Bu haftanın üç görevini de bitirdin. Seninle gurur duyuyorum!"); }
+      if(isik){ g.light = (g.light || 0) + isik; }
+      /* parlak yıldız */
+      if(info && info.faster){ const r = gameRecord(exId); if(r.stars.every(Boolean) && !r.shine){ r.shine = todayKey(); gameRecordSave(exId, r); cnt("shine"); add.push({ k:"shine", t:"Parlak yıldız! Üç yıldızlı durakta rekorunu geçtin." }); if(g.cnt.shine === 1) odKart(g, "İlk parlak yıldızını kazandın! Rekorunu geçince yıldızların parlıyor."); } }
+      /* kartlar */
+      if((g.weekGoals || 0) > w0) odKart(g, "Bu hafta dört gün oynadın. Harika bir seri!");
+      const l1 = g.light || 0; if(Math.floor(l1 / 50) > Math.floor(l0 / 50)) odKart(g, `${Math.floor(l1 / 50) * 50} ışığa ulaştın! Işıkların adaları aydınlatıyor.`);
+      /* aile hedefi */
+      if(g.hedef && !g.hedef.ok){ const v = odHedefIlerle(g); if(v >= g.hedef.n){ g.hedef.ok = todayKey(); add.push({ k:"hedef", t:`Aile hedefine ulaştın: ${g.hedef.txt}` }); odKart(g, `Ailenle kurduğun hedefe ulaştın! Ödülün: ${g.hedef.txt}`); } }
+      try{ (window.__odEk || []).forEach(f => { try{ f(g, exId, islId, info, add); }catch(e){} }); }catch(e){}
+      window.__odUsta = false; gxSave(g);
+      if(isik && lines.length && lines[0].k === "light"){ /* ışık satırı tek kalır */ lines[0].t = lines[0].t.replace(/^\+(\d+) ışık/, (m, n) => `+${+n + isik} ışık`) + ", görev"; add.forEach(x => { if(x.k === "gorev") x.t = x.t.replace(/ · \+\d+ ışık$/, "").replace(/ \+\d+ ışık$/, ""); }); }
+      return lines.concat(add.slice(0, 3)); }catch(e){ return lines; } };
+}catch(e){} })();
+/* usta durağı sayacı: gx0Usta, gxAfterStop içinde sıfırlanmadan önce yakalanır */
+(function odUstaSay(){ try{ const S0 = startGameStop; startGameStop = function(id, islId, o){ window.__odUsta = islId === "usta"; return S0.apply(this, arguments); }; }catch(e){} })();
+
+/* Ödüller sayfası (çocuk) */
+const OD_SEKME = [["gorev", "Görevler"], ["rozet", "Rozetler"], ["album", "Albüm"], ["arkadas", "Arkadaşlar"], ["magaza", "Mağaza"]];
+function odSekmeVar(k){ if(k === "gorev") return true; try{ return typeof ODUL_IMG !== "undefined" && !!ODUL_IMG[k === "album" ? "stk" : k]; }catch(e){ return false; } }
+function odParlakSay(){ try{ const d = gameStoreAll()[gameProfile()] || {}; let n = 0; for(const l in d) for(const id in d[l]){ const r = d[l][id]; if(r && r.shine && (r.stars || []).every(Boolean)) n++; } return n; }catch(e){ return 0; } }
+function odAc(sek){ let el = document.getElementById("odulSheet"); if(!el){ el = document.createElement("div"); el.id = "odulSheet"; el.className = "parent-lock"; el.style.display = "none"; document.body.appendChild(el);
+    el.addEventListener("click", (e) => { if(e.target === el || e.target.closest(".od-x")){ el.style.display = "none"; return; } const s = e.target.closest("[data-odsek]"); if(s){ sfx("pop"); odCiz(s.dataset.odsek); return; } if(e.target.closest("#odBelgeBtn")){ sfx("pop"); odBelge(gameProfile()); return; } const f = (window.__odTik || []).find(f => f(e)); }); }
+  odCiz(sek || "gorev"); el.style.display = "flex"; }
+function odulAc(){ odAc("gorev"); }
+function odCiz(sek){ const el = document.getElementById("odulSheet"); if(!el) return; const g = gxGet(), q = odGorevler(g); try{ if(typeof odKazan === "function") odKazan(g, []); }catch(e){} gxSave(g);
+  const sekler = OD_SEKME.filter(([k]) => odSekmeVar(k)); if(!sekler.some(([k]) => k === sek)) sek = "gorev";
+  const tabs = sekler.length > 1 ? `<div class="od-tabs" role="tablist">${sekler.map(([k, t]) => `<button type="button" role="tab" class="od-tab${k === sek ? " on" : ""}" data-odsek="${k}" aria-selected="${k === sek}">${t}</button>`).join("")}</div>` : "";
+  let body = "";
+  if(sek === "gorev"){
+    const row = (id) => { const d = OD_GOREV.find(x => x.id === id); if(!d) return ""; const v = Math.min(d.n, odGorevSay(g, q, id)), ok = !!q.ok[id];
+      return `<div class="od-g${ok ? " ok" : ""}"><span class="od-ck" aria-hidden="true">${ok ? I_CHECK : ""}</span><span class="od-gt">${d.t}</span><span class="od-gv">${ok ? "+" + OD_GOREV_ISIK : v + "/" + d.n}</span></div>`; };
+    const nOk = q.ids.filter(id => q.ok[id]).length;
+    const hed = g.hedef ? (() => { const h = g.hedef, v = odHedefIlerle(g), p = Math.round(100 * v / Math.max(1, h.n)); return `<div class="od-box od-hedef${h.ok ? " ok" : ""}"><div class="od-h">Aile hedefi</div><div class="od-ht">${escHTML(h.txt)}</div><div class="od-bar"><i style="width:${h.ok ? 100 : p}%"></i></div><div class="od-hs">${h.ok ? "Ulaştın! 🎉" : `${v}/${h.n} ${OD_HEDEF_TUR[h.tur][0]}${OD_HEDEF_TUR[h.tur][1] ? " · " + OD_HEDEF_TUR[h.tur][1] : ""}`}</div></div>`; })() : "";
+    body = `<div class="od-cols"><div class="od-box"><div class="od-h">Bu haftanın görevleri <b>${nOk}/3</b></div>${q.ids.map(row).join("")}<div class="od-bonus${q.all ? " ok" : ""}">${q.all ? `Üçü de tamam! +${OD_HEPSI_ISIK} ışık kazandın` : `Üçü de bitince +${OD_HEPSI_ISIK} ışık`}</div></div>
+      <div class="od-side">${hed}<div class="od-box od-parlak"><div class="od-h"><span class="od-pi" aria-hidden="true">${GAME_STAR_SVG(true)}</span>Parlak yıldız <b>${odParlakSay()}</b></div><div class="od-s">Üç yıldızlı bir durakta rekorunu geçince yıldızların parlar.</div></div>
+      <button type="button" class="od-belge" id="odBelgeBtn">Başarı belgem</button></div></div>`;
+  } else { try{ body = (window.__odSekmeCiz || {})[sek] ? window.__odSekmeCiz[sek](g) : ""; }catch(e){ body = ""; } }
+  el.innerHTML = `<div class="pl-card cl-card od-card" role="dialog" aria-modal="true" aria-labelledby="odTitle"><div class="pl-title od-title" id="odTitle">Ödüller</div>
+    <div class="od-pills"><span class="od-pill">${I_SPARK}<b>${g.light || 0}</b> ışık</span><span class="od-pill od-kese" title="Mağazada harcanabilir; toplam ışık azalmaz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8l-1.5-3h-5z" fill="#C98A2B"/><path d="M6 9c-2 3-2 11 6 11s8-8 6-11z" fill="#E8A93A" stroke="#B57716" stroke-width="1.2"/><path d="M9 9h6" stroke="#B57716" stroke-width="1.4"/></svg><b>${odKese(g)}</b> kese</span></div>
+    ${tabs}<div class="od-body">${body}</div><button type="button" class="cl-x od-x" aria-label="Kapat">✕</button></div>`; }
+
+/* Zihni'den kart: haritada, oyunu engellemeden */
+function odKartGoster(){ try{ if(gameMode) return; const sc = document.getElementById("islandScreen"); if(!sc || sc.style.display === "none") return; const g = gxGet(); if(!(g.kartQ || []).length || document.getElementById("odKart")) return;
+  const k = g.kartQ.shift(); g.kartQ.length ? 0 : delete g.kartQ; gxSave(g);
+  const c = document.createElement("div"); c.id = "odKart"; c.setAttribute("role", "status"); c.innerHTML = `<div class="ok-z">${zihniSVG("cheer")}</div><div class="ok-t"><div class="ok-h">${escHTML(mascotName())}'den kart</div><div class="ok-m">${escHTML(k.t)}</div></div><button type="button" class="ok-x" aria-label="Kapat">✕</button>`;
+  document.body.appendChild(c); requestAnimationFrame(() => c.classList.add("on")); try{ sfx("star"); }catch(e){} setTimeout(() => { try{ speakText(k.t); }catch(e){} }, 350);
+  const kapat = () => { c.classList.remove("on"); setTimeout(() => { c.remove(); setTimeout(odKartGoster, 400); }, 300); };
+  c.onclick = kapat; setTimeout(() => { if(c.isConnected) kapat(); }, 9000); }catch(e){} }
+(function odKartSarmala(){ try{ const M0 = gxRenderMapExtras; gxRenderMapExtras = function(){ const r = M0.apply(this, arguments); setTimeout(odKartGoster, 700); return r; }; }catch(e){} })();
+document.addEventListener("visibilitychange", () => { const c = document.getElementById("odKart"); if(c && document.hidden) c.remove(); });
+
+/* Başarı belgesi (yazdırılabilir) */
+function odBelge(ad){ try{ const d = gxAll()[ad] || {}; const g = Object.assign({ light:0, routes:0, weekGoals:0, cnt:{} }, d);
+  let yildiz = 0, adalar = 0; try{ const P = currentPlayerName; currentPlayerName = ad; yildiz = gameTotalStars(); adalar = GAME_ISLANDS.filter(i => !i.legacy && !i.special && gameIslandStarInfo(i).got > 0).length; currentPlayerName = P; }catch(e){}
+  const parlak = (g.cnt || {}).shine || 0, tarih = new Date().toLocaleDateString("tr-TR", { day:"numeric", month:"long", year:"numeric" });
+  let el = document.getElementById("zaBelge"); if(!el){ el = document.createElement("div"); el.id = "zaBelge"; document.body.appendChild(el); }
+  const kal = [[yildiz, "yıldız"], [g.light || 0, "ışık"], [g.routes || 0, "rota"], [adalar, "ada"], [g.weekGoals || 0, "4 günlük hafta"], [parlak, "parlak yıldız"]].filter(x => x[0] > 0);
+  el.innerHTML = `<div class="zb-k"><div class="zb-s"><div class="zb-z">${(() => { try{ const p = zihniPose("cheer"); return p ? `<img src="${p.u}" alt="">` : ""; }catch(e){ return ""; } })()}</div>
+    <div class="zb-u">Zihin Atölyesi</div><h1>Başarı Belgesi</h1><div class="zb-ad">${escHTML(ad)}</div>
+    <div class="zb-m">Zihin Adaları'nda gösterdiği emek ve başarılar için bu belgeyi almaya hak kazanmıştır.</div>
+    <div class="zb-l">${kal.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><div class="zb-t">${tarih}</div></div>
+    <div class="zb-btn"><button type="button" class="fam-cta" id="zbPrint">Yazdır</button><button type="button" class="fam-cta ghost" id="zbClose">Kapat</button></div></div>`;
+  el.style.display = "flex"; document.getElementById("zbClose").onclick = () => { el.style.display = "none"; }; document.getElementById("zbPrint").onclick = () => { try{ window.print(); }catch(e){} }; }catch(e){ console.error(e); } }
+
+/* Bu hafta (aile): oyun ödülleri, ödül hedefi, belge */
+(function odHaftaSarmala(){ try{ const W0 = showWeek; showWeek = function(){ const r = W0.apply(this, arguments); try{ odHaftaKart(); }catch(e){ console.error(e); } return r; }; }catch(e){} })();
+function odGAd(ad){ const d = gxAll()[ad] || {}; return Object.assign({ light:0, lightIsl:{}, owned:[], worn:{}, routes:0, weeks:{}, weekGoals:0, screen:{}, extra:{}, warned:{} }, d); }
+function odGKaydet(ad, g){ const d = gxAll(); d[ad] = g; try{ localStorage.setItem(GX_KEY, JSON.stringify(d)); }catch(e){} }
+function odHaftaKart(){ const w = document.getElementById("weekWrap"); if(!w) return; const ad = famProfile(); const old = document.getElementById("odHafta"); if(old) old.remove();
+  const g = odGAd(ad), q = odGorevler(g, ad), nOk = q.ids.filter(id => q.ok[id]).length; const P = currentPlayerName; let v = 0; try{ currentPlayerName = ad; v = odHedefIlerle(g) || 0; }catch(e){} finally{ currentPlayerName = P; }
+  const h = g.hedef;
+  const form = `<div class="od-hf"><input id="odHTxt" maxlength="40" placeholder="Ödül (ör. Parka gideriz)" autocomplete="off"><div class="od-hr"><select id="odHTur" aria-label="Hedef türü"><option value="gun">Bu hafta … gün oyna</option><option value="isik">… ışık kazan</option><option value="yildiz">… yıldız kazan</option></select><select id="odHN" aria-label="Hedef sayısı"></select></div><button type="button" class="fam-cta" id="odHKaydet">Hedefi kur</button></div>`;
+  const durum = h ? `<div class="od-ht">${escHTML(h.txt)}</div><div class="od-bar"><i style="width:${h.ok ? 100 : Math.round(100 * v / Math.max(1, h.n))}%"></i></div><div class="od-hs">${h.ok ? "Ulaşıldı ✓ — ödülü verme zamanı!" : `${v}/${h.n} ${OD_HEDEF_TUR[h.tur][0]}${OD_HEDEF_TUR[h.tur][1] ? " · " + OD_HEDEF_TUR[h.tur][1] : ""}`}</div><button type="button" class="fam-cta ghost od-hsil" id="odHSil">${h.ok ? "Yeni hedef kur" : "Hedefi kaldır"}</button>` : form;
+  const c = document.createElement("div"); c.id = "odHafta"; c.className = "fam-card";
+  c.innerHTML = `<div style="font-size:15px;font-weight:900;margin-bottom:8px">Oyun ödülleri</div>
+    <div class="fam-stats"><div class="fam-stat"><b>${g.light || 0}</b><span>ışık</span></div><div class="fam-stat"><b>${nOk}/3</b><span>haftalık görev</span></div><div class="fam-stat"><b>${(g.cnt || {}).shine || 0}</b><span>parlak yıldız</span></div></div>
+    <div style="font-size:15px;font-weight:900;margin:14px 0 6px">Ödül hedefi</div><div class="fam-sub" style="font-weight:600;line-height:1.45;margin-bottom:8px">Çocuğunuzla birlikte gerçek bir ödül belirleyin; ilerlemeyi Zihin Adaları'ndaki Ödüller'de görür.</div>${durum}
+    <button type="button" class="fam-cta ghost" id="odBelgeAile" style="margin-top:12px">Başarı belgesi</button>`;
+  const k = w.querySelector(".wk-kiyas"); w.insertBefore(c, k || null);
+  const nSel = () => { const s = document.getElementById("odHN"), t = document.getElementById("odHTur"); if(!s || !t) return; const L = t.value === "gun" ? [2, 3, 4, 5, 6, 7] : t.value === "isik" ? [20, 40, 60, 100, 150] : [3, 5, 10, 15, 20]; s.innerHTML = L.map(n => `<option value="${n}"${n === (t.value === "gun" ? 4 : L[1]) ? " selected" : ""}>${n}</option>`).join(""); };
+  nSel(); const t = document.getElementById("odHTur"); if(t) t.onchange = nSel;
+  const kb = document.getElementById("odHKaydet"); if(kb) kb.onclick = () => { const txt = (document.getElementById("odHTxt").value || "").replace(/[<>]/g, "").trim().slice(0, 40); if(!txt){ showLevelFlash("Ödülü yazın (ör. Parka gideriz)", "down"); return; }
+    const tur = document.getElementById("odHTur").value, n = +document.getElementById("odHN").value, g2 = odGAd(ad); let base = 0;
+    if(tur === "isik") base = g2.light || 0; else if(tur === "yildiz"){ const P2 = currentPlayerName; try{ currentPlayerName = ad; base = gameTotalStars(); }catch(e){} finally{ currentPlayerName = P2; } }
+    g2.hedef = { txt, tur, n, base, wk: weekKey(), t: todayKey() }; odGKaydet(ad, g2); showLevelFlash("Hedef kuruldu ✓", "levelup"); odHaftaKart(); };
+  const sb = document.getElementById("odHSil"); if(sb) sb.onclick = () => { const g2 = odGAd(ad); delete g2.hedef; odGKaydet(ad, g2); odHaftaKart(); };
+  const bb = document.getElementById("odBelgeAile"); if(bb) bb.onclick = () => odBelge(ad); }
+/* Görselli ödüller (rozet, albüm, arkadaşlar, mağaza): ODUL_IMG paketi (zihin-gorsel-10.js) gelince açılır. İlk açılışta o güne kadar hak edilenler sessizce verilir; sonrakiler oyun sonunda satır ve kartla duyurulur */
+const OD_STK = [
+  { id:"rota",   nm:"İlk rota",        need:"İlk rotanı bitir",                     ok:(g) => (g.routes || 0) >= 1 },
+  { id:"alev",   nm:"Seri",            need:"Bir haftada 4 gün oyna",               ok:(g) => (g.weekGoals || 0) >= 1 },
+  { id:"takvim", nm:"Haftalık görev",  need:"Bir haftanın üç görevini bitir",       ok:(g) => ((g.cnt || {}).wqAll || 0) >= 1 },
+  { id:"roket",  nm:"Roket",           need:"5 kez kendini geç",                    ok:(g) => ((g.cnt || {}).faster || 0) >= 5 },
+  { id:"ampul",  nm:"Ampul",           need:"10 durağı ipucusuz başar",             ok:(g) => ((g.cnt || {}).nohint || 0) >= 10 },
+  { id:"kupa",   nm:"Kupa",            need:"Usta Adası'nda bir durak bitir",       ok:(g) => ((g.cnt || {}).usta || 0) >= 1 },
+  { id:"isik",   nm:"Işık topu",       need:"100 ışık topla",                       ok:(g) => (g.light || 0) >= 100 },
+  { id:"dunya",  nm:"Bütün adalar",    need:"Bütün adalarda yıldız kazan",          ok:() => GAME_ISLANDS.filter(i => !i.legacy && !i.special).every(i => gameIslandStarInfo(i).got > 0) }
+];
+const OD_ARK = [
+  { id:"kaplumbaga", nm:"Tosbik",  tur:"kaplumbağa", need:"15 yıldız topla",          ok:() => gameTotalStars() >= 15 },
+  { id:"yengec",     nm:"Kıskaç",  tur:"yengeç",     need:"3 rota bitir",             ok:(g) => (g.routes || 0) >= 3 },
+  { id:"denizati",   nm:"Dalga",   tur:"denizatı",   need:"İki hafta 4'er gün oyna",  ok:(g) => (g.weekGoals || 0) >= 2 },
+  { id:"yunus",      nm:"Zıpzıp",  tur:"yunus",      need:"40 yıldız topla",          ok:() => gameTotalStars() >= 40 },
+  { id:"balina",     nm:"Pufi",    tur:"balina",     need:"300 ışık topla",           ok:(g) => (g.light || 0) >= 300 }
+];
+const OD_MAGAZA = [ { id:"yildiz", nm:"Deniz yıldızı", fiyat:30 }, { id:"palmiye", nm:"Palmiye", fiyat:45 }, { id:"ucurtma", nm:"Uçurtma", fiyat:60 }, { id:"gemi", nm:"Yelkenli", fiyat:80 }, { id:"balon", nm:"Sıcak hava balonu", fiyat:100 } ];
+const OD_ROZET = ["bronz", "gumus", "altin"], OD_ROZET_AD = { bronz:"bronz", gumus:"gümüş", altin:"altın" };
+function odImg(k, id){ try{ const a = (typeof ODUL_IMG !== "undefined" && ODUL_IMG[k]) ? ODUL_IMG[k][id] : null; return a ? (a.u || a) : null; }catch(e){ return null; } }
+function odRozetSev(isl){ const s = gameIslandStarInfo(isl); if(!s.total) return -1; const r = s.got / s.total; return r >= 1 ? 2 : r >= 2 / 3 ? 1 : r >= 1 / 3 ? 0 : -1; }
+function odRozetAdalar(){ return GAME_ISLANDS.filter(i => !i.legacy && !i.special); }
+function odKazan(g, add){ const sessiz = !g.odInit; g.stk = g.stk || {}; g.ark = g.ark || {}; g.roz = g.roz || {};
+  if(odSekmeVar("album")){ OD_STK.forEach(s => { if(!g.stk[s.id] && s.ok(g)){ g.stk[s.id] = todayKey(); if(!sessiz){ add.push({ k:"stk", t:`Albüme yeni çıkartma: ${s.nm}` }); } } });
+    odRozetAdalar().forEach(i => { const k = "isl_" + i.id; if(!g.stk[k] && odRozetSev(i) === 2){ g.stk[k] = todayKey(); if(!sessiz) add.push({ k:"stk", t:`Albüme yeni çıkartma: ${i.name}` }); } }); }
+  if(odSekmeVar("arkadas")){ OD_ARK.forEach(a => { if(!g.ark[a.id] && a.ok(g)){ g.ark[a.id] = todayKey(); if(!sessiz){ add.push({ k:"ark", t:`Yeni arkadaş: ${a.nm} (${a.tur})!` }); odKart(g, `Yeni bir arkadaşım var: ${a.nm}! Bizimle adalarda dolaşacak.`); } } }); }
+  if(odSekmeVar("rozet")){ odRozetAdalar().forEach(i => { const v = odRozetSev(i), o = g.roz[i.id] == null ? -1 : g.roz[i.id]; if(v > o){ g.roz[i.id] = v; if(!sessiz){ add.push({ k:"roz", t:`${i.name}: ${OD_ROZET_AD[OD_ROZET[v]]} rozet!` }); if(v === 2) odKart(g, `${i.name}'nın altın rozetini kazandın!`); } } }); }
+  if(odSekmeVar("album") || odSekmeVar("arkadas") || odSekmeVar("rozet")) g.odInit = g.odInit || todayKey(); }
+window.__odEk = (window.__odEk || []).concat([(g, exId, islId, info, add) => odKazan(g, add)]);
+window.__odSekmeCiz = {
+  rozet(g){ const L = odRozetAdalar(); return `<div class="od-s" style="margin-bottom:8px">Bir adanın yıldızlarının üçte birini toplayınca bronz, üçte ikisini toplayınca gümüş, hepsini toplayınca altın rozet.</div><div class="od-grid">${L.map(i => { const v = odRozetSev(i), s = gameIslandStarInfo(i), img = v >= 0 ? odImg("rozet", OD_ROZET[v]) : null, ic = gimg("isl_" + i.id);
+      return `<div class="od-it${v < 0 ? " kilit" : ""}"><span class="od-roz">${img ? `<img src="${img}" alt="">` : `<span class="od-bos"></span>`}${ic ? `<img class="od-roz-ic" src="${ic}" alt="">` : ""}</span><b>${escHTML(i.name.replace(/ Adası$/, ""))}</b><small>${v >= 0 ? OD_ROZET_AD[OD_ROZET[v]] : `${s.got}/${s.total} yıldız`}</small></div>`; }).join("")}</div>`; },
+  album(g){ const st = g.stk || {}; const A = OD_STK.map(s => ({ id:s.id, nm:s.nm, need:s.need, img: odImg("stk", s.id) })).concat(odRozetAdalar().map(i => ({ id:"isl_" + i.id, nm:i.name.replace(/ Adası$/, ""), need:`${i.name}'nın bütün yıldızları`, img: gimg("isl_" + i.id), ada:true })));
+    const n = A.filter(a => st[a.id]).length; return `<div class="od-h">Çıkartma albümü <b>${n}/${A.length}</b></div><div class="od-grid od-stk">${A.map(a => st[a.id] ? `<div class="od-it ok"><span class="od-st${a.ada ? " ada" : ""}"><img src="${a.img}" alt=""></span><b>${escHTML(a.nm)}</b></div>` : `<div class="od-it kilit"><span class="od-st bos">?</span><small>${escHTML(a.need)}</small></div>`).join("")}</div>`; },
+  arkadas(g){ const k = g.ark || {}; return `<div class="od-s" style="margin-bottom:8px">${escHTML(mascotName())}'nin arkadaşları. Kazandıkların haritada yanında durur.</div><div class="od-grid od-ark">${OD_ARK.map(a => `<div class="od-it${k[a.id] ? " ok" : " kilit"}"><span class="od-ak">${odImg("arkadas", a.id) ? `<img src="${odImg("arkadas", a.id)}" alt="">` : ""}</span><b>${k[a.id] ? escHTML(a.nm) : "?"}</b><small>${k[a.id] ? a.tur : escHTML(a.need)}</small></div>`).join("")}</div>`; },
+  magaza(g){ const m = g.mg || {}, kese = odKese(g); return `<div class="od-s" style="margin-bottom:8px">Keseden harcarsın; toplam ışığın azalmaz. Aldıkların haritayı süsler.</div><div class="od-grid od-mg">${OD_MAGAZA.map(x => { const al = !!m[x.id], yet = kese >= x.fiyat;
+      return `<div class="od-it${al ? " ok" : ""}"><span class="od-ak">${odImg("magaza", x.id) ? `<img src="${odImg("magaza", x.id)}" alt="">` : ""}</span><b>${x.nm}</b>${al ? `<small>Haritada ✓</small>` : `<button type="button" class="od-al${yet ? "" : " az"}" data-odal="${x.id}">${I_SPARK}${x.fiyat}</button>`}</div>`; }).join("")}</div>`; }
+};
+window.__odTik = (window.__odTik || []).concat([(e) => { const b = e.target.closest("[data-odal]"); if(!b) return false; const x = OD_MAGAZA.find(y => y.id === b.dataset.odal), g = gxGet(); if(!x) return true;
+  if((g.mg || {})[x.id]) return true; if(odKese(g) < x.fiyat){ showLevelFlashGame(`Kesede ${odKese(g)} ışık var; ${x.nm} için ${x.fiyat} gerekir.`); return true; }
+  g.mg = g.mg || {}; g.mg[x.id] = todayKey(); g.spent = (g.spent || 0) + x.fiyat; gxSave(g); try{ sfx("solved"); }catch(e){} showLevelFlashGame(`${x.nm} haritaya kondu!`); odCiz("magaza"); try{ odHaritaSus(); }catch(e){} return true; }]);
+/* KURAL (ödül dolabı eşyaları ve ada süsleri, 2026-12-06; kullanıcının gönderdiği resimler): dolaba yedi yeni eşya (toplam ışıkla açılır: sihirbaz şapkası 120, kulaklık 160, kalp gözlük 200, kabuk kolye 250, korsan şapkası 300, kahraman maskesi 400, kelebek kanatları 500); her ada 50 ışıkta martılar, 75'te köprü, 100'de ev ile büyür. Resim paketi gelmeden eşya listede görünmez ve açılmaz */
+[ { id:"wizard", slot:"head", nm:"Sihirbaz şapkası", at:120 }, { id:"headphones", slot:"head", nm:"Kulaklık", at:160 }, { id:"heartglasses", slot:"face", nm:"Kalp gözlük", at:200 }, { id:"shells", slot:"neck", nm:"Kabuk kolye", at:250 },
+  { id:"pirate", slot:"head", nm:"Korsan şapkası", at:300 }, { id:"mask", slot:"face", nm:"Kahraman maskesi", at:400 }, { id:"wings", slot:"back", nm:"Kelebek kanatları", at:500 } ].forEach(a => { if(!ACCS.some(x => x.id === a.id)) ACCS.push({ id:a.id, slot:a.slot, nm:a.nm, need:`${a.at} ışık topla`, odul:true, ok:(g) => (g.light || 0) >= a.at && !!odImg("acc", a.id) }); });
+[ ["martilar", 50, "martılar geldi"], ["kopru", 75, "köprü kuruldu"], ["ev", 100, "ev yapıldı"] ].forEach(([id, at, nm]) => { if(GROW.some(x => x.at === at)) return; GROW.push({ at, nm, odul:id }); GROW_SVG.push({ toString(){ const u = odImg("grow", id); return u ? `<img src="${u}" alt="">` : ""; } }); });
+(function odGrowSinir(){ try{ const G0 = gxIslGrowth; gxIslGrowth = function(islId){ const n = G0(islId); let k = 0; while(k < n && (!GROW[k].odul || odImg("grow", GROW[k].odul))) k++; return k; }; }catch(e){} })();   /* resmi gelmemiş süs sayılmaz */
+/* KURAL (haritada arkadaşlar ve mağaza süsleri, 2026-12-06; kullanıcının gönderdiği resimler): kazanılan arkadaşlardan son ikisi haritada Zihni'nin yanında durur; mağazadan alınan süsler (deniz yıldızı, palmiye, uçurtma, yelkenli, balon) haritada adaların boş yanında durur; süsler dokunmayı engellemez, ada kartlarının ve etiketlerin üstüne binmez */
+function odHaritaSus(){ try{ const map = document.getElementById("islandMap"); if(!map) return; map.querySelectorAll(".od-sus").forEach(e => e.remove()); if(!(currentPlayerName || "").trim()) return; const g = gxGet();
+  const ms = map.querySelector(".isl-mascot"), ark = OD_ARK.filter(a => (g.ark || {})[a.id] && odImg("arkadas", a.id)).slice(-2), mw = map.clientWidth || map.scrollWidth;
+  if(ms && ark.length){ ms.insertAdjacentHTML("beforeend", `<span class="od-sus od-ark-m" aria-hidden="true">${ark.map(a => `<img src="${odImg("arkadas", a.id)}" alt="">`).join("")}</span>`); }
+  const al = OD_MAGAZA.filter(x => (g.mg || {})[x.id] && odImg("magaza", x.id)); if(!al.length || map.classList.contains("lag-open")) return;
+  const isl = [...map.querySelectorAll(".isl-island")], ls = islYatay(), mh = map.clientHeight || map.scrollHeight, S = 60;
+  const engel = [...map.querySelectorAll(".isl-island, .isl-mascot, .isl-section")].map(e => ({ l: e.offsetLeft, t: e.offsetTop, r: e.offsetLeft + e.offsetWidth, b: e.offsetTop + e.offsetHeight }));
+  const ust = Math.min(...isl.map(e => e.offsetTop)); const bos = (L, T) => L >= 0 && T >= 0 && L + S <= mw && (!ls || T + S <= mh) && !engel.some(q => L < q.r - 4 && q.l < L + S - 4 && T < q.b - 4 && q.t < T + S - 4);
+  let k0 = 1; al.forEach(x => { for(let k = k0; k < isl.length; k++){ const b = isl[k]; const ad = ls ? (b.offsetTop <= ust + 20 ? [[b.offsetLeft + 36, b.offsetTop + b.offsetHeight + 4], [b.offsetLeft + 4, b.offsetTop + b.offsetHeight + 4]] : [])   /* yatayda yukarıdaki adaların altı boş */
+      : (b.offsetLeft + b.offsetWidth / 2 < mw / 2 ? [[b.offsetLeft + b.offsetWidth + 16, b.offsetTop + 24], [mw - S - 10, b.offsetTop + 40]] : [[b.offsetLeft - S - 16, b.offsetTop + 24], [10, b.offsetTop + 40]]);
+      const yer = ad.find(([L, T]) => bos(L, T)); if(yer){ map.insertAdjacentHTML("beforeend", `<img class="od-sus od-mg-m" src="${odImg("magaza", x.id)}" alt="" aria-hidden="true" style="left:${Math.round(yer[0])}px;top:${Math.round(yer[1])}px">`); engel.push({ l: yer[0], t: yer[1], r: yer[0] + S, b: yer[1] + S }); k0 = k + 2; return; } } });
+}catch(e){} }
+(function odHaritaSarmala(){ try{ const S0 = showIslandMap; showIslandMap = function(){ const r = S0.apply(this, arguments); try{ odHaritaSus(); }catch(e){} return r; }; }catch(e){} })();

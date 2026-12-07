@@ -253,6 +253,7 @@ function hideCaption(){ const el = document.getElementById("ttsCaption"); if(el)
 try{ if("speechSynthesis" in window){ speechSynthesis.getVoices(); setTimeout(() => { window.__ttsVoicesTried = true; }, 2500); } }catch(e){}
 function sayTask(t, rate){
 try{
+if(zaOzSus()) return;   /* örnek tahta kurulurken (Başlat'tan önce) oyunun sesi çıkmaz */
 { const ma = document.getElementById("mainApp"); if(!ma || getComputedStyle(ma).display === "none") return; } /* etkinlik ekranı kapalıyken (haritaya/ana sayfaya dönülmüşse) gecikmeli yönerge okunmaz */
 if(captionOn() || !ttsUsable()) showCaption(t);
 if(!("speechSynthesis" in window)) return;
@@ -1875,9 +1876,16 @@ function molCfg(){ const t = currentCombo().t, pre = isPre(); return { N: pre ? 
 function ctcCfg(){ const t = currentCombo().t, pre = isPre(); return { N: pre ? [10, 12, 14][t] : [14, 18, 22][t], fall: zaPace("pk-catch.dusus"), stone: pre ? 0.2 : 0.3, gap: zaPace("pk-catch.aralik") }; }
 function bagTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 5][t];
 const gorulen = new Set();   /* KURAL (Zihni'nin Eşyaları: turda aynı bavul iki kez gelmez, 2026-12-04; tam oyun denetimi): dört bavulluk turda aynı eşya takımı yinelenmez */
-return Array.from({length:4}, () => { let pool, inBag, k; for(let g = 0; g < 40; g++){ pool = shuffleArray(picPool()); inBag = pool.slice(0, K); k = inBag.map(x => srcKey(x.src)).sort().join(); if(!gorulen.has(k)) break; } gorulen.add(k); const out = pool.slice(K, K + 3), askIn = t === 0;
-const opts = askIn ? shuffleArray([inBag[0]].concat(out.slice(0, 2))) : shuffleArray(inBag.slice(0, Math.min(K, 3)).concat([out[0]]));
-return { inBag, opts, ans: askIn ? opts.indexOf(inBag[0]) : opts.indexOf(out[0]), askIn }; }); }
+/* KURAL (Zihni'nin Eşyaları soru çeşidi, 2026-12-06; kullanıcı bildirimi — "hep ilk gösterilen resim soruluyor"): soru türleri karışık gelir — "Hangisi bavulda?" (bavuldakilerden rastgele biri), "Hangisi bavulda yok?", "İlk hangisini koydu?", "En son hangisini koydu?"; Başlangıç'ta iki "bavulda" + bir "ilk" + bir "son", Orta / Zor'da iki "yok" + bir "bavulda" + bir sıra sorusu; sorulan eşya her sırada olabilir, seçeneklerde bavuldan rastgele eşyalar durur */
+const turler = shuffleArray(t === 0 ? ["in", "in", "first", "last"] : ["out", "out", "in", randomItem(["first", "last"])]);
+return turler.map((qt) => { let pool, inBag, k; for(let g = 0; g < 40; g++){ pool = shuffleArray(picPool()); inBag = pool.slice(0, K); k = inBag.map(x => srcKey(x.src)).sort().join(); if(!gorulen.has(k)) break; } gorulen.add(k); const out = pool.slice(K, K + 3);
+  let target, opts;
+  if(qt === "out"){ target = out[0]; opts = shuffleArray(shuffleArray(inBag.slice()).slice(0, Math.min(K, 3)).concat([target])); }
+  else if(qt === "in"){ target = randomItem(inBag); opts = shuffleArray([target].concat(out.slice(0, 2))); }
+  else { target = qt === "first" ? inBag[0] : inBag[K - 1]; const diger = shuffleArray(inBag.filter(x => x !== target)).slice(0, Math.min(K, 3) - 1); opts = shuffleArray([target].concat(diger, diger.length < 2 ? out.slice(0, 2 - diger.length) : [])); }
+  return { inBag, opts, ans: opts.indexOf(target), askIn: qt === "in", qt }; }); }
+const BAG_Q = { in:["Hangisi bavulda?", "Hangisi <b>bavulda</b>?"], out:["Hangisi bavulda yok?", "Hangisi bavulda <b>yok</b>?"], first:["Zihni bavula ilk hangisini koydu?", "<b>İlk</b> hangisini koydu?"], last:["Zihni bavula en son hangisini koydu?", "<b>En son</b> hangisini koydu?"] };
+function bagQ(tr, i){ return (BAG_Q[tr.qt] || BAG_Q[tr.askIn ? "in" : "out"])[i]; }
 function smnCfg(){ const t = currentCombo().t, pre = isPre(); return { target: pre ? [3, 4, 5, 6][t] : [5, 7, 9, 11][t], ms: zaPace("pk-simon") }; }
 /* KURAL (görsellik): renkli oyun sahnelerinde fotoğraflar beyaz kutuyla değil, zemini saydamlaştırılmış hâliyle (CUTOUT_IMAGES) gösterilir; kodla çizilen sahne nesneleri (sepet, taş, fener…) gölgeli, katmanlı çizimdir */
 /* KURAL (görsellik): oyun sahnesi nesneleri kullanıcının ürettiği resimlerle (GAME_IMAGES) gösterilir; resim paketi yoksa eski çizime düşülür */
@@ -2917,7 +2925,7 @@ requestAnimationFrame(frame); },
 bag(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.bi = -1; renderMtBoard(); const step = isPre() ? 1200 : 950;
 tr.inBag.forEach((x, k) => mtLater(() => { st.bi = k; renderMtBoard(); }, 300 + k * step));
 mtLater(() => { st.phase = "closed"; renderMtBoard(); }, 300 + tr.inBag.length * step);
-mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); const q = tr.askIn ? "Hangisi bavulda?" : "Hangisi bavulda yok?"; if(zaSayOnce(q)) sayTask(q);   /* tekrarlı yönerge yok kuralı: değişmeyen soru turda bir kez okunur */ }, 300 + tr.inBag.length * step + 900); },
+mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); const q = bagQ(tr, 0); if(zaSayOnce(q)) sayTask(q);   /* tekrarlı yönerge yok kuralı: değişmeyen soru turda bir kez okunur */ }, 300 + tr.inBag.length * step + 900); },
 smn(){ const st = mtState; st.seq = []; smnRound(); },
 /* KURAL (İpucuyla Bul okuma akışı, 2026-11-21-d): 1) ipuçları ve "Hangisi?" aynı hızda okunur (0,85 — uygulamanın standart okuma hızı; önceden ipuçları 0,9, soru 0,85 idi); 2) her ipucu bittikten sonra eleme için eşit düşünme arası verilir (okul sonrası 1,2 sn, okul öncesi 1,5 sn), "Hangisi?" de son ipucundan aynı ara sonra sorulur; 3) yeni şekiller gelince ilk ipucundan önce bakma süresi vardır (0,9 / 1,2 sn; önceden 0,3 sn); 4) okunan ipucunun kutusu okuma boyunca belirgindir, "değil" kelimesinin altı çizilidir; 5) tek kelimelik ipucu olmaz — ses motoru tek kelimelik okuyuşta son heceyi uzatıp vurguyu bozduğu için ("Büyüük.") olumlu ipuçları "Köşesi var." ve "İçi dolu." gibi iki kelimedir: "Rengi kırmızı.", "Şekli üçgen.", "Boyu büyük."; soru da "Hangi şekil?" diye sorulur (önceden "Kırmızı.", "Üçgen.", "Büyük.", "Hangisi?") */
 clue(){ const st = mtState, tr = st.trials[st.ti], ti = st.ti; st.phase = "clues"; st.shown = 0; st.cur = -1; renderMtBoard(); const ok = () => mtState === st && st.ti === ti && st.phase === "clues";
@@ -3479,7 +3487,7 @@ const tr = st.trials[ti], sz = Math.min(isLs ? H - 50 : 170, W * 0.5);
 const bag = (open) => gimg("bagOpen") ? `<img src="${gimg(open ? "bagOpen" : "bagClosed")}" alt="" style="width:${sz * 1.15}px;height:${sz}px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))">` : `<svg viewBox="0 0 100 90" width="${sz}" height="${sz * 0.9}"><rect x="12" y="26" width="76" height="58" rx="10" fill="#B9773A" stroke="#7A4A1E" stroke-width="3"/><rect x="36" y="12" width="28" height="16" rx="6" fill="none" stroke="#7A4A1E" stroke-width="5"/>${open ? `<rect x="18" y="24" width="64" height="10" rx="4" fill="#3A2410"/>` : `<rect x="12" y="44" width="76" height="6" fill="#7A4A1E"/><rect x="45" y="40" width="10" height="14" rx="2" fill="#FFD23F"/>`}</svg>`;
 if(st.phase === "show" || st.phase === "closed"){ const x = tr.inBag[st.bi]; info = st.phase === "show" ? `Zihni bavulunu hazırlıyor… <b>${Math.max(0, st.bi + 1)}/${tr.inBag.length}</b>` : "<b>Bavul kapandı!</b>";
 body = `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}align-items:center;justify-content:center;gap:8px"><div style="width:80px;height:80px">${zihniSVG("happy")}</div>${st.phase === "show" && x ? `<div class="wm-card pk-drop" style="width:90px;height:90px;padding:5px"><img src="${x.src}" alt="" style="width:100%;height:100%;object-fit:contain"></div>` : `<div aria-hidden="true" style="width:90px;height:90px;visibility:hidden"></div>`}${bag(st.phase === "show")}</div>`; }   /* KURAL (Zihni ve bavul yerinde kalır, 2026-11-29; kullanıcı bildirimi — eşya yokken Zihni ve bavul büyüyüp yaklaşıyor, eşya gelince küçülüp uzaklaşıyordu; göz yoruyordu): eşyanın yeri her an ayrılır (eşya yokken boş kalır); Zihni ile bavulun boyu ve yeri bütün oyun boyunca aynı kalır */
-else { const d = wmGridDims(tr.opts.length, W, isLs ? H - 40 : H - 60, 120); info = tr.askIn ? "Hangisi <b>bavulda</b>?" : "Hangisi bavulda <b>yok</b>?";
+else { const d = wmGridDims(tr.opts.length, W, isLs ? H - 40 : H - 60, 120); info = bagQ(tr, 1);
 body = `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">${tr.opts.map((x, i) => `<div class="wm-pic${st.phase === "fb" ? (i === tr.ans ? " ok" : i === st.pick ? " bad" : "") : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;padding:5px"><img src="${x.src}" alt="" style="width:100%;height:100%;object-fit:contain"></div>`).join("")}</div>`; }
 } else if(st.kind === "smn"){
 const c = st.cfg; info = st.phase === "play" ? `<b>İzle ve dinle…</b> dizi ${st.seq.length}` : st.phase === "input" ? `<b>Aynı sırayla</b> dokun · ${st.pos}/${st.seq.length}` : st.phase === "fb" ? "Olmadı! Bir dahakine…" : `⭐ Dizi ${st.score}`;

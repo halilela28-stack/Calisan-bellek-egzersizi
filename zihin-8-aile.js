@@ -1375,7 +1375,7 @@ if(whoNew === n){ whoNew = null; setTimeout(() => { try{ if(!placeGet(n)) placeO
 
 
 if(localStorage.getItem(SEEN_ONBOARDING_KEY) === "true" && localStorage.getItem(CONSENT_KEY) === "true"){
-onboardEntryScreen = "returnSplashScreen"; setTimeout(() => showWho(), 0);
+onboardEntryScreen = "returnSplashScreen"; if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => showWho(), { once:true }); else setTimeout(() => showWho(), 0);   /* KURAL (ana sayfa bütün dosyalar yüklenince çizilir, 2026-12-06; 06-f denetimi — açılışta ana sayfa, sonraki dosyalar yüklenmeden çizilip Testler'de Dil ve Ses ile Sayı eksik, Bütüncül ortada kalabiliyordu): açılışta ana sayfa bütün kod dosyaları yüklendikten sonra çizilir */
 } else if(localStorage.getItem(SEEN_ONBOARDING_KEY) === "true"){
 onboardEntryScreen = "returnSplashScreen";
 document.getElementById("returnSplashScreen").style.display = "flex";

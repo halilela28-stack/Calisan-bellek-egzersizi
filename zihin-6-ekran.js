@@ -1556,8 +1556,9 @@ function zihniRefresh(){ try{ if(typeof ZIHNI_IMG === "undefined") return false;
 const ZIHNI_EYES = { cheer: { ex: 63.4, ey: 43.0, es: 30.5, er: -8 } };   /* sevinç pozu: göz merkezleri (47.9, 43.5) ve (79.0, 38.9) ölçüldü; baş yana eğik, gözlük de aynı açıyla eğilir */
 function zihniPose(mood){ try{ if(typeof ZIHNI_IMG === "undefined" || !ZIHNI_IMG || !ZIHNI_IMG.poses) return null; const P = ZIHNI_IMG.poses[mood] || ZIHNI_IMG.poses.happy || null; const F = ZIHNI_EYES[mood]; if(P && F && P.ex == null) Object.assign(P, F); return P; }catch(e){ return null; } }
 function mascotSVG(mood){ const p = zihniPose(mood || "happy"); if(!p) return mascotSVGOld(mood); return `<svg class="zmascot zimg" viewBox="0 0 120 120" aria-hidden="true" style="overflow:visible"><g class="bob"><image href="${p.u}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/></g></svg>`; }
-function zihniAcc(id, p){ try{ const A = (typeof ZIHNI_IMG !== "undefined" && ZIHNI_IMG.acc) ? ZIHNI_IMG.acc[id] : null; if(!A) return ACC_SVG[id] || ""; p = p || zihniPose("happy") || {}; const G = { explorer:[76, 32, 0.93], crown:[46, 22, 1], flowers:[64, 27, 0.86], bow:[30, 84, 0.5], scarf:[46, 71, 0], cape:[100, 40, 0] }; let w, x, y;
-  if(id === "glasses"){ const cx = p.ex || 60, cy = p.ey || 49; w = Math.max(40, (p.es || 22) * 2.05); const h = w * A.ar; x = cx - w / 2; y = cy - h / 2 - 1; if(p.er) return `<image href="${A.u}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none" transform="rotate(${p.er} ${cx} ${cy})"/>`; }
+const ZACC_G = { wizard:[52, 30, 0.95], pirate:[80, 30, 0.9], headphones:[86, 57, 1], shells:[52, 68, 0.05], wings:[120, 66, 0.55] }, ZACC_UZUN = ["wizard", "headphones"], ZACC_YUZ = { heartglasses:[2.3, 0], mask:[2.45, -1] };
+function zihniAcc(id, p){ try{ const A = ((typeof ZIHNI_IMG !== "undefined" && ZIHNI_IMG.acc) ? ZIHNI_IMG.acc[id] : null) || ((typeof ODUL_IMG !== "undefined" && ODUL_IMG.acc) ? ODUL_IMG.acc[id] : null); if(!A) return ACC_SVG[id] || ""; p = p || zihniPose("happy") || {}; const G = Object.assign({ explorer:[76, 32, 0.93], crown:[46, 22, 1], flowers:[64, 27, 0.86], bow:[30, 84, 0.5], scarf:[46, 71, 0], cape:[100, 40, 0] }, ZACC_G); let w, x, y; const YZ = ZACC_YUZ[id];   /* KURAL (ödül dolabı eşyaları, 2026-12-06): yeni eşyalar ödül paketinden (ODUL_IMG.acc) gelir; yüze takılanlar (kalp gözlük, maske) gözlük gibi gözlere göre yerleşir */
+  if(id === "glasses" || YZ){ const cx = p.ex || 60, cy = (p.ey || 49) + (YZ ? YZ[1] : 0); w = Math.max(40, (p.es || 22) * (YZ ? YZ[0] : 2.05)); const h = w * A.ar; x = cx - w / 2; y = cy - h / 2 - 1; if(p.er) return `<image href="${A.u}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none" transform="rotate(${p.er} ${cx} ${cy})"/>`; }
   else { const g = G[id] || [50, 30, 1]; w = g[0]; const h = w * A.ar; x = 60 - w / 2; y = g[1] - h * g[2]; }
   return `<image href="${A.u}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * A.ar).toFixed(1)}" preserveAspectRatio="none"/>`; }catch(e){ return ACC_SVG[id] || ""; } }
 function mascotSVGOld(mood){ mood = mood || "happy"; return mascotSVGOldDraw(mood).replace('<svg class="zmascot"', `<svg data-mood="${mood}" class="zmascot"`); }
@@ -1817,7 +1818,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.06-d";
+const APP_VERSION = "2026.12.06-f";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

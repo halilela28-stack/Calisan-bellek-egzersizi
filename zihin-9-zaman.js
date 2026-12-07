@@ -182,6 +182,9 @@ function szDbyTrials(){ const t = yzT(), pre = isPre(), c = SZ_DBY[pre ? "pre" :
 const SZ_DAYS = ["pazartesi","salı","çarşamba","perşembe","cuma","cumartesi","pazar"], SZ_DSH = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 function szCalHtml(cal, hl){ return `<div class="sz-cal" style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:4px;width:min(470px, max(53vw, min(calc(100vw - 32px), calc((100vh - 100vw) * 100))));margin:0 auto">${SZ_DAYS.map((d, i) => { const a = cal[i], we = i >= 5, on = hl === i;
   return `<div style="border:${on ? 3 : 2}px solid ${on ? "#F5A524" : "var(--line)"};border-radius:10px;background:${we ? "#FFF1D6" : "#fff"};padding:2px;box-sizing:border-box;min-width:0${on ? ";box-shadow:0 0 0 3px #F5A52455" : ""}"><div style="font-size:12px;font-weight:900;text-align:center;line-height:1.35;color:${we ? "#8A4300" : "var(--ink)"}">${SZ_DSH[i]}</div><div style="aspect-ratio:1/1">${a ? skImg(szToy(a.k)) : ""}</div></div>`; }).join("")}</div>`; }
+/* KURAL (Haftanın Günleri bütün günler, 2026-12-06; kullanıcı bildirimi — "sadece pazartesi ve salı günleri ile ilgili soru geliyor"): sorulan gün rastgele değil, oturum boyunca dönen bir torbadan gelir — her gün sırayla sorulur, bir tur ya da art arda turlar aynı günlerde takılmaz (torba takvimde o gün yoksa sıradaki güne geçer) */
+let _szGunTorba = [];
+function szGunSec(adaylar){ if(!adaylar.length) return 0; for(let g = 0; g < 14; g++){ if(!_szGunTorba.length) _szGunTorba = shuffleArray([0, 1, 2, 3, 4, 5, 6]); const i = _szGunTorba.findIndex(d => adaylar.includes(d)); if(i >= 0) return _szGunTorba.splice(i, 1)[0]; _szGunTorba = []; } return randomItem(adaylar); }
 function szWeekTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], sig = new Set(), A = SZ_ACT.filter(a => szToy(a.k)); if(A.length < 7) return out;
   const K = pre ? [2, 3, 3][t] : [3, 4, 4][t], dayOpt = (i) => `<b style="font-size:18px">${szCap(SZ_DAYS[i])}</b>`;
   for(let g = 0; g < 500 && out.length < N; g++){ const acts = shuffleArray(A.slice()), cal = Array(7).fill(null);
@@ -191,8 +194,8 @@ function szWeekTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], s
     const picQ = (d) => { q = `Zihni <b>${SZ_DAYS[d]}</b> günü ne yapar?`; const dis = shuffleArray(onCal.filter(a => a !== cal[d])).slice(0, K - 1); opts = [cal[d]].concat(dis).map(a => szLblPic(szToy(a.k), szActName(a))); key = "p" + d; };   /* her gün turda bir kez sorulur (Sıra ve Zaman turda aynı soru yok kuralı) */
     const dayQ = (d) => { text = true; q = `Zihni <b>hangi gün</b> ${cal[d].s}?`; const near = [d - 1, d + 1, d + 2, d - 2].filter(x => x >= 0 && x < 7); opts = [d].concat(near.slice(0, K - 1)).map(dayOpt); key = "d" + cal[d].k; };   /* her etkinliğin günü turda bir kez sorulur (Sıra ve Zaman turda aynı soru yok kuralı) */
     const mode = pre ? (t === 0 ? "pic" : t === 1 ? randomItem(["pic","pic","we"]) : "rel1") : (t === 0 ? randomItem(["pic","day"]) : t === 1 ? randomItem(["rel1","relday"]) : randomItem(["rel2","rel2","we"]));
-    if(mode === "pic"){ const d = randomItem(F.filter(x => x < 5)); picQ(d); if(pre) hl = d; }
-    else if(mode === "day") dayQ(randomItem(F));
+    if(mode === "pic"){ const d = szGunSec(F.filter(x => x < 5)); picQ(d); if(pre) hl = d; }
+    else if(mode === "day") dayQ(szGunSec(F));
     else if(mode === "we"){ const w = F.filter(x => x >= 5), d = w[0]; if(d == null) continue; q = pre ? "Zihni <b>hafta sonu</b> ne yapar?" : "Hangisini <b>hafta sonu</b> yapar?"; const dis = shuffleArray(onCal.filter((a, i) => F[i] < 5)).slice(0, K - 1); opts = [cal[d]].concat(dis).map(a => szLblPic(szToy(a.k), szActName(a))); key = "w"; }   /* hafta sonu sorusu turda bir kez */
     else if(mode === "rel1" || mode === "relday" || mode === "rel2"){ const step = mode === "rel2" ? 2 : 1, dir = Math.random() < 0.5 ? 1 : -1, cand = F.filter(d => F.includes(d + dir * step)); if(!cand.length) continue; const d = randomItem(cand), e = d + dir * step;
       const tw = step === 2 ? (dir > 0 ? "iki gün sonra" : "iki gün önce") : (dir > 0 ? "bir gün sonra" : "bir gün önce");
