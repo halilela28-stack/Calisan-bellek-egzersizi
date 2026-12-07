@@ -46,12 +46,17 @@ function nmJarTrials(){ const { t, pre } = nmLvl(), sets = pre ? [[5, 15, 40], [
     out.push(qzMake(jar, [n].concat(S.filter(v => v !== n)).map(v => nmBig("≈ " + v)), 0, { raw:true, text:true, prompt:"Kavanozda <b>yaklaşık</b> kaç boncuk var? Saymadan tahmin et.", say:"Kavanozda yaklaşık kaç boncuk var? Saymadan tahmin et.", nmAns: n })); }
   return out; }
 
-/* --- Hangisinde Daha Çok?: iki (Zor'da üç) kutuda noktalar; hangisinde daha çok? Nokta büyüklükleri değişir: çok olan her zaman daha büyük alan kaplamaz (saymadan çokluğu kavramak).
-   Oran: Kolay 1:2, Orta 2:3, Zor 3:4 --- */
+/* --- Hangisinde Daha Çok?: iki (Zor'da üç) kutuda resimler; hangisinde daha çok? Oran: Kolay 1:2, Orta 2:3, Zor 3:4 --- */
+/* KURAL (Hangisinde Daha Çok? aynı boy, karışık resim, 2026-12-07; kullanıcı isteği): kutulardaki resimler farklıdır (elma, top, balık, araba, çiçek, kedi karışık), hepsi aynı boydadır;
+   bir sorudaki bütün kutularda resim boyu aynıdır ve resim türleri aynı torbadan rastgele gelir: ne büyüklük ne renk ne resim türü çokluğu ele verir, çocuk kalabalığa bakar.
+   (Önceki sürümde noktaların biri büyük biri küçüktü, kutular ayrı renkteydi.) Bütün resimler kutuya sığar, birbirine değmez; üç kutu dar ekranda 2 + 1 dizilir (bosOk) */
+function nmPicBox(n, g){ const cell = 94 / g, sz = cell * 0.8, cells = shuffleArray(Array.from({length: g * g}, (_, i) => i)).slice(0, n); if(n > g * g) return null;   /* g × g ızgaradan rastgele n göz; her resim kendi gözünde biraz kayar: üst üste binmez, dağınık görünür */
+  return `<div class="nm-pbox" data-n="${n}" style="position:relative;width:100%;height:100%;background:#fff;border:2px solid #C9D3DD;border-radius:10%;box-sizing:border-box">${cells.map(c => { const x = 3 + (c % g) * cell + Math.random() * (cell - sz), y = 3 + Math.floor(c / g) * cell + Math.random() * (cell - sz); return `<span style="position:absolute;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${sz.toFixed(1)}%;height:${sz.toFixed(1)}%">${ppImgTag(NM_OBJ[Math.floor(Math.random() * NM_OBJ.length)], "100%")}</span>`; }).join("")}</div>`; }
 function nmMoreTrials(){ const { t, pre } = nmLvl(), ratio = [0.5, 0.67, 0.75][t], k = t === 2 && !pre ? 3 : 2, out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const big = nmRng(pre ? 6 : 10, pre ? 12 : 20), small = Math.max(1, Math.round(big * ratio)); if(small === big) continue; const others = k === 3 ? [small, Math.max(1, Math.round(small * 0.85))] : [small];
-    const flip = g % 2 === 0, mk = (n, isBig) => nmDots(n, { r: (isBig === flip) ? 4.5 : 7, col: NM_COL[(g + (isBig ? 0 : 1)) % 4] });
-    out.push(qzMake("", [mk(big, true)].concat(others.map(n => mk(n, false))), 0, { prompt:"Hangisinde <b>daha çok</b> nokta var?", say:"Hangisinde daha çok nokta var?", nmAns: big })); }
+    if(new Set(others).size < others.length || others.includes(big)) continue; const r = big > 16 ? 5 : big > 9 ? 4 : 3;
+    const boxes = [big].concat(others).map(n => nmPicBox(n, r)); if(boxes.some(b => !b)) continue;
+    out.push(qzMake("", boxes, 0, { bosOk: true, prompt:"Hangisinde <b>daha çok</b> resim var?", say:"Hangisinde daha çok resim var?", nmAns: big })); }
   return out; }
 
 /* --- Sayı–Miktar Eşle: rakam verilir, o kadar nesneli resmi bul (Orta'da tersine: nesneler verilir, rakamı bul). Zor'da çeldiriciler bir eksik ve bir fazladır --- */
@@ -315,7 +320,7 @@ categoryIconSVG = function(id, color){ if(id === NM_CAT){ const s = `stroke="${c
   return `<svg viewBox="0 0 100 100"><rect x="10" y="24" width="56" height="34" rx="4" ${s}/><path d="M38 24V58M10 41H66" ${s}/><circle cx="24" cy="32" r="4" fill="${color}"/><circle cx="52" cy="32" r="4" fill="${color}"/><path d="M80 62V86M68 74H92" ${s}/></svg>`; } return _nmCatIcon0(id, color); };
 Object.assign(INSTR_SHORT, {
   "nm-flash":[() => "Noktalar bir an görünecek. Saymadan kaç tane olduklarını anla ve sayıya dokun."], "nm-count":[() => "Nesnelere tek tek dokunarak say. Tam istenen sayıya gelince Dur'a bas."],
-  "nm-jar":[() => "Kavanozdaki boncukları saymadan tahmin et. En yakın sayıya dokun."], "nm-more":[() => "Saymadan bak: hangi kutuda daha çok nokta var? Ona dokun."],
+  "nm-jar":[() => "Kavanozdaki boncukları saymadan tahmin et. En yakın sayıya dokun."], "nm-more":[() => "Saymadan bak: hangi kutuda daha çok resim var? Ona dokun."],
   "nm-match":[() => "Sayıyla aynı miktarı ya da miktarla aynı sayıyı bul."], "nm-line":[() => "Sayı doğrusundaki oka bak. Ok hangi sayıyı gösteriyor?"],
   "nm-big":[() => "Sayıları karşılaştır. En büyüğüne dokun."], "nm-skip":[() => "Sayılar hep aynı kadar artıyor ya da azalıyor. Boşluğa gelen sayıyı bul."],
   "nm-desc":[() => "Kartlara en büyük sayıdan başlayarak büyükten küçüğe dokun."], "nm-bond":[() => "Üstteki sayı alttaki iki sayının toplamı. Boş daireye gelen sayıyı bul."],
@@ -327,7 +332,7 @@ Object.assign(INSTR_SHORT, {
   "nm-measure":[() => "Çubuğun kaç blok uzunluğunda olduğunu bul."], "nm-money":[() => "Paraları topla. Toplam kaç lira?"], "nm-frac":[() => "Şekillere bak. Yarısı ya da çeyreği boyalı olanı bul."] });
 Object.assign(STRATEGIES, {
   "nm-flash":[0, "Gruplara Bak", "Noktaları ikişer, üçer grup olarak gör."], "nm-count":[0, "Dokun ve Söyle", "Her dokunuşta sayıyı yüksek sesle söyle."], "nm-jar":[0, "Bir Avuç", "Bir avuç kadar kısmı tahmin et, kavanozda kaç avuç var düşün."],
-  "nm-more":[0, "Büyüklüğe Aldanma", "Noktaların büyüklüğüne değil, sayısına bak."], "nm-match":[0, "Say ve Karşılaştır", "Her grubu say, sayıyla karşılaştır."], "nm-line":[0, "Ortadan Başla", "Önce ortadaki sayıyı bul, oktan ileri ya da geri say."],
+  "nm-more":[0, "Kalabalığa Bak", "Tek tek sayma; hangi kutu daha kalabalık, ona bak."], "nm-match":[0, "Say ve Karşılaştır", "Her grubu say, sayıyla karşılaştır."], "nm-line":[0, "Ortadan Başla", "Önce ortadaki sayıyı bul, oktan ileri ya da geri say."],
   "nm-big":[0, "Önce Onluklar", "İki basamaklı sayılarda önce onluklara bak."], "nm-skip":[0, "Farkı Bul", "İki komşu sayı arasındaki farkı bul."], "nm-desc":[0, "En Büyüğü Ara", "Her seferinde kalanların en büyüğünü bul."],
   "nm-bond":[0, "Parça–Bütün", "Bütünden bilinen parçayı çıkarınca öbür parça kalır."], "nm-pm1":[0, "Bir Adım", "Bir fazla bir sonraki sayı, bir eksik bir önceki sayıdır."], "nm-equal":[0, "Eşle", "Üst ve alttaki nesneleri tek tek eşle; eşsiz kalanları say."],
   "nm-ten":[0, "Boşları Say", "10'a kaç kaldığını boş kareleri sayarak bul."], "nm-odd":[0, "Eşi Var mı?", "Bütün nesnelerin eşi varsa çift, biri yalnız kalırsa tek."], "nm-place":[0, "Onlukla Başla", "Önce çubukları onar onar say, sonra birlikleri ekle."],
