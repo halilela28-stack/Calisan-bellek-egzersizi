@@ -517,7 +517,7 @@ hideGameScreens();
 hideAllKidScreens();
 appMode = "aile";
 gameMode = true;
-document.documentElement.classList.add("game-mode");
+document.documentElement.classList.add("game-mode"); try{ zaBilimOyunEtiket(exId); }catch(e){}   /* Bilim ne diyor? durak 3: oyun öncesi etiketi */
 selectCategory(ci);
 zaVariantFocus(exId); const e = currentCategoryExercises().findIndex(x => x.id === exId);
 const t = gameStop.islandId === "usta" ? 2 : (opts && opts.tier != null ? Math.max(opts.tier, (exerciseById(exId) || {}).minTier || 0) : gameNextTier(exId));
@@ -635,6 +635,7 @@ lines.push(L(I_AGAIN, "#9A5A12", "Biraz acele ettin. Bir daha dene, bu kez daha 
 }
 const I_SP = '<path d="M12 3l2 5.6 5.6 2-5.6 2L12 18.2l-2-5.6-5.6-2 5.6-2z"/>';
 (gx || []).forEach(x => lines.push(L(x.k === "down" ? I_AGAIN : x.k === "up" ? I_UP : I_SP, "#B07D00", x.t).replace('class="gr-line"', 'class="gr-line gx"')));
+if(good){ const bl = zaBilimOdul(ex.id); if(bl) lines.push(L(I_SP, "#2E546F", bl).replace('class="gr-line"', 'class="gr-line bl-odul"')); }   /* KURAL (Bilim ne diyor? oyun sonu satırı, 2026-12-07): her 5 oyunda bir, oyunun alanından emeğe yönelik tek satır ("Bugün: aklında tutmayı çalıştırdın."); testlerde yoktur */
 document.getElementById("grCard").innerHTML = lines.join("");
 document.getElementById("gameReward").classList.toggle("many", lines.length > 4);
 const over = gxOver();

@@ -357,13 +357,14 @@ function renderExHead(){ try{
   const cloud = document.getElementById("cloudBadge"), cloudOn = cloud && cloud.classList.contains("on");
   const av = who ? (() => { try{ return avatarHTML(who, 26); }catch(e){ return `<span class="exh-av">${escHTML(who[0] || "?")}</span>`; } })() : `<span class="exh-av none">${exhSvg("user", 15)}</span>`;
   el.innerHTML = `<div class="exh-top"><button type="button" class="exh-ib" id="exhBack" aria-label="Geri: ${escHTML(cat.name || "Alan")}">${exhSvg("back")}</button>
-    <div class="exh-ttl"><div class="exh-cat"><span>${escHTML(cat.name || "")}</span>${mode ? `<span class="exh-mode">${escHTML(mode)}</span>` : ""}</div><button type="button" class="exh-exbtn" id="exhExBtn" aria-haspopup="listbox" aria-expanded="false"><span class="exh-exnm">${escHTML(zaNavLabel(ex) || "")}</span>${exhSvg("down", 16)}</button></div>
+    <div class="exh-ttl"><div class="exh-cat"><span>${escHTML(cat.name || "")}</span>${mode ? `<span class="exh-mode">${escHTML(mode)}</span>` : ""}${typeof ZA_BILIM !== "undefined" && ZA_BILIM[cat0.id] ? `<button type="button" class="exh-bl" id="exhBilim" aria-label="Bilim ne diyor?">i</button>` : ""}</div><button type="button" class="exh-exbtn" id="exhExBtn" aria-haspopup="listbox" aria-expanded="false"><span class="exh-exnm">${escHTML(zaNavLabel(ex) || "")}</span>${exhSvg("down", 16)}</button></div>
     <div class="exh-ics"><button type="button" class="exh-ib cloud${cloudOn ? " on" : ""}" id="exhCloud" aria-label="${cloudOn ? "Eşitlendi" : "Eşitleme"}">${exhSvg("cloud", 19)}</button><button type="button" class="exh-ib" id="exhSet" aria-label="Ayarlar">${(document.getElementById("settingsIconSlot") || {}).innerHTML || exhSvg("gauge", 19)}</button><button type="button" class="exh-ib home" id="exhHome" aria-label="Ana menü">${exhSvg("home", 19)}</button></div></div>
     <div class="exh-chips${stBtns.length > 1 ? "" : " two"}"><button type="button" class="exh-chip" id="exhWho" aria-haspopup="listbox" aria-expanded="false">${av}<span class="exh-cv"><small>KİŞİ</small><b>${escHTML(who || "Seç")}</b></span>${exhSvg("down", 14)}</button>
     <button type="button" class="exh-chip" id="exhTier" aria-haspopup="listbox" aria-expanded="false"${tierBtns.length < 2 ? " disabled" : ""}><span class="exh-ci">${exhSvg("gauge", 19)}</span><span class="exh-cv"><small>DÜZEY</small><b>${escHTML(tierTx || "-")}</b></span>${tierBtns.length > 1 ? exhSvg("down", 14) : ""}</button>
     ${stBtns.length > 1 ? `<button type="button" class="exh-chip" id="exhStage" aria-haspopup="listbox" aria-expanded="false"><span class="exh-ci">${exhSvg("layers", 19)}</span><span class="exh-cv"><small>AŞAMA</small><b>${stAct >= 0 ? stAct + 1 : 1}</b></span>${exhSvg("down", 14)}</button>` : ""}</div>`;
   const $q = (id) => document.getElementById(id);
   $q("exhBack").onclick = () => { exhClose(); const b = $q("categorySwitchBtn"); if(b) b.click(); };
+  if($q("exhBilim")) $q("exhBilim").onclick = (e) => { e.stopPropagation(); exhClose(); try{ zaBilimSheet(cat0.id, false); }catch(err){} };   /* Bilim ne diyor? alan kartı */
   $q("exhCloud").onclick = () => { const b = $q("cloudBadge"); if(b) b.click(); };
   $q("exhSet").onclick = () => { const b = $q("settingsBtn"); if(b) b.click(); };
   $q("exhHome").onclick = (e) => { e.stopPropagation(); const b = document.querySelector("#lsMore .top-btns .home-btn"); if(b) b.click(); else { try{ goHome(); }catch(err){} } };
@@ -1818,7 +1819,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.07-b";
+const APP_VERSION = "2026.12.07-c";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -2378,7 +2379,7 @@ document.getElementById("weekWrap").innerHTML = `
 <div class="fam-days">${dayNames.map((n, i) => `<div class="fam-day${daysOn.has(i) ? " on" : ""}${i === todayIdx ? " today" : ""}"><span>${daysOn.has(i) ? I_CHECK : ""}</span>${n}</div>`).join("")}</div>
 <div class="fam-stats"><div class="fam-stat"><b>${daysOn.size}</b><span>gün</span></div><div class="fam-stat"><b>${minutes}</b><span>dakika</span></div><div class="fam-stat"><b>${thisW.length}</b><span>çalışma</span></div></div>
 </div>
-<div class="fam-card"><div style="font-size:15px;font-weight:900">Öne çıkanlar</div>${insightHtml}</div>
+<div class="fam-card"><div style="font-size:15px;font-weight:900">Öne çıkanlar</div>${insightHtml}</div>${zaBilimHaftaKart(thisW, prevW, me)}
 <div class="fam-card"><div style="font-size:15px;font-weight:900;margin-bottom:6px">Gelecek hafta önerisi</div>
 <div class="fam-sub" style="font-weight:600;line-height:1.5">Haftada 4–5 gün, günde 10–15 dakika. ${nextTarget ? `Hedef alanı <b style="color:var(--ink)">${nextTarget}</b> olabilir.` : ""}</div></div>
 <div class="fam-sub wk-kiyas" style="font-weight:600;line-height:1.5;margin:2px 4px 8px">Kıyas yalnızca çocuğun kendi önceki sonuçlarıyla yapılır; başka çocuklarla karşılaştırma yapılmaz.</div>
@@ -2386,6 +2387,7 @@ document.getElementById("weekWrap").innerHTML = `
 document.getElementById("weekScreen").style.display = "flex";
 document.getElementById("weekScreen").scrollTop = 0;
 document.getElementById("weekTodayBtn").onclick = showToday;
+try{ const kb = document.getElementById("blKaynakBtn"); if(kb) kb.onclick = () => zaBilimKaynakca(); }catch(e){}   /* KURAL (Haftanın bilgisi, 2026-12-07; Bilim ne diyor? durak 5): Bu hafta sayfasında haftada bir alan bilgisi, ev önerisi ve Kaynakça bağlantısı */
 }
 (function initFamily(){
 document.getElementById("todayBackBtn").addEventListener("click", () => { hideFamScreens(); renderCategoryList(); document.getElementById("categoryScreen").style.display = "block"; });

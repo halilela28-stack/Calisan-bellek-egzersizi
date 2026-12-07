@@ -958,7 +958,7 @@ if(catIconEl){
 catIconEl.innerHTML = categoryIconSVG(currentCategory().id, currentCategory().color);
 catIconEl.style.color = currentCategory().color;
 }
-applyModeVisibility(); renderTierRow(); renderExerciseRow(); renderStageRow(); newPage(); try{ if(appMode === "uzman"){ const st = placedStep(currentCategory().id, currentPlayerName); if(st != null){ const tt = stepTier(st), si = findSeqIndex(tt, 0); if(si > 0){ navTier = tt; goToIndex(si); } } } }catch(e){} /* uzman girişi: değerlendirme yerleşimindeki düzeyden başla */ scheduleTour("main", "mainApp"); }
+applyModeVisibility(); renderTierRow(); renderExerciseRow(); renderStageRow(); newPage(); try{ zaBilimAlanGiris(currentCategory().id); }catch(e){}   /* Bilim ne diyor? durak 2: ilk 3 ziyarette alan kartı */ try{ if(appMode === "uzman"){ const st = placedStep(currentCategory().id, currentPlayerName); if(st != null){ const tt = stepTier(st), si = findSeqIndex(tt, 0); if(si > 0){ navTier = tt; goToIndex(si); } } } }catch(e){} /* uzman girişi: değerlendirme yerleşimindeki düzeyden başla */ scheduleTour("main", "mainApp"); }
 
 function openCategoryScreen(){ ZA_LIFE.leave(); 
 resetTimer();
