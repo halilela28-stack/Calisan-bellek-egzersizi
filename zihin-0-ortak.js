@@ -184,7 +184,7 @@ const ZA_BILIM_KAYNAK = {
   "Das, Mishra ve Pool, 1995": "Das, J. P., Mishra, R. K. ve Pool, J. E. (1995). An experiment on cognitive remediation of word-reading difficulty. Journal of Learning Disabilities, 28(2), 66–79.",
   "Ulusal Okuma Paneli, 2000": "National Reading Panel (2000). Teaching children to read: An evidence-based assessment of the scientific research literature on reading and its implications for reading instruction. Washington, DC: NICHD."
 };
-/* KURAL (Bilim ne diyor? dönemsel tekrar, 2026-12-07): bilgiler cihazda ilk açılıştan bu yana geçen haftaya göre dört evrede değişir: 1–2. hafta "ne çalışır", 3–6. hafta "günlük hayatta", 7–12. hafta "bilim ne diyor" (yalnız kaynaklı alanda; ötekilerde günlük hayat), 13. haftadan sonra "evde deneyin" ve çocuğun kendi ilerlemesi. Sıklık: açılışta günde bir kart (18 alan sırayla döner, 18 gün içinde aynısı gelmez); alan kartı ilk 3 ziyarette kendiliğinden açılır; oyun öncesi etiketi her oyunun ilk 2 açılışında; oyun sonu satırı her 5 oyunda bir; Bu hafta kartı haftada bir, 18 hafta içinde aynı alan gelmez. Otomatik denetimlerde (webdriver) kendiliğinden açılmaz */
+/* KURAL (Bilim ne diyor? dönemsel tekrar, 2026-12-07): bilgiler cihazda ilk açılıştan bu yana geçen haftaya göre dört evrede değişir: 1–2. hafta "ne çalışır", 3–6. hafta "günlük hayatta", 7–12. hafta "bilim ne diyor" (yalnız kaynaklı alanda; ötekilerde günlük hayat), 13. haftadan sonra "evde deneyin" ve çocuğun kendi ilerlemesi. Sıklık: açılışta her açılışta yeni kart (bilim, uygulama özelliği, ilginç bilgi sırayla; aynı kart 14 gün içinde gelmez; kart dokununca geçer); alan kartı ilk 3 ziyarette kendiliğinden açılır; oyun öncesi etiketi her oyunun ilk 2 açılışında (dokununca ya da oyun başlayınca kalkar); oyun sonu satırı her 5 oyunda bir; Bu hafta kartı haftada bir, 18 hafta içinde aynı alan gelmez. Otomatik denetimlerde (webdriver) kendiliğinden açılmaz */
 const ZA_BILIM_KEY = "za_bilim_v1";
 function zaBilimGet(){ let d; try{ d = JSON.parse(localStorage.getItem(ZA_BILIM_KEY) || "{}") || {}; }catch(e){ d = {}; } if(!d.ilk){ d.ilk = Date.now(); try{ localStorage.setItem(ZA_BILIM_KEY, JSON.stringify(d)); }catch(e){} } ["alan", "oyun", "odul", "hafta"].forEach(k => { d[k] = d[k] || {}; }); return d; }
 function zaBilimSet(d){ try{ localStorage.setItem(ZA_BILIM_KEY, JSON.stringify(d)); }catch(e){} }
@@ -196,12 +196,85 @@ function zaBilimMetin(id, evre){ const b = ZA_BILIM[id]; if(!b) return null; con
 function zaBilimAlanOf(exId){ try{ const ids = [exId, typeof arBase === "function" ? arBase(exId) : exId]; for(const x of ids){ const c = CATEGORIES.find(c => !c.hidden && ZA_BILIM[c.id] && c.exerciseIds.includes(x)); if(c) return c.id; }
   const isl = typeof gxIslandOf === "function" ? gxIslandOf(exId) : null; if(isl && !isl.special){ const c2 = CATEGORIES.find(c => !c.hidden && ZA_BILIM[c.id] && (isl.fromCategory === c.id || (isl.ids || []).some(id => c.exerciseIds.includes(id)))); if(c2) return c2.id; } }catch(e){} return null; }
 const zaBilimEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-/* durak 1: açılış kartı — yüklenirken "Biliyor muydunuz?"; günde bir kart, aile cümlesi (açılışı çoğunlukla yetişkin yapar) */
+/* KURAL (açılış kartı üç tür ve dokununca geçer, 2026-12-07; kullanıcı isteği — "uygulamanın neler yaptığını gösteren kartlar da olsun, geçici süreli olsun, diğerleriyle yer değiştirsin; ilginç bilgi kartları da olsun, sunumu eğlenceli olsun; kartlar dokunmayla geçsin, okunmadan geçiyor"):
+   açılış kartı üç türden gelir: Bilim ne diyor? (18 alan), Uygulamada neler var? (özellikler — her biri en çok 2 kez gösterilir, sonra yerini ötekilere bırakır) ve İlginç bilgi (bilim ve genel kültür). Türler sırayla değişir; her açılışta yeni kart gelir, aynı kart 14 gün içinde yeniden çıkmaz (hepsi gösterildiyse en eski gösterilen gelir).
+   Kart kendiliğinden kalkmaz: uygulama hazır olunca "Devam et" belirir, kart ekrana dokununca geçer. Kart Zihni'nin konuşma balonu gibi, türüne göre renkli şerit ve simgeyle, küçük bir açılış hareketiyle gelir */
+const ZA_KART_OZ = [
+  { id:"etkinlik", ad:"Bilişsel Etkinlik", t:"18 alanda, yetişkinle birlikte yapılan çalışma sayfaları. Düzeyi ve aşamayı siz seçersiniz.", yer:"Ana sayfa › Bilişsel Etkinlik" },
+  { id:"bugun", ad:"Bugünün etkinlikleri", t:"Her gün kısa bir oturum hazırlanır: dört etkinlik, yaklaşık 12 dakika.", yer:"Ana sayfa › Bugünün etkinlikleri" },
+  { id:"odev", ad:"Ödevlerim", t:"Uzmanın gönderdiği ödevler burada toplanır; “Etkinliğe başla” ile hemen açılır.", yer:"Ana sayfa › Ödevlerim" },
+  { id:"bag", ad:"Uzmana bağlan", t:"Aile, uzmanın verdiği bağlantı koduyla bağlanır. Sonuçlar uzmana gider, uzmanın programı aileye gelir.", yer:"Bilişsel Etkinlik › Aile › Uzmana bağlan" },
+  { id:"danisan", ad:"Uzman için: Danışanlar", t:"Uzman danışanlarını ekler, aileye bağlar, ödev gönderir ve sonuçları izler.", yer:"Uzman › Danışanlar" },
+  { id:"hafta", ad:"Bu hafta", t:"Çalışılan günler, dakikalar ve öne çıkanlar. Kıyas yalnız çocuğun kendi önceki sonuçlarıyla yapılır.", yer:"Aile › Bu hafta" },
+  { id:"gelisim", ad:"Gelişim haritası", t:"Güçlü yönler ve gelişen alanlar; her alanda şu anki çalışma düzeyi bir bakışta.", yer:"Aile › Gelişim haritası" },
+  { id:"ada", ad:"Zihin Adaları", t:"Çocuk adadan adaya rota izler. Her durak bir oyun: üç düzey, üç yıldız.", yer:"Ana sayfa › Zihin Adaları" },
+  { id:"tum", ad:"Tüm Oyunlar", t:"Bütün oyunlar kategorilere ayrılmış tek bir listede; istediğinizi doğrudan açabilirsiniz.", yer:"Ana sayfa › Tüm Oyunlar" },
+  { id:"test", ad:"Testler", t:"Hafıza, Hız, Görsel, Sıra ve Plan, Dil ve Ses, Sayı ve Bütüncül testler. Sonuçlar tarihe göre Sonuçlarım'da.", yer:"Ana sayfa › Testler" },
+  { id:"odul", ad:"Ödüller", t:"Her hafta üç kolay görev, ışık kesesi, rozetler ve dolap. Ödüller yalnız kazanılır, hiçbir şey geri alınmaz.", yer:"Zihin Adaları › Ödüller" },
+  { id:"hedef", ad:"Ödül hedefi ve başarı belgesi", t:"Çocuğunuzla gerçek bir ödül belirleyin; o da ilerlemesini çubukta görsün. Başarı belgesi yazdırılabilir.", yer:"Aile › Bu hafta" },
+  { id:"sure", ad:"Günlük oyun süresi", t:"Bilişsel Oyun'da süre dolunca Zihni uyur; yetişkin isterse 10 dakika ekleyebilir.", yer:"Ayarlar › Günlük oyun süresi" },
+  { id:"dolap", ad:"Zihni'nin dolabı", t:"Kazanılan eşyalarla Zihni'yi giydirin, isterseniz adını değiştirin.", yer:"Zihin Adaları › Dolap" },
+  { id:"ses", ad:"Sesli yönerge", t:"Yönergeler sesli okunur; hoparlör düğmesiyle yeniden dinlenebilir.", yer:"Her etkinliğin üstünde" }
+];
+const ZA_KART_IL = [
+  { id:"ahtapot", e:"🐙", t:"Ahtapotun üç kalbi vardır, kanı da mavidir." },
+  { id:"ahtapot2", e:"🐙", t:"Ahtapotun sinir hücrelerinin yaklaşık üçte ikisi kollarındadır; kolları birçok hareketi kendi başına yönetebilir." },
+  { id:"zurafa", e:"🦒", t:"Zürafanın upuzun boynunda da insanınki gibi yalnız yedi omur vardır." },
+  { id:"kelebek", e:"🦋", t:"Kelebekler tadı ayaklarıyla alır." },
+  { id:"denizati", e:"🌊", t:"Deniz atlarında yavruları erkek taşır." },
+  { id:"kutup", e:"❄️", t:"Kutup ayısının tüyleri beyaz görünür ama derisi siyahtır." },
+  { id:"yunus", e:"🐬", t:"Yunuslar uyurken beyinlerinin yarısı uyanık kalır; böylece nefes almayı unutmazlar." },
+  { id:"ari", e:"🐝", t:"Bal arıları dans ederek arkadaşlarına çiçeklerin yerini anlatır." },
+  { id:"deve", e:"🐫", t:"Develer hörgüçlerinde su değil, yağ depolar." },
+  { id:"karga", e:"🐦", t:"Kargalar alet kullanabilir ve insan yüzlerini yıllarca hatırlayabilir." },
+  { id:"dinozor", e:"🦖", t:"Kuşlar dinozorların soyundan gelir. Bahçedeki serçe bile bir dinozor torunudur!" },
+  { id:"denizanasi", e:"🌊", t:"Denizanasının ne beyni ne de kalbi vardır." },
+  { id:"kedi", e:"🐱", t:"Kediler günün yarısından fazlasını uyuyarak geçirir." },
+  { id:"balina", e:"🐋", t:"Dünyada yaşamış en büyük hayvan mavi balinadır; en büyük dinozorlardan bile büyüktür." },
+  { id:"fil", e:"🐘", t:"Filler aynaya bakınca kendilerini tanıyabilir." },
+  { id:"karinca", e:"🐜", t:"Karıncalar kendi ağırlıklarının kat kat fazlasını taşıyabilir." },
+  { id:"bal", e:"🍯", t:"Bal neredeyse hiç bozulmaz; arkeologlar Mısır mezarlarında binlerce yıllık bal bulmuştur." },
+  { id:"muz", e:"🍌", t:"Bitki bilimine göre muz bir “üzümsü meyve”dir; çilek ise değildir!" },
+  { id:"gunes", e:"☀️", t:"Güneş'in ışığı Dünya'ya yaklaşık 8 dakikada ulaşır. Yani gördüğümüz Güneş, 8 dakika önceki Güneş'tir." },
+  { id:"saturn", e:"🪐", t:"Satürn'ün yoğunluğu sudan azdır; dev bir küvete sığsaydı suda yüzerdi." },
+  { id:"ay", e:"🌙", t:"Ay her yıl Dünya'dan yaklaşık 4 santimetre uzaklaşıyor." },
+  { id:"venus", e:"✨", t:"Venüs'te bir gün, bir yıldan daha uzun sürer." },
+  { id:"yildirim", e:"⚡", t:"Bir yıldırım, Güneş'in yüzeyinden birkaç kat daha sıcaktır." },
+  { id:"simsek", e:"🌩️", t:"Şimşeği gök gürültüsünden önce görürüz, çünkü ışık sesten çok daha hızlıdır." },
+  { id:"isik", e:"💡", t:"Işık bir saniyede Dünya'nın çevresini yedi kereden fazla dolaşabilir." },
+  { id:"everest", e:"🏔️", t:"Everest Dağı her yıl birkaç milimetre daha yükseliyor." },
+  { id:"gol", e:"🧊", t:"Göller yüzeyden donar: su en yoğun hâline 4 °C'de ulaşır, buz da suyun üstünde yüzer." },
+  { id:"su", e:"🌍", t:"Dünya yüzeyinin dörtte üçe yakını sularla kaplıdır." },
+  { id:"beyin", e:"🧠", t:"İnsan beyninde yaklaşık 86 milyar sinir hücresi vardır." },
+  { id:"kalp", e:"❤️", t:"Kalbimiz bir günde yaklaşık 100 bin kez atar." },
+  { id:"kemik", e:"👶", t:"Bebekler yaklaşık 300 kemikle doğar; büyüdükçe bazıları birleşir, yetişkinde 206 kemik kalır." },
+  { id:"parmak", e:"👆", t:"Parmak izi herkeste farklıdır; tek yumurta ikizlerinde bile." },
+  { id:"goz", e:"👀", t:"Gözlerimizi dakikada yaklaşık 15–20 kez kırparız; çoğunu fark etmeyiz bile." },
+  { id:"uyku", e:"😴", t:"Uyurken beyin gün içinde öğrendiklerini pekiştirir. İyi bir uyku, öğrenmenin yarısıdır!" },
+  { id:"tekrar", e:"🔁", t:"Kısa aralarla tekrar etmek, bir kerede uzun uzun çalışmaktan daha kalıcı öğrenme sağlar." },
+  { id:"bellek", e:"🧩", t:"Aklımızda aynı anda tutabildiğimiz bilgi sınırlıdır; yetişkinler bile yaklaşık dört şeyi birden tutabilir." },
+  { id:"okuma", e:"📖", t:"Okumayı öğrenen beyinde, harfleri ve kelimeleri tanımaya özelleşen bir bölge gelişir." },
+  { id:"g", e:"🔤", t:"Türkçede “ğ” harfiyle başlayan kelime yoktur." },
+  { id:"uzun", e:"📏", t:"Türkçe eklerle uzayan bir dildir: “Çekoslovakyalılaştıramadıklarımızdanmışsınız” tek bir kelimedir!" }
+];
+const ZA_KART_IL_BASLIK = ["Bunu biliyor muydun?", "Vay canına!", "Şaşırtıcı ama gerçek!", "İlginç bilgi"];
+function zaKartSec(simdi){ const d = zaBilimGet(); d.kart = d.kart || {}; d.ozSay = d.ozSay || {}; const n = d.kartN || 0, now = simdi || Date.now(), G = 14 * 864e5, son = (k) => d.kart[k] || 0;
+  const havuz = { bilim: ZA_BILIM_SIRA.map(id => "b:" + id), oz: ZA_KART_OZ.filter(x => (d.ozSay[x.id] || 0) < 2).map(x => "o:" + x.id), il: ZA_KART_IL.map(x => "i:" + x.id) };
+  const sira = [["oz", "bilim", "il"], ["il", "bilim", "oz"], ["bilim", "il", "oz"]][n % 3];
+  const enEski = (L) => L.slice().sort((a, b) => son(a) - son(b))[0];
+  let k = null; for(const t of sira){ const taze = havuz[t].filter(x => now - son(x) > G); if(taze.length){ k = enEski(taze); break; } }
+  if(!k) k = enEski(havuz.bilim.concat(havuz.il, havuz.oz));
+  d.kart[k] = now; d.kartN = n + 1; if(k[0] === "o"){ const id = k.slice(2); d.ozSay[id] = (d.ozSay[id] || 0) + 1; } zaBilimSet(d); return k; }
+const ZA_KART_IC = { bilim:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>', oz:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>' };
+function zaKartHTML(k){ const t = k[0], id = k.slice(2), esc = zaBilimEsc;
+  if(t === "b"){ const b = ZA_BILIM[id], m = zaBilimMetin(id); return { tur:"bilim", h:`<div class="zsb-tur">${m.ev ? "Evde deneyin" : "Bilim ne diyor?"}</div><div class="zsb-ust"><span class="zsb-ic">${ZA_KART_IC.bilim}</span><div class="zsb-a">${esc(b.ad)}</div></div><div class="zsb-t">${esc(m.t)}</div>${m.k ? `<div class="zsb-s">${esc(m.k)}</div>` : ""}` }; }
+  if(t === "o"){ const o = ZA_KART_OZ.find(x => x.id === id); return { tur:"oz", h:`<div class="zsb-tur">Uygulamada neler var?</div><div class="zsb-ust"><span class="zsb-ic">${ZA_KART_IC.oz}</span><div class="zsb-a">${esc(o.ad)}</div></div><div class="zsb-t">${esc(o.t)}</div><div class="zsb-s">Nerede: ${esc(o.yer)}</div>` }; }
+  const i = ZA_KART_IL.find(x => x.id === id), bi = ZA_KART_IL.indexOf(i) % ZA_KART_IL_BASLIK.length; return { tur:"il", h:`<div class="zsb-tur">${ZA_KART_IL_BASLIK[bi]}</div><div class="zsb-ust"><span class="zsb-ic zsb-emo">${i.e}</span><div class="zsb-t zsb-tb">${esc(i.t)}</div></div>` }; }
+/* durak 1: açılış kartı — yüklenirken; dokununca geçer */
 function zaBilimAcilis(){ try{ const sp = document.getElementById("zaSplash"), kt = document.getElementById("zaSpBilim"); if(!sp || !kt || sp.__off || !zaBilimOto()) return;
-  const id = ZA_BILIM_SIRA[zaBilimGun() % ZA_BILIM_SIRA.length], b = ZA_BILIM[id], m = zaBilimMetin(id);
-  kt.innerHTML = `<div class="zsb-k">${m.ev ? "Evde deneyin" : "Biliyor muydunuz?"}</div><div class="zsb-a">${zaBilimEsc(b.ad)}</div><div class="zsb-t">${zaBilimEsc(m.t)}</div>${m.k ? `<div class="zsb-s">${zaBilimEsc(m.k)}</div>` : ""}<div class="zsb-g">Dokun, geç</div>`;
-  const sure = Math.max(5000, Math.min(8000, 3000 + 25 * String(m.t || "").length));   /* uzun kanıt cümlesi okunabilsin: 5 – 8 sn (2026-12-07 d) */
-  kt.style.display = ""; window.__zaSpMin = sure; const bar = document.getElementById("zaSpBar"); if(bar) bar.style.animationDuration = (sure / 1000) + "s"; sp.classList.add("bilim"); }catch(e){} }
+  const k = zaKartSec(), c = zaKartHTML(k); window.__zaSpKart = k;
+  kt.className = "zsb-" + c.tur; kt.innerHTML = c.h + `<div class="zsb-g" id="zaSpDevam"><span class="zsb-bekle">Hazırlanıyor…</span><span class="zsb-devam">Devam etmek için dokun ›</span></div>`;
+  kt.style.display = ""; window.__zaSpTapOnly = true; sp.classList.add("bilim"); }catch(e){} }
 zaBilimAcilis();
 /* durak 2: alan kartı — Bilim ne diyor? */
 function zaBilimSheet(catId, oto){ const b = ZA_BILIM[catId]; if(!b || typeof whoSheet !== "function") return null;
@@ -222,7 +295,10 @@ function zaBilimAlanGiris(catId){ try{ if(!ZA_BILIM[catId] || !zaBilimOto() || (
 /* durak 3: oyun öncesi etiketi — çocuğa tek satır, her oyunun ilk 2 açılışında; sesli okunmaz, testlerde yoktur */
 function zaBilimOyunEtiket(exId){ try{ if(!zaBilimOto() || (typeof gameStop !== "undefined" && gameStop && gameStop.test)) return; const a = zaBilimAlanOf(exId); if(!a) return; const d = zaBilimGet(), k = (currentPlayerName || "") + "|" + exId; if((d.oyun[k] || 0) >= 2) return; d.oyun[k] = (d.oyun[k] || 0) + 1; zaBilimSet(d);
   setTimeout(() => { try{ if(!gameMode || !gameStop || gameStop.exId !== exId) return; const bd = document.getElementById("board"); if(!bd) return; const r = bd.getBoundingClientRect(); let c = document.getElementById("bilimChip"); if(!c){ c = document.createElement("div"); c.id = "bilimChip"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); }
-    c.textContent = "Bu oyun: " + ZA_BILIM[a].oyun; c.style.top = Math.max(4, r.top - 14) + "px"; c.style.left = (r.left + r.width / 2) + "px"; c.classList.remove("off"); c.classList.add("on"); clearTimeout(c._t); c._t = setTimeout(() => { c.classList.remove("on"); c.classList.add("off"); }, 3600); }catch(e){} }, 900); }catch(e){} }
+    c.textContent = "Bu oyun: " + ZA_BILIM[a].oyun; c.style.top = Math.max(4, r.top - 14) + "px"; c.style.left = (r.left + r.width / 2) + "px"; c.classList.remove("off"); c.classList.add("on");
+    /* KURAL (oyun etiketi dokununca geçer, 2026-12-07; kullanıcı isteği — "kartlar dokunmayla geçsin, okunmadan geçiyor"): etiket kendiliğinden kaybolmaz; etikete dokununca, oyun başlayınca (Başlat) ya da oyundan çıkınca kalkar */
+    const kalk = () => { c.classList.remove("on"); c.classList.add("off"); clearInterval(c._i); }; c.onclick = kalk; const tb = document.getElementById("timerBtn"); if(tb) tb.addEventListener("click", kalk, { once:true });
+    clearInterval(c._i); c._i = setInterval(() => { try{ if(!gameMode || !gameStop || gameStop.exId !== exId || (typeof timerRunning !== "undefined" && timerRunning)) kalk(); }catch(e){ kalk(); } }, 400); }catch(e){} }, 900); }catch(e){} }
 /* durak 4: oyun sonu satırı — her 5 oyunda bir, emeğe yönelik tek satır */
 function zaBilimOdul(exId){ try{ if(!zaBilimOto() || (typeof gameStop !== "undefined" && gameStop && gameStop.test)) return null; const a = zaBilimAlanOf(exId); const d = zaBilimGet(), k = currentPlayerName || ""; d.odul[k] = (d.odul[k] || 0) + 1; zaBilimSet(d); if(!a || d.odul[k] % 5) return null; return "Bugün: " + ZA_BILIM[a].cocuk.charAt(0).toLocaleLowerCase("tr-TR") + ZA_BILIM[a].cocuk.slice(1); }catch(e){ return null; } }
 /* durak 5: Bu hafta sayfasında Haftanın bilgisi — haftada bir; geçen haftanın (yoksa bu haftanın) en çok çalışılan alanı, 18 hafta içinde aynı alan gelmez; çocuğun sonucu ile bilimsel bilgi aynı cümlede birleştirilmez */
