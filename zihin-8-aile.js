@@ -707,6 +707,7 @@ steps: [
 {sel:"#lsToggleBtn", title:"Üst bölüm", text:"Ekran kısa olduğu için etkinlik, kişi, düzey ve aşama seçicileri bu düğmenin içinde. Dokununca açılır."},
 {sel:"#exhExBtn", title:"Etkinlik", text:"Şu anki etkinliğin adı. Dokununca bu alandaki bütün etkinlikler listelenir; aradığınızı yazarak bulabilirsiniz.", menu:true},
 {sel:"#exhBilim", title:"Bilim ne diyor?", text:"Alan adının köşesindeki i: alanın neyi çalıştırdığı, günlük hayattaki karşılığı, bilimsel kanıtı ve evde deneyebileceğiniz bir öneri.", menu:true},
+{sel:"#exhCombo", title:"Kişi · Düzey · Aşama", text:"Yatay telefonda kişi, düzey ve aşama bu tek düğmede. Dokununca üçü ayrı ayrı açılır."},
 {sel:"#exhWho", title:"Kişi", text:"Sonuçların kaydedileceği çocuk.", menu:true},
 {sel:"#exhTier", title:"Düzey", text:"Başlangıç, Orta, Zor. Uygulama başarıya göre düzeyi kendisi önerir; buradan elle de değiştirebilirsiniz.", menu:true},
 {sel:"#exhStage", title:"Aşama", text:"Bazı etkinliklerin birden çok aşaması vardır; her aşamanın yönergesi farklıdır.", menu:true},
@@ -759,7 +760,7 @@ startTour(kind, false);
 }
 
 function computeTourSteps(kind){
-const ls = kind === "main" && landscapeMQ.matches;
+const ls = kind === "main" && landscapeMQ.matches && !(typeof zaL5 === "function" && zaL5());   /* KURAL (yatay telefonda yeni düzende seçiciler zaten görünür, 2026-12-08 b): üst bölüm açılmaz, ▾ adımı yok */
 let steps = TOURS[kind].steps.filter(st => !(ls && st.skipCompact));
 if(ls) setLsOpen(true);
 steps = steps.filter(st => tourVisible(document.querySelector(st.sel)));
@@ -980,7 +981,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.08-a" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.08-b" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;

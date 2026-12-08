@@ -345,8 +345,10 @@ function exhMenu(anchor, items, opts){ exhClose(); opts = opts || {}; const bd =
   pop.style.width = W + "px"; pop.style.left = left + "px"; const top = Math.max(8, r.bottom + 6); pop.style.top = top + "px"; pop.style.maxHeight = Math.max(Math.min(200, window.innerHeight - top - 8), window.innerHeight - top - 18) + "px";   /* menü ekrandan taşmaz: sayfa kaydırılmışken açılsa da üstü ekranın içindedir, boyu kalan yeri aşmaz */
   anchor.setAttribute("aria-expanded", "true"); anchor.classList.add("open"); exhLock(true); const act = pop.querySelector(".exh-it.on"); if(act && opts.wide) try{ pop.scrollTop = Math.max(0, act.offsetTop - (pop.clientHeight - act.offsetHeight) / 2); }catch(e){} }   /* menü açıkken arka sayfa kaymaz kuralı: scrollIntoView sayfayı da kaydırabildiği için yalnız listenin kendisi kaydırılır */
 /* KURAL (etkinlik adı, 2026-11-04 kararı): etkinlik sayfası üst satırındaki etkinlik adı telefonda "…" ile kesilmez — önce 20 px'ten en az 14 px'e küçülür, yine sığmazsa iki satıra iner; çok dar ekranda (iPhone SE) iki satıra da sığmayan uzun adlar 12 px'e kadar küçülür, gerekirse üç satır olur */
-function exhFitName(){ try{ const n = document.querySelector("#exHead .exh-exnm"); if(!n || !n.clientWidth) return; const s = n.style; s.fontSize = ""; s.whiteSpace = "nowrap"; s.display = ""; s.webkitLineClamp = ""; s.webkitBoxOrient = ""; s.lineHeight = ""; s.textOverflow = ""; let fs = parseFloat(getComputedStyle(n).fontSize) || 20; while(n.scrollWidth > n.clientWidth + 1 && fs > 14){ fs -= 1; s.fontSize = fs + "px"; } if(n.scrollWidth > n.clientWidth + 1){ s.whiteSpace = "normal"; s.display = "-webkit-box"; s.webkitBoxOrient = "vertical"; s.webkitLineClamp = "2"; s.lineHeight = "1.12"; s.textOverflow = "clip"; s.overflowWrap = "anywhere"; while(n.scrollHeight > n.clientHeight + 1 && fs > 12){ fs -= 1; s.fontSize = fs + "px"; } if(n.scrollHeight > n.clientHeight + 1) s.webkitLineClamp = "3"; } }catch(e){} }
+function exhFitName(){ try{ const n = document.querySelector("#exHead .exh-exnm"); if(!n || !n.clientWidth) return; const s = n.style; s.fontSize = ""; s.whiteSpace = "nowrap"; s.display = ""; s.webkitLineClamp = ""; s.webkitBoxOrient = ""; s.lineHeight = ""; s.textOverflow = ""; let fs = parseFloat(getComputedStyle(n).fontSize) || 20; while(n.scrollWidth > n.clientWidth + 1 && fs > 14){ fs -= 1; s.fontSize = fs + "px"; } if(n.scrollWidth > n.clientWidth){ s.whiteSpace = "normal"; s.display = "-webkit-box"; s.webkitBoxOrient = "vertical"; s.webkitLineClamp = "2"; s.lineHeight = "1.12"; s.textOverflow = "clip"; s.overflowWrap = "anywhere"; while(n.scrollHeight > n.clientHeight + 1 && fs > 12){ fs -= 1; s.fontSize = fs + "px"; } if(n.scrollHeight > n.clientHeight + 1) s.webkitLineClamp = "3"; } }catch(e){} }
 window.addEventListener("resize", () => { try{ exhFitName(); }catch(e){} });
+/* KURAL (etkinlik adı genişlik değişince yeniden sığdırılır, 2026-12-08 b): yeni yatay düzende etkinlik adının kutusu, yanındaki çip/süre/hata kutuları çizildikçe daralıp genişleyebilir; ad kutusunun eni her değiştiğinde sığdırma yeniden yapılır (yazı "…" ile kesilmez) */
+let exhRO = null; try{ exhRO = new ResizeObserver(() => { try{ exhFitName(); }catch(e){} }); }catch(e){}
 function renderExHead(){ try{
   const host = document.getElementById("lsMore"); if(!host) return; let el = document.getElementById("exHead"); if(!el){ el = document.createElement("div"); el.id = "exHead"; host.insertBefore(el, host.firstChild); }
   document.documentElement.classList.add("exh-on"); try{ const exT = currentExercise(); document.documentElement.classList.toggle("pre-tight", !!(exT && isInteractiveExercise(exT) && !usesManualErrors(exT))); }catch(e){}
@@ -356,13 +358,16 @@ function renderExHead(){ try{
   const sel = document.getElementById("playerSelect"), who = sel && sel.value && sel.value !== "__new__" ? sel.value : "";
   const cloud = document.getElementById("cloudBadge"), cloudOn = cloud && cloud.classList.contains("on");
   const av = who ? (() => { try{ return avatarHTML(who, 26); }catch(e){ return `<span class="exh-av">${escHTML(who[0] || "?")}</span>`; } })() : `<span class="exh-av none">${exhSvg("user", 15)}</span>`;
+  document.documentElement.classList.remove("exh-cmb");
+  const tierSh = tierTx && tierTx.length > 6 ? tierTx.slice(0, 4) + "." : (tierTx || "-");
   el.innerHTML = `<div class="exh-top"><button type="button" class="exh-ib" id="exhBack" aria-label="Geri: ${escHTML(cat.name || "Alan")}">${exhSvg("back")}</button>
     <div class="exh-ttl"><div class="exh-cat"><span>${escHTML(cat.name || "")}</span>${mode ? `<span class="exh-mode">${escHTML(mode)}</span>` : ""}${typeof ZA_BILIM !== "undefined" && ZA_BILIM[cat0.id] ? `<button type="button" class="exh-bl" id="exhBilim" aria-label="Bilim ne diyor?">i</button>` : ""}</div><button type="button" class="exh-exbtn" id="exhExBtn" aria-haspopup="listbox" aria-expanded="false"><span class="exh-exnm">${escHTML(zaNavLabel(ex) || "")}</span>${exhSvg("down", 16)}</button></div>
     <div class="exh-ics"><button type="button" class="exh-ib cloud${cloudOn ? " on" : ""}" id="exhCloud" aria-label="${cloudOn ? "Eşitlendi" : "Eşitleme"}">${exhSvg("cloud", 19)}</button><button type="button" class="exh-ib" id="exhSet" aria-label="Ayarlar">${(document.getElementById("settingsIconSlot") || {}).innerHTML || exhSvg("gauge", 19)}</button><button type="button" class="exh-ib home" id="exhHome" aria-label="Ana menü">${exhSvg("home", 19)}</button></div></div>
-    <div class="exh-chips${stBtns.length > 1 ? "" : " two"}"><button type="button" class="exh-chip" id="exhWho" aria-haspopup="listbox" aria-expanded="false">${av}<span class="exh-cv"><small>KİŞİ</small><b>${escHTML(who || "Seç")}</b></span>${exhSvg("down", 14)}</button>
+    <div class="exh-chips${stBtns.length > 1 ? "" : " two"}"><button type="button" class="exh-chip exh-combo" id="exhCombo" aria-haspopup="true" aria-expanded="false">${av}<span class="exh-cv"><small>KİŞİ · DÜZEY${stBtns.length > 1 ? " · AŞAMA" : ""}</small><b>${escHTML(who || "Seç")} · ${escHTML(tierSh)}${stBtns.length > 1 ? " · A" + (stAct >= 0 ? stAct + 1 : 1) : ""}</b></span>${exhSvg("down", 14)}</button><button type="button" class="exh-chip" id="exhWho" aria-haspopup="listbox" aria-expanded="false">${av}<span class="exh-cv"><small>KİŞİ</small><b>${escHTML(who || "Seç")}</b></span>${exhSvg("down", 14)}</button>
     <button type="button" class="exh-chip" id="exhTier" aria-haspopup="listbox" aria-expanded="false"${tierBtns.length < 2 ? " disabled" : ""}><span class="exh-ci">${exhSvg("gauge", 19)}</span><span class="exh-cv"><small>DÜZEY</small><b>${escHTML(tierTx || "-")}</b></span>${tierBtns.length > 1 ? exhSvg("down", 14) : ""}</button>
     ${stBtns.length > 1 ? `<button type="button" class="exh-chip" id="exhStage" aria-haspopup="listbox" aria-expanded="false"><span class="exh-ci">${exhSvg("layers", 19)}</span><span class="exh-cv"><small>AŞAMA</small><b>${stAct >= 0 ? stAct + 1 : 1}</b></span>${exhSvg("down", 14)}</button>` : ""}</div>`;
   const $q = (id) => document.getElementById(id);
+  try{ if(exhRO){ exhRO.disconnect(); exhRO.observe($q("exhExBtn")); } }catch(e){}
   $q("exhBack").onclick = () => { exhClose(); const b = $q("categorySwitchBtn"); if(b) b.click(); };
   if($q("exhBilim")) $q("exhBilim").onclick = (e) => { e.stopPropagation(); exhClose(); try{ zaBilimSheet(cat0.id, false); }catch(err){} };   /* Bilim ne diyor? alan kartı */
   $q("exhCloud").onclick = () => { const b = $q("cloudBadge"); if(b) b.click(); };
@@ -371,10 +376,16 @@ function renderExHead(){ try{
   $q("exhExBtn").onclick = (e) => { e.stopPropagation(); if(e.currentTarget.classList.contains("open")) return exhClose(); const items = []; document.querySelectorAll("#exerciseRow .exercise-group-label, #exerciseRow .exercise-btn").forEach(n => { if(n.classList.contains("exercise-group-label")) items.push({ head: n.textContent.replace(/[▸▾›]/g, "").trim() }); else items.push({ label: n.textContent.trim(), active: n.classList.contains("active"), note: n.classList.contains("done") ? "✓ yapıldı" : "", pick: () => n.click() }); }); exhMenu(e.currentTarget, items, { wide: true, search: items.filter(x => !x.head).length > 8 }); };
   $q("exhTier").onclick = (e) => { e.stopPropagation(); if(e.currentTarget.classList.contains("open")) return exhClose(); exhMenu(e.currentTarget, tierBtns.map(b => ({ label: b.textContent.trim(), active: b.classList.contains("active"), pick: () => b.click() }))); };
   if($q("exhStage")) $q("exhStage").onclick = (e) => { e.stopPropagation(); if(e.currentTarget.classList.contains("open")) return exhClose(); exhMenu(e.currentTarget, stBtns.map((b, i) => ({ label: `Aşama ${i + 1}` + (b.classList.contains("stage-locked") ? " 🔒" : ""), active: b.classList.contains("active"), pick: () => b.click() }))); };   /* ikinci aşama kilidi: kapalı aşama menüde kilitli görünür, seçilince açılacağı düzey söylenir */
+  /* KURAL (yatay telefonda özet çip, 2026-12-08 b; Tel 5 taslağı): kişi, düzey ve aşama tek özet çipte; dokununca üç seçici çipin altında açılır, seçim yapılınca ya da başka yere dokununca kapanır */
+  $q("exhCombo").onclick = (e) => { e.stopPropagation(); const h = document.documentElement; if(h.classList.contains("exh-cmb")){ h.classList.remove("exh-cmb"); e.currentTarget.setAttribute("aria-expanded", "false"); return; } exhClose(); const r = e.currentTarget.getBoundingClientRect(), W = Math.max(r.width, 200); h.style.setProperty("--cmbT", Math.round(r.bottom + 6) + "px"); h.style.setProperty("--cmbW", Math.round(W) + "px"); h.style.setProperty("--cmbL", Math.round(Math.max(8, Math.min(r.left, window.innerWidth - W - 8))) + "px"); h.classList.add("exh-cmb"); e.currentTarget.setAttribute("aria-expanded", "true"); };
   $q("exhWho").onclick = (e) => { e.stopPropagation(); if(e.currentTarget.classList.contains("open")) return exhClose(); const s2 = $q("playerSelect"); if(!s2) return; const items = [...s2.options].filter(o => o.value && o.value !== "__new__").map(o => ({ label: o.textContent, active: o.value === s2.value, pick: () => { s2.value = o.value; s2.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(renderExHead, 30); } })); items.push({ label: "Yeni kişi ekle", add: true, pick: () => { s2.value = "__new__"; s2.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(renderExHead, 400); } }); exhMenu(e.currentTarget, items); };
 }catch(err){ console.error("exHead", err); }  try{ exhFitName(); }catch(e){} }
 document.addEventListener("change", (e) => { if(e.target && e.target.id === "playerSelect") setTimeout(renderExHead, 30); }, true);
 window.addEventListener("resize", exhClose);
+window.addEventListener("resize", () => document.documentElement.classList.remove("exh-cmb"));
+document.addEventListener("click", (e) => { try{ const h = document.documentElement; if(!h.classList.contains("exh-cmb")) return; if(e.target.closest && e.target.closest("#exhCombo, #exhWho, #exhTier, #exhStage, .exh-pop")) return; h.classList.remove("exh-cmb"); }catch(err){} }, true);
+/* yatay etkinlik düzeni (Tel 5 / Tablet 5) açık mı: oyun modu dışında yatay telefon ya da yatay tablet */
+function zaL5(){ try{ return !document.documentElement.classList.contains("game-mode") && (matchMedia("(orientation:landscape) and (max-height:520px)").matches || matchMedia("(min-width:1000px) and (orientation:landscape) and (min-height:600px)").matches); }catch(e){ return false; } }
 
 function renderAll(){ try{
 try{ const __c = currentCategory(); if(__c && __c.color) document.documentElement.style.setProperty("--cat", __c.color); }catch(e){}   /* alan renk kimliği */
@@ -386,7 +397,7 @@ if(lsPageInfo) lsPageInfo.textContent = `${currentTier().label} · ${currentInde
 renderInstruction();
 renderBoard();
 renderDots();
- try{ renderExHead(); }catch(e){} }finally{ ZA_LIFE.afterRender(); try{ zaAutoErrClass(); }catch(e){} } }
+ try{ renderExHead(); }catch(e){} }finally{ ZA_LIFE.afterRender(); try{ zaAutoErrClass(); }catch(e){} try{ exhFitName(); }catch(e){} } }   /* hata kutusu (− 0 +) çizildikten sonra etkinlik adı yeniden sığdırılır */
 
 function refreshHistoryIfVisible(){
 const screen = document.getElementById("historyScreen");
@@ -1793,7 +1804,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.08-a";
+const APP_VERSION = "2026.12.08-b";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

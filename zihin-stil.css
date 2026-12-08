@@ -1858,6 +1858,121 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html.ins-one.ins-open #instructionBox,html.ins-one.ins-open #lsInstructionBox{cursor:pointer}
 }
 
+#exhCombo{display:none}
+/* KURAL (yatay etkinlik sayfası: Tel 5 / Tablet 5, 2026-12-08 b; kullanıcı kararı — taslaklardan Tel 5 ile Tablet 5 seçildi, "yazı içerenler üst satırda, tek düğmeli olanlar sol yan satırda"): yatay telefonda ve yatay tablette etkinlik sayfasında tek düğmeli olanlar (geri, ana sayfa, sıfırla, karıştır, Önceki, Sonraki, ayarlar; tablette bulut da) soldaki dikey çubukta; yazı içerenler (etkinlik adı, kişi/düzey/aşama, süre ve Başlat, hata) üstte tek satırda; yönerge hoparlörüyle tahtanın lacivert başlık şeridinde, tahta altta kalan yerin tamamında. Telefonda kişi, düzey ve aşama tek özet çipinde (dokununca üç seçici açılır); tablette üç ayrı çip. ▾ (üst bölüm) düğmesi ve alttaki Önceki/Sonraki çubuğu yoktur. Zihin Adaları ve oyunlar (oyun modu) bu düzene girmez. Düğmeler yer değiştirir, kopyalanmaz: işlevleri aynıdır */
+@media (orientation:landscape) and (max-height:520px), (min-width:1000px) and (orientation:landscape) and (min-height:600px){
+  html:not(.game-mode){--l5rw:50px;--l5rb:40px;--l5g:6px;--l5h:44px}
+  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){display:grid !important;grid-template-columns:var(--l5rw) minmax(0,1fr) auto auto auto auto;grid-template-rows:auto var(--l5h) auto auto auto auto minmax(0,1fr) auto auto auto auto auto auto auto;column-gap:var(--l5g);row-gap:0;align-items:center;align-content:stretch;height:100vh;height:100dvh;box-sizing:border-box;overflow:hidden}
+  html:not(.game-mode) body #mainApp.app::before{content:"";grid-column:1;grid-row:1 / 12;align-self:stretch;background:#fff;border-radius:14px;box-shadow:0 3px 0 #C9D9E6;border:2px solid #DCE8F1;box-sizing:border-box}
+  html:not(.game-mode) body #mainApp > *,html:not(.game-mode) body #mainApp > #board,html:not(.game-mode) body #mainApp #instructionBox,html:not(.game-mode) body #mainApp > #touchStatus{grid-column:2 / -1}
+  html:not(.game-mode) body #mainApp #lsMore,html:not(.game-mode) body #mainApp #exHead,html:not(.game-mode) body #mainApp .exh-top,html:not(.game-mode) body #mainApp .exh-ics,html:not(.game-mode) body #mainApp .ls-bar,html:not(.game-mode) body #mainApp .timer-row,html:not(.game-mode) body #mainApp .timer-btns,html:not(.game-mode) body #mainApp .controls{display:contents !important}
+  html:not(.game-mode) body #mainApp #lsMore > :not(#exHead):not(#instructionBox),html:not(.game-mode) body #mainApp #lsToggleBtn,html:not(.game-mode) body #mainApp #lsPage,html:not(.game-mode) body #mainApp #lsInstructionBox,html:not(.game-mode) body #mainApp #dots{display:none !important}
+  html:not(.game-mode) body #mainApp #sessionBar{grid-row:1;margin-bottom:6px}
+  html:not(.game-mode) body #mainApp .exh-ttl{grid-column:2;grid-row:2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:2px 10px;margin:0}
+  html:not(.game-mode) body #mainApp .exh-exbtn{min-height:0;font-size:16px}
+  html:not(.game-mode) body #mainApp .exh-cat{font-size:11px}
+  html:not(.game-mode) body #mainApp .exh-chips{display:contents}
+  html:not(.game-mode) body #mainApp .exh-chip{grid-row:2;align-self:stretch;min-height:0;padding:3px 8px}
+  html:not(.game-mode) body #mainApp .exh-cv small{font-size:11px}
+  html:not(.game-mode) body #mainApp .exh-cv b{font-size:13.5px}
+  html:not(.game-mode) body #mainApp #timerDisplay{grid-row:2;grid-column:-4;align-self:stretch;display:flex;align-items:center;background:var(--panel,#fff);border:2px solid #DCE8F1;border-radius:12px;padding:0 10px;font-size:20px;box-sizing:border-box}
+  html:not(.game-mode) body #mainApp #timerBtn{grid-row:2;grid-column:-3;align-self:center;min-height:40px !important;padding:8px 14px;font-size:15px !important;white-space:nowrap}
+  html:not(.game-mode) body #mainApp #errorRow{grid-row:2;grid-column:-2;align-self:stretch;margin:0;padding:2px 10px;border-radius:12px}
+  html:not(.game-mode) body #mainApp #errorRowLabel{font-size:11.5px;max-width:64px;line-height:1.1;white-space:normal}
+  html:not(.game-mode) body #mainApp #instructionBox{grid-row:3;align-self:end;margin:6px 0 0 !important;border:0 !important;border-radius:14px 14px 0 0 !important;background:#2F5577 !important;color:#fff !important;font-size:12.5px !important;line-height:1.3 !important;padding:5px 12px 5px 44px !important;min-height:36px;box-sizing:border-box;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;box-shadow:none !important}
+  html:not(.game-mode) body #mainApp #instructionBox *,html:not(.game-mode) body #mainApp #instructionBox .ib-lbl{color:#fff !important}
+  html:not(.game-mode) body #mainApp #instructionBox .example{display:none}
+  html:not(.game-mode) body #mainApp #instructionBox .instr-spk{left:6px;top:50%;margin-top:-15px;width:30px;height:30px;background:#fff;color:#1F3A5C !important}
+  html:not(.game-mode) body #mainApp #instructionBox .instr-spk *{color:#1F3A5C !important}
+  html:not(.game-mode) body #mainApp #sdmtKey{grid-row:4;margin:4px 0 0}
+  html:not(.game-mode) body #mainApp #board{grid-row:5 / 12;align-self:stretch;margin:0 !important;min-height:0;border-top:0 !important;border-radius:0 0 14px 14px !important;overflow-y:auto}
+  html:not(.game-mode) body #mainApp #board[data-hold]{min-height:0 !important}
+  html:not(.game-mode) body #mainApp #dsBar{grid-row:12}
+  html:not(.game-mode) body #mainApp #recallCheck{grid-row:13}
+  html:not(.game-mode) body #mainApp #touchStatus{grid-row:14;margin:2px 0 0}
+  html:not(.game-mode) body #mainApp #exhBack,html:not(.game-mode) body #mainApp #exhHome,html:not(.game-mode) body #mainApp #exhCloud,html:not(.game-mode) body #mainApp #exhSet,html:not(.game-mode) body #mainApp #timerResetBtn,html:not(.game-mode) body #mainApp #reshuffleBtn,html:not(.game-mode) body #mainApp #prevBtn,html:not(.game-mode) body #mainApp #nextBtn{grid-column:1;justify-self:center;align-self:center;position:relative;z-index:1;width:var(--l5rb);height:var(--l5rb);min-width:0;min-height:0 !important;margin:2px 0;padding:0 !important;border-radius:12px !important;display:flex;align-items:center;justify-content:center;font-size:14px !important;flex:none}
+  html:not(.game-mode) body #mainApp #exhBack{grid-row:2}
+  html:not(.game-mode) body #mainApp #exhHome{grid-row:3}
+  html:not(.game-mode) body #mainApp #timerResetBtn{grid-row:5}
+  html:not(.game-mode) body #mainApp #reshuffleBtn{grid-row:6;background:#fff;border:2px solid #DCE8F1}
+  html:not(.game-mode) body #mainApp #prevBtn{grid-row:8}
+  html:not(.game-mode) body #mainApp #nextBtn{grid-row:9}
+  html:not(.game-mode) body #mainApp #exhCloud{grid-row:10}
+  html:not(.game-mode) body #mainApp #exhSet{grid-row:11}
+  html:not(.game-mode) body #mainApp #prevBtn .nav-tx,html:not(.game-mode) body #mainApp #nextBtn .nav-tx,html:not(.game-mode) body #mainApp #reshuffleBtn .rs-txt{display:none}
+  html:not(.game-mode) body #mainApp #saveResultBtn{position:fixed;right:calc(16px + env(safe-area-inset-right, 0px));bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;width:auto;margin:0}
+  html:not(.game-mode) body #mainApp #saveHint,html:not(.game-mode) body #mainApp #levelFlash{position:fixed;top:calc(var(--l5h) + 14px);left:50%;transform:translateX(-50%);z-index:89;max-width:80vw}
+  html.za-running:not(.game-mode) body #mainApp #exHead{display:none !important}
+  html.session-mode:not(.game-mode) body #mainApp #prevBtn,html.session-mode:not(.game-mode) body #mainApp #nextBtn,html.rec-mode:not(.game-mode) body #mainApp #prevBtn,html.rec-mode:not(.game-mode) body #mainApp #nextBtn{display:none}
+  html:not(.game-mode).za-running body #mainApp #reshuffleBtn,html:not(.game-mode).za-running body #mainApp #prevBtn,html:not(.game-mode).za-running body #mainApp #nextBtn{visibility:hidden}
+}
+@media (orientation:landscape) and (max-height:520px){
+  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){grid-template-columns:var(--l5rw) minmax(90px,1fr) minmax(64px,auto) auto auto auto;padding-top:8px;padding-bottom:6px}
+  html:not(.game-mode) body #mainApp #exhCloud,html:not(.game-mode) body #mainApp .exh-mode,html:not(.game-mode) body #mainApp .exh-cat > span:first-child{display:none}
+  html:not(.game-mode) body #mainApp .exh-ttl{padding:1px 8px}
+  html:not(.game-mode) body #mainApp .exh-exbtn{font-size:15px}
+  html:not(.game-mode) body #mainApp #exhWho,html:not(.game-mode) body #mainApp #exhTier,html:not(.game-mode) body #mainApp #exhStage{display:none}
+  html:not(.game-mode) body #mainApp:has(#sdmtKey.show) #instructionBox{grid-column:2 / -3;border-radius:14px 0 0 0 !important;align-self:stretch;-webkit-line-clamp:3}
+  html:not(.game-mode) body #mainApp #sdmtKey.show{zoom:.72;grid-row:3;grid-column:-3 / -1;align-self:stretch;justify-content:center;align-items:center;margin:6px 0 0;padding:3px 6px;background:#2F5577;border-radius:0 14px 0 0}
+  html:not(.game-mode) body #mainApp #exhCombo{display:flex;grid-column:3;min-width:0;overflow:hidden}
+  html:not(.game-mode) body #mainApp #exhCombo > .avatar,html:not(.game-mode) body #mainApp #exhCombo > .exh-av,html:not(.game-mode) body #mainApp #exhCombo .exh-cv small{display:none}
+  html:not(.game-mode) body #mainApp #timerDisplay{font-size:18px;padding:0 8px}
+  html:not(.game-mode) body #mainApp #exhCombo .exh-cv small,html:not(.game-mode) body #mainApp #exhCombo .exh-cv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(.game-mode):not(.za-autoerr) body #mainApp #errorRowLabel{display:none}
+  html.exh-on:not(.game-mode) body #mainApp #errorRow .error-btn{width:32px;height:32px;min-width:32px;font-size:20px}
+  html:not(.game-mode) body #mainApp #errorRow{gap:6px;padding:2px 8px}
+  html:not(.game-mode) body #mainApp #errorRow .error-count{min-width:24px;font-size:20px}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhWho,html.exh-cmb:not(.game-mode) body #mainApp #exhTier,html.exh-cmb:not(.game-mode) body #mainApp #exhStage{display:flex;position:fixed;z-index:95;left:var(--cmbL);width:var(--cmbW);height:48px;box-shadow:0 6px 18px rgba(16,42,67,.22)}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhWho{top:var(--cmbT)}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhTier{top:calc(var(--cmbT) + 54px)}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhStage{top:calc(var(--cmbT) + 108px)}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){
+  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){grid-template-columns:var(--l5rw) minmax(90px,1fr) minmax(60px,auto) auto auto auto;column-gap:5px;padding-left:8px;padding-right:8px}
+  html:not(.game-mode) body #mainApp #exhCombo .exh-cv small,html:not(.game-mode) body #mainApp #exhCombo > .avatar,html:not(.game-mode) body #mainApp #exhCombo > .exh-av{display:none}
+  html:not(.game-mode) body #mainApp #exhCombo .exh-cv b{white-space:nowrap;font-size:13px}
+  html:not(.game-mode) body #mainApp .exh-exbtn{font-size:14px}
+  html:not(.game-mode) body #mainApp #timerDisplay{font-size:16px;padding:0 6px}
+  html:not(.game-mode) body #mainApp #timerBtn{padding:6px 9px;font-size:13px !important}
+  html:not(.game-mode) body #mainApp #errorRow{padding:2px 6px;gap:4px}
+  html:not(.game-mode) body #mainApp #errorRowLabel{font-size:11px;max-width:40px}
+}
+@media (min-width:1000px) and (orientation:landscape) and (min-height:600px){
+  html:not(.game-mode){--l5rw:68px;--l5rb:50px;--l5g:10px;--l5h:60px}
+  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){grid-template-columns:var(--l5rw) minmax(0,1fr) auto auto auto auto auto auto;max-width:none;padding:14px 16px}
+  html:not(.game-mode) body #mainApp .exh-exbtn{font-size:21px}
+  html:not(.game-mode) body #mainApp .exh-cat{font-size:13px}
+  html:not(.game-mode) body #mainApp #exhWho{grid-column:3}
+  html:not(.game-mode) body #mainApp #exhTier{grid-column:4}
+  html:not(.game-mode) body #mainApp #exhStage{grid-column:5}
+  html:not(.game-mode) body #mainApp .exh-cv small{font-size:11px}
+  html:not(.game-mode) body #mainApp .exh-cv b{font-size:16px}
+  html:not(.game-mode) body #mainApp #timerDisplay{font-size:28px;padding:0 14px}
+  html:not(.game-mode) body #mainApp #timerBtn{min-height:52px !important;font-size:18px !important;padding:10px 20px}
+  html:not(.game-mode) body #mainApp #errorRowLabel{font-size:14px;max-width:150px;line-height:1.15}
+  html:not(.game-mode):not(.za-autoerr) body #mainApp #errorRowLabel{max-width:52px;line-height:1.1}
+  html.exh-on:not(.game-mode) body #mainApp #errorRow .error-btn{width:44px;height:44px;min-width:44px}
+  html:not(.game-mode) body #mainApp #instructionBox{font-size:17px !important;padding:8px 16px 8px 58px !important;min-height:52px;margin-top:10px !important}
+  html:not(.game-mode) body #mainApp #instructionBox .instr-spk{width:40px;height:40px;margin-top:-20px;left:10px}
+  html:not(.game-mode) body #mainApp #exhBack svg,html:not(.game-mode) body #mainApp #exhHome svg,html:not(.game-mode) body #mainApp #exhSet svg,html:not(.game-mode) body #mainApp #exhCloud svg,html:not(.game-mode) body #mainApp #reshuffleBtn svg{width:24px;height:24px}
+  html:not(.game-mode) body #mainApp #prevBtn,html:not(.game-mode) body #mainApp #nextBtn,html:not(.game-mode) body #mainApp #timerResetBtn{font-size:20px !important}
+}
+@media (orientation:landscape) and (max-height:340px){
+  html:not(.game-mode){--l5rb:38px}
+  html:not(.game-mode) body #mainApp #exhBack,html:not(.game-mode) body #mainApp #exhHome,html:not(.game-mode) body #mainApp #exhSet,html:not(.game-mode) body #mainApp #timerResetBtn,html:not(.game-mode) body #mainApp #reshuffleBtn,html:not(.game-mode) body #mainApp #prevBtn,html:not(.game-mode) body #mainApp #nextBtn{margin:1px 0}
+}
+@media (min-width:1000px) and (max-width:1179px) and (orientation:landscape) and (min-height:600px){
+  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){grid-template-columns:var(--l5rw) minmax(120px,1fr) minmax(80px,auto) auto auto auto}
+  html:not(.game-mode) body #mainApp #exhWho,html:not(.game-mode) body #mainApp #exhTier,html:not(.game-mode) body #mainApp #exhStage{display:none}
+  html:not(.game-mode) body #mainApp #exhCombo{display:flex;grid-column:3;min-width:0;overflow:hidden}
+  html:not(.game-mode) body #mainApp #exhCombo .exh-cv small,html:not(.game-mode) body #mainApp #exhCombo .exh-cv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(.game-mode) body #mainApp #timerDisplay{font-size:24px}
+  html:not(.game-mode):not(.za-autoerr) body #mainApp #errorRowLabel{display:none}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhWho,html.exh-cmb:not(.game-mode) body #mainApp #exhTier,html.exh-cmb:not(.game-mode) body #mainApp #exhStage{display:flex;position:fixed;z-index:95;left:var(--cmbL);width:var(--cmbW);height:56px;box-shadow:0 6px 18px rgba(16,42,67,.22)}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhWho{top:var(--cmbT)}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhTier{top:calc(var(--cmbT) + 62px)}
+  html.exh-cmb:not(.game-mode) body #mainApp #exhStage{top:calc(var(--cmbT) + 124px)}
+}
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, ebeveyn kilidi, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
 .gr-line.gx{color:#7A5600}
