@@ -393,7 +393,7 @@ function phElTrials(){ const t = yzT(), pre = isPre(), K = pre ? 3 : 4, B = phBa
     const opts = [...new Set([rest, S[i], wrong, x.w])].slice(0, K); if(opts.length < K || sig.has(x.w + i)) continue; sig.add(x.w + i);
     const ord = shuffleArray(opts.map((_, j) => j)), j0 = ord.indexOf(0), p0 = phSlot(opts.length); [ord[j0], ord[p0]] = [ord[p0], ord[j0]]; const shown = ord.map(j => opts[j]), ans = shown.indexOf(rest);
     out.push({ stim: phEar(), raw:true, text:true, opts: shown.map((_, j) => phNumBtn(j)), ans, prompt:`<b>${x.w}</b> kelimesinden <b>“${S[i]}”</b> hecesini çıkar. <b>Ne kalır?</b>`,
-      say: `${x.w} kelimesinden ${S[i]} hecesini çıkar. Ne kalır? ` + shown.map((o, j) => `${PH_ORD[j]}: ${o}.`).join(" "), phAns: rest }); }
+      say: `${x.w} kelimesinden ${S[i]} hecesini çıkar. Ne kalır? ` + shown.map((o, j) => `${PH_ORD[j]}: ${o}.`).join(" "), phAns: rest, rate: 0.7 }); }   /* KURAL (kulaklı etkinlikte yavaş konuşma, 2026-12-08 a; kullanıcı bildirimi — "kulak işareti olan etkinlikte konuşmalar hızlı"): Hece Çıkarma sorusu ve seçenekler yavaş okunur (hız 0,7; varsayılan 0,85) — hem Değerlendirme turunda hem oyunda */
   return out; }
 QZ["ph-elision"] = () => phElTrials(); QZ_SPREAD_SKIP.add("ph-elision");   /* numaralı düğmeler sesle okunan sırayla eşleşir: turda yerleri değişmez */
 if(!PH_HIDDEN && !PLACE_DOMS.some(d => d.k === "ses")){ PLACE_DOMS.push({ k:"ses", nm:"Fonolojik işlemleme", cats:[PH_CAT], kind:"qz", q:"ph-elision" }); PLACE_TASK.ses = "ses çıkarma"; }

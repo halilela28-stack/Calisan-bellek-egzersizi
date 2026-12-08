@@ -54,18 +54,17 @@ function trPaths(o){ const T = o.TT, n = [2, 2, 3, 3, 4, 5][T], wig = T >= 4, H 
   trKey("data-tr-p", [perm[tgt]]); const fin = trOnce(o); o.el.querySelectorAll("[data-tr-p]").forEach(g => g.onclick = () => { const ok = Number(g.dataset.trP) === perm[tgt]; const p = g.querySelector("path"); if(p) p.setAttribute("fill", ok ? "#BDECCB" : "#F8C9CB"); fin(ok); }); }
 
 /* ---------- 3. Yürütücü işlev — Boyut–Renk Kartları: kart kurala göre (renk ya da şekil) iki kutudan birine konur; kural değişir. Zor'da çerçeveli kart şekle, çerçevesiz renge göre ---------- */
-function trCards(o){ const T = o.TT, sh = shuffleArray(["yıldız","daire","kalp","üçgen","kare"]).slice(0, 2), co = shuffleArray(["kırmızı","mavi","yeşil","sarı"]).slice(0, 2);
-  const plan = [["r","r","r","r"], ["s","s","s","s"], ["r","r","s","s"], ["s","r","s","r"], ["m","m","m","m","m"], ["m","m","m","m","m","m"]][T], tol = T >= 4 ? 1 : 0, limMs = T === 5 ? 3500 : 0;
-  const tg = [{ s: sh[0], c: co[0] }, { s: sh[1], c: co[1] }], cw = Math.min(124 * trTs(), (window.innerWidth * (trLs() ? .5 : 1) - 60) / 2, trLs() ? trAvH() - 20 : (trAvH() - 30) / 1.85); let i = 0, err = 0, prevRule = "", t0 = 0; const fin = trOnce(o);
+/* KURAL (turda her soru tek bir sorudur, 2026-12-08 a; kullanıcı bildirimi — "8 resmin hepsi tek bir değerlendirme turundan çekildi"): Boyut–Renk Kartları turda soru başına TEK kart gösterir (önceden 4–6 kartlık dizi). Zorluk basamağa göre artar: 0 renk kuralı, 1 şekil kuralı, 2–3 kural bir önceki sorudakinin tersine döner ("kural değişti"), 4 çerçeveli kart şekle / çerçevesiz renge, 5 aynısı süreli */
+function trCards(o){ const T = o.TT, sh = shuffleArray(["yıldız","daire","kalp","üçgen","kare"]).slice(0, 2), co = shuffleArray(["kırmızı","mavi","yeşil","sarı"]).slice(0, 2), limMs = T === 5 ? 3500 : 0, RR = (typeof placeRun !== "undefined" && placeRun) || {}, prev = RR.cardRule || "";
+  const tg = [{ s: sh[0], c: co[0] }, { s: sh[1], c: co[1] }], cw = Math.min(124 * trTs(), (window.innerWidth * (trLs() ? .5 : 1) - 60) / 2, trLs() ? trAvH() - 20 : (trAvH() - 30) / 1.85); const fin = trOnce(o);
   const card = (c, sz, fr) => `<svg viewBox="0 0 60 60" width="${sz}" height="${sz}" style="display:block;margin:auto"><rect x="2" y="2" width="56" height="56" rx="8" fill="#fff" stroke="${fr ? "#1F3A5C" : "#D5DEE8"}" stroke-width="${fr ? 5 : 2}"/>${trShape(c.s, 30, 31, 18, TR_COLS[c.c])}</svg>`;
-  const show = () => { if(!o.alive()) return; if(i >= plan.length) return fin(err <= tol); let rule = plan[i], fr = false; if(rule === "m"){ fr = Math.random() < .5; rule = fr ? "s" : "r"; }
-    const x = Math.random() < .5 ? 0 : 1, test = { s: tg[x].s, c: tg[1 - x].c }, ans = rule === "s" ? x : 1 - x, rw = rule === "s" ? "ŞEKİL" : "RENK";
-    const txt = plan[i] === "m" ? `<b>Çerçeveli</b> kart: şekle göre · <b>çerçevesiz</b>: renge göre` : `<b>${rw} oyunu:</b> kartı aynı ${rule === "s" ? "şekildeki" : "renkteki"} kutuya koy`;
-    trQ(o, txt, `<div style="margin:10px auto 14px">${card(test, Math.round(cw * .8), fr)}</div>`, `<div class="place-opts" style="grid-template-columns:repeat(2, ${Math.round(cw)}px)">${tg.map((c, j) => `<button type="button" class="wm-pic" data-tr-d="${j}" style="width:${Math.round(cw)}px;height:${Math.round(cw)}px;padding:6px">${card(c, Math.round(cw * .78))}</button>`).join("")}</div>`);
-    if(plan[i] === "m" ? i === 0 : rw !== prevRule) trSay(plan[i] === "m" ? "Çerçeveli kartı şekle göre, çerçevesiz kartı renge göre koy." : `${rule === "s" ? "Şekil" : "Renk"} oyunu. Kartı aynı ${rule === "s" ? "şekildeki" : "renkteki"} kutuya koy.`); prevRule = rw; t0 = performance.now(); trKey("data-tr-d", [ans]);
-    o.el.querySelectorAll("[data-tr-d]").forEach(b => b.onclick = () => { if(b.dataset.used) return; o.el.querySelectorAll("[data-tr-d]").forEach(z => z.dataset.used = 1); const ok = Number(b.dataset.trD) === ans && (!limMs || performance.now() - t0 <= limMs * (window.__wmSpeed || 1));
-      b.classList.add(ok ? "ok" : "bad"); if(!ok) err++; if(err > tol) return fin(false); i++; setTimeout(show, 550 * (window.__wmSpeed || 1)); }); };
-  show(); }
+  const mix = T >= 4; let rule = T === 0 ? "r" : T === 1 ? "s" : mix ? "" : (prev === "s" ? "r" : prev === "r" ? "s" : (Math.random() < .5 ? "s" : "r")), fr = false; if(mix){ fr = Math.random() < .5; rule = fr ? "s" : "r"; }
+  if(!mix) RR.cardRule = rule; const changed = T >= 2 && !mix && !!prev && prev !== rule;
+  const x = Math.random() < .5 ? 0 : 1, test = { s: tg[x].s, c: tg[1 - x].c }, ans = rule === "s" ? x : 1 - x, rw = rule === "s" ? "ŞEKİL" : "RENK";
+  const txt = mix ? `<b>Çerçeveli</b> kart: şekle göre · <b>çerçevesiz</b>: renge göre` : `${changed ? "<b>Kural değişti!</b> " : ""}<b>${rw} oyunu:</b> kartı aynı ${rule === "s" ? "şekildeki" : "renkteki"} kutuya koy`;
+  trQ(o, txt, `<div style="margin:10px auto 14px">${card(test, Math.round(cw * .8), fr)}</div>`, `<div class="place-opts" style="grid-template-columns:repeat(2, ${Math.round(cw)}px)">${tg.map((c, j) => `<button type="button" class="wm-pic" data-tr-d="${j}" style="width:${Math.round(cw)}px;height:${Math.round(cw)}px;padding:6px">${card(c, Math.round(cw * .78))}</button>`).join("")}</div>`);
+  trSay(mix ? "Çerçeveli kartı şekle göre, çerçevesiz kartı renge göre koy." : `${changed ? "Kural değişti. " : ""}${rule === "s" ? "Şekil" : "Renk"} oyunu. Kartı aynı ${rule === "s" ? "şekildeki" : "renkteki"} kutuya koy.`); const t0 = performance.now(); trKey("data-tr-d", [ans]);
+  o.el.querySelectorAll("[data-tr-d]").forEach(b => b.onclick = () => { if(b.dataset.used) return; o.el.querySelectorAll("[data-tr-d]").forEach(z => z.dataset.used = 1); const ok = Number(b.dataset.trD) === ans && (!limMs || performance.now() - t0 <= limMs * (window.__wmSpeed || 1)); fin(ok, b); }); }
 
 /* ---------- 4. Çalışan bellek — Geriye Rakam Dizisi: rakamlar okunur; çocuk tuş takımında sondan başa dokunur (en kolay basamakta rakamlar ekranda da görünür) ---------- */
 function trBack(o){ const T = o.TT, n = [2, 2, 3, 3, 4, 5][T], seq = []; while(seq.length < n){ const d = 1 + Math.floor(Math.random() * 9); if(!seq.includes(d) && Math.abs(d - (seq[seq.length - 1] || -5)) !== 1) seq.push(d); }
@@ -196,8 +195,8 @@ function placeHalfBreak(R){ const el = document.getElementById("placeScreen"); p
   document.getElementById("placeGoOn").onclick = () => _placeNext0();
   document.getElementById("placeLater").onclick = () => { placeRun = null; el.style.display = "none"; const x = document.getElementById("placeX"); if(x) x.style.display = "none"; try{ speechSynthesis.cancel(); }catch(e){} placeAfterClose(); }; }
 placeStart = function(name){ _placeStart0(name); const p = placePartGet(name), R = placeRun; if(!p || !R) return;
-  R.res = Object.assign({}, p.res); R.items = p.items || 0; R.base = p.base; R.qn = Object.assign({}, p.qn || {}); R.half = true; R.order = PLACE_DOMS.map((_, i) => i).filter(i => R.res[PLACE_DOMS[i].k] == null); if(!R.order.length) return;
-  R.di = R.order[0]; R.step = placeNextStart(R); R.dir = 0; R.visits = 0; R.n = 0; R.hits = 0; R.wr = 0;
+  R.res = Object.assign({}, p.res); R.items = p.items || 0; R.base = p.base; R.qn = Object.assign({}, p.qn || {}); R.half = true; R.order = placeOrder().filter(i => R.res[PLACE_DOMS[i].k] == null); if(!R.order.length) return;
+  R.di = R.order[0]; R.step = placeNextStart(R); R.dir = 0; R.visits = 0; R.n = 0; R.hits = 0; R.wr = 0; R.h3 = 0; R.best = null;
   const h = document.querySelector("#placeScreen .mola-h"), s = document.querySelector("#placeScreen .mola-s"); if(h) h.textContent = "Kaldığın yerden devam!"; if(s) s.textContent = "Değerlendirme turunun ikinci bölümü seni bekliyor.";
   const g = document.getElementById("placeGo"); if(g) g.lastChild.textContent = "Devam et"; };
 placeFinish = function(){ const R = placeRun; if(R) placePartSet(R.name, null); return _placeFinish0(); };
