@@ -1973,6 +1973,34 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html.exh-cmb:not(.game-mode) body #mainApp #exhTier{top:calc(var(--cmbT) + 62px)}
   html.exh-cmb:not(.game-mode) body #mainApp #exhStage{top:calc(var(--cmbT) + 124px)}
 }
+/* KURAL (bilgilendirici yazılar yeni görünüş, 2026-12-08 c; kullanıcı seçimi — Düzey B, Uyarı B, Kaydet A): beyaz kart, renkli kare simge, kalın başlık + ince açıklama; düzey bildirimi kalın renkli çerçeveli; kaydet ipucu tahtanın üst kenarında yeşil şerit (yarım bırakılınca turuncu); renkler standart yeşil/turuncu, soluk zemin yok */
+.zn{display:flex;align-items:center;gap:12px;text-align:left}
+.zn-ic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#1FA463;color:#fff}
+.zn.zn-i-info .zn-ic{background:#145A8C}
+.zn.zn-i-warn .zn-ic,.zn.zn-i-lock .zn-ic,.zn.zn-i-heart .zn-ic{background:#F3A75A}
+.zn-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.zn-tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.zn-t{font-weight:900;font-size:15px;color:#14385F}
+.zn-s{font-weight:800;font-size:13px;color:#4A5D75;margin-top:1px}
+html:not(.game-mode) #levelFlash.level-flash{background:#fff;color:#14385F;padding:10px 14px;border-radius:18px;box-shadow:0 10px 24px rgba(10,30,60,.22);font-size:15px;border:3px solid transparent}
+html:not(.game-mode) #levelFlash.level-flash:has(.zn-lv){border-color:#1FA463}
+html:not(.game-mode) #levelFlash.level-flash.down:has(.zn-lv){border-color:#F3A75A}
+html:not(.game-mode) #levelFlash.level-flash.down .zn-ic,html:not(.game-mode) #zaToast.warn .zn-ic{background:#F3A75A}
+html:not(.game-mode) #levelFlash .zn-lv .zn-s{color:#167A49}
+html:not(.game-mode) #levelFlash.down .zn-lv .zn-s{color:#A5621B}
+html:not(.game-mode) #levelFlash.level-flash:not(.levelup):not(.down) .zn-ic{background:#145A8C}
+html:not(.game-mode) #zaToast:has(.zn-lv){border:3px solid #1FA463}
+html:not(.game-mode) #zaToast.warn:has(.zn-lv){border-color:#F3A75A}
+html:not(.game-mode) #zaToast .zn-lv .zn-s{color:#167A49}
+html:not(.game-mode) #zaToast.warn .zn-lv .zn-s{color:#A5621B}
+html:not(.game-mode) #zaToast:has(.zn){background:#fff;color:#14385F;padding:10px 14px 10px 10px;border-radius:16px;box-shadow:0 10px 24px rgba(10,30,60,.25);text-align:left;max-width:min(92vw,400px);font-size:15px}
+html:not(.game-mode) body #mainApp #saveHint:has(.zn){position:fixed;top:var(--zaHintTop,120px);left:50%;right:auto;transform:translateX(-50%);width:min(92vw,420px);max-width:none;box-sizing:border-box;z-index:89;margin:0;padding:10px 14px;border:0;border-radius:18px;background:#1FA463;color:#fff;box-shadow:0 5px 0 #167A49,0 10px 22px rgba(0,0,0,.22);min-height:0;text-align:left}
+html:not(.game-mode) body #mainApp #saveHint:has(.zn) .zn-ic{width:40px;height:40px;border-radius:50%;background:#fff;color:#1FA463}
+html:not(.game-mode) body #mainApp #saveHint:has(.zn) .zn-t{color:#fff;font-size:16px}
+html:not(.game-mode) body #mainApp #saveHint:has(.zn) .zn-s{color:#fff;opacity:.95}
+html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn){background:#F3A75A;box-shadow:0 5px 0 #C98136,0 10px 22px rgba(0,0,0,.22)}
+html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn) .zn-ic{color:#C98136}
+html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn) .zn-t,html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn) .zn-s{color:#2A1A08}
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, ebeveyn kilidi, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
 .gr-line.gx{color:#7A5600}
@@ -2310,6 +2338,16 @@ html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);ma
 #placeScreen .pl-intro .mola-h,#placeScreen .pl-card .mola-h{margin:2px 0 0;font-size:24px;font-weight:900;color:#2B3A8C;line-height:1.2}
 #placeScreen .pl-intro .mola-s,#placeScreen .pl-card .mola-s{margin:6px 4px 14px;font-size:15.5px;font-weight:700;color:#3D4A7A;line-height:1.45}
 #placeScreen .pl-card .place-done-top{justify-content:center}
+/* KURAL (bilgilendirici yazılar yeni görünüş, 2026-12-08 c; kullanıcı seçimi — Onay B, Bilgi A): onay penceresinde açık turuncu yuvarlak içinde turuncu simge, kalın soru, ince açıklama, alt alta tam genişlik düğmeler (asıl düğme turuncu, üstte; geri alınamaz işlemde kırmızı); bilgi penceresinde lacivert dolu yuvarlak simge ve lacivert Tamam */
+#zaDlg .zd-card .zd-ic{width:60px;height:60px;margin:0 auto 10px;border-radius:50%;align-items:center;background:#FFF1E0;color:#D27A1F}
+#zaDlg .zd-card .zd-ic svg.hm-svg{width:32px;height:32px}
+#zaDlg .zd-card .zd-ic.dg{background:#FDE8E7;color:#C0392B}
+#zaDlg .zd-card.zd-al .zd-ic{background:#145A8C;color:#fff}
+#zaDlg .zd-t{font-size:17px;font-weight:900;line-height:1.3;color:#14385F}
+#zaDlg .zd-s{font-size:14px;font-weight:700;line-height:1.4;color:#4A5D75;margin-top:4px}
+#zaDlg .zd-card:not(.zd-al) .zd-row{flex-direction:column-reverse;gap:8px}
+#zaDlg .zd-card:not(.zd-al) .zd-yes:not(.danger){background:#F3A75A;border-color:#C98136;color:#2A1A08}
+#zaDlg .zd-card.zd-al .zd-yes{background:#145A8C;border-color:#0B3B60}
 /* ===== ÖTEKİ EKRANLAR · tek blok ===== */
 /* KURAL (öteki ekranlar tek blokta, 2026-11-27; toparlama 6): Tüm Oyunlar, Testler, Ayarlar, Hakkında, Bugün, Bu hafta, Gelişim, Raporlar, Ödevlerim ve Danışanlar ekranlarının kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 98 tanesi durum kuralları, denenemeyen alt durumların kurallarıyla aynı öğeye dokunan kurallar ve ortak sınıfları ezmesi gereken kurallardır). Birden çok ekranın paylaştığı sınıflara bağlı kurallar bu blokta değildir. */
 #growthScreen{position:fixed;inset:0;z-index:420;display:none;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));background:linear-gradient(#CFE2EF 0%,#E4EEF5 22%,#F0F5FB 48%);background-color:#F0F5FB}
@@ -2768,3 +2806,10 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 /* KURAL (Resim Düzenleme döndürmeye dayanıklı, 2026-12-08 a): kare boyu dikeyde --szc-p, yatayda --szc-l; telefon döndürülünce ızgara kendiliğinden yeniden dizilir */
 .sz-arr{--szc:var(--szc-p);display:grid;grid-template-columns:repeat(var(--szn-p), var(--szc));gap:8px;width:max-content;margin:0 auto}.sz-arr > .wm-card{width:var(--szc);height:var(--szc);padding:3px;box-sizing:border-box;position:relative}.sz-arr .sz-dot{position:absolute;left:5px;top:5px;width:max(22px, calc(var(--szc) * .17));height:max(22px, calc(var(--szc) * .17));border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 @media (orientation: landscape){ .sz-arr{--szc:var(--szc-l);grid-template-columns:repeat(var(--szn-l), var(--szc))} #placeScreen .pl-lsrow .sz-arr{--szc:var(--szc-x);grid-template-columns:repeat(var(--szn-x), var(--szc))} }
+
+/* KURAL (tur sahnesi boş alanı doldurur, 2026-12-08 c): yatay telefonda Değerlendirme turu kartı ekran genişliğini kullanır; "Bir daha dinle" soru satırının sağındadır */
+@media (orientation:landscape) and (max-height:520px){
+  #placeScreen .adv-wrap.pl-ls{width:calc(100vw - 96px);max-width:none}
+  #placeScreen .adv-wrap.pl-ls > .place-q{display:flex;align-items:center;justify-content:center;gap:10px}
+  #placeScreen .adv-wrap.pl-ls > .place-q > .qz-replay.pl-rep-in{margin:0 0 0 6px;flex:none;padding:4px 12px;min-height:40px;font-size:13px}
+}

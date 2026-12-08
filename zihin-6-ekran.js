@@ -291,7 +291,20 @@ for(let c = Math.min(cTop, n); c >= 2; c--){ if(n % c && !(n === 5 && c === 3 &&
 /* KURAL (iPhone/iPad): dokunmatik cihazda giriş alanları en az 16px — Safari alana dokununca sayfayı yakınlaştırmaz */
 /* KURAL: bütün çalışma yönergelerinin başında "Yönerge:" etiketi yazar */
 /* KURAL: Değerlendirme turu ekranı yüksekliğe sığmazsa (alçak yatay ekran) içerik orantılı küçültülür; seçenekler ekranın altında kalmaz */
-(function placeFitHeight(){ try{ const fit = () => { const el = document.getElementById("placeScreen"); if(!el || el.style.display === "none") return; const w = el.querySelector(".adv-wrap"); if(!w) return; w.style.zoom = ""; const avail = el.clientHeight - 12, h = w.getBoundingClientRect().height; if(h > avail && avail > 200){ w.style.zoom = Math.max(0.78, avail / h).toFixed(3); } }; let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(fit, 30); }).observe(document.body, { childList: true, subtree: true }); window.addEventListener("resize", () => setTimeout(fit, 60)); }catch(e){} })();
+/* KURAL (tur sahnesi boş alanı doldurur, 2026-12-08 c; kullanıcı bildirimi — "Oyunda resimler yatayda hala uygun büyüklükte değil. Benzer oyunları da gözden geçir"): Değerlendirme turu sorusunda soru satırının altındaki sahne (uyaran + seçenekler) ekranda boş kalan yüksekliği ve genişliği dolduracak kadar orantılı büyür (en çok 1,8 kat) — dikeyde ve yatayda; hiçbir parça ekran dışına çıkmaz, kaydırma gerekmez. Yatay telefonda tur kartı ekran genişliğini kullanır (önceden 560 px'te kalıyordu) ve "Bir daha dinle" soru satırına alınır. Dokunma seçeneği olmayan sahnelerde (bardak takibi, dinleme, çizme) büyütme yapılmaz */
+function placeFitStage(){ try{ const el = document.getElementById("placeScreen"); if(!el || el.style.display === "none") return; const w = el.querySelector(":scope > .adv-wrap"); if(!w || !w.querySelector(":scope > .place-top")) return;
+  const ls = innerWidth > innerHeight && innerHeight <= 520; w.classList.toggle("pl-ls", ls);
+  if(ls){ const q = w.querySelector(":scope > .place-q"), rp = w.querySelector(":scope > .qz-replay"); if(q && rp && !q.contains(rp)){ rp.classList.add("pl-rep-in"); q.appendChild(rp); } }
+  const all = [...w.children], kids = all.filter(k => !k.matches(".place-top, .place-q, .qz-replay")); kids.forEach(k => k.style.zoom = ""); if(!kids.length) return;
+  if(kids.some(k => k.querySelector("canvas")) || !kids.some(k => k.matches("button") || k.querySelector("button"))) return;
+  const wz = parseFloat(w.style.zoom) || 1; if(wz < 1) return;
+  const cs = getComputedStyle(w), gap = parseFloat(cs.rowGap) || 0, pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), avail = el.clientHeight - parseFloat(getComputedStyle(el).paddingTop) - parseFloat(getComputedStyle(el).paddingBottom) - 8;
+  const hgt = (k) => k.getBoundingClientRect().height + 6;   /* kenar boşlukları "auto" (esneyen) olduğundan ölçüye katılmaz; öğe başına 6 px pay */
+  const used = all.reduce((x, k) => x + hgt(k), 0) + gap * (all.length - 1) + pad, sh = kids.reduce((x, k) => x + hgt(k), 0), free = avail - used; if(free < 16 || sh < 40) return;
+  let cw = 0; kids.forEach(k => { const leaf = [...k.querySelectorAll("button, img, svg, .wm-card, .wm-pic, td, [class*=slot]")].filter(x => !x.parentElement.closest("button, svg")), parts = leaf.length ? leaf : (k.children.length ? [...k.children] : [k]);   /* genişlik: görünen parçaların (resim, düğme, kart) kapladığı alan — %100 genişlikteki kapsayıcılar değil */ let L = 1e9, Rr = -1e9; parts.forEach(c => { const r = c.getBoundingClientRect(); if(r.width){ L = Math.min(L, r.left); Rr = Math.max(Rr, r.right); } }); cw = Math.max(cw, Rr - L); });
+  const zH = (sh + free - 4) / sh, zW = cw > 0 ? (w.clientWidth - 6) / cw : 1, z = Math.min(zH, zW, 1.8); if(z < 1.05) return; kids.forEach(k => k.style.zoom = z.toFixed(3));
+  const bad = () => kids.some(k => { const r = k.getBoundingClientRect(); return r.bottom > el.getBoundingClientRect().bottom + 1 || r.right > innerWidth - 2 || r.left < 0; }) || el.scrollHeight > el.clientHeight + 1; let zz = z; while(bad() && zz > 1.05){ zz -= 0.06; kids.forEach(k => k.style.zoom = zz.toFixed(3)); } if(bad()) kids.forEach(k => k.style.zoom = ""); }catch(e){} }
+(function placeFitHeight(){ try{ const fit = () => { const el = document.getElementById("placeScreen"); if(!el || el.style.display === "none") return; const w = el.querySelector(".adv-wrap"); if(!w) return; w.style.zoom = ""; [...w.children].forEach(k => { if(k.style.zoom) k.style.zoom = ""; }); const avail = el.clientHeight - 12, h = w.getBoundingClientRect().height; if(h > avail && avail > 200){ w.style.zoom = Math.max(0.78, avail / h).toFixed(3); } placeFitStage(); }; let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(fit, 30); }).observe(document.body, { childList: true, subtree: true }); window.addEventListener("resize", () => setTimeout(fit, 60)); }catch(e){} })();
 /* KURAL: Değerlendirme turunda soru satırı en az iki satır yer kaplar (yazı değişince bardaklar/seçenekler kaymaz); ana sayfadaki ayar dişlisi kutusunda ortalı */
 /* KURAL: kural bulma kutuları ekrana sığar, kartlar kutudan taşmaz */
 /* KURAL: kart/hücre içindeki yazı (sayı, kelime) kartından taşmaz — sığmazsa yazı küçülür (en az 11px) */
@@ -1804,7 +1817,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.08-b";
+const APP_VERSION = "2026.12.08-d";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

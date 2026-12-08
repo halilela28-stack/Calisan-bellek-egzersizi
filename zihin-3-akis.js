@@ -344,11 +344,13 @@ for(let k=0;k<60;k++) probe.push(exercise.randomItem());
 const rich = exercise.attrs.filter(a => new Set(probe.map(p => p[a])).size >= 3);
 const poor = exercise.attrs.filter(a => !rich.includes(a));
 const distinctItems = new Set(probe.map(p => exercise.attrs.map(a => p[a]).join("|"))).size;
-const fullKey = (x) => { try{ return JSON.stringify(x); }catch(e){ return String(Math.random()); } }, fullCes = new Set(probe.map(fullKey)).size, fullWin = fullCes >= rows * cols ? rows * cols - 1 : Math.floor(fullCes / 2);   /* KURAL (sayfada aynı satır yinelenmez, 2026-12-03; Algısal Akıl Yürütme denetimi): yetişkinin okuttuğu sayfalarda (Örüntü Tamamlama, Görsel Analoji, Farklı Olanı Bul …) bir öğe, olanak yettiği sürece sayfada ikinci kez yazılmaz; olanak sayfadan azsa aynı öğe en az çeşit sayısının yarısı kadar satır arayla yinelenir (art arda hiç gelmez) — önceden Örüntü Tamamlama'da 12 satırın yarısı birbirinin aynısı olabiliyordu */
+const fullKey = (x) => { try{ return JSON.stringify(x); }catch(e){ return String(Math.random()); } }, fullCes = new Set(probe.map(fullKey)).size, fullWin = fullCes >= rows * cols ? rows * cols - 1 : (fullCes <= 3 ? 0 : Math.floor(fullCes / 2));   /* KURAL (sayfada aynı satır yinelenmez, 2026-12-03; Algısal Akıl Yürütme denetimi): yetişkinin okuttuğu sayfalarda (Örüntü Tamamlama, Görsel Analoji, Farklı Olanı Bul …) bir öğe, olanak yettiği sürece sayfada ikinci kez yazılmaz; olanak sayfadan azsa aynı öğe en az çeşit sayısının yarısı kadar satır arayla yinelenir (art arda hiç gelmez) — önceden Örüntü Tamamlama'da 12 satırın yarısı birbirinin aynısı olabiliyordu */
 const dsNoRep = arBase(exercise.id) === "digit-span" && new Set(probe.map(p => p.number)).size > cols;
 /* KURAL (adlandırma tahtası): tahta tahmin edilebilir olmaz — bütün satırlar aynı sırada ya da iki ve daha fazla sütun tek tip (hep aynı şekil/resim) olan tahta yeniden üretilir */
-const predictable = (g) => { try{ const a0 = exercise.attrs[0]; /* KURAL (adlandırma tahtası, 2026-11-04): öngörülemezlik, telefonda tahtanın gerçekte dizildiği sütun sayısında da denetlenir — tahta dar ekranda 4 yerine 3 sütuna dizilince tek tip sütun çıkıyordu (Tat Adlandırma); bu yüzden öğe sayısını tam bölen bütün sütun sayıları (2…cols) denenir */ const colsSet = []; for(let cc = 2; cc <= Math.max(2, cols); cc++){ if(cc === cols || g.length % cc === 0) colsSet.push(cc); } return colsSet.some(C => { const R = Math.floor(g.length / C); if(R < 3 || C < 2) return false; const rs = []; for(let r = 0; r < R; r++) rs.push(g.slice(r * C, r * C + C).map(x => x[a0]).join(",")); if(new Set(rs).size === 1) return true; let mono = 0; for(let c = 0; c < C; c++){ const st = new Set(); for(let r = 0; r < R; r++) st.add(g[r * C + c][a0]); if(st.size === 1) mono++; } return mono >= 2; }); }catch(e){ return false; } };
-let grid = [];
+const predictable = (g) => { try{ const a0 = exercise.attrs[0]; /* KURAL (adlandırma tahtası, 2026-11-04): öngörülemezlik, telefonda tahtanın gerçekte dizildiği sütun sayısında da denetlenir — tahta dar ekranda 4 yerine 3 sütuna dizilince tek tip sütun çıkıyordu (Tat Adlandırma); bu yüzden öğe sayısını tam bölen bütün sütun sayıları (2…cols) denenir */ const colsSet = []; for(let cc = 2; cc <= Math.max(2, cols); cc++){ if(cc === cols || g.length % cc === 0) colsSet.push(cc); } return colsSet.some(C => { const R = Math.floor(g.length / C); if(R < 3 || C < 2) return false; const rs = []; for(let r = 0; r < R; r++) rs.push(g.slice(r * C, r * C + C).map(x => x[a0]).join(",")); if(new Set(rs).size === 1) return true; let mono = 0; for(let c = 0; c < C; c++){ const st = new Set(); for(let r = 0; r < R; r++) st.add(g[r * C + c][a0]); if(st.size === 1) mono++; } return mono >= 2; }) || smallPred(g); }catch(e){ return false; } };
+/* KURAL (az çeşitli adlandırma tahtası karışık dizilir, 2026-12-08 c; kullanıcı bildirimi — "Tatlar oyununda yiyecekler başlangıç seviyesinde aynı sıra ile geliyorlar… Soğuk sıcak oyununda da aynı durum var"): tahtada iki-üç çeşit öğe varken (Tatlar, Soğuk-Sıcak, Canlı-Cansız, Sembol-Resim, Seçimli Tepki Başlangıç'ı) öğeler dama tahtası gibi sırayla (ABAB / satır satır kayarak) dizilmez; art arda en çok iki aynı öğe gelir, hiçbir sütun tek tip olmaz ve çeşitlerin sayısı dengelidir (en çok ile en az arasındaki fark, eşit payın yarısını geçmez). Önceden "aynı öğe art arda gelmez" kuralı iki çeşitte tahtayı zorunlu olarak dama düzenine sokuyordu */
+const smallPred = (g) => { if(distinctItems > 3 || fullCes > 3 || g.length < 6) return false; const v = g.map(x => exercise.attrs.map(a => x[a]).join("|")); if(v.every((x, i) => i < 2 || x === v[i - 2])) return true; if(v.every((x, i) => i < cols || x !== v[i - cols]) && v.every((x, i) => i % cols === 0 || x !== v[i - 1])) return true; const cnt = {}; v.forEach(x => cnt[x] = (cnt[x] || 0) + 1); const vs = Object.values(cnt); return Math.max(...vs) - Math.min(...vs) > Math.ceil(v.length / vs.length / 2); };
+let grid = [], best = null;
 for(let attempt = 0; attempt < 30; attempt++){
 grid = [];
 for(let i=0;i<rows*cols;i++){
@@ -371,8 +373,10 @@ tries < 30 &&
 );
 grid.push(item);
 }
-if(!predictable(grid)) break;
+const adj = grid.reduce((a, x, i) => a + (i % cols && distinctItems >= 3 && itemsFullyEqual(x, grid[i - 1], exercise.attrs) ? 1 : 0), 0), sc = (predictable(grid) ? 1000 : 0) + adj;   /* KURAL (az çeşitli adlandırma tahtası karışık dizilir, 2026-12-08 c): denemeler arasından en iyisi seçilir — tahmin edilemez ve satırda yan yana aynı öğesi olmayan tahta; son deneme kötüyse önceki iyi deneme kullanılır */
+if(!best || sc < best.sc) best = { g: grid, sc }; if(sc === 0) break;
 }
+grid = best ? best.g : grid;
 return verbalUnique(grid, exercise, cols);
 }
 /* KURAL (çalışma mantığı): sözcük/öbek/soru gösteren sözel sayfalarda aynı metin sayfada ikinci kez yazılmaz; havuz yetmezse sayfa daha az öğe gösterir (Stroop gibi az sayıda sözcükle çalışan görevler hariç) */
@@ -382,11 +386,22 @@ function verbalUnique(grid, ex, cols){ try{ if(!ex || VERBAL_REPEAT_OK.has(ex.id
 /* Sonraki/Önceki: sekme sırasını izler. navTier = gezilen düzey (bu düzeyi olmayan çalışma kendi en yüksek düzeyinde açılır);
    satırın sonunda bir sonraki düzeyin ilk sekmesine, son düzeyin sonunda Başlangıç'ın ilk sekmesine geçilir. */
 let navTier = null;
+/* KURAL (kişiye göre düzey hafızası, 2026-12-08 c; kullanıcı bildirimi — "geri yapınca düzey yükselttiğim oyun yeniden başlangıç düzeyine dönmüş oluyor… Kişiye göre kaydetme olduğunu sanıyordum"): her kişinin her çalışmada ulaştığı düzey ve aşama (okul öncesi / okul sonrası ayrı) kaydedilir — kendiliğinden düzey yükselince/düşünce, Düzey ya da Aşama düğmesiyle elle seçilince. Sonraki/Önceki, çalışma sekmesi ya da alana yeniden giriş o çalışmayı kişinin kayıtlı düzeyinden açar; kaydı olmayan çalışma Değerlendirme turu sonucundaki düzeyden, tur da yoksa gezilen düzeyden (Başlangıç) açılır. Misafir için kayıt tutulmaz */
+const ZA_EXTIER_KEY = "za_extier_v1";
+function zaTierWho(){ try{ return String((appMode === "aile" && typeof famProfile === "function") ? famProfile() : (currentPlayerName || "")).trim(); }catch(e){ return ""; } }
+function zaTierAll(){ try{ return JSON.parse(localStorage.getItem(ZA_EXTIER_KEY) || "{}"); }catch(e){ return {}; } }
+function zaTierKey(w, exId){ return w + "|" + (readingLevel || "") + "|" + exId; }
+function zaTierRemember(ex, t, st){ try{ const w = zaTierWho(); if(!w || w === "Misafir" || !ex || appMode === "cocuk") return; const d = zaTierAll(); d[zaTierKey(w, ex.id)] = { t, st: st || 0, at: Date.now() }; localStorage.setItem(ZA_EXTIER_KEY, JSON.stringify(d)); }catch(e){} }
+function zaTierRecall(ex){ try{ const w = zaTierWho(); if(!w || w === "Misafir" || !ex) return null; const lo = ex.minTier || 0, hi = tierMax(ex), r = zaTierAll()[zaTierKey(w, ex.id)];
+  if(r && typeof r.t === "number") return { t: Math.max(lo, Math.min(r.t, hi)), st: Math.max(0, Math.min(r.st || 0, ex.stages.length - 1)), by: "kayit" };
+  const pt = typeof placedTierFor === "function" ? placedTierFor(ex.id, w) : null; if(pt != null) return { t: Math.max(lo, Math.min(pt, hi)), st: null, by: "tur" }; }catch(e){} return null; }
+/* çalışmaya git: kişinin kayıtlı düzeyi (yoksa tur düzeyi, o da yoksa verilen düzey) */
+function zaGoEx(e, tFallback){ const exs = currentCategoryExercises(), ex = exs[e]; if(!ex) return; const m = zaTierRecall(ex); const t = m ? m.t : Math.max(ex.minTier || 0, Math.min(tFallback || 0, tierMax(ex))); if(m && m.st != null) currentStageIndex = m.st; else if(m && ex.id !== currentExercise().id) currentStageIndex = 0; goToIndex(findSeqIndex(t, e)); }
 function navStep(dir){ if(hwRun){ hwRunStep(dir); return; } const exs = currentCategoryExercises(), n = exs.length; if(!n) return; let e = currentCombo().e, t = (navTier == null ? currentCombo().t : navTier);
   for(let i = 0; i < n * TIERS.length + 2; i++){ e += dir;
     if(e >= n){ e = 0; t = (t + 1) % TIERS.length; } else if(e < 0){ e = n - 1; t = (t - 1 + TIERS.length) % TIERS.length; }
     const ex = exs[e]; if((ex.minTier || 0) > t) continue; if(!exs.some(x => (x.minTier || 0) <= t && t <= tierMax(x))) continue;
-    navTier = t; goToIndex(findSeqIndex(Math.min(t, tierMax(ex)), e)); return; } }
+    navTier = t; zaGoEx(e, t); return; } }
 function goToIndex(newIndex){ try{
 window.__navSerial = (window.__navSerial || 0) + 1;   /* sayfaya her giriş */
 const prevExId = currentExercise().id;
@@ -408,7 +423,7 @@ if(t > tierMax(currentExercise())) return;
 const btn = document.createElement("button");
 btn.className = "tier-btn" + (t===currentCombo().t ? " active" : "") + (t === 3 ? " usta" : "");
 btn.textContent = tier.label;
-btn.addEventListener("click", ()=>{ navTier = t; goToIndex(findSeqIndex(t, currentCombo().e)); }); row.appendChild(btn);
+btn.addEventListener("click", ()=>{ navTier = t; goToIndex(findSeqIndex(t, currentCombo().e)); zaTierRemember(currentExercise(), currentCombo().t, currentStageIndex); }); row.appendChild(btn);
 });
 }
 
@@ -429,7 +444,7 @@ row.appendChild(lbl);
 const btn = document.createElement("button");
 btn.className = "exercise-btn" + (e===currentCombo().e ? " active" : "");
 btn.textContent = zaNavLabel(ex);
-btn.addEventListener("click", ()=>{ const tt = Math.min(currentCombo().t, tierMax(ex)); goToIndex(findSeqIndex(tt, e)); }); if(t > tierMax(ex)) btn.classList.add("dim"); row.appendChild(btn); }); row.scrollLeft = prevScroll; centerActiveChip(row); }
+btn.addEventListener("click", ()=>{ zaGoEx(e, currentCombo().t); }); if(t > tierMax(ex)) btn.classList.add("dim"); row.appendChild(btn); }); row.scrollLeft = prevScroll; centerActiveChip(row); }
 function formatTime(ms){
 const totalMs = Math.max(0, ms);
 const totalSec = Math.floor(totalMs/1000);
@@ -564,7 +579,7 @@ function recallCheckedN(){ return Object.keys(recallChecked).filter(k => recallC
 function recallAutoFinish(){ clearTimeout(_rcDoneT); try{ const n = recallTargets().length; if(!timerRunning || !n || recallCheckedN() < n || gameMode) return;
 if(dsIs() && dsRun && dsRun.k < dsRun.seqs.length - 1){ _rcDoneT = setTimeout(() => { try{ if(timerRunning && dsRun && recallCheckedN() >= recallTargets().length) dsNext(); }catch(e){ console.error(e); } }, 1200); return; }   /* art arda dizi kuralı: dizi tamamlanınca sonraki dizi gelir; yalnız son dizide çalışma biter */
 _rcDoneT = setTimeout(() => { try{ if(!timerRunning || !currentExercise().isRecall || recallCheckedN() < recallTargets().length) return; stopTimer();
-if(!hwRun && (currentPlayerName || "").trim()){ const hint = document.getElementById("saveHint"); document.getElementById("saveResultBtn").style.display = "none"; if(hint){ hint.style.display = "block"; hint.classList.remove("warn"); hint.textContent = "Hepsi doğru — sonuç kendiliğinden kaydediliyor…"; } setTimeout(() => { try{ confirmSaveResult(); }catch(e){ console.error(e); } }, 450); } }catch(e){ console.error(e); } }, 1200); }catch(e){} }
+if(!hwRun && (currentPlayerName || "").trim()){ const hint = document.getElementById("saveHint"); document.getElementById("saveResultBtn").style.display = "none"; if(hint){ hint.style.display = "block"; hint.classList.remove("warn"); zaHintSet(hint, "Hepsi doğru — sonuç kendiliğinden kaydediliyor…"); } setTimeout(() => { try{ confirmSaveResult(); }catch(e){ console.error(e); } }, 450); } }catch(e){ console.error(e); } }, 1200); }catch(e){} }
 
 setInterval(() => { try{ ensureInteractiveStop(); }catch(e){} }, 400);
 /* KURAL (yaşam döngüsü, 2026-11-09): sayfa olayları tek yerden geçer — ZA_LIFE.freshAttempt (yeni deneme), ZA_LIFE.rebuild/clear/resetBoard (sıfırlama ve yarım kalan deneme), ZA_LIFE.leave (sayfadan/oyundan çıkış), ZA_LIFE.afterRender (sayfa çizildi). Çalışma türüne özel sıfırlama kuralları yalnız bu tabloda yazılır; startTimer, stopTimer, resetTimer ve gezinti fonksiyonları buraya çağrı yapar. Yeni bir çalışma türü eklenirken sıfırlaması buraya eklenir (mühendislik borcu 2. adım) */
@@ -658,14 +673,14 @@ if(gmHalf){ try{ ZA_LIFE.rebuild(currentExercise()); }catch(e){} elapsedMs = 0; 
   if(typeof gameStop !== "undefined" && gameStop && gameStop.test){ setTimeout(() => { try{ zaTestSkip(); }catch(e){ console.error(e); } }, 250); } /* KURAL (durdurunca yazı çıkmaz, 2026-11-28; kullanıcı isteği): oyunda Bitir'e basınca "Oyun durduruldu — Başlat ile yeniden başlayabilirsin" yazısı çıkmaz (bütün oyunlarda); tahta başa döner, Başlat düğmesi zaten görünür */ }
 /* KURAL (durdurunca okuma susar, 2026-11-23): çalışma elle durdurulunca (Bitir) ya da tamamlanmadan bittiğinde (süre dolması vb.) okunan hikâye/soru/yönerge hemen susar, sıradaki okumalar iptal edilir; yalnız son soru yanıtlanıp çalışma kendiliğinden tamamlanınca son geri bildirim sözü kesilmez */
 try{ if(manual || !pageComplete()){ window._saySeqTok = (window._saySeqTok || 0) + 1; zaStopSpeech(); } }catch(e){}
-if(window._incomplete){ document.getElementById("saveResultBtn").style.display = "none"; hint.style.display = "block"; hint.textContent = "Çalışma tamamlanmadan durduruldu; bu sonuç kaydedilemez. ↻ ile yeniden başlatabilirsin."; hint.classList.add("warn");
+if(window._incomplete){ document.getElementById("saveResultBtn").style.display = "none"; hint.style.display = "block"; zaHintSet(hint, "Çalışma tamamlanmadan durduruldu; bu sonuç kaydedilemez. ↻ ile yeniden başlatabilirsin."); hint.classList.add("warn");
   try{ const ex = currentExercise(); let rebuilt = false;   /* yarım kalan deneme tahtada asılı kalmasın: etkileşimli tahta başa döner */
     rebuilt = ZA_LIFE.rebuild(ex);
-    if(rebuilt){ elapsedMs = 0; document.getElementById("timerDisplay").textContent = "00:00.0"; currentErrorCount = 0; const ce = document.getElementById("errorCount"); if(ce) ce.textContent = "0"; hint.textContent = "Çalışma tamamlanmadan durduruldu; bu sonuç kaydedilmedi. ▶ Başlat ile baştan başlayabilirsin."; } }catch(e){} }
-else if(elapsedMs > 300){ document.getElementById("saveResultBtn").style.display = "block"; hint.style.display = "block"; hint.textContent = "Çalışmayı bitirdin — hata sayısını kontrol et ve kaydet."; hint.classList.remove("warn");
+    if(rebuilt){ elapsedMs = 0; document.getElementById("timerDisplay").textContent = "00:00.0"; currentErrorCount = 0; const ce = document.getElementById("errorCount"); if(ce) ce.textContent = "0"; zaHintSet(hint, "Çalışma tamamlanmadan durduruldu; bu sonuç kaydedilmedi. ▶ Başlat ile baştan başlayabilirsin."); } }catch(e){} }
+else if(elapsedMs > 300){ document.getElementById("saveResultBtn").style.display = "block"; hint.style.display = "block"; zaHintSet(hint, "Çalışmayı bitirdin — hata sayısını kontrol et ve kaydet."); hint.classList.remove("warn");
 /* KURAL: hatayı uygulamanın kendisinin saydığı dokunmalı çalışmalar (seçmeli, arama, iz sürme, sıralama, plan, dokunma, tepki, bellek oyunları) tamamlanınca sonuç kendiliğinden kaydedilir; yetişkinin hata saydığı söylemeli çalışmalarda Kaydet düğmesi kalır */
-const __exA = currentExercise(); if(!hwRun && !gameMode && autoSaveable(__exA) && pageComplete() && !window._autoSavePending){ if((currentPlayerName || "").trim()){ window._autoSavePending = true; document.getElementById("saveResultBtn").style.display = "none"; hint.textContent = "Çalışma bitti — sonuç kendiliğinden kaydediliyor…"; setTimeout(() => { window._autoSavePending = false; try{ confirmSaveResult(); }catch(e){ console.error(e); } }, 450); } else { hint.textContent = "Çalışma bitti — kaydetmek için yukarıdan kimin çalıştığını seçip Kaydet’e basın."; } }
-if(hwRun && !gameMode){ if(perfIsAuto(currentExercise())) setTimeout(() => { try{ confirmSaveResult(); }catch(e){ console.error(e); } }, 80); else hint.textContent = "Ödevi bitirdin — hata sayısını kontrol et ve Kaydet'e bas."; } } }
+const __exA = currentExercise(); if(!hwRun && !gameMode && autoSaveable(__exA) && pageComplete() && !window._autoSavePending){ if((currentPlayerName || "").trim()){ window._autoSavePending = true; document.getElementById("saveResultBtn").style.display = "none"; zaHintSet(hint, "Çalışma bitti — sonuç kendiliğinden kaydediliyor…"); setTimeout(() => { window._autoSavePending = false; try{ confirmSaveResult(); }catch(e){ console.error(e); } }, 450); } else { zaHintSet(hint, "Çalışma bitti — kaydetmek için yukarıdan kimin çalıştığını seçip Kaydet’e basın."); } }
+if(hwRun && !gameMode){ if(perfIsAuto(currentExercise())) setTimeout(() => { try{ confirmSaveResult(); }catch(e){ console.error(e); } }, 80); else zaHintSet(hint, "Ödevi bitirdin — hata sayısını kontrol et ve Kaydet'e bas."); } } }
 /* KURAL (tüm çalışmalar, yeni eklenecekler dahil): çalışma tamamlanınca konfeti. Tek noktadan: süre durunca, yarım bırakılmadıysa. Oyun modunda ödül kartı kendi konfetisini atar. */
 /* (kutlama artık kayıttan sonra: confirmSaveResult) */
 if(!gameMode) requestAnimationFrame(() => { try{ const hn = document.getElementById("saveHint"), sv = document.getElementById("saveResultBtn"); const tg = (hn && getComputedStyle(hn).display !== "none") ? hn : sv; if(!tg || getComputedStyle(tg).display === "none") return; const bar = document.querySelector(".controls"); const barH = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0; const r = tg.getBoundingClientRect(); if(r.bottom > window.innerHeight - barH - 8 || r.top < 0) pageScroller().scrollBy(0, r.bottom - (window.innerHeight - barH - 16)); }catch(e){} });
@@ -927,14 +942,14 @@ const stageName = (i) => ex.stages[i].label.split("·")[0].trim();
 const labelFor = (t, st) => useStages ? `${TIERS[t].label} · ${stageName(st)}` : TIERS[t].label;
 
 function moveTo(t, st, dir){
-const label = labelFor(t, st);
+const label = labelFor(t, st), fromLabel = labelFor(combo.t, currentStageIndex);
 currentStageIndex = st;
-goToIndex(findSeqIndex(t, combo.e));
+goToIndex(findSeqIndex(t, combo.e)); zaTierRemember(currentExercise(), currentCombo().t, currentStageIndex);
 if(dir === "up"){
-showLevelFlash(`Harika gidiyorsun! Zorluk artırıldı: ${label}`, "levelup");
+showLevelFlash(`Harika gidiyorsun! Zorluk artırıldı: ${label}`, "levelup", fromLabel);
 playSound("up"); vibrate([40, 60, 40]);
 } else {
-showLevelFlash(`Biraz daha pratik edelim, zorluk azaltıldı: ${label}`, "down");
+showLevelFlash(`Biraz daha pratik edelim, zorluk azaltıldı: ${label}`, "down", fromLabel);
 playSound("down"); vibrate(80);
 }
 logLevelEvent({t: Date.now(), dir, toLabel: label, player});
@@ -963,12 +978,21 @@ moveTo(tierMax(ex), currentStageIndex - 1, "down");
 
 /* spawnConfetti: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
 
-function showToast(text, type){ let t = document.getElementById("zaToast"); if(!t){ t = document.createElement("div"); t.id = "zaToast"; document.body.appendChild(t); } try{ t.style.top = ""; t.style.bottom = ""; const ma = document.getElementById("mainApp"), bd = document.getElementById("board"); if(ma && bd && getComputedStyle(ma).display !== "none" && bd.offsetParent !== null){ const r = bd.getBoundingClientRect(); if(r.top < innerHeight - 80){ t.style.top = Math.max(8, Math.round(r.top + 10)) + "px"; t.style.bottom = "auto"; } } }catch(e){} /* KURAL (bildirim yeri, 2026-11-09): etkinlik sayfasında bildirimler (düzey değişikliği vb.) tahtanın üst kenarında çıkar; alttaki Önceki/Karıştır/Sonraki düğmelerinin üstüne binmez */
-t.textContent = text; t.className = type === "down" ? "warn" : "ok"; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = "none"; }, 3200); }
-function showLevelFlash(text, type){ try{
+/* KURAL (bilgilendirici yazılar yeni görünüş, 2026-12-08 c; kullanıcı seçimi — taslaklardan Düzey B, Uyarı B, Onay B, Bilgi A, Kaydet A; "bilgilendirici yazılar çok soluk ve cansız"): oyun dışındaki bildirimler beyaz kart + renkli kare simge + kalın başlık + ince açıklama satırıdır. Düzey bildirimi kalın renkli çerçevelidir (yükselme yeşil + yıldız, azalma turuncu + kalp) ve "Başlangıç → Orta" geçişini yazar; kısa uyarıda tamam yeşil tik, uyarı turuncu ünlem, kilitli aşama turuncu kilit simgelidir; yazı tek parçaysa yalnız başlık yazar. Oyun içinde (Zihin Adaları, Tüm Oyunlar, Testler) eski oyun görünüşü kalır */
+const ZA_NI = { star:'<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8z"></path>', heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path>', ok:'<path d="M5 12.5l4.5 4.5L19 7"></path>', lock:'<rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>', warn:'<path d="M12 6.5v7.5M12 17.6v.2"></path>', info:'<circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.6v.2"></path>' };
+function zaNoteSplit(text){ const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim(); const m = /^(.{3,70}?)\s+—\s+(.+)$/.exec(t) || /^(.{3,70}?[!?])\s+(.+)$/.exec(t) || /^([^:]{3,60}):\s+(.+)$/.exec(t) || /^(.{8,70}?\.)\s+(.+)$/.exec(t); if(!m) return [t, ""]; const sub = m[2].charAt(0).toLocaleUpperCase("tr") + m[2].slice(1); return [m[1], sub]; }
+function zaNoteFill(el, ic, title, sub, cls){ el.innerHTML = `<span class="zn zn-i-${ic} ${cls || ""}"><span class="zn-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ZA_NI[ic] || ZA_NI.info}</svg></span><span class="zn-tx"><b class="zn-t"></b>${sub ? ' <span class="zn-s"></span>' : ""}</span></span>`; el.querySelector(".zn-t").textContent = title; if(sub) el.querySelector(".zn-s").textContent = sub; }
+function zaNoteText(el, text, type, from){ const up = /Zorluk artırıldı: (.+)$/.exec(text), dn = /zorluk azaltıldı: (.+)$/.exec(text);
+  if(up || dn){ const to = (up || dn)[1]; zaNoteFill(el, up ? "star" : "heart", up ? "Harika gidiyorsun! Zorluk artırıldı" : "Biraz daha pratik edelim, zorluk azaltıldı", from ? `${from} → ${to}` : to, "zn-lv"); return; }
+  const [a, b] = zaNoteSplit(text); zaNoteFill(el, type === "down" ? (/açılır|kilit|kapalı/i.test(text) ? "lock" : "warn") : (type === "up" ? "info" : "ok"), a, b); }
+function zaNoteOn(){ try{ return !document.documentElement.classList.contains("game-mode") && !(typeof gameMode !== "undefined" && gameMode); }catch(e){ return true; } }
+function zaHintSet(hint, text){ if(!hint) return; if(!zaNoteOn()){ hint.textContent = text; return; } const [a, b] = zaNoteSplit(text); zaNoteFill(hint, /durduruldu|seçip/.test(text) ? "warn" : "ok", a, b); try{ const bd = document.getElementById("board"); if(bd && bd.offsetParent){ const r = bd.getBoundingClientRect(); document.documentElement.style.setProperty("--zaHintTop", Math.max(8, Math.round(r.top + 8)) + "px"); } }catch(e){} }
+function showToast(text, type, from){ let t = document.getElementById("zaToast"); if(!t){ t = document.createElement("div"); t.id = "zaToast"; document.body.appendChild(t); } try{ t.style.top = ""; t.style.bottom = ""; const ma = document.getElementById("mainApp"), bd = document.getElementById("board"); if(ma && bd && getComputedStyle(ma).display !== "none" && bd.offsetParent !== null){ const r = bd.getBoundingClientRect(); if(r.top < innerHeight - 80){ t.style.top = Math.max(8, Math.round(r.top + 10)) + "px"; t.style.bottom = "auto"; } } }catch(e){} /* KURAL (bildirim yeri, 2026-11-09): etkinlik sayfasında bildirimler (düzey değişikliği vb.) tahtanın üst kenarında çıkar; alttaki Önceki/Karıştır/Sonraki düğmelerinin üstüne binmez */
+if(zaNoteOn()) zaNoteText(t, text, type, from); else t.textContent = text; t.className = type === "down" ? "warn" : "ok"; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = "none"; }, 3200); }
+function showLevelFlash(text, type, from){ try{
 const flash = document.getElementById("levelFlash");
-if(!flash || flash.offsetParent === null || ["settingsScreen","whoScreen","expertScreen","linkScreen"].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== "none"; })) return showToast(text, type);
-flash.textContent = text;
+if(!flash || flash.offsetParent === null || ["settingsScreen","whoScreen","expertScreen","linkScreen"].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== "none"; })) return showToast(text, type, from);
+if(zaNoteOn()) zaNoteText(flash, text, type, from); else flash.textContent = text;
 flash.className = "level-flash " + type;
 flash.style.display = "block";
 clearTimeout(flash._hideTimer);
@@ -996,7 +1020,7 @@ if(recCfgNow && recCfgNow.s === i && recCfgNow.id === currentExercise().id){ btn
 if(__locked){ btn.classList.add("stage-locked"); btn.setAttribute("aria-disabled", "true"); btn.title = `${TIERS[__min].label} ile açılır`; }
 btn.addEventListener("click", ()=>{
 if(__locked){ try{ showToast(`Aşama ${i + 1}, ${TIERS[__min].label} ile açılır`, "down"); }catch(e){} return; }
-currentStageIndex = i;
+currentStageIndex = i; zaTierRemember(currentExercise(), currentCombo().t, i);
 renderStageRow();
 newPage();
 });
