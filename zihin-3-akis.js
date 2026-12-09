@@ -1416,6 +1416,7 @@ if(ok) gameSfx("correct"); else if(tr.demo){ gameSfx("soft"); } else {   /* örn
 st.phase = "feedback"; renderChoiceBoard();
 chLater(() => { st.idx++; chNext(); }, st.spec.fbMs ? st.spec.fbMs(ok, tr) : (ok ? 260 : (st.spec.tapStim ? 1400 : 520)));   /* resme dokunmalı çalışmalarda yanlışta düzeltme notu okunabilsin */
 }
+function chYan(wrap, kk, card){ wrap.style.display = "grid"; wrap.style.gridTemplateColumns = "auto auto"; wrap.style.justifyContent = "center"; wrap.style.alignItems = "center"; wrap.style.columnGap = "12px"; [...wrap.children].forEach(x => { if(x !== kk && x !== card) x.style.gridColumn = "1 / -1"; }); kk.style.gridRow = card.style.gridRow = "2"; }
 function renderChoiceBoard(){ try{
 const board = document.getElementById("board");
 board.style.display = "block"; board.style.minHeight = ""; board.style.padding = landscapeMQ.matches ? "6px 8px" : "12px";
@@ -1425,6 +1426,7 @@ const st = chState, sp = st.spec, isLs = landscapeMQ.matches;
 const W = (board.clientWidth || 360) - 24, H = isLs ? zaLsAvailH(board, 280) - 16 : Math.min(560 * tabletScale(), window.innerHeight - 280);
 let stimSize = Math.floor(Math.min(isLs ? H - 20 : 220 * tabletScale(), W * (isLs ? 0.42 : 0.75)));   /* tablette uyaran büyür */
 if(!isLs && sp.fitRoom){ try{ const oda = (document.documentElement.classList.contains("run-focus") && window._rfMax ? window._rfMax : window.innerHeight - board.getBoundingClientRect().top - 10) - sp.fitRoom(W); if(oda < stimSize) stimSize = Math.max(110, Math.floor(oda)); }catch(e){} }   /* fitRoom: küçük telefonda uyaran kartı, altındaki seçeneklerle birlikte tek ekrana sığacak kadar küçülür (N-Geri) */
+const __fk = (currentExercise() || {}).id + "|" + W + "|" + window.innerHeight + "|" + ((typeof currentCombo === "function" && currentCombo()) || {}).t, __fc = (window.__chFit = window.__chFit || {}); if(!isLs && st.phase !== "idle" && __fc[__fk]) stimSize = Math.min(stimSize, __fc[__fk].s);   /* sığdırma ölçüsü Başlat'ta değişmez (tahta oynamaz) */
 const tr = st.trials[st.idx];
 const stim = st.phase === "idle" ? `<span class="hold">▶ Başlat'a bas</span>` : st.phase === "done" ? `<span class="hold">Bitti!</span>` : st.phase === "gap" ? "" : sp.stim(tr, stimSize, st.ctx, st);   /* Tahmin Et – Yap – Karşılaştır katmanı: işaretli çalışmalarda */
 const buttons = sp.buttons(st.ctx, tr);   /* deneme bazlı düğmeler (Hızlı Seç: yer ve kural değişimi); tapStim: seçim resmin kendisine dokunarak */
@@ -1441,6 +1443,16 @@ const stimBox = `<div class="wm-card ${sp.tapStim ? "" : (st.flash || "")}" styl
 board.innerHTML = isLs
 ? `<div class="wm-wrap" style="flex-direction:row;justify-content:center;gap:20px;">${stimBox}<div style="display:flex;flex-direction:column;gap:10px;align-items:center;width:46%">${key}${banner || `<div class="wm-info">${prog}</div>`}${btnHtml}</div></div>`
 : `<div class="wm-wrap">${key}${banner || `<div class="wm-info">${prog}</div>`}${stimBox}${btnHtml}</div>`;
+/* KURAL (seçenekler ekranda, 2026-12-09 k; kullanıcı kararı — dikeyde Şekil-Resim Eşleme (dokunmalı) açılınca resim düğmeleri ekranın altında kalıyordu): dikeyde seçmeli oyunlarda uyaran kartı, anahtar ve seçenek düğmeleri sayfa kaydırılmadan görünecek kadar küçülür (en az 90 px); ölçü Başlat'tan önce bir kez bulunur, oyun sürerken değişmez */
+if(!isLs && !sp.tapStim && st.phase === "idle"){ const fit = () => { try{ if(!document.body.contains(board) || chState !== st || st.phase !== "idle") return; const card = board.querySelector(".wm-card"), wrap = board.querySelector(".wm-wrap"), ctl = document.querySelector(".controls"), sc = (typeof pageScroller === "function" ? pageScroller() : document.scrollingElement) || document.scrollingElement; if(!card || !wrap) return;
+  const kk = board.querySelector(".ch-key"); card.style.height = card.style.width = stimSize + "px"; if(sp.wideStim) card.style.width = Math.min(W, stimSize * 1.8) + "px"; wrap.style.display = wrap.style.gridTemplateColumns = wrap.style.justifyContent = wrap.style.alignItems = wrap.style.columnGap = ""; [...wrap.children].forEach(x => { x.style.gridColumn = x.style.gridRow = ""; });
+  const lim = (ctl && getComputedStyle(ctl).display !== "none" && getComputedStyle(ctl).position === "fixed" ? ctl.getBoundingClientRect().top : window.innerHeight) - 8, ov = () => wrap.getBoundingClientRect().bottom + (sc.scrollTop || 0) - lim;
+  let ns = stimSize, yan = false; const o1 = ov();
+  if(o1 > 2){ ns = Math.max(90, Math.floor(stimSize - o1)); card.style.height = ns + "px"; card.style.width = (sp.wideStim ? Math.min(W, ns * 1.8) : ns) + "px";
+    if(kk && !sp.wideStim && ov() > 2){ yan = true; chYan(wrap, kk, card); const o2 = ov(); if(o2 > 2){ ns = Math.max(76, Math.floor(ns - o2)); card.style.height = card.style.width = ns + "px"; } } }   /* çok kısa ekranda anahtar uyaranın yanına geçer */
+  if(ns < stimSize) __fc[__fk] = { s: ns, yan }; else delete __fc[__fk]; }catch(e){} };
+  fit(); requestAnimationFrame(fit); setTimeout(fit, 160); setTimeout(fit, 600); }   /* başlık / anahtar resimleri yerleşince yeniden ölçülür */
+if(!isLs && st.phase !== "idle" && __fc[__fk] && __fc[__fk].yan){ try{ const wrap = board.querySelector(".wm-wrap"), kk = board.querySelector(".ch-key"), card = board.querySelector(".wm-card"); if(wrap && kk && card) chYan(wrap, kk, card); }catch(e){} }
 }finally{ try{ zaTapRestore(); }catch(e){} } }
 function handleChoiceTap(ev){
 if(!currentExercise().isChoice || !chState) return;
