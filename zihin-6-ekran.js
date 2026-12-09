@@ -1279,12 +1279,13 @@ const prevValue = sel.value;
 sel.innerHTML = `<option value="">Seç…</option>` +
 playersList.map(name => `<option value="${escHTML(name)}">${escHTML(name)}</option>`).join("") +
 `<option value="__new__">+ Yeni kişi ekle</option>`;
-if(playersList.includes(prevValue)){
-sel.value = prevValue;
-updatePlayerAvatar(prevValue);
-} else if(playersList.includes(currentPlayerName)){
+/* KURAL (seçili kişi her yerde aynı, 2026-12-09 i; kullanıcı bildirimi — ana sayfada Halil seçiliyken etkinlik sayfasında Yıldız görünüyordu): kişi listesi yenilenince önce şu an çalışan kişi (ana sayfada seçilen) gösterilir; listede eski seçim kalmaz — sonuç kimin adına kaydediliyorsa başlıkta o görünür */
+if(playersList.includes(currentPlayerName)){
 sel.value = currentPlayerName;
 updatePlayerAvatar(currentPlayerName);
+} else if(playersList.includes(prevValue)){
+sel.value = prevValue;
+updatePlayerAvatar(prevValue);
 }
 }
 
@@ -1305,6 +1306,7 @@ const newRow = document.getElementById("newPlayerRow");
 if(val === "__new__"){ const sel = e.target; sel.value = playersList.includes(currentPlayerName) ? currentPlayerName : ""; newRow.style.display = "none"; whoAdd((n) => { currentPlayerName = n; sel.value = n; updatePlayerAvatar(n); try{ whoSelSet(n); whoTouch(n); }catch(err){} if(awaitingPlayerChoice){ awaitingPlayerChoice = false; playerPromptResolvedAt = Date.now(); } });   /* KURAL: kişi etkinlik sayfasından eklenir; ad ve yaş sorulur */ } else {
 newRow.style.display = "none";
 currentPlayerName = val;
+try{ if(val && playersList.includes(val)) whoSelSet(val); }catch(err){}   /* KURAL (seçili kişi her yerde aynı, 2026-12-09 i): etkinlik sayfasında kişi değişince ana sayfanın seçili kişisi de o olur */
 updatePlayerAvatar(val);
 try{ zaPersonChanged(val); }catch(err){}
 if(awaitingPlayerChoice){
@@ -1817,7 +1819,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.09-h";
+const APP_VERSION = "2026.12.09-i";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

@@ -694,7 +694,7 @@ document.getElementById("gameWhoSheet").style.display = "flex";
 if(focusNew === true) setTimeout(() => document.getElementById("gwNewName").focus(), 50);
 }
 function setGamePlayer(name){
-document.getElementById("gameWhoSheet").style.display = "none";
+document.getElementById("gameWhoSheet").style.display = "none"; try{ if(name && name !== "Misafir" && playersList.includes(name)) whoSelSet(name); }catch(e){}   /* KURAL (seçili kişi her yerde aynı, 2026-12-09 i) */
 if(whoCallback){ const f = whoCallback; whoCallback = null; whoNoGuest = false; currentPlayerName = name; try{ renderPlayerOptions(); const ps = document.getElementById("playerSelect"); if(ps) ps.value = name; updatePlayerAvatar(name); }catch(e){} f(name); return; }
 const pending = gamePendingStart; gamePendingStart = null;
 if(pending){ currentPlayerName = name; sfx("pop"); startGameStop(pending[0], pending[1]); return; }
@@ -769,7 +769,7 @@ document.getElementById("islandStops").addEventListener("click", e => { const cp
 document.getElementById("gamePlayerSelect").addEventListener("change", e => {
 const v = e.target.value;
 if(v === "__new__"){ renderGamePlayerSelect(); openGameWho(true); return; }
-currentPlayerName = v; showIslandMap();
+currentPlayerName = v; try{ if(v && playersList.includes(v)) whoSelSet(v); }catch(err){} /* KURAL (seçili kişi her yerde aynı, 2026-12-09 i): oyunda kişi değişince ana sayfanın seçili kişisi de o olur */ showIslandMap();
 });
 document.getElementById("gameMapBtn").addEventListener("click", () => {
 if(gameStop && gameStop.test){ zaTestQuit(); return; }

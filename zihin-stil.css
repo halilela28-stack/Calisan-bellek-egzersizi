@@ -1064,7 +1064,8 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
   #categoryScreen.cat-v2 #fhTodayBtn .fh-t1{font-size:0;line-height:1}
   #categoryScreen.cat-v2 #fhTodayBtn .fh-t1::after{content:attr(data-kisa);font-size:15px;font-weight:900}
   #categoryScreen.cat-v2 #exReportsBtn .fh-t1{font-size:14px;white-space:nowrap}
-  #categoryScreen.cat-v2 #exReportsBtn .fh-rep-ic{width:24px;height:24px;flex:0 0 24px;border:0;background:transparent}
+  #categoryScreen.cat-v2 #exReportsBtn .fh-rep-ic{width:28px;height:28px;flex:0 0 28px;border:0;background:#F08A24}
+  #categoryScreen.cat-v2 #exReportsBtn .fh-rep-ic svg{width:17px;height:17px}
   #categoryScreen.cat-v2 #fhTodayBtn .fh-go{padding:5px 12px;font-size:13px;min-height:0}
   #categoryScreen.cat-v2 #categoryList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(max(84px, calc((100dvh - 96px - var(--yB)) / 3)),auto);gap:9px;align-content:start;align-items:stretch;margin:0;padding:0}
   #categoryScreen.cat-v2 .category-group-header{display:none}
@@ -1183,10 +1184,18 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #categoryScreen.cat-v2 .category-card:not(.open) .cat-ic svg{width:21px;height:21px}}
 #categoryScreen.cat-v2.cat-2s.cat-2d .category-card:not(.open) .cat-ic{flex-basis:30px;width:30px;height:30px}
 #categoryScreen.cat-v2.cat-2s.cat-2d .category-card:not(.open) .cat-ic svg{width:18px;height:18px}
-#categoryScreen.cat-v2 .fh-today{background:linear-gradient(135deg,#FFB547,#F08A24);color:#3D2200;box-shadow:0 5px 0 #C2650F}
-#categoryScreen.cat-v2 .fh-today .fh-t1,#categoryScreen.cat-v2 .fh-today .fh-t2{color:#3D2200}
-#categoryScreen.cat-v2 .fh-reports .fh-rep-ic{border-color:rgba(61,34,0,.3);color:#3D2200}
-#categoryScreen.cat-v2 .fh-reports .fh-rep-go svg{stroke:#3D2200}
+/* KURAL (rapor kartı beyaz, 2026-12-09 i; kullanıcı kararı — "Etkinlik raporları kısmı daireler hariç zemin beyaz olsun, ekrandaki takımlara uygun"): Etkinlik Raporları / Bugünün etkinlikleri kartı alan kartları gibi beyazdır; yalnız daireleri (simge dairesi, ok dairesi, halka, Başla) turuncudur, simgeler beyaz; yazılar lacivert */
+#categoryScreen.cat-v2 .fh-today{background:#fff;color:#14385F;box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),0 3px 0 #D5DEE6,0 6px 0 rgba(10,40,80,.12),0 13px 14px rgba(8,40,90,.18)}
+#categoryScreen.cat-v2 .fh-today .fh-t1{color:#14385F}
+#categoryScreen.cat-v2 .fh-today .fh-t2{color:#4A5A66}
+#categoryScreen.cat-v2 .fh-reports .fh-rep-ic{background:#F08A24;border:0;color:#fff;box-shadow:0 3px 0 #C2650F}
+#categoryScreen.cat-v2 .fh-reports .fh-rep-go svg{stroke:#fff}
+#categoryScreen.cat-v2 .fh-reports .fh-rep-go svg circle{fill:#F08A24;stroke:#F08A24}
+#categoryScreen.cat-v2 .fh-today .fh-ring{background:#F08A24;border-radius:50%;box-shadow:0 3px 0 #C2650F}
+#categoryScreen.cat-v2 .fh-today .fh-ring svg circle:first-child{stroke:rgba(255,255,255,.35)}
+#categoryScreen.cat-v2 .fh-today .fh-ring svg circle:last-child{stroke:#fff}
+#categoryScreen.cat-v2 .fh-today .fh-ring b{color:#fff}
+#categoryScreen.cat-v2 .fh-today .fh-go{background:#F08A24;color:#3D2200;box-shadow:0 3px 0 #C2650F}
 @media (orientation:portrait){
   #categoryScreen.cat-v2 #catTop{background:linear-gradient(180deg,#2E93E3,#2788DC);backdrop-filter:none;-webkit-backdrop-filter:none}
   #categoryScreen.cat-v2 #catTop .ct-tx small{color:#E1F0FF}
@@ -2125,10 +2134,13 @@ html:not(.game-mode) #exHead #exhStage .exh-cv b,html:not(.game-mode) #exHead #e
 #whoSheet .mola-h{color:var(--ink);font-size:21px;font-weight:900;text-align:center}
 #whoSheet .mola-s{color:var(--ink-soft);font-size:14px;font-weight:600;line-height:1.5;text-align:center;margin:6px 4px 12px}
 #whoSheet .mola-list{display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:10px}
-#whoSheet .mola-list button{background:#fff;border:2px solid #DDE6EE;border-bottom-width:4px;border-radius:16px;color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:none}
+#whoSheet .mola-list button{background:#E3F1FF;border:0;border-radius:16px;color:#14385F;font-family:inherit;font-size:15px;font-weight:900;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 0 #A9CDEE}
 #whoSheet .mola-list button span{font-size:24px;line-height:1}
 #whoSheet .mola-list button small{display:block;color:var(--ink-soft);font-size:12px;font-weight:700}
-#whoSheet .mola-list button:first-child{border-color:#9FC4DC}
+#whoSheet .mola-list button:first-child:not([data-hp]){background:linear-gradient(135deg,#FFB547,#F08A24);color:#3D2200;box-shadow:0 4px 0 #C2650F}   /* KURAL (canlı pencereler, 2026-12-09 i): kişi penceresindeki seçenekler dolu renkli — ilk (asıl) seçenek turuncu, öbürleri açık mavi */
+#whoSheet .mola-list button:first-child:not([data-hp]) .ws-ic,#whoSheet .mola-list button:first-child:not([data-hp]) svg{color:#3D2200}
+#whoSheet .mola-list button.on[data-hp]{background:linear-gradient(135deg,#FFB547,#F08A24);color:#3D2200;box-shadow:0 4px 0 #C2650F}   /* KURAL (canlı pencereler, 2026-12-09 i): "Kim çalışıyor?" listesinde seçili kişi turuncu, öbürleri açık mavi */
+#whoSheet .mola-list button.on[data-hp] span:last-child{color:#3D2200}
 #whoSheet .ex-input{border:2px solid #DDE6EE;border-radius:14px;padding:12px;font-size:16px}
 #whoSheet .age-link,#whoSheet .ex-err{text-align:center;display:block}
 #zaDlg{position:fixed;inset:0;z-index:720;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(15,32,45,.45);top:var(--vvtop,0px);bottom:auto;height:var(--vvh,100%);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -2410,7 +2422,7 @@ html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);ma
 .bl-tab th{text-align:left;font-weight:900;padding:4px 6px;border-bottom:2px solid var(--line)}
 .bl-tab td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-weight:700}
 .bl-ref{font-size:12.5px;line-height:1.35;color:var(--ink-soft);margin:0 0 6px;font-weight:600}
-#bilimChip{position:fixed;z-index:60;transform:translate(-50%,-4px);background:#FFF3D6;color:#7A4100;border:2px solid #F3C27A;border-radius:999px;padding:3px 14px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.12);pointer-events:none;cursor:pointer;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
+#bilimChip{position:fixed;z-index:60;transform:translate(-50%,-4px);background:#FFF3D6;color:#7A4100;border:2px solid #F3C27A;border-radius:999px;padding:3px 14px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.12);pointer-events:none;cursor:pointer;opacity:0;transition:opacity .35s,transform .35s;white-space:normal;text-align:center;line-height:1.2;box-sizing:border-box}
 #bilimChip.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}   /* görünürken dokununca kalkar */
 /* Ara geçiş bilgi kartı (2026-12-07): hafif karartılmış zeminde yavaşça belirir; kart açılış kartıyla aynı görünüşte (türüne göre renkli şerit ve simge); dokununca yumuşakça kalkar */
 #zaAraKart{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,40,70,0);transition:background .6s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2439,6 +2451,21 @@ html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);ma
 #zaDlg .zd-card:not(.zd-al) .zd-row{flex-direction:column-reverse;gap:8px}
 #zaDlg .zd-card:not(.zd-al) .zd-yes:not(.danger){background:#F3A75A;border-color:#C98136;color:#2A1A08}
 #zaDlg .zd-card.zd-al .zd-yes{background:#145A8C;border-color:#0B3B60}
+/* KURAL (canlı pencereler, 2026-12-09 i; kullanıcı bildirimi — Değerlendirme turu penceresi "soluk ve cansız", gözden kaçan benzerleri de): Değerlendirme turu teklifi, Mola Adası (seçim ve "Harika dinlendin!") ve birlikte oyna penceresi uygulamanın canlı, sıcak renkleriyle çizilir — başlık lacivert; seçenekler soluk mavi çerçeveli kutu değil dolu renkli düğmedir: ilk (asıl) seçenek turuncu (yazı koyu kahve), ikincisi açık mavi, üçüncüsü lila; basma hissi yumuşak alt gölge; Mola Adası zemini deniz mavisi */
+#placeSheet .mola-card,#molaScreen .mola-card,#coopSheet .mola-card{border-radius:26px;box-shadow:0 6px 0 rgba(10,40,80,.10),0 18px 40px rgba(10,40,80,.28)}
+#placeSheet .mola-h,#molaScreen .mola-h,#coopSheet .mola-h{color:#14385F}
+#placeSheet .mola-s,#molaScreen .mola-s,#coopSheet .mola-s{color:#4A5A66}
+#placeSheet .mola-list,#molaScreen .mola-list,#coopSheet .mola-list{gap:10px}
+#placeSheet .mola-list button,#molaScreen .mola-list button,#coopSheet .mola-list button{border:0;border-radius:18px;color:#14385F;background:#E3F1FF;box-shadow:0 4px 0 #A9CDEE;transition:transform .08s,box-shadow .08s}
+#placeSheet .mola-list button:active,#molaScreen .mola-list button:active,#coopSheet .mola-list button:active{transform:translateY(2px);box-shadow:0 2px 0 #A9CDEE}
+#placeSheet .mola-list button svg,#molaScreen .mola-list button svg,#coopSheet .mola-list button svg{color:#1469A3}
+#placeSheet .mola-list button:first-child,#molaScreen .mola-list button:first-child,#coopSheet .mola-list button:first-child{background:linear-gradient(135deg,#FFB547,#F08A24);color:#3D2200;box-shadow:0 4px 0 #C2650F}
+#placeSheet .mola-list button:first-child svg,#molaScreen .mola-list button:first-child svg,#coopSheet .mola-list button:first-child svg{color:#3D2200}
+#placeSheet .mola-list button:first-child:active,#molaScreen .mola-list button:first-child:active,#coopSheet .mola-list button:first-child:active{box-shadow:0 2px 0 #C2650F}
+#placeSheet .mola-list button:nth-child(3),#molaScreen .mola-list button:nth-child(3),#coopSheet .mola-list button:nth-child(3){background:#EEE8FF;color:#3E2A8C;box-shadow:0 4px 0 #C9B9F5}
+#placeSheet .mola-list button:nth-child(3) svg,#molaScreen .mola-list button:nth-child(3) svg,#coopSheet .mola-list button:nth-child(3) svg{color:#6A4ED0}
+#molaScreen{background:linear-gradient(180deg,#5FB9F0 0%,#A9DCF8 100%)}
+#molaScreen .mola-x{border:0;background:#E3F1FF;color:#14385F;box-shadow:0 3px 0 #A9CDEE}
 /* ===== ÖTEKİ EKRANLAR · tek blok ===== */
 /* KURAL (öteki ekranlar tek blokta, 2026-11-27; toparlama 6): Tüm Oyunlar, Testler, Ayarlar, Hakkında, Bugün, Bu hafta, Gelişim, Raporlar, Ödevlerim ve Danışanlar ekranlarının kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 98 tanesi durum kuralları, denenemeyen alt durumların kurallarıyla aynı öğeye dokunan kurallar ve ortak sınıfları ezmesi gereken kurallardır). Birden çok ekranın paylaştığı sınıflara bağlı kurallar bu blokta değildir. */
 #growthScreen{position:fixed;inset:0;z-index:420;display:none;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));background:linear-gradient(#CFE2EF 0%,#E4EEF5 22%,#F0F5FB 48%);background-color:#F0F5FB}
