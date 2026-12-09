@@ -542,6 +542,7 @@ html.text-lg #hmEtk,html.text-lg #hmGame,html.text-xl #hmEtk,html.text-xl #hmGam
 .hp-list button .hp-ln{text-align:center;flex:0 1 auto;max-width:100%}   /* KURAL (uzun kişi adı taşmaz, 2026-12-04; menü denetimi): kişi listesinde uzun ad kartından taşıyordu; uzun adlar küçük yazılır (boy, listeyi çizen kodda verilir), gerekirse satır içinde bölünür, kartın ortasında durur */
 .hc .hc-prow .hp-nm b.uz{font-size:15.5px;white-space:normal;line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}   /* dikey ana sayfada uzun ad "Abdurr…" diye kesilmez: iki satıra iner, Değiştir düğmesi yalnız oktur */
 .hc .hc-prow:has(.hp-nm b.uz) .hp-ch .hp-cht{display:none}
+html.text-lg .hc .hc-prow .hp-nm b.uz{-webkit-line-clamp:3;overflow-wrap:break-word}   /* KURAL (ana sayfa kişi çipi, 2026-12-09 g): büyük yazı ayarında uzun ad üç satıra kadar iner, sözcük ortasından bölünmez */
 .hc .hc-prow:has(.hp-nm b.uz) .hp-ch{min-width:40px;padding-left:10px;padding-right:10px}
 /* KURAL (Hakkında düğmesiyle kişi kartı, 2026-12-07 j): dikey telefonda kişi kartının yanında Hakkında ve Ayarlar düğmeleri durur; ada yer kalsın diye "Değiştir" yazısı gizlenir (yalnız ▾), ad gerekirse iki satıra iner ve "H…" diye kesilmez */
 @media (max-width:480px){ .hc .hc-prow .hp-ch .hp-cht{display:none} .hc .hc-prow .hp-ch{min-width:40px;padding-left:10px;padding-right:10px} .hc .hc-prow .hp-nm b{white-space:normal;line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere} .hc .hc-prow .hp-nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:12px} }
@@ -778,6 +779,7 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-bar .hc-cont-bar .hc-ct b{font-size:15px}
   .hc .hc-bar .hc-cont-bar .hc-cplay{width:32px;height:32px}
   .hc .hc-bar.fitp > .hc-who{flex:0 0 auto}
+  .hc .hc-bar > #hcAbout,.hc .hc-bar > #hcSet{flex-shrink:0}   /* KURAL (ana sayfa kişi çipi, 2026-12-09 g): Hakkında ve Ayarlar düğmeleri daralmaz; çubuk sığmazsa önce puan yazıları, sonra Devam Et yazısı kısalır */
   .hc .hc-bar.c1 .hc-cl{display:none}
   .hc .hc-bar.c2 .hc-cont-bar small{display:none}
   .hc .hc-bar.c3 .hc-stat small{display:none}
@@ -1174,6 +1176,25 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
   #categoryScreen.cat-v2 .category-card.open .cat-groups{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
   #categoryScreen.cat-v2 .category-card.open .cat-hint{display:none}
 }
+/* KURAL (canlı görünüm A1 — Aile / Uzman etkinlik sayfası, 2026-12-09 g; kullanıcı kararı — "ilk 4 resmi direk uygula"): sayfa zemini açık mavi; dikeyde üst çubuk ve üst kart mavi bir panelin içinde (yazılar beyaz); "Etkinlik Raporları" / "Bugünün etkinlikleri" kartı turuncu (yazı koyu kahve — okunurluk kuralı); alan kartlarında sol renk kenarı yerine alanın renginde yuvarlak simge (beyaz çizgi simge); alt çubuk Zihin Adaları alt çubuğunun canlı renklerinde */
+#categoryScreen.cat-v2{background:#DCEBFB}
+#categoryScreen .cat-ic{display:none}
+@media (orientation:portrait){#categoryScreen.cat-v2 .category-card:not(.open) .cat-ic{display:flex;flex:0 0 34px;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;background:var(--cc);box-shadow:0 2px 0 color-mix(in srgb,var(--cc) 70%,#000)}
+#categoryScreen.cat-v2 .category-card:not(.open) .cat-ic svg{width:21px;height:21px}}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-card:not(.open) .cat-ic{flex-basis:30px;width:30px;height:30px}
+#categoryScreen.cat-v2.cat-2s.cat-2d .category-card:not(.open) .cat-ic svg{width:18px;height:18px}
+#categoryScreen.cat-v2 .fh-today{background:linear-gradient(135deg,#FFB547,#F08A24);color:#3D2200;box-shadow:0 5px 0 #C2650F}
+#categoryScreen.cat-v2 .fh-today .fh-t1,#categoryScreen.cat-v2 .fh-today .fh-t2{color:#3D2200}
+#categoryScreen.cat-v2 .fh-reports .fh-rep-ic{border-color:rgba(61,34,0,.3);color:#3D2200}
+#categoryScreen.cat-v2 .fh-reports .fh-rep-go svg{stroke:#3D2200}
+@media (orientation:portrait){
+  #categoryScreen.cat-v2 #catTop{background:linear-gradient(180deg,#2E93E3,#2788DC);backdrop-filter:none;-webkit-backdrop-filter:none}
+  #categoryScreen.cat-v2 #catTop .ct-tx small{color:#E1F0FF}
+  #categoryScreen.cat-v2 #catTop .ct-tx b{color:#fff}
+  #categoryScreen.cat-v2 .family-home{background:linear-gradient(180deg,#2788DC,#1B70C2);box-shadow:0 6px 14px rgba(16,42,67,.16)}
+  #categoryScreen.cat-v2 .category-card:not(.open){border-left:0;padding-left:8px;gap:7px}
+  #categoryScreen.cat-v2.cat-2s .category-card:not(.open) .cat-chev{display:none}
+}
 /* ===== ZİHİN ADALARI · tek blok ===== */
 /* KURAL (Zihin Adaları stilleri tek blokta, 2026-11-27; toparlama 3): Zihin Adaları haritasının ve ada durakları sayfasının (#islandScreen, #islandStopsScreen: üst satır, sekmeler, adalar, adacıklar, rota kartı, duraklar, yatay telefon düzeni A1) bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları, satır içi rengi ezmesi gereken kurallar ve ortak sınıfları ezen birkaç kuraldır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları (en sonda yatay telefon düzeni A1). */
 .game-screen#islandScreen{contain:paint;background:radial-gradient(120px 18px at 15% 22%, rgba(255,255,255,.35), transparent 70%),
@@ -1420,6 +1441,35 @@ html.game-mode #islDock{display:none !important}
 .isl-mascot .od-ark-m{position:absolute;top:66px;left:50%;transform:translateX(-50%);display:flex;gap:0}
 .isl-mascot .od-ark-m img{width:38px;height:38px;object-fit:contain}
 .od-mg-m{position:absolute;width:60px;height:60px;object-fit:contain;z-index:2;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(10,60,90,.18))}
+/* KURAL (canlı görünüm A1 — Zihin Adaları ve ada durakları, 2026-12-09 g; kullanıcı kararı — "ilk 4 resmi direk uygula", "üstteki mavi yer turuncu gibi olacak; oyunlar yan yana üç tane"): haritanın üst şeridi açık mavi, ada adı kartlarının çerçevesi adanın renginde kalın; ada durakları sayfasında üst kart turuncu (sağda adanın resmi, altta yıldız ilerleme çubuğu), duraklar oyun simgeli karolar — dikeyde yan yana üç, yatay telefonda beş; karoda numara, oyun simgesi, ad, sıradaki düzey, yıldızlar ve tam genişlik Oyna */
+#islTop{background:#DCEBFB}
+.isl-island.has-art .isl-lbl{border-width:3px}
+#islandStopsScreen{background:#FFF4E2}
+#islandStopsScreen .isl-head.ish-a1{position:relative;overflow:hidden;min-height:112px;background:linear-gradient(135deg,#FFB547,#F08A24);box-shadow:0 5px 0 #C2650F;color:#3D2200;align-items:flex-start}
+#islandStopsScreen .isl-head.ish-a1>div{position:relative;z-index:1;max-width:58%}
+#islandStopsScreen .isl-head.ish-a1 h2{color:#3D2200;font-size:26px}
+#islandStopsScreen .isl-head.ish-a1 .isl-sub{color:#4A2A00;font-weight:800}
+#islandStopsScreen .ish-art{position:absolute;right:-8px;top:-10px;height:132px;width:auto;pointer-events:none}
+#islandStopsScreen .ish-bar{display:block;width:150px;max-width:100%;height:10px;border-radius:5px;background:rgba(255,255,255,.45);margin-top:8px;overflow:hidden}
+#islandStopsScreen .ish-bar i{display:block;height:100%;background:#FFD23F;border-radius:5px}
+#islandStopsScreen .isl-stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#islandStopsScreen .isl-stop{position:relative;flex-direction:column;align-items:center;gap:4px;padding:10px 7px 8px;border-radius:18px;text-align:center}
+#islandStopsScreen .isl-stop .num{position:absolute;left:6px;top:6px;width:26px;height:26px;font-size:13px;z-index:1}
+#islandStopsScreen .isl-stop .ag-ic{width:74px;flex:0 0 auto;border-radius:14px}
+#islandStopsScreen .isl-stop .tx{flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:center}
+#islandStopsScreen .isl-stop .t1{font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}
+#islandStopsScreen .isl-stop .t2{font-size:11px;line-height:1.2}
+#islandStopsScreen .isl-stop .st{justify-content:center;margin-top:3px}
+#islandStopsScreen .isl-stop .st svg{width:15px;height:15px}
+#islandStopsScreen .isl-stop .isl-pb{width:100%;gap:4px;margin-top:auto}
+#islandStopsScreen .isl-stop .isl-play{flex:1 1 auto;height:38px;padding:0 6px;font-size:14px;border-radius:13px;background-color:#F08A24;color:#3D2200;box-shadow:0 3px 0 #C2650F}
+#islandStopsScreen .isl-stop .isl-play.coop{flex:0 0 38px;padding:0}
+@media (orientation:landscape) and (max-height:520px){
+  #islandStopsScreen .isl-stops{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #islandStopsScreen .isl-head.ish-a1{min-height:84px}
+  #islandStopsScreen .ish-art{height:104px}
+  #islandStopsScreen .isl-stop .ag-ic{width:60px}
+}
 /* ===== ETKİNLİK SAYFASININ ÜSTÜ · tek blok ===== */
 /* KURAL (etkinlik sayfasının üstü tek blokta, 2026-11-27; toparlama 4): etkinlik sayfasında tahtanın dışında kalan her şeyin (başlık ve çipler, kişi / düzey / bölüm satırları, yönerge kutusu, süre ve hata satırları, alt düğmeler, oyun çubuğu, Bugün planı çubuğu, yatay düzen çubuğu) kimlik ve kendi sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu öğelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 88 tanesi durum kuralları, satır içi stili ezmesi gereken kurallar ve tahta / ortak sınıf kurallarını ezen kurallardır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Tahtanın (#board) ve çalışmaların kendi stilleri bu blokta değildir. */
 .app{max-width:520px;margin:0 auto;min-height:100%;min-width:0;display:flex;flex-direction:column;padding:14px 14px calc(90px + var(--hb, 0px) + env(safe-area-inset-bottom, 0px));overflow-x:hidden}
@@ -1879,8 +1929,8 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html:not(.game-mode) body #mainApp #timerBtn{grid-row:2;grid-column:-3;align-self:center;min-height:40px !important;padding:8px 14px;font-size:15px !important;white-space:nowrap}
   html:not(.game-mode) body #mainApp #errorRow{grid-row:2;grid-column:-2;align-self:stretch;margin:0;padding:2px 10px;border-radius:12px}
   html:not(.game-mode) body #mainApp #errorRowLabel{font-size:11.5px;max-width:64px;line-height:1.1;white-space:normal}
-  html:not(.game-mode) body #mainApp #instructionBox{grid-row:3;align-self:end;margin:6px 0 0 !important;border:0 !important;border-radius:14px 14px 0 0 !important;background:#2F5577 !important;color:#fff !important;font-size:12.5px !important;line-height:1.3 !important;padding:5px 12px 5px 44px !important;min-height:36px;box-sizing:border-box;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;box-shadow:none !important}
-  html:not(.game-mode) body #mainApp #instructionBox *,html:not(.game-mode) body #mainApp #instructionBox .ib-lbl{color:#fff !important}
+  html:not(.game-mode) body #mainApp #instructionBox{grid-row:3;align-self:end;margin:6px 0 0 !important;border:0 !important;border-radius:14px 14px 0 0 !important;background:#E3F1FF !important;color:#14385F !important;font-size:12.5px !important;line-height:1.3 !important;padding:5px 12px 5px 44px !important;min-height:36px;box-sizing:border-box;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;box-shadow:none !important}
+  html:not(.game-mode) body #mainApp #instructionBox *,html:not(.game-mode) body #mainApp #instructionBox .ib-lbl{color:#14385F !important}
   html:not(.game-mode) body #mainApp #instructionBox .example{display:none}
   html:not(.game-mode) body #mainApp #instructionBox .instr-spk{left:6px;top:50%;margin-top:-15px;width:30px;height:30px;background:#fff;color:#1F3A5C !important}
   html:not(.game-mode) body #mainApp #instructionBox .instr-spk *{color:#1F3A5C !important}
@@ -2001,6 +2051,24 @@ html:not(.game-mode) body #mainApp #saveHint:has(.zn) .zn-s{color:#fff;opacity:.
 html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn){background:#F3A75A;box-shadow:0 5px 0 #C98136,0 10px 22px rgba(0,0,0,.22)}
 html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn) .zn-ic{color:#C98136}
 html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn) .zn-t,html:not(.game-mode) body #mainApp #saveHint.warn:has(.zn) .zn-s{color:#2A1A08}
+/* KURAL (canlı görünüm A1 — çalışma sayfası, 2026-12-09 g; kullanıcı kararı — "ilk 4 resmi direk uygula"): oyun tahtasının dışı canlıdır — dikeyde başlık, çipler ve yönergenin üstü mavi bir panelin üstünde; başlık kartında alan adının önünde alanın renginde küçük yuvarlak simge (alıştırma adı tam genişlikte kalır, kesilmez); Kişi açık mavi, Düzey krem-turuncu, Aşama lila çiptir; yönerge açık mavi zeminde mavi çerçeveli; yatayda üst satır mavi şeridin içinde ve tahtanın başındaki yönerge açık mavi. Oyun tahtaları değişmez (oyun modunda bu görünüm yok) */
+#exHead .exh-cic{display:none}
+@media (orientation:portrait){html:not(.game-mode) #exHead .exh-ttl{position:relative}
+html:not(.game-mode) #exHead .exh-ttl>.exh-cic{display:flex;position:absolute;left:7px;top:5px;width:17px;height:17px;border-radius:50%;align-items:center;justify-content:center;background:var(--cc)}
+html:not(.game-mode) #exHead .exh-cic svg{width:11px;height:11px}
+html:not(.game-mode) #exHead .exh-ttl>.exh-cat{padding-left:19px}}
+html:not(.game-mode) #exHead #exhWho,html:not(.game-mode) #exHead #exhCombo{background:#E3F1FF;border-color:#C4DDF5;color:#1A5FA8}
+html:not(.game-mode) #exHead #exhTier{background:#FFF0DC;border-color:#F6D7AE;color:#9A5200}
+html:not(.game-mode) #exHead #exhStage{background:#EEE8FF;border-color:#D9CEFA;color:#5A3FB8}
+html:not(.game-mode) #exHead #exhWho .exh-cv b,html:not(.game-mode) #exHead #exhCombo .exh-cv b,html:not(.game-mode) #exHead #exhWho .exh-cv small,html:not(.game-mode) #exHead #exhCombo .exh-cv small{color:#1A5FA8}
+html:not(.game-mode) #exHead #exhTier .exh-cv b,html:not(.game-mode) #exHead #exhTier .exh-cv small,html:not(.game-mode) #exHead #exhTier svg{color:#9A5200}
+html:not(.game-mode) #exHead #exhStage .exh-cv b,html:not(.game-mode) #exHead #exhStage .exh-cv small,html:not(.game-mode) #exHead #exhStage svg{color:#5A3FB8}
+@media (orientation:portrait){
+  html:not(.game-mode) body #mainApp #exHead{position:relative}
+  html:not(.game-mode) body #mainApp #exHead>*{position:relative;z-index:1}
+  html:not(.game-mode) body #mainApp #exHead::before{content:"";position:absolute;left:-14px;right:-14px;top:-80px;bottom:-62px;z-index:0;background:linear-gradient(180deg,#2E93E3,#1B70C2);border-radius:0 0 28px 28px;pointer-events:none}
+  html:not(.game-mode) body #mainApp #instructionBox{z-index:1;background:#F2F8FF;border:2px solid #CFE3F8}
+}
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, ebeveyn kilidi, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
 .gr-line.gx{color:#7A5600}

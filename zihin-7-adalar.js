@@ -217,13 +217,15 @@ document.getElementById("mainApp").style.display = "none";
 document.getElementById("islandStopsTitle").textContent = isl.name;
 const info = gameIslandStarInfo(isl);
 document.getElementById("islandStopsSub").textContent = `${info.got}/${info.total} yıldız`;
+/* KURAL (ada durakları A1, 2026-12-09 g; kullanıcı isteği — "üstteki mavi yer turuncu gibi olacak; oyunlar yan yana üç tane"): ada durakları sayfasının üst kartı turuncu, sağında adanın resmi ve altında yıldız ilerleme çubuğu; duraklar oyun simgeli karolar hâlinde dikeyde yan yana üç tanedir (yatay telefonda beş) */
+try{ const hd = document.querySelector("#islandStopsScreen .isl-head"); if(hd){ hd.classList.add("ish-a1"); let im = hd.querySelector(".ish-art"); const art = gimg("isl_" + isl.id); if(art){ if(!im){ im = document.createElement("img"); im.className = "ish-art"; im.alt = ""; hd.appendChild(im); } im.src = art; } else if(im) im.remove(); let br = hd.querySelector(".ish-bar"); if(!br){ br = document.createElement("span"); br.className = "ish-bar"; br.innerHTML = "<i></i>"; hd.firstElementChild.appendChild(br); } br.firstChild.style.width = Math.max(4, Math.round(100 * info.got / Math.max(1, info.total))) + "%"; } }catch(e){}
 document.getElementById("islandStops").innerHTML = gameIslandStops(isl).map((id, k) => {
 const ex = exerciseById(id), r = gameRecord(id), t = gameNextTier(id);
 const done = r.stars.every(Boolean);
-return `<div class="isl-stop${done ? " complete" : ""}"><span class="num" style="background:${isl.color.replace(/^#/, "#")};color:#1C2B39;">${k + 1}</span><div class="tx"><div class="t1">${gameChildLabel(ex)}</div>
+return `<div class="isl-stop${done ? " complete" : ""}"><span class="num" style="background:${isl.color.replace(/^#/, "#")};color:#1C2B39;">${k + 1}</span>${typeof zaGameIcon === "function" ? zaGameIcon(id) : ""}<div class="tx"><div class="t1">${gameChildLabel(ex)}</div>
 <div class="t2">${done ? "Tüm yıldızlar tamam · yeniden oynayabilirsin" : "Sıradaki: " + GAME_TIER_NAMES[t]}</div>${devIslandMark(id)}
 <div class="st${r.shine && r.stars.every(Boolean) ? " parlak" : ""}"${r.shine && r.stars.every(Boolean) ? ' title="Parlak yıldız: rekorunu geçtin"' : ""}>${r.stars.map(GAME_STAR_SVG).join("")}${r.crown ? `<span class="st-bolt" title="Usta tacı">👑</span>` : ""}${(r.bolt || []).filter(Boolean).length ? `<span class="st-bolt" title="Şimşek rozeti">⚡${(r.bolt || []).filter(Boolean).length}</span>` : ""}</div></div>
-<div style="display:flex;align-items:center"><button type="button" class="isl-play" data-play="${id}" data-isl="${islId}">Oyna</button>${COOP_IDS.includes(id) ? `<button type="button" class="isl-play coop" data-coop="${id}" data-isl="${islId}" title="Birlikte oyna">👥</button>` : ""}</div></div>`;
+<div class="isl-pb" style="display:flex;align-items:center"><button type="button" class="isl-play" data-play="${id}" data-isl="${islId}">Oyna</button>${COOP_IDS.includes(id) ? `<button type="button" class="isl-play coop" data-coop="${id}" data-isl="${islId}" title="Birlikte oyna">👥</button>` : ""}</div></div>`;
 }).join("");
 document.getElementById("islandStopsScreen").style.display = "flex";
 document.getElementById("islandStopsScreen").scrollTop = 0;

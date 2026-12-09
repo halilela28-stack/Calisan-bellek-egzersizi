@@ -374,7 +374,7 @@ function renderExHead(){ try{
   document.documentElement.classList.remove("exh-cmb");
   const tierSh = tierTx && tierTx.length > 6 ? tierTx.slice(0, 4) + "." : (tierTx || "-");
   el.innerHTML = `<div class="exh-top"><button type="button" class="exh-ib" id="exhBack" aria-label="Geri: ${escHTML(cat.name || "Alan")}">${exhSvg("back")}</button>
-    <div class="exh-ttl"><div class="exh-cat"><span>${escHTML(cat.name || "")}</span>${mode ? `<span class="exh-mode">${escHTML(mode)}</span>` : ""}${typeof ZA_BILIM !== "undefined" && ZA_BILIM[cat0.id] ? `<button type="button" class="exh-bl" id="exhBilim" aria-label="Bilim ne diyor?">i</button>` : ""}</div><button type="button" class="exh-exbtn" id="exhExBtn" aria-haspopup="listbox" aria-expanded="false"><span class="exh-exnm">${escHTML(zaNavLabel(ex) || "")}</span>${exhSvg("down", 16)}</button></div>
+    <div class="exh-ttl"><span class="exh-cic" style="--cc:${cat0.color || "#2E546F"}" aria-hidden="true">${typeof categoryIconSVG === "function" ? categoryIconSVG(cat0.id, "#ffffff") : ""}</span><div class="exh-cat"><span>${escHTML(cat.name || "")}</span>${mode ? `<span class="exh-mode">${escHTML(mode)}</span>` : ""}${typeof ZA_BILIM !== "undefined" && ZA_BILIM[cat0.id] ? `<button type="button" class="exh-bl" id="exhBilim" aria-label="Bilim ne diyor?">i</button>` : ""}</div><button type="button" class="exh-exbtn" id="exhExBtn" aria-haspopup="listbox" aria-expanded="false"><span class="exh-exnm">${escHTML(zaNavLabel(ex) || "")}</span>${exhSvg("down", 16)}</button></div>
     <div class="exh-ics"><button type="button" class="exh-ib cloud${cloudOn ? " on" : ""}" id="exhCloud" aria-label="${cloudOn ? "Eşitlendi" : "Eşitleme"}">${exhSvg("cloud", 19)}</button><button type="button" class="exh-ib" id="exhSet" aria-label="Ayarlar">${(document.getElementById("settingsIconSlot") || {}).innerHTML || exhSvg("gauge", 19)}</button><button type="button" class="exh-ib home" id="exhHome" aria-label="Ana menü">${exhSvg("home", 19)}</button></div></div>
     <div class="exh-chips${stBtns.length > 1 ? "" : " two"}"><button type="button" class="exh-chip exh-combo" id="exhCombo" aria-haspopup="true" aria-expanded="false">${av}<span class="exh-cv"><small>KİŞİ · DÜZEY${stBtns.length > 1 ? " · AŞAMA" : ""}</small><b>${escHTML(who || "Seç")} · ${escHTML(tierSh)}${stBtns.length > 1 ? " · A" + (stAct >= 0 ? stAct + 1 : 1) : ""}</b></span>${exhSvg("down", 14)}</button><button type="button" class="exh-chip" id="exhWho" aria-haspopup="listbox" aria-expanded="false">${av}<span class="exh-cv"><small>KİŞİ</small><b>${escHTML(who || "Seç")}</b></span>${exhSvg("down", 14)}</button>
     <button type="button" class="exh-chip" id="exhTier" aria-haspopup="listbox" aria-expanded="false"${tierBtns.length < 2 ? " disabled" : ""}><span class="exh-ci">${exhSvg("gauge", 19)}</span><span class="exh-cv"><small>DÜZEY</small><b>${escHTML(tierTx || "-")}</b></span>${tierBtns.length > 1 ? exhSvg("down", 14) : ""}</button>
@@ -1817,7 +1817,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.09-f";
+const APP_VERSION = "2026.12.09-g";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
