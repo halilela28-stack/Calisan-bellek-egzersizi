@@ -218,45 +218,45 @@ const ZA_KART_OZ = [
   { id:"ses", ad:"Sesli yönerge", t:"Yönergeler sesli okunur; hoparlör düğmesiyle yeniden dinlenebilir.", yer:"Her etkinliğin üstünde" }
 ];
 const ZA_KART_IL = [
-  { id:"ahtapot", e:"🐙", t:"Ahtapotun üç kalbi vardır, kanı da mavidir." },
-  { id:"ahtapot2", e:"🐙", t:"Ahtapotun sinir hücrelerinin yaklaşık üçte ikisi kollarındadır; kolları birçok hareketi kendi başına yönetebilir." },
-  { id:"zurafa", e:"🦒", t:"Zürafanın upuzun boynunda da insanınki gibi yalnız yedi omur vardır." },
-  { id:"kelebek", e:"🦋", t:"Kelebekler tadı ayaklarıyla alır." },
-  { id:"denizati", e:"🌊", t:"Deniz atlarında yavruları erkek taşır." },
-  { id:"kutup", e:"❄️", t:"Kutup ayısının tüyleri beyaz görünür ama derisi siyahtır." },
-  { id:"yunus", e:"🐬", t:"Yunuslar uyurken beyinlerinin yarısı uyanık kalır; böylece nefes almayı unutmazlar." },
-  { id:"ari", e:"🐝", t:"Bal arıları dans ederek arkadaşlarına çiçeklerin yerini anlatır." },
-  { id:"deve", e:"🐫", t:"Develer hörgüçlerinde su değil, yağ depolar." },
-  { id:"karga", e:"🐦", t:"Kargalar alet kullanabilir ve insan yüzlerini yıllarca hatırlayabilir." },
-  { id:"dinozor", e:"🦖", t:"Kuşlar dinozorların soyundan gelir. Bahçedeki serçe bile bir dinozor torunudur!" },
-  { id:"denizanasi", e:"🌊", t:"Denizanasının ne beyni ne de kalbi vardır." },
-  { id:"kedi", e:"🐱", t:"Kediler günün yarısından fazlasını uyuyarak geçirir." },
-  { id:"balina", e:"🐋", t:"Dünyada yaşamış en büyük hayvan mavi balinadır; en büyük dinozorlardan bile büyüktür." },
-  { id:"fil", e:"🐘", t:"Filler aynaya bakınca kendilerini tanıyabilir." },
-  { id:"karinca", e:"🐜", t:"Karıncalar kendi ağırlıklarının kat kat fazlasını taşıyabilir." },
-  { id:"bal", e:"🍯", t:"Bal neredeyse hiç bozulmaz; arkeologlar Mısır mezarlarında binlerce yıllık bal bulmuştur." },
-  { id:"muz", e:"🍌", t:"Bitki bilimine göre muz bir “üzümsü meyve”dir; çilek ise değildir!" },
-  { id:"gunes", e:"☀️", t:"Güneş'in ışığı Dünya'ya yaklaşık 8 dakikada ulaşır. Yani gördüğümüz Güneş, 8 dakika önceki Güneş'tir." },
-  { id:"saturn", e:"🪐", t:"Satürn'ün yoğunluğu sudan azdır; dev bir küvete sığsaydı suda yüzerdi." },
-  { id:"ay", e:"🌙", t:"Ay her yıl Dünya'dan yaklaşık 4 santimetre uzaklaşıyor." },
-  { id:"venus", e:"✨", t:"Venüs'te bir gün, bir yıldan daha uzun sürer." },
-  { id:"yildirim", e:"⚡", t:"Bir yıldırım, Güneş'in yüzeyinden birkaç kat daha sıcaktır." },
-  { id:"simsek", e:"🌩️", t:"Şimşeği gök gürültüsünden önce görürüz, çünkü ışık sesten çok daha hızlıdır." },
-  { id:"isik", e:"💡", t:"Işık bir saniyede Dünya'nın çevresini yedi kereden fazla dolaşabilir." },
-  { id:"everest", e:"🏔️", t:"Everest Dağı her yıl birkaç milimetre daha yükseliyor." },
-  { id:"gol", e:"🧊", t:"Göller yüzeyden donar: su en yoğun hâline 4 °C'de ulaşır, buz da suyun üstünde yüzer." },
-  { id:"su", e:"🌍", t:"Dünya yüzeyinin dörtte üçe yakını sularla kaplıdır." },
-  { id:"beyin", e:"🧠", t:"İnsan beyninde yaklaşık 86 milyar sinir hücresi vardır." },
-  { id:"kalp", e:"❤️", t:"Kalbimiz bir günde yaklaşık 100 bin kez atar." },
-  { id:"kemik", e:"👶", t:"Bebekler yaklaşık 300 kemikle doğar; büyüdükçe bazıları birleşir, yetişkinde 206 kemik kalır." },
-  { id:"parmak", e:"👆", t:"Parmak izi herkeste farklıdır; tek yumurta ikizlerinde bile." },
-  { id:"goz", e:"👀", t:"Gözlerimizi dakikada yaklaşık 15–20 kez kırparız; çoğunu fark etmeyiz bile." },
-  { id:"uyku", e:"😴", t:"Uyurken beyin gün içinde öğrendiklerini pekiştirir. İyi bir uyku, öğrenmenin yarısıdır!" },
-  { id:"tekrar", e:"🔁", t:"Kısa aralarla tekrar etmek, bir kerede uzun uzun çalışmaktan daha kalıcı öğrenme sağlar." },
-  { id:"bellek", e:"🧩", t:"Aklımızda aynı anda tutabildiğimiz bilgi sınırlıdır; yetişkinler bile yaklaşık dört şeyi birden tutabilir." },
-  { id:"okuma", e:"📖", t:"Okumayı öğrenen beyinde, harfleri ve kelimeleri tanımaya özelleşen bir bölge gelişir." },
-  { id:"g", e:"🔤", t:"Türkçede “ğ” harfiyle başlayan kelime yoktur." },
-  { id:"uzun", e:"📏", t:"Türkçe eklerle uzayan bir dildir: “Çekoslovakyalılaştıramadıklarımızdanmışsınız” tek bir kelimedir!" }
+  { id:"ahtapot", g:"SEA_IMAGES.octopus", t:"Ahtapotun üç kalbi vardır, kanı da mavidir." },
+  { id:"ahtapot2", g:"SEA_IMAGES.octopus", t:"Ahtapotun sinir hücrelerinin yaklaşık üçte ikisi kollarındadır; kolları birçok hareketi kendi başına yönetebilir." },
+  { id:"zurafa", g:"WILD_IMAGES.giraffe", t:"Zürafanın upuzun boynunda da insanınki gibi yalnız yedi omur vardır." },
+  { id:"kelebek", g:"OS_IMAGES.butterfly", t:"Kelebekler tadı ayaklarıyla alır." },
+  { id:"denizati", g:"SEA_IMAGES.seahorse", t:"Deniz atlarında yavruları erkek taşır." },
+  { id:"kutup", s:"ayi", t:"Kutup ayısının tüyleri beyaz görünür ama derisi siyahtır." },
+  { id:"yunus", g:"SEA_IMAGES.dolphin", t:"Yunuslar uyurken beyinlerinin yarısı uyanık kalır; böylece nefes almayı unutmazlar." },
+  { id:"ari", g:"PAIR_IMAGES.bee", t:"Bal arıları dans ederek arkadaşlarına çiçeklerin yerini anlatır." },
+  { id:"deve", g:"EF_IMAGES.deve", t:"Develer hörgüçlerinde su değil, yağ depolar." },
+  { id:"karga", s:"kus", t:"Kargalar alet kullanabilir ve insan yüzlerini yıllarca hatırlayabilir." },
+  { id:"dinozor", s:"kus", t:"Kuşlar dinozorların soyundan gelir. Bahçedeki serçe bile bir dinozor torunudur!" },
+  { id:"denizanasi", s:"denizanasi", t:"Denizanasının ne beyni ne de kalbi vardır." },
+  { id:"kedi", g:"FLK_IMAGES.cat", t:"Kediler günün yarısından fazlasını uyuyarak geçirir." },
+  { id:"balina", g:"EF_IMAGES.balina", t:"Dünyada yaşamış en büyük hayvan mavi balinadır; en büyük dinozorlardan bile büyüktür." },
+  { id:"fil", g:"FLK_IMAGES.elephant", t:"Filler aynaya bakınca kendilerini tanıyabilir." },
+  { id:"karinca", g:"EF_IMAGES.karinca", t:"Karıncalar kendi ağırlıklarının kat kat fazlasını taşıyabilir." },
+  { id:"bal", g:"PAIR_IMAGES.honey", t:"Bal neredeyse hiç bozulmaz; arkeologlar Mısır mezarlarında binlerce yıllık bal bulmuştur." },
+  { id:"muz", g:"FLK_IMAGES.banana", t:"Bitki bilimine göre muz bir “üzümsü meyve”dir; çilek ise değildir!" },
+  { id:"gunes", g:"DN_IMAGES.sun", t:"Güneş'in ışığı Dünya'ya yaklaşık 8 dakikada ulaşır. Yani gördüğümüz Güneş, 8 dakika önceki Güneş'tir." },
+  { id:"saturn", s:"gezegen", t:"Satürn'ün yoğunluğu sudan azdır; dev bir küvete sığsaydı suda yüzerdi." },
+  { id:"ay", g:"DN_IMAGES.moon", t:"Ay her yıl Dünya'dan yaklaşık 4 santimetre uzaklaşıyor." },
+  { id:"venus", s:"gezegen", t:"Venüs'te bir gün, bir yıldan daha uzun sürer." },
+  { id:"yildirim", s:"simsek", t:"Bir yıldırım, Güneş'in yüzeyinden birkaç kat daha sıcaktır." },
+  { id:"simsek", s:"simsek", t:"Şimşeği gök gürültüsünden önce görürüz, çünkü ışık sesten çok daha hızlıdır." },
+  { id:"isik", s:"isik", t:"Işık bir saniyede Dünya'nın çevresini yedi kereden fazla dolaşabilir." },
+  { id:"everest", s:"dag", t:"Everest Dağı her yıl birkaç milimetre daha yükseliyor." },
+  { id:"gol", g:"HOTCOLD_IMAGES.ice", t:"Göller yüzeyden donar: su en yoğun hâline 4 °C'de ulaşır, buz da suyun üstünde yüzer." },
+  { id:"su", s:"dunya", t:"Dünya yüzeyinin dörtte üçe yakını sularla kaplıdır." },
+  { id:"beyin", s:"beyin", t:"İnsan beyninde yaklaşık 86 milyar sinir hücresi vardır." },
+  { id:"kalp", s:"kalp", t:"Kalbimiz bir günde yaklaşık 100 bin kez atar." },
+  { id:"kemik", g:"OS_IMAGES.baby", t:"Bebekler yaklaşık 300 kemikle doğar; büyüdükçe bazıları birleşir, yetişkinde 206 kemik kalır." },
+  { id:"parmak", s:"parmak", t:"Parmak izi herkeste farklıdır; tek yumurta ikizlerinde bile." },
+  { id:"goz", s:"goz", t:"Gözlerimizi dakikada yaklaşık 15–20 kez kırparız; çoğunu fark etmeyiz bile." },
+  { id:"uyku", g:"FACE_IMAGES.sleepy", t:"Uyurken beyin gün içinde öğrendiklerini pekiştirir. İyi bir uyku, öğrenmenin yarısıdır!" },
+  { id:"tekrar", s:"tekrar", t:"Kısa aralarla tekrar etmek, bir kerede uzun uzun çalışmaktan daha kalıcı öğrenme sağlar." },
+  { id:"bellek", g:"TOY_IMAGES.puzzle", t:"Aklımızda aynı anda tutabildiğimiz bilgi sınırlıdır; yetişkinler bile yaklaşık dört şeyi birden tutabilir." },
+  { id:"okuma", s:"kitap", t:"Okumayı öğrenen beyinde, harfleri ve kelimeleri tanımaya özelleşen bir bölge gelişir." },
+  { id:"g", s:"harf", t:"Türkçede “ğ” harfiyle başlayan kelime yoktur." },
+  { id:"uzun", s:"cetvel", t:"Türkçe eklerle uzayan bir dildir: “Çekoslovakyalılaştıramadıklarımızdanmışsınız” tek bir kelimedir!" }
 ];
 const ZA_KART_IL_BASLIK = ["Bunu biliyor muydun?", "Vay canına!", "Şaşırtıcı ama gerçek!", "İlginç bilgi"];
 /* KURAL (kartlar düzensiz sırada, 2026-12-07; kullanıcı isteği — "bilgi kartları düzensiz sırada çıksın"): kart türü sabit döngüyle değil, ağırlıklı rastgele seçilir (ilginç bilgi biraz daha sık, özellik kartları daha seyrek); aynı tür art arda en çok iki kez gelir; tür içinde de taze kartlardan rastgele biri gelir. 14 gün kuralı ve özellik kartlarının en çok 2 kez çıkması aynen geçerlidir */
@@ -268,10 +268,16 @@ function zaKartSec(simdi, rnd){ const R = rnd || Math.random, d = zaBilimGet(); 
   if(!k) k = havuz.bilim.concat(havuz.il, havuz.oz).sort((a, b) => son(a) - son(b))[0];
   d.kart[k] = now; d.kartN = n + 1; d.sonTur = [k[0] === "b" ? "bilim" : k[0] === "o" ? "oz" : "il"].concat(son2).slice(0, 2); if(k[0] === "o"){ const id = k.slice(2); d.ozSay[id] = (d.ozSay[id] || 0) + 1; } zaBilimSet(d); return k; }
 const ZA_KART_IC = { bilim:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>', oz:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>' };
+/* KURAL (bilgi kartında emoji yok, 2026-12-09 b; kullanıcı onayı — "Evet şimdi bak"): ilginç bilgi kartlarının simgesi emoji değildir (emoji temizleyici onu siliyor, daire boş kalıyordu); hayvan ve nesneler uygulamanın kendi resmiyle (g: paket.anahtar, kesilmiş hâli varsa o), resmi olmayanlar çizgi simgeyle (s) gösterilir; resim paketi henüz inmemişse geçici çizgi simge çıkar, paket inince resim kendiliğinden gelir */
+const ZA_KART_SVG = { ayi:'<circle cx="12" cy="13" r="7"/><circle cx="6.3" cy="7" r="2.2"/><circle cx="17.7" cy="7" r="2.2"/><path d="M9.6 12h.01M14.4 12h.01"/><path d="M10.6 15.4h2.8l-1.4 1.4Z"/>', kus:'<path d="M3 18c6 1 11-2 12-8l1-2.5c1-1.5 3-1.5 4.5 0L22 9l-2.6.8C19 16 14 20 8 20"/><path d="M16.8 8.6h.01M3 18l4-4"/>', denizanasi:'<path d="M4.5 12a7.5 7.5 0 0 1 15 0Z"/><path d="M8 12v2.5c0 1.6-1 2.8-1 4.5M12 12v8M16 12v2.5c0 1.6 1 2.8 1 4.5"/>', gezegen:'<circle cx="12" cy="12" r="5.5"/><path d="M7.6 15.4C4.3 17.6 2.6 19.4 3.3 20.4c1 1.5 7-1 12.5-5.4 5.4-4.4 8.6-9 7.6-10.4-.6-.9-2.9-.4-5.9 1"/>', simsek:'<path d="M13 2.5 5.5 13.5H11L10 21.5l8-11.5h-5.5L13 2.5Z"/>', isik:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2V16h5.2v-.1c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z"/>', dag:'<path d="M2.5 20 9.5 7l3.5 6.2L15.5 9 21.5 20Z"/><path d="M7.3 11.2 9.5 13l2-2.2"/>', dunya:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>', beyin:'<path d="M11.5 4.5A3 3 0 0 0 6.2 6 3 3 0 0 0 4 11a3 3 0 0 0 1.5 5 3 3 0 0 0 4 3.5 2.6 2.6 0 0 0 2-1Z"/><path d="M12.5 4.5A3 3 0 0 1 17.8 6 3 3 0 0 1 20 11a3 3 0 0 1-1.5 5 3 3 0 0 1-4 3.5 2.6 2.6 0 0 1-2-1Z"/><path d="M12 4.5v14"/>', kalp:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>', parmak:'<path d="M5 9.5a8 8 0 0 1 14 0"/><path d="M7.6 19.5C6.9 17.6 6.5 15.4 6.5 13a5.5 5.5 0 0 1 11 0c0 1.5-.2 3-.6 4.3"/><path d="M11.7 21c-1.2-2.4-1.7-5-1.7-8a2 2 0 0 1 4 0c0 2.4.5 4.6 1.3 6.5"/>', goz:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', tekrar:'<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>', kitap:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/>', cetvel:'<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>', bilgi:'<path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7ZM5 15l.8 2.2L8 18l-2.2.8L5 21l-.8-2.2L2 18l2.2-.8Z"/>' };
+function zaKartImg(g){ try{ if(!g) return null; const [p, k] = g.split("."), o = eval("typeof " + p) !== "undefined" ? eval(p) : null; let src = o && o[k]; if(!src) return null; try{ if(typeof CUTOUT_BY_SRC !== "undefined" && typeof srcKey === "function"){ const c = CUTOUT_BY_SRC[srcKey(src)]; if(c) src = c; } }catch(e){} return src; }catch(e){ return null; } }
+function zaKartIlIc(i){ const src = zaKartImg(i.g); if(src) return `<img src="${src}" alt="" data-cut="1">`; if(i.s === "harf") return `<b class="zsb-harf">Ğ</b>`;
+  return `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ZA_KART_SVG[i.s] || ZA_KART_SVG.bilgi}</svg>`; }
+function zaKartImgFill(root, n){ try{ const els = [...(root || document).querySelectorAll(".zsb-emo[data-g]")].filter(e => !e.querySelector("img")); if(!els.length) return; let kalan = 0; els.forEach(e => { const src = zaKartImg(e.dataset.g); if(src) e.innerHTML = `<img src="${src}" alt="" data-cut="1">`; else kalan++; }); if(kalan && (n || 0) < 40) setTimeout(() => zaKartImgFill(root, (n || 0) + 1), 750); }catch(e){} }
 function zaKartHTML(k){ const t = k[0], id = k.slice(2), esc = zaBilimEsc;
   if(t === "b"){ const b = ZA_BILIM[id], m = zaBilimMetin(id); return { tur:"bilim", h:`<div class="zsb-tur">${m.ev ? "Evde deneyin" : "Bilim ne diyor?"}</div><div class="zsb-ust"><span class="zsb-ic">${ZA_KART_IC.bilim}</span><div class="zsb-a">${esc(b.ad)}</div></div><div class="zsb-t">${esc(m.t)}</div>${m.k ? `<div class="zsb-s">${esc(m.k)}</div>` : ""}` }; }
   if(t === "o"){ const o = ZA_KART_OZ.find(x => x.id === id); return { tur:"oz", h:`<div class="zsb-tur">Uygulamada neler var?</div><div class="zsb-ust"><span class="zsb-ic">${ZA_KART_IC.oz}</span><div class="zsb-a">${esc(o.ad)}</div></div><div class="zsb-t">${esc(o.t)}</div><div class="zsb-s">Nerede: ${esc(o.yer)}</div>` }; }
-  const i = ZA_KART_IL.find(x => x.id === id), bi = ZA_KART_IL.indexOf(i) % ZA_KART_IL_BASLIK.length; return { tur:"il", h:`<div class="zsb-tur">${ZA_KART_IL_BASLIK[bi]}</div><div class="zsb-ust"><span class="zsb-ic zsb-emo">${i.e}</span><div class="zsb-t zsb-tb">${esc(i.t)}</div></div>` }; }
+  const i = ZA_KART_IL.find(x => x.id === id), bi = ZA_KART_IL.indexOf(i) % ZA_KART_IL_BASLIK.length; return { tur:"il", h:`<div class="zsb-tur">${ZA_KART_IL_BASLIK[bi]}</div><div class="zsb-ust"><span class="zsb-ic zsb-emo"${i.g ? ` data-g="${i.g}"` : ""}>${zaKartIlIc(i)}</span><div class="zsb-t zsb-tb">${esc(i.t)}</div></div>` }; }
 /* KURAL (ara geçişlerde bilgi kartı, 2026-12-07; kullanıcı isteği — "ara geçişlerde bilgi kartları belirli aralıklarla düzensiz sırada çıksın, sakin bir akışı olsun"): ekranlar arasında geçerken (ana sayfaya dönüş, adalar haritası, Tüm Oyunlar, alan listesi, oyun sonunda "Sıradaki") arada bir bilgi kartı çıkar.
    Sakin akış: son karttan en az 6 – 12 dakika (her seferinde rastgele) ve 3 – 6 geçiş (rastgele) sonra; günde en çok 6 ara kart; açılış kartından sonraki ilk ara kart en erken 6 dakika sonra. Kart hafif karartılmış zeminde yavaşça belirir, ses çıkarmaz, kendiliğinden kalkmaz: "Devam etmek için dokun".
    Çıkmadığı yerler: oyun sürerken (süre işlerken), Testler ve test oyunları, Değerlendirme turu, açık pencere ya da tanıtım turu varken; otomatik denetimde (webdriver) çıkmaz */
@@ -285,14 +291,14 @@ function zaAraGecis(){ try{ if(!zaBilimOto()) return; const d = zaBilimGet(), no
   if(now < d.ara.sonraki || d.ara.gecis < (d.ara.hedef || 3) || (d.ara.say || 0) >= 6) return;
   setTimeout(() => { if(!zaAraUygun()) return; const d2 = zaBilimGet(); d2.ara.say = (d2.ara.say || 0) + 1; zaBilimSet(d2); zaAraGoster(); zaAraKur(); }, 900); }catch(e){} }
 function zaAraGoster(k0){ try{ const k = k0 || zaKartSec(), c = zaKartHTML(k); const o = document.createElement("div"); o.id = "zaAraKart"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
-  o.innerHTML = `<div class="zak-kart zsb-${c.tur}">${c.h}<div class="zsb-g"><span class="zsb-devam">Devam etmek için dokun ›</span></div></div>`; document.body.appendChild(o); window.__zaAraKart = k;
+  o.innerHTML = `<div class="zak-kart zsb-${c.tur}">${c.h}<div class="zsb-g"><span class="zsb-devam">Devam etmek için dokun ›</span></div></div>`; document.body.appendChild(o); zaKartImgFill(o); window.__zaAraKart = k;
   let acik = Date.now(); o.addEventListener("click", () => { if(Date.now() - acik < 700) return; o.classList.add("kalk"); setTimeout(() => { try{ o.remove(); }catch(e){} }, 380); });   /* açılır açılmaz gelen dokunuş (ekran geçişindeki dokunuş) sayılmaz */
   requestAnimationFrame(() => o.classList.add("on")); return o; }catch(e){ return null; } }
 /* durak 1: açılış kartı — yüklenirken; dokununca geçer */
 function zaBilimAcilis(){ try{ const sp = document.getElementById("zaSplash"), kt = document.getElementById("zaSpBilim"); if(!sp || !kt || sp.__off || !zaBilimOto()) return;
   const k = (navigator.webdriver && window.__zaKartZorla) || zaKartSec(), c = zaKartHTML(k); window.__zaSpKart = k;   /* __zaKartZorla: yalnız otomatik denetimde belirli kartı göstermek için */
   kt.className = "zsb-" + c.tur; kt.innerHTML = c.h + `<div class="zsb-g" id="zaSpDevam"><span class="zsb-bekle">Hazırlanıyor…</span><span class="zsb-devam">Devam etmek için dokun ›</span></div>`;
-  kt.style.display = ""; window.__zaSpTapOnly = true; sp.classList.add("bilim"); zaAraKur(true); }catch(e){} }
+  kt.style.display = ""; zaKartImgFill(kt); window.__zaSpTapOnly = true; sp.classList.add("bilim"); zaAraKur(true); }catch(e){} }
 zaBilimAcilis();
 /* durak 2: alan kartı — Bilim ne diyor? */
 function zaBilimSheet(catId, oto){ const b = ZA_BILIM[catId]; if(!b || typeof whoSheet !== "function") return null;

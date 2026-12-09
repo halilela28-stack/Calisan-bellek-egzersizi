@@ -1935,6 +1935,12 @@ Object.assign(EMO_MAP, {
   "🪣": () => EMO_SVG('<path d="M5 8h14l-1.6 11a1.5 1.5 0 0 1-1.5 1.3H8.1a1.5 1.5 0 0 1-1.5-1.3L5 8Z"/><path d="M5 8a7 7 0 0 1 14 0"/>'),
   "👊": () => EMO_SVG('<path d="M7 11V8.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6v-1.5a1.5 1.5 0 0 1 3 0"/>'),
   "🛒": () => EMO_SVG('<path d="M3 4h2.5l2.2 10.5h10l2-7.5H6.4"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>'),
+  /* KURAL (eşlemesiz emoji, 2026-12-09 b): oyun içi düğme ve etiketlerdeki son emojiler de çizgi simge — önce temizleyici siliyordu (“Şaka” yüzsüz, “Karşıya geç” simgesiz kalıyordu) */
+  "⏳": () => EMO_MAP["⌛"](), "🤔": () => EMO_SVG('<circle cx="12" cy="12" r="9"/><path d="M9 9.5h.01M15 9.5h.01M9.5 15.5c1.5-.8 3.5-.8 5 0M14 6.8l2.2.8"/>'),
+  "😄": () => EMO_SVG('<circle cx="12" cy="12" r="9"/><path d="M8 10l1.5-1.2L11 10M13 10l1.5-1.2L16 10M8 13.5h8c-.5 3-7.5 3-8 0Z"/>'),
+  "✋": () => EMO_SVG('<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v5.5m0-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-.8a6 6 0 0 1-4.7-2.3L4 15.4a1.6 1.6 0 0 1 2.5-2L7 14"/>'),
+  "⛵": () => EMO_SVG('<path d="M12 3v13M12 4l7 11h-7M12 7l-5 8h5"/><path d="M3 18h18l-2.5 3h-13Z"/>'),
+  "📏": () => EMO_SVG('<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>'),
   "🏁": () => EMO_SVG('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5" fill="currentColor" fill-opacity=".15"/><path d="M9 4v8M13 4v8M5 8h12"/>')
 });
 /* EMO_RE: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
