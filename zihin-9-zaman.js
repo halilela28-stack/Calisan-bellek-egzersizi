@@ -290,7 +290,7 @@ const SZ_WHEN_POST = [ ["Ne zaman şemsiye açarız?","Yağmur yağınca",["Gün
   ["Ne zaman kalın mont giyeriz?","Hava soğukken",["Hava sıcakken","Denize girerken","Uyurken"]], ["Ne zaman emniyet kemerimizi takarız?","Arabaya binince",["Yemek yerken","Uyurken","Parkta koşarken"]],
   ["Ne zaman karşıdan karşıya geçeriz?","Yayalara yeşil ışık yanınca",["Kırmızı ışık yanınca","Araba gelirken","Gözümüz kapalıyken"]], ["Ne zaman denize gireriz?","Yazın",["Kışın","Kar yağarken","Gece yarısı"]],
   ["Ne zaman kardan adam yaparız?","Kışın kar yağınca",["Yazın","Yaprak dökülünce","Güneş yakarken"]], ["Ne zaman pijama giyeriz?","Yatmadan önce",["Okula giderken","Parka çıkarken","Misafirliğe giderken"]],
-  ["Ne zaman ödevimizi yaparız?","Okuldan geldikten sonra",["Uyurken","Banyo yaparken","Okula giderken"]], ["Ne zaman pasta üzerindeki mumları üfleriz?","Doğum gününde",["Diş fırçalarken","Uyurken","Servise binerken"]] ];
+  ["Ne zaman ödevimizi yaparız?","Okuldan geldikten sonra",["Uyurken","Banyo yaparken","Okula giderken"]], ["Ne zaman pastanın üzerindeki mumları üfleriz?","Doğum gününde",["Diş fırçalarken","Uyurken","Servise binerken"]] ];
 function szWhenTrials(){ const t = yzT(), N = YZ_N(), out = [];
   if(isPre()){ const K = [2, 3, 3][t], qc = mkCycle(SZ_WHEN_PRE.map((_, i) => i)), sig = new Set();
     for(let g = 0; g < 200 && out.length < N; g++){ const [q, R, D] = SZ_WHEN_PRE[qc()], r = randomItem(R), dis = shuffleArray(D.filter(k => !(r === "r1" && k === "r3") && !(r === "r3" && k === "r1"))).slice(0, K - 1), key = q + r; if(sig.has(key)) continue; sig.add(key);

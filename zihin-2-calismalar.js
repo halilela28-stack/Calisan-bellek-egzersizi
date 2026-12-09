@@ -30,12 +30,12 @@ renderItem: (item) => shapeSVG(item.shape, item.color),
 stages: [
 {
 label: "Aşama 1 · Ad",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her şeklin sadece adını olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her şeklin sadece adını olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${SHAPE_NAMES[item.shape]}`
 },
 {
 label: "Aşama 2 · Ad + Renk",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her şeklin rengini ve adını olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her şeklin rengini ve adını olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${COLOR_NAMES[item.color]} ${SHAPE_NAMES[item.shape]}`
 }
 ]
@@ -53,12 +53,12 @@ renderItem: (item) => numberHTML(item.number, item.color),
 stages: [
 {
 label: "Aşama 1 · Rakam",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her rakamı olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her rakamı olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${item.number}`
 },
 {
 label: "Aşama 2 · Renk + Rakam",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her rakamın rengini ve rakamı olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her rakamın rengini ve rakamı olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${COLOR_NAMES[item.color]} ${item.number}`
 }
 ]
@@ -77,12 +77,12 @@ renderItem: (item) => `<img src="${WILD_IMAGES[item.object] || OBJECT_IMAGES[ite
 stages: [
 {
 label: "Aşama 1 · Ad",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her varlığın sadece adını olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her varlığın sadece adını olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${OBJECT_NAMES[item.object]}`
 },
 {
 label: "Aşama 2 · Ad + Grup",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her varlığın adını ve ait olduğu grubu (hayvan/giysi/yiyecek) olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her varlığın adını ve ait olduğu grubu (hayvan/giysi/yiyecek) olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${OBJECT_NAMES[item.object]} ${OBJECT_CATEGORY[item.object]}`
 }
 ]
@@ -97,12 +97,12 @@ renderItem: (item) => fruitVegSVG(item.name, currentStageIndex === 0 ? "large" :
 stages: [
 {
 label: "Aşama 1 · Meyve/Sebze",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin meyve mi sebze mi olduğunu olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin meyve mi sebze mi olduğunu olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${FRUIT_VEG_CATEGORY[item.name]}`
 },
 {
 label: "Aşama 2 · Meyve/Sebze + Boy",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin boyutunu ve meyve mi sebze mi olduğunu olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin boyutunu ve meyve mi sebze mi olduğunu olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${SIZE_LABELS[item.size]} ${FRUIT_VEG_CATEGORY[item.name]}`
 }
 ]
@@ -121,12 +121,12 @@ renderItem: (item) => `<img src="${TASTE_IMAGES[item.item]}" alt="" style="width
 stages: [
 {
 label: "Aşama 1 · Tat",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her yiyeceğin sadece tadını (${tasteActiveNames().join("/")}) olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her yiyeceğin sadece tadını (${tasteActiveNames().join("/")}) olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${TASTE_OF[item.item]}`
 },
 {
 label: "Aşama 2 · Tat + Ad",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her yiyeceğin önce tadını, sonra adını olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her yiyeceğin önce tadını, sonra adını olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${TASTE_OF[item.item]} ${TASTE_NAMES[item.item]}`
 }
 ]
@@ -145,12 +145,12 @@ renderItem: (item) => `<img src="${HOTCOLD_IMAGES[item.item]}" alt="" style="wid
 stages: [
 {
 label: "Aşama 1 · Soğuk / Sıcak",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin soğuk mu sıcak mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin soğuk mu sıcak mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${HOTCOLD_OF[item.item]}`
 },
 {
 label: "Aşama 2 · Ad + Soğuk / Sıcak",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin önce adını, sonra soğuk mu sıcak mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin önce adını, sonra soğuk mu sıcak mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${HOTCOLD_NAMES[item.item]} ${HOTCOLD_OF[item.item]}`
 }
 ]
@@ -169,12 +169,12 @@ renderItem: (item) => `<img src="${LIVING_IMAGES[item.item]}" alt="" style="widt
 stages: [
 {
 label: "Aşama 1 · Canlı / Cansız",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin canlı mı cansız mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin canlı mı cansız mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${LIVING_OF[item.item]}`
 },
 {
 label: "Aşama 2 · Ad + Canlı / Cansız",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin önce adını, sonra canlı mı cansız mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Ben başla dediğimde, gördüğün her görselin önce adını, sonra canlı mı cansız mı olduğunu olabildiğince hızlı söyle"</b> deyin.`,
 example: (item) => `${LIVING_NAMES[item.item]} ${LIVING_OF[item.item]}`
 }
 ]
@@ -194,12 +194,12 @@ renderItem: (item) => `<svg class="crt-dot" viewBox="0 0 10 10" style="width:62%
 stages: [
 {
 label: "Aşama 1 · Hareket",
-instruction: () => `Öğrenci masada otursun. Renk-hareket eşleşmelerini birlikte birkaç kez deneyin (eşleşmeler her sayfada ve Karıştır'da değişir). Ardından <b>"Ben başla dediğimde, soldan sağa her rengi gördüğünde onun hareketini olabildiğince hızlı yap"</b> deyin.` + crtLegendHTML(),
+instruction: () => `Çocuk masada otursun. Renk-hareket eşleşmelerini birlikte birkaç kez deneyin (eşleşmeler her sayfada ve Karıştır'da değişir). Ardından <b>"Ben başla dediğimde, soldan sağa her rengi gördüğünde onun hareketini olabildiğince hızlı yap"</b> deyin.` + crtLegendHTML(),
 example: () => ``
 },
 {
 label: "Aşama 2 · Renk + Hareket",
-instruction: () => `Öğrenci masada otursun. Renk-hareket eşleşmelerini birlikte birkaç kez deneyin (eşleşmeler her sayfada ve Karıştır'da değişir). Ardından <b>"Ben başla dediğimde, soldan sağa her rengin önce adını söyle, sonra hareketini yap; olabildiğince hızlı"</b> deyin.` + crtLegendHTML(),
+instruction: () => `Çocuk masada otursun. Renk-hareket eşleşmelerini birlikte birkaç kez deneyin (eşleşmeler her sayfada ve Karıştır'da değişir). Ardından <b>"Ben başla dediğimde, soldan sağa her rengin önce adını söyle, sonra hareketini yap; olabildiğince hızlı"</b> deyin.` + crtLegendHTML(),
 example: (item) => `${crtMoveOf(item.color).name}`
 }
 ]
@@ -214,7 +214,7 @@ osRows: () => makeOsRows(),
 stages: [
 {
 label: "Göster",
-instruction: () => `Öğrenciye görselleri tanıtın. Ardından <b>"Her satırın başındaki çerçeveli resimden başla. Sonra o satırda ondan sonra ne geldiğine, en son da ne geldiğine sırayla dokun. Örneğin yumurta → civciv → tavuk. Olabildiğince hızlı yap"</b> deyin. Yanlış gösterilen her görseli hata sayısına ekleyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. Ardından <b>"Her satırın başındaki çerçeveli resimden başla. Sonra o satırda ondan sonra ne geldiğine, en son da ne geldiğine sırayla dokun. Örneğin yumurta → civciv → tavuk. Olabildiğince hızlı yap"</b> deyin. Yanlış gösterilen her görseli hata sayısına ekleyin.`,
 example: () => ``
 }
 ]
@@ -235,7 +235,7 @@ renderItem: (item) => `<div style="width:66%;height:66%;display:flex;align-items
 stages: [
 {
 label: "Şekil → Resim",
-instruction: () => `Sağ üstteki anahtarı öğrenciyle birlikte inceleyin: her şeklin altında eşi olan resim var. Ardından <b>"Ben başla dediğimde, soldan sağa her şekle bak ve eşi olan resmin adını olabildiğince hızlı söyle"</b> deyin. <i>Eşleşmeler her sayfada ve Karıştır'da değişir; önce anahtarı birlikte okuyun.</i>`,
+instruction: () => `Sağ üstteki anahtarı çocukla birlikte inceleyin: her şeklin altında eşi olan resim var. Ardından <b>"Ben başla dediğimde, soldan sağa her şekle bak ve eşi olan resmin adını olabildiğince hızlı söyle"</b> deyin. <i>Eşleşmeler her sayfada ve Karıştır'da değişir; önce anahtarı birlikte okuyun.</i>`,
 example: (item) => `${sdmtPairOf(item.shape).name}`
 }
 ]
@@ -294,12 +294,12 @@ renderItem: seqItemHTML,
 stages: [
 {
 label: "Aşama 1 · Küçükten büyüğe",
-instruction: () => `Öğrenciye sayfayı gösterin. Ardından <b>"Ben başla dediğimde, 1'den ${trNumSuffix(scatterCount(),"dat")} kadar sayıları sırayla parmağınla göster"</b> deyin.`,
+instruction: () => `Çocuğa sayfayı gösterin. Ardından <b>"Ben başla dediğimde, 1'den ${trNumSuffix(scatterCount(),"dat")} kadar sayıları sırayla parmağınla göster"</b> deyin.`,
 example: () => ``
 },
 {
 label: "Aşama 2 · Büyükten küçüğe",
-instruction: () => `Öğrenciye sayfayı gösterin. Ardından <b>"Ben başla dediğimde, ${trNumSuffix(scatterCount(),"abl")} başlayarak 1'e kadar sayıları sırayla parmağınla göster"</b> deyin.`,
+instruction: () => `Çocuğa sayfayı gösterin. Ardından <b>"Ben başla dediğimde, ${trNumSuffix(scatterCount(),"abl")} başlayarak 1'e kadar sayıları sırayla parmağınla göster"</b> deyin.`,
 example: () => ``
 }
 ]
@@ -326,8 +326,8 @@ stages: [
 {
 label: "Aşama 1 · Ortadaki Farklı",
 instruction: () => isPre()
-? `Öğrenciye resimleri tanıtın. Ardından <b>"Her çerçevede beş resim var. Ben başla dediğimde, çerçeveleri sırayla (soldan sağa, yukarıdan aşağıya) takip et ve her çerçevede sadece ORTADAKİ resmin adını olabildiğince hızlı söyle; kenardakilere aldırma"</b> deyin.`
-: `Öğrenciye <b>"Her çerçevede beş rakam var. Ben başla dediğimde, çerçeveleri sırayla (soldan sağa, yukarıdan aşağıya) takip et ve her çerçevede sadece ORTADAKİ rakamı olabildiğince hızlı söyle; kenardakilere aldırma"</b> deyin.`,
+? `Çocuğa resimleri tanıtın. Ardından <b>"Her çerçevede beş resim var. Ben başla dediğimde, çerçeveleri sırayla (soldan sağa, yukarıdan aşağıya) takip et ve her çerçevede sadece ORTADAKİ resmin adını olabildiğince hızlı söyle; kenardakilere aldırma"</b> deyin.`
+: `Çocuğa <b>"Her çerçevede beş rakam var. Ben başla dediğimde, çerçeveleri sırayla (soldan sağa, yukarıdan aşağıya) takip et ve her çerçevede sadece ORTADAKİ rakamı olabildiğince hızlı söyle; kenardakilere aldırma"</b> deyin.`,
 example: (g) => isPre() ? FLK_NAMES[g.target] : g.target
 }
 ] /* KURAL (Ortadakini Söyle tek aşama, 2026-11-14): "Aşama 2 · Karışık" kullanıcı isteğiyle kaldırıldı; etkinlik tek aşamalıdır (ortadaki farklı) */
@@ -734,7 +734,7 @@ attrs: [],
 stages: [
 {
 label: "Takip Et",
-instruction: () => `Çocuğa <b>"Kafanı sabit tut, gözünle şekli takip et"</b> deyin. Şekil yerinde büyüyüp küçülecek — sana yaklaşıp uzaklaşıyormuş gibi.`,
+instruction: () => `Çocuğa <b>"Kafanı sabit tut, gözünle şekli takip et"</b> deyin. Şekil yerinde büyüyüp küçülecek — çocuğa yaklaşıp uzaklaşıyormuş gibi.`,
 example: () => ``
 }
 ]
@@ -866,7 +866,7 @@ renderItem: (item) => `<div class="name-cell stroop-cell" style="color:${item.in
 stages: [
 {
 label: "Yazı Rengi",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"Kelimeyi değil, yazının RENGİNİ olabildiğince hızlı söyle"</b> deyin. Örneğin "YEŞİL" yazısı mavi renkteyse "mavi" denmeli.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"Kelimeyi değil, yazının RENGİNİ olabildiğince hızlı söyle"</b> deyin. Örneğin "YEŞİL" yazısı mavi renkteyse "mavi" denmeli.`,
 example: (item) => `${COLOR_NAMES[item.inkColor]}`
 }
 ]
@@ -892,8 +892,8 @@ stages: [
 {
 label: "Ön / Arka Kuralı",
 instruction: () => switchSide === "back"
-? `Öğrenciye taşıtları önden ve arkadan tanıtın. Ardından <b>"Ben başla dediğimde, taşıtın ARKASINI görüyorsan 'arka' de, önünü görüyorsan taşıtın adını söyle"</b> deyin. Bu, dikkat kaydırma gerektirir. <i>Kural her sayfada ve Karıştır'da değişebilir.</i>`
-: `Öğrenciye taşıtları önden ve arkadan tanıtın. Ardından <b>"Ben başla dediğimde, taşıtın ÖNÜNÜ görüyorsan 'ön' de, arkasını görüyorsan taşıtın adını söyle"</b> deyin. Bu, dikkat kaydırma gerektirir. <i>Kural her sayfada ve Karıştır'da değişebilir.</i>`,
+? `Çocuğa taşıtları önden ve arkadan tanıtın. Ardından <b>"Ben başla dediğimde, taşıtın ARKASINI görüyorsan 'arka' de, önünü görüyorsan taşıtın adını söyle"</b> deyin. Bu, dikkat kaydırma gerektirir. <i>Kural her sayfada ve Karıştır'da değişebilir.</i>`
+: `Çocuğa taşıtları önden ve arkadan tanıtın. Ardından <b>"Ben başla dediğimde, taşıtın ÖNÜNÜ görüyorsan 'ön' de, arkasını görüyorsan taşıtın adını söyle"</b> deyin. Bu, dikkat kaydırma gerektirir. <i>Kural her sayfada ve Karıştır'da değişebilir.</i>`,
 example: (item) => item.target ? (switchSide === "back" ? `arka` : `ön`) : `${VEHICLE_NAMES[item.v]}`
 }
 ]
@@ -908,7 +908,7 @@ renderItem: (item) => `<img src="${FACE_IMAGES[item.face]}" alt="" style="width:
 stages: [
 {
 label: "Aşama 1 · Tek Dur Yüzü",
-instruction: () => `Öğrenciye yüzleri tanıtın ve her birinin duygusunu birlikte söyleyin. Ardından <b>"Ben başla dediğimde, her yüzün duygusunu söyle. AMA ${stopFaceText()} yüz gelirse hiçbir şey söyleme, sessiz kal"</b> deyin. <i>Dur yüzü her sayfada ve Karıştır'da değişir.</i>`,
+instruction: () => `Çocuğa yüzleri tanıtın ve her birinin duygusunu birlikte söyleyin. Ardından <b>"Ben başla dediğimde, her yüzün duygusunu söyle. AMA ${stopFaceText()} yüz gelirse hiçbir şey söyleme, sessiz kal"</b> deyin. <i>Dur yüzü her sayfada ve Karıştır'da değişir.</i>`,
 example: (item) => goNoGoStops.includes(item.face) ? `(sessiz kal)` : `${FACE_NAMES[item.face]}`
 },
 {
@@ -1006,7 +1006,7 @@ renderItem: (item) => `<div class="name-cell">${item.word}</div>`,
 stages: [
 {
 label: "Aşama 1 · Kategori",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"Her kelimenin hangi kategoriye ait olduğunu söyle (meyve mi, hayvan mı, taşıt mı)"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"Her kelimenin hangi kategoriye ait olduğunu söyle (meyve mi, hayvan mı, taşıt mı)"</b> deyin.`,
 example: (item) => `${item.cat}`
 },
 {
@@ -1027,7 +1027,7 @@ renderItem: (item) => `<div class="name-cell">${item.word}</div>`,
 stages: [
 {
 label: "Aşama 1 · Hece Sayısı",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"Kelimenin kaç heceli olduğunu söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"Kelimenin kaç heceli olduğunu söyle"</b> deyin.`,
 example: (item) => `${item.syl} hece`
 },
 {
@@ -1050,7 +1050,7 @@ renderItem: (item) => `<div class="name-cell">${item.word}</div>`,
 stages: [
 {
 label: "Zıt Anlamı",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"Kelimenin zıt anlamını söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"Kelimenin zıt anlamını söyle"</b> deyin.`,
 example: (item) => `${item.opp}`
 }
 ]
@@ -1069,7 +1069,7 @@ oralKey: (item) => item && item.hint,   /* örnek cevap kelimenin altında yazar
 stages: [
 {
 label: "Aşama 1 · Ortak Yön",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"İki kelimenin ORTAK yönünü söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"İki kelimenin ORTAK yönünü söyle"</b> deyin.`,
 example: (item) => `${item.hint}`
 },
 {
@@ -1092,7 +1092,7 @@ oralKey: (item) => item && item.def,   /* örnek cevap kelimenin altında yazar 
 stages: [
 {
 label: "Aşama 1 · Tanımla",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"Kelimenin ne anlama geldiğini kendi cümlelerinle anlat"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"Kelimenin ne anlama geldiğini kendi cümlelerinle anlat"</b> deyin.`,
 example: (item) => `${item.def}`
 },
 {
@@ -1115,7 +1115,7 @@ oralKey: (item) => item && item.hint,   /* örnek cevap kelimenin altında yazar
 stages: [
 {
 label: "Aşama 1 · Yanıtla",
-instruction: () => `Soruyu öğrenciye okuyun, <b>kendi cümleleriyle</b> yanıtlamasını isteyin.`,
+instruction: () => `Soruyu çocuğa okuyun, <b>kendi cümleleriyle</b> yanıtlamasını isteyin.`,
 example: (item) => `${item.hint}`
 },
 {
@@ -1151,7 +1151,7 @@ renderItem: (item) => tripleShapeHTML(item.items),
 stages: [
 {
 label: "Aşama 1 · Farklıyı Bul",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>3 şekilden hangisinin FARKLI olduğunu (1, 2 veya 3.)</b> söylesin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>3 şekilden hangisinin FARKLI olduğunu (1, 2 veya 3.)</b> söylesin.`,
 example: (item) => `${item.oddIndex+1}. şekil farklı`
 },
 {
@@ -1180,7 +1180,7 @@ renderItem: (item) => sequenceHTML(item.sequence),
 stages: [
 {
 label: "Aşama 1 · İkili Örüntü",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"? yerine hangi renk gelir, söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"? yerine hangi renk gelir, söyle"</b> deyin.`,
 example: (item) => `${COLOR_NAMES[item.answer]}`
 },
 {
@@ -1207,7 +1207,7 @@ renderItem: (item) => analogyHTML({shape:item.shape1,color:item.colorA}, {shape:
 stages: [
 {
 label: "Aşama 1 · Rengi Bul",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>Örüntüye göre SORU İŞARETİ yerine hangi rengin geleceğini</b> söylesin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>Örüntüye göre SORU İŞARETİ yerine hangi rengin geleceğini</b> söylesin.`,
 example: (item) => `${COLOR_NAMES[item.colorB]}`
 },
 {
@@ -1229,7 +1229,7 @@ renderItem: (item) => sizedCircleHTML(item.size, item.color),
 stages: [
 {
 label: "Boyut",
-instruction: () => sizeSortTwo() ? `Öğrenciye görselleri tanıtın. <b>"Her dairenin küçük mü, büyük mü olduğunu söyle"</b> deyin.` : `Öğrenciye görselleri tanıtın. <b>"Her dairenin küçük mü, orta mı, büyük mü olduğunu söyle"</b> deyin.`,
+instruction: () => sizeSortTwo() ? `Çocuğa görselleri tanıtın. <b>"Her dairenin küçük mü, büyük mü olduğunu söyle"</b> deyin.` : `Çocuğa görselleri tanıtın. <b>"Her dairenin küçük mü, orta mı, büyük mü olduğunu söyle"</b> deyin.`,
 example: (item) => `${SIZE_LABELS[item.size]}`
 }
 ]
@@ -1252,12 +1252,12 @@ renderItem: (item) => arrowSVG(item.direction, item.color),
 stages: [
 {
 label: "Aşama 1 · Yukarı-Aşağı",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"Okun yukarı mı aşağı mı baktığını söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"Okun yukarı mı aşağı mı baktığını söyle"</b> deyin.`,
 example: (item) => ({up:"yukarı",down:"aşağı",left:"sol",right:"sağ"})[item.direction]
 },
 {
 label: "Aşama 2 · +Sağ",
-instruction: () => `Sağ yön de eklendi. <b>"Okun yukarı, aşağı veya sağa mı baktığını söyle"</b> deyin.`,
+instruction: () => `Sağ yön de eklendi. <b>"Okun yukarıya mı, aşağıya mı, sağa mı baktığını söyle"</b> deyin.`,
 example: (item) => ({up:"yukarı",down:"aşağı",left:"sol",right:"sağ"})[item.direction]
 },
 {
@@ -1277,7 +1277,7 @@ renderItem: (item) => polygonSVG(item.sides, item.color),
 stages: [
 {
 label: "Kenar Sayısı",
-instruction: () => `Öğrenciye görselleri tanıtın. <b>"Şeklin kaç kenarı olduğunu söyle"</b> deyin.`,
+instruction: () => `Çocuğa görselleri tanıtın. <b>"Şeklin kaç kenarı olduğunu söyle"</b> deyin.`,
 example: (item) => `${item.sides} kenar`
 }
 ]
@@ -2099,7 +2099,7 @@ label: "Benzetme ve Atasözü",
 isAuditory: true, attrs: [], errorLabel: "Uygun olmayan açıklama",
 
 audTrials: () => { ckMarks = {}; return lcBuild(PROVERB); },
-audRender: (items) => lcRender(items, `Okuyun ve sorun: ${isPre() ? "Gerçekten öyle mi? Ne anlatıyor?" : "Bu ne anlatmak istiyor? Ne zaman söylenir?"} Kelimesi kelimesine açıklama (ör. 'eteğinde zil var') uygun sayılmaz.`),
+audRender: (items) => lcRender(items, `Okuyun ve sorun: ${isPre() ? "Gerçekten öyle mi? Ne anlatıyor?" : "Bu ne anlatmak istiyor? Ne zaman söylenir?"} Kelimesi kelimesine yapılan açıklama (ör. 'eteğinde zil var') uygun sayılmaz.`),
 randomItem: () => ({}),
 stages: [ { label: "Sor ve Değerlendir", instruction: () => ``, example: () => `` } ]
 },
@@ -3326,7 +3326,7 @@ example: () => ``
 },
 {
 label: "Aşama 2 · Ters Sırayla",
-instruction: () => `Aynı şekilde inceleyin, ama bu sefer çocuktan rakamları <b>tersten</b> söylemesini isteyin (klasik "geriye digit span").`,
+instruction: () => `Aynı şekilde inceleyin, ama bu sefer çocuktan rakamları <b>tersten</b> söylemesini isteyin (geriye doğru rakam dizisi).`,
 example: () => ``
 }
 ]

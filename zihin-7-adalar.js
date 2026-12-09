@@ -1045,7 +1045,7 @@ const f = rf.files && rf.files[0]; if(!f) return;
 const rd = new FileReader();
 rd.onload = async () => { try{
 const d = JSON.parse(rd.result); if(!d || d.kind !== "game-progress" || !d.keys) throw 0;
-if(!await zaConfirm("Bu cihazdaki oyun ilerlemesi yedekteki ile birleştirilsin mi? Aynı kişinin kayıtlarında yedekteki geçerli olur.")) return;
+if(!await zaConfirm("Bu cihazdaki oyun ilerlemesi yedektekiyle birleştirilsin mi? Aynı kişinin kayıtlarında yedekteki geçerli olur.")) return;
 keys.forEach(k => { if(!d.keys[k]) return; let cur = {}; try{ cur = JSON.parse(localStorage.getItem(k) || "{}"); }catch(e){} localStorage.setItem(k, JSON.stringify(Object.assign(cur, d.keys[k]))); });
 showLevelFlash("Oyun ilerlemesi geri yüklendi ✓", "levelup");
 }catch(e){ showLevelFlash("Bu dosya bir oyun yedeği değil.", "down"); } rf.value = ""; };

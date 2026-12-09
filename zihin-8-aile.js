@@ -52,7 +52,7 @@ ${lastG ? `<button type="button" class="hc-cont ag-cont" id="agCont" data-agplay
 /* KURAL (Testler, 2026-11-25; 2026-12-06'da yenilendi — kullanıcı kararı: "sabit test sayısı, zekâ testlerindeki gibi"): testler Hafıza, Hız, Görsel, Bütüncül, Sıra ve Plan, Dil ve Ses, Sayı. Her testte sabit sayıda oyun vardır (tek alan testlerinde 9; Bütüncül'de beceri başına 2); oyunlar ve sıraları herkes için aynıdır (kolaydan zora: Başlangıç → Orta → Zor; Bütüncül'de bir tur Başlangıç, bir tur Zor), içerik her seferinde yeniden üretilir. Süre seçimi, süre sınırı ve geri sayım yoktur — erken bitiren erken bitirir; kartta oyun sayısı ve ortalama süre yazar. Düzey kişiye göre uyarlanmaz (puanlar karşılaştırılabilsin diye). İki ölçek vardır: Doğruluk (doğru – yanlış sayısı) ve Hız (süre; oyunun beklenen süresine göre); genel puan 0–100 = %60 doğruluk + %40 hız; Bütüncül'de beceriler ayrı ayrı da puanlanır. Yarıda bırakılan oyun 0 doğruluk sayılır, yerine başka oyun gelmez. Sonuç kişiye kaydedilir ve aynı biçimdeki önceki ölçümle karşılaştırılır; eski süreli (5 / 10 / 15 dk) sonuçlar listede kalır. Türkiye karşılaştırması isteğe bağlıdır (veli kilidi ve onayla açılır); bu sürümde hiçbir veri gönderilmez */
 const ZA_TESTS = [
   { id:"hafiza", name:"Hafıza Testi", short:"Hafıza", desc:"Gördüğünü ve duyduğunu aklında tutma", isl:["bellek","resim"] },
-  { id:"hiz", name:"Hız Testi", short:"Hız", desc:"İşaret gelince ne kadar çabuk ve doğru dokunuyorsun", isl:["hiz","dikkat"] },
+  { id:"hiz", name:"Hız Testi", short:"Hız", desc:"İşaret gelince çabuk ve doğru dokunma", isl:["hiz","dikkat"] },
   { id:"gorsel", name:"Görsel Test", short:"Görsel", desc:"Şekli tanıma, döndürme, farkı görme ve gözle izleme", isl:["bulmaca","goz"] },
   { id:"butuncul", name:"Bütüncül Test", short:"Bütüncül", desc:"Dört beceriden sırayla oyunlar; genel puan ve beceri profili", isl:["bellek","resim","hiz","dikkat","bulmaca","mantik"], areas:[["Hafıza",["bellek","resim"]],["Hız",["hiz","dikkat"]],["Görsel",["bulmaca"]],["Akıl yürütme",["mantik"]]] }
 ];
@@ -310,13 +310,13 @@ const VOCAB_PRE1 = [ {word:"koşmak", def:"çok hızlı yürümek / hızla ilerl
 const VOCAB_PRE2 = [ {word:"mutlu", def:"sevinçli, neşeli"}, {word:"ıslak", def:"suyla dolmuş, kuru olmayan"}, {word:"yorgun", def:"gücü azalmış, dinlenmek isteyen"}, {word:"karanlık", def:"ışığı olmayan"}, {word:"kocaman", def:"çok büyük"}, {word:"sessiz", def:"ses çıkarmayan"} ];
 const COMP_PRE0 = [ {q:"Karnın acıkınca ne yaparsın?", hint:"yemek yerim / büyüklere söylerim"}, {q:"Ellerin kirlenince ne yaparsın?", hint:"ellerimi yıkarım"}, {q:"Uykun gelince ne yaparsın?", hint:"yatağıma yatarım, uyurum"}, {q:"Üşüyünce ne yaparsın?", hint:"montumu / kazağımı giyerim"}, {q:"Susayınca ne yaparsın?", hint:"su içerim"}, {q:"Dizini incitince ne yaparsın?", hint:"bir büyüğe söylerim"} ];
 const COMP_PRE1 = [ {q:"Neden dişlerimizi fırçalarız?", hint:"dişlerimiz çürümesin / temiz kalsın"}, {q:"Neden kışın mont giyeriz?", hint:"üşümemek için"}, {q:"Neden karşıdan karşıya geçerken bir büyüğün elini tutarız?", hint:"güvende olmak / araba çarpmasın diye"}, {q:"Neden oyuncaklarımızı toplarız?", hint:"kaybolmasın, kimse basıp düşmesin"}, {q:"Neden yemekten önce ellerimizi yıkarız?", hint:"mikroplar ağzımıza girmesin"} ];
-const COMP_PRE2 = [ {q:"Oyuncağın kırılsa ne yaparsın?", hint:"bir büyüğe gösteririm, tamir etmeye çalışırız"}, {q:"Parkta annemi göremesem ne yaparım?", hint:"olduğum yerde kalır, bir görevliye / büyüğe söylerim"}, {q:"Arkadaşın ağlıyorsa ne yaparsın?", hint:"neden ağladığını sorarım, yardım ederim"}, {q:"Yanlışlıkla birinin ayağına bassan ne yaparsın?", hint:"özür dilerim"}, {q:"Yerde çöp görürsen ne yaparsın?", hint:"çöp kutusuna atarım"} ];
+const COMP_PRE2 = [ {q:"Oyuncağın kırılsa ne yaparsın?", hint:"bir büyüğe gösteririm, tamir etmeye çalışırız"}, {q:"Parkta anneni göremesen ne yaparsın?", hint:"olduğum yerde kalır, bir görevliye / büyüğe söylerim"}, {q:"Arkadaşın ağlıyorsa ne yaparsın?", hint:"neden ağladığını sorarım, yardım ederim"}, {q:"Yanlışlıkla birinin ayağına bassan ne yaparsın?", hint:"özür dilerim"}, {q:"Yerde çöp görürsen ne yaparsın?", hint:"çöp kutusuna atarım"} ];
 const SIM_FUNC = [ {a:"kalem", b:"fırça", hint:"ikisiyle de çizilir / boyanır"}, {a:"bıçak", b:"makas", hint:"ikisi de keser"}, {a:"mum", b:"lamba", hint:"ikisi de ışık verir"},
 {a:"bardak", b:"kova", hint:"ikisine de sıvı konur"}, {a:"gözlük", b:"dürbün", hint:"ikisi de görmeye yardım eder"}, {a:"kaşık", b:"kürek", hint:"ikisi de bir şeyi alıp taşır"},
 {a:"palto", b:"eldiven", hint:"ikisi de soğuktan korur"}, {a:"telefon", b:"mektup", hint:"ikisiyle de haberleşilir"} ];
 const SIM_ABSTRACT = [ {a:"sevinç", b:"korku", hint:"ikisi de duygu"}, {a:"saat", b:"takvim", hint:"ikisi de zamanı gösterir"}, {a:"ağaç", b:"çocuk", hint:"ikisi de büyür / canlıdır"}, {a:"harita", b:"pusula", hint:"ikisi de yön bulmaya yardım eder"}, {a:"kitap", b:"öğretmen", hint:"ikisi de bilgi verir"}, {a:"tohum", b:"yumurta", hint:"ikisi de yeni bir canlının başlangıcı"}, {a:"ödül", b:"ceza", hint:"ikisi de bir davranışın sonucu"}, {a:"köprü", b:"tünel", hint:"ikisi de engeli aşıp karşıya geçirir"}, {a:"yağmur", b:"kar", hint:"ikisi de gökten yağar, sudan oluşur"}, {a:"gazete", b:"televizyon", hint:"ikisi de haber verir"}, {a:"anahtar", b:"şifre", hint:"ikisi de açmaya / girmeye yarar"}, {a:"öğretmen", b:"doktor", hint:"ikisi de insanlara yardım eden meslek"}, {a:"ayna", b:"fotoğraf", hint:"ikisi de görüntü gösterir"}, {a:"merdiven", b:"asansör", hint:"ikisi de yukarı çıkarır"}, {a:"söz", b:"yazı", hint:"ikisiyle de düşünce anlatılır"}, {a:"para", b:"zaman", hint:"ikisi de harcanır, ikisi de değerlidir"} ];
 const VOCAB_CONCRETE = [ {word:"şemsiye", def:"yağmurdan korunmak için açılan araç"}, {word:"köprü", def:"bir yerden karşıya geçmeyi sağlayan yapı"}, {word:"kütüphane", def:"kitapların bulunduğu, okunduğu yer"},
-{word:"merdiven", def:"yukarı-aşağı çıkıp inmeye yarayan basamaklar"}, {word:"cüzdan", def:"para ve kart taşınan küçük çanta"}, {word:"fırın", def:"yemek ve ekmek pişirilen yer / alet"},
+{word:"merdiven", def:"inip çıkmaya yarayan basamaklar"}, {word:"cüzdan", def:"para ve kart taşınan küçük çanta"}, {word:"fırın", def:"yemek ve ekmek pişirilen yer / alet"},
 {word:"terzi", def:"elbise diken kişi"}, {word:"ada", def:"dört yanı suyla çevrili kara parçası"} ];
 const VOCAB_ACTION = [ {word:"fısıldamak", def:"çok alçak sesle konuşmak"}, {word:"sıçramak", def:"yerden yukarı ani zıplamak"}, {word:"kalabalık", def:"çok insanın bir arada olduğu"},
 {word:"utangaç", def:"insanlar arasında çekingen davranan"}, {word:"ıslak", def:"suyla dolmuş, kuru olmayan"} ];
@@ -327,7 +327,7 @@ const COMP_WHY = [ {q:"Neden otobüse sırayla bineriz?", hint:"herkese adil ols
 {q:"Neden kütüphanede sessiz oluruz?", hint:"başkaları okuyabilsin"}, {q:"Neden emniyet kemeri takarız?", hint:"kazada korunmak için"},
 {q:"Neden sokağa çöp atmayız?", hint:"çevre kirlenmesin"}, {q:"Neden yabancıların arabasına binmeyiz?", hint:"güvenliğimiz için"} ];
 const COMP_IF = [ {q:"Okula giderken yolunu kaybetsen ne yaparsın?", hint:"bir polise / güvenilir bir büyüğe danışırım"}, {q:"Arkadaşının oyuncağını yanlışlıkla kırsan ne yaparsın?", hint:"özür dilerim, söylerim, telafi etmeye çalışırım"},
-{q:"Evde duman kokusu alsan ne yaparsın?", hint:"büyüklere haber veririm, dışarı çıkarım"}, {q:"Marketten aldığın paranın üstünü fazla verseler ne yaparsın?", hint:"fazlasını geri veririm"},
+{q:"Evde duman kokusu alsan ne yaparsın?", hint:"büyüklere haber veririm, dışarı çıkarım"}, {q:"Markette para üstünü fazla verseler ne yaparsın?", hint:"fazlasını geri veririm"},
 {q:"Sınıfta biri arkadaşınla alay etse ne yaparsın?", hint:"durmasını söylerim, öğretmene haber veririm"}, {q:"Elektrikler kesilse ne yaparsın?", hint:"sakin kalırım, el feneri bulurum, büyüklere söylerim"} ];
 const COMPREHENSION_QS = [
 {q:"Üşürsen ne yaparsın?", hint:"kalın giysi giyerim / ısınırım"},
@@ -445,14 +445,14 @@ watch: "Kuralı unutup eski alışkanlığa dönebilir, düşünmeden hızlı te
 },
 "calisan-bellek": {
 good: "Çok adımlı yönergeleri sırasıyla uygular, aynı anda birden fazla bilgiyi aklında tutabilir, yaptığı işin neresinde olduğunu bilir.",
-watch: "Yönergenin ortasında ne yapacağını unutabilir, işlem sırasında bir adımı atlayabilir, \u201cbir şey getirmesi söylenip başka bir şeyle dönebilir\u201d."
+watch: "Yönergenin ortasında ne yapacağını unutabilir, işlem sırasında bir adımı atlayabilir, bir şey getirmesi istendiğinde başka bir şeyle dönebilir."
 },
 "sozel-bellek": {
-good: "Sözlü anlatılanı hatırlar, derste veya evde verilen yönergeleri takip edebilir, dinlediği bir hikayeyi aktarabilir.",
+good: "Sözlü anlatılanı hatırlar, derste veya evde verilen yönergeleri takip edebilir, dinlediği bir hikâyeyi aktarabilir.",
 watch: "Az önce söyleneni çabuk unutabilir, \u201cne demiştin?\u201d diye sık sorabilir, sözlü derslerde bilgi kaybı yaşayabilir."
 },
 "gorsel-bellek": {
-good: "Gördüğü yer, yüz veya nesneyi hatırlar, görsel materyalle (resim, şema) öğrenmesi güçlenir.",
+good: "Gördüğü yer, yüz veya nesneyi hatırlar, görsel malzemeyle (resim, şema) daha kolay öğrenir.",
 watch: "Eşyasını nereye koyduğunu hatırlamakta zorlanabilir, az önce gördüğü bir şekli veya sırayı unutabilir."
 },
 "sozel-organizasyon": {
@@ -645,7 +645,7 @@ home: { key: "wm_tour_home_seen_v6", steps: [   /* KURAL (tanıtımlar güncel, 
 {sel:"#hmToday", title:"Bugünün etkinlikleri", text:"Günlük kısa oturum: dört etkinlik. Uygulama çocuğun düzeyine göre kendisi hazırlar."},
 {sel:"#hmHw", title:"Ödevlerim", text:"Uzmanın verdiği ödevler ve çalışmalara göre önerilen sonraki adımlar."},
 {sel:"#hmGame", title:"Zihin Adaları", text:"Çocuğun tek başına oynadığı oyun haritası: her alan bir ada, her durak bir oyun. Her gün kısa bir rota hazırlanır; ödüller ve dolap da burada. Çıkış ebeveyn kontrolüyle korunur."},
-{sel:"#hmAllGames", title:"Tüm Oyunlar", text:"Bütün oyunlar kategorilere ayrılmış olarak burada. Çocuk istediği oyunu seçip oynar."},
+{sel:"#hmAllGames", title:"Tüm Oyunlar", text:"Bütün oyunlar gruplara ayrılmış olarak burada. Çocuk istediği oyunu seçip oynar."},
 {sel:"#hmTests", title:"Testler", text:"Hafıza, Hız, Görsel, Sıra ve Plan, Dil ve Ses, Sayı ve Bütüncül testler: her testte sabit sayıda oyun art arda gelir; süre sınırı yoktur. Sonuç iki ölçekle verilir: doğruluk (doğru – yanlış sayısı) ve hız (süre)."},
 {sel:"#hmTestRes", title:"Sonuçlarım", text:"Yapılan testlerin sonuçları burada, yeniden eskiye sıralı. Bir sonuca dokununca ayrıntısı açılır."},
 {sel:"#hmModeNote", title:"Aile ve Uzman modu", text:"Hangi modda olduğunuzu gösterir. Uzman modunda danışanlar, programlar ve ödev verme açılır; geçmeden önce onay sorulur."},
@@ -658,7 +658,7 @@ modes: {
 key: "wm_tour_modes_seen_v2",
 steps: [
 {sel:'#modeScreen .mode-card[data-mode="etkinlik"]', title:"Bilişsel Etkinlik", text:"Yetişkinle birlikte yapılan çalışmalar. Yetişkin yönergeyi verir; sözlü cevapları ve süreyi takip eder."},
-{sel:'#viewSwitch', title:"Görünüm", text:"Uzman: düzeyi, çalışmayı ve aşamayı kendin seçersin. Aile: çalışmalar sırayla ilerler, zorluk kendiliğinden ayarlanır."},
+{sel:'#viewSwitch', title:"Görünüm", text:"Uzman: düzeyi, çalışmayı ve aşamayı kendiniz seçersiniz. Aile: çalışmalar sırayla ilerler, zorluk kendiliğinden ayarlanır."},
 {sel:'#modeScreen .mode-card[data-mode="cocuk"]', title:"Bilişsel Oyun", text:"Çocuk tek başına oynar: dokunarak cevap verir, uygulama puanlar ve yıldız verir. Çıkış için ebeveyn kontrolü sorulur."}
 ]
 },
@@ -667,7 +667,7 @@ key: "wm_tour_level_seen_v1",
 steps: [
 {sel:'#readingLevelScreen .mode-card[data-level="pre"]',  title:"Okul Öncesi",  text:"Henüz okuma yazma bilmeyen çocuklar için (3-6 yaş). Okuma gerektirmeyen çalışmalar gelir; ekranda daha az öge ve çeşit olur."},
 {sel:'#readingLevelScreen .mode-card[data-level="post"]', title:"Okul Sonrası", text:"Okuma yazma bilen çocuklar ve yetişkinler için: okuma gerektirenler dahil tüm çalışmalar."},
-{sel:"#readingLevelScreen .player-row", title:"Kim çalışıyor?", text:"İstersen çalışacak kişiyi şimdi seç ya da yeni kişi ekle. Seçtiğin düzey o kişiye kaydedilir, sonraki sefer aynı düzey önerilir. Seçmezsen çalışma ekranında da seçebilirsin."}
+{sel:"#readingLevelScreen .player-row", title:"Kim çalışıyor?", text:"İsterseniz çalışacak kişiyi şimdi seçin ya da yeni kişi ekleyin. Seçtiğiniz düzey o kişiye kaydedilir; bir sonraki sefer aynı düzey önerilir. Şimdi seçmezseniz çalışma ekranında da seçebilirsiniz."}
 ]
 },
 category: { key: "wm_tour_category_seen_v5", steps: [
@@ -981,7 +981,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.08-e" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.09-a" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1044,11 +1044,11 @@ const RETURN_SLOGANS = [
 "Zihnin de antrenman ister.",
 "Bugünkü rekorun hazır mı?",
 "Dikkat de bir kastır, onu da çalıştır.",
-"Hız kazan, zamana hakim ol.",
+"Hız kazan, zamana hâkim ol.",
 "Beynin için en keyifli birkaç dakika.",
 "Bugün hangi rekoru kıracaksın?",
 "Küçük adımlar, keskin zihinler.",
-"Az ve sık çalış, alışkanlık gücünü kullan.",
+"Az ve sık çalış, alışkanlığın gücünü kullan.",
 "Zihnini oyun gibi çalıştır.",
 "Bugün senin antrenman günün.",
 "Hazır ol, zihnin seni bekliyor."
@@ -1158,7 +1158,7 @@ const tryIt = async () => { if(await pinHash(inp.value) === localStorage.getItem
 document.getElementById("pinGo").onclick = tryIt; inp.onkeydown = (e) => { if(e.key === "Enter") tryIt(); }; }
 function renderPinSettings(){ const box = document.getElementById("pinBox"); if(!box) return; const on = pinSet();
 box.innerHTML = `<div class="acct-note">${on ? "PIN açık: Uzman girişi ve danışan bilgileri PIN'le korunuyor." : "PIN kapalı. Ortak kullanılan uzman cihazlarında açmanız önerilir."}</div><div class="acct-btns"><button type="button" class="fam-chip${on ? "" : " on"}" id="pinSetBtn">${on ? "PIN'i değiştir" : "PIN belirle"}</button>${on ? `<button type="button" class="fam-chip" id="pinOffBtn">PIN'i kaldır</button>` : ""}</div>`;
-document.getElementById("pinSetBtn").onclick = () => expertGate(() => { const sh = whoSheet(`<div class="mola-h">Yeni PIN</div><div class="mola-s">4–6 haneli bir sayı seçin. Unutursanız uygulama verilerini silmeden kaldırılamaz; bir yere not edin.</div><input id="pinA" class="ex-input" type="password" inputmode="numeric" maxlength="6" style="width:100%;margin:6px 0;text-align:center;font-size:22px;letter-spacing:6px" placeholder="PIN"><input id="pinB" class="ex-input" type="password" inputmode="numeric" maxlength="6" style="width:100%;margin:6px 0;text-align:center;font-size:22px;letter-spacing:6px" placeholder="Tekrar"><div class="ex-err" id="pinE"></div><div class="mola-list"><button type="button" id="pinSave"><span>🔒</span>Kaydet</button></div>`);
+document.getElementById("pinSetBtn").onclick = () => expertGate(() => { const sh = whoSheet(`<div class="mola-h">Yeni PIN</div><div class="mola-s">4–6 haneli bir sayı seçin. Unutursanız PIN, uygulama verileri silinmeden kaldırılamaz; bir yere not edin.</div><input id="pinA" class="ex-input" type="password" inputmode="numeric" maxlength="6" style="width:100%;margin:6px 0;text-align:center;font-size:22px;letter-spacing:6px" placeholder="PIN"><input id="pinB" class="ex-input" type="password" inputmode="numeric" maxlength="6" style="width:100%;margin:6px 0;text-align:center;font-size:22px;letter-spacing:6px" placeholder="Tekrar"><div class="ex-err" id="pinE"></div><div class="mola-list"><button type="button" id="pinSave"><span>🔒</span>Kaydet</button></div>`);
 document.getElementById("pinSave").onclick = async () => { const a = document.getElementById("pinA").value, b = document.getElementById("pinB").value; if(!/^\d{4,6}$/.test(a)) return document.getElementById("pinE").textContent = "PIN 4–6 haneli bir sayı olmalı."; if(a !== b) return document.getElementById("pinE").textContent = "İki PIN aynı değil.";
 localStorage.setItem(PIN_KEY, await pinHash(a)); sessionStorage.setItem("wm_pin_ok", "1"); sh.style.display = "none"; showLevelFlash("PIN kaydedildi ✓", "levelup"); renderPinSettings(); }; });
 const off = document.getElementById("pinOffBtn"); if(off) off.onclick = () => expertGate(() => { localStorage.removeItem(PIN_KEY); showLevelFlash("PIN kaldırıldı", "levelup"); renderPinSettings(); }); }
@@ -1695,7 +1695,7 @@ return `<div class="fam-card dev-card${open ? " open" : ""}" data-devcard="${it.
   const anyHw = list.length || devItems.length || devDone.length || hwHistRows(plan, now).length; let body = ""; if(devItems.length && plan && plan.needData) devHtml = hwKesifCard(player) + devHtml; else if(devItems.length && plan && hwNeedsKesif(player)) devHtml = hwKesifCard(player, true) + devHtml;
   if(!anyHw){ body = `<div class="fam-card" style="text-align:center;padding:28px 18px"><div style="width:64px;height:64px;margin:0 auto;border-radius:50%;background:#D9E8F2;display:flex;align-items:center;justify-content:center">${icI("clip", 34, "#0A5284")}</div><div style="font-weight:900;font-size:18px;margin-top:10px">Henüz ödeviniz yok.</div><div class="fam-sub" style="font-weight:600;margin-top:6px">${l ? "Uzmanınız ödev verdiğinde ya da uygulama bir çalışma önerdiğinde burada görünecek." : "Uzmanınıza bağlandığınızda verdiği ödevler, çalışmalar yapıldıkça da önerilen çalışmalar burada görünecek."}</div>${l ? "" : `<button type="button" class="fam-cta" id="hwLinkBtn" style="margin-top:14px">Uzmana bağlan</button>`}</div>`
       + (plan && plan.needData ? devHtml : hwDevStatusLine(plan, player, lvl)); }
-  else { body = head("brief", "#0A5284", "Uzman ödevleri", list.length ? "Uzmanınızın verdiği ödevler; önce bunlarla başlayın" : "") + expertHtml + head("sprout", "#1B7A3D", "Önerilen çalışmalar", "Çalışmalarına göre hazırlanan bir sonraki adımlar") + devHtml
+  else { body = head("brief", "#0A5284", "Uzman ödevleri", list.length ? "Uzmanınızın verdiği ödevler; önce bunlarla başlayın" : "") + expertHtml + head("sprout", "#1B7A3D", "Önerilen çalışmalar", "Çalışmalarına göre hazırlanan sonraki adımlar") + devHtml
       + `<details class="fam-card" style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Bu ödevler nasıl seçilir?</summary><div class="fam-sub" style="font-weight:600;margin-top:8px;line-height:1.55">Uzman ödevlerini uzmanınız verir ve her zaman önceliklidir. Önerilen çalışmaları uygulama, son 60 gündeki çalışmalara bakarak hazırlar: daha çok çalışmaya ihtiyaç duyduğu alanlardan bir çalışma bir alt düzeyden başlar, iyi yaptığı bir alandan da bir çalışma eklenir. Bir ödev iki başarılı denemeyle tamamlanır ve yerine bir sonraki adım gelir. Uzman ödevi varken en fazla bir önerilen çalışma verilir.<br>Uzman ödevlerinde: Başarılı = son denemede en çok 1 hata · Gelişiyor = 2 hata · Tekrar edelim = 3 ve üzeri hata.</div></details>`; }
   const todayTotal = devItems.length + doneToday; w.innerHTML = `<div><h2 class="fam-h">Ödevlerim</h2><div class="fam-sub">${escHTML(player)}${todayTotal && doneToday ? ` · Bugün ${doneToday}/${todayTotal} ödev tamamlandı` : ""}</div></div>${body}`;
   ["hwLinkBtn","hwLinkBtn2"].forEach(id => { const lb = document.getElementById(id); if(lb) lb.onclick = () => { try{ showLinkScreen(); }catch(e){} }; });

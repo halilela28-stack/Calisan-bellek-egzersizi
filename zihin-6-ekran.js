@@ -622,7 +622,7 @@ dropKey("wm_gamex_v1", k => k === name);
 try{ Object.keys(localStorage).filter(k => /^wm_delay_[a-z]+_/.test(k) && k.replace(/^wm_delay_[a-z]+_/, "") === name).forEach(k => localStorage.removeItem(k)); }catch(e){}
 }
 async function deletePersonData(name){
-if(!await zaConfirm(`"${name}" kişisine ait tüm çalışma sonuçları, düzey değişiklikleri, kişi kaydı ve bu cihazdaki oyun ilerlemesi (yıldızlar, ışıklar, dolap) kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misin?`)) return;
+if(!await zaConfirm(`"${name}" kişisine ait tüm çalışma sonuçları, düzey değişiklikleri, kişi kaydı ve bu cihazdaki oyun ilerlemesi (yıldızlar, ışıklar, dolap) kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misiniz?`)) return;
 try{
 if(firestoreReady && window.__fb && window.__fb.uid){
 const { db, collection, getDocs, writeBatch, query, where, uid } = window.__fb;
@@ -643,7 +643,7 @@ playersList = playersList.filter(p=> p !== name);
 }
 }catch(e){
 console.error("Kişi verileri silinemedi:", e);
-zaAlert("Silme sırasında bir sorun oluştu. Lütfen tekrar dene.");
+zaAlert("Silme sırasında bir sorun oluştu. Lütfen tekrar deneyin.");
 return;
 }
 try{ clearLocalPersonData(name); }catch(e){ console.error(e); }
@@ -852,7 +852,7 @@ comments.push(`Ortalama süre geçen haftaya göre %${diffPct} kısaldı. 👏`)
 } else if(diffPct < -5){
 comments.push(`Ortalama süre geçen haftaya göre %${Math.abs(diffPct)} uzadı. Süreler sayfa zorluğuna ve o günkü koşullara göre değişebilir.`);
 } else {
-comments.push("Ortalama süre geçen haftaya göre stabil görünüyor.");
+comments.push("Ortalama süre geçen haftayla aynı düzeyde görünüyor.");
 }
 } else {
 comments.push("Geçen haftayla karşılaştırmak için henüz yeterli veri yok.");
@@ -1038,7 +1038,7 @@ lines.push(`Farklı gün: ${stats.distinctDays}`);
 lines.push(`Denenen alan: ${stats.catCount}/${stats.totalCatCount}`);
 lines.push(`Genel hatasız tamamlama oranı: %${stats.overallRate}`);
 lines.push("");
-lines.push("KATEGORİ BAZLI:");
+lines.push("ALANLARA GÖRE:");
 catSummaries.forEach(cs=>{
 const trend = cs.trendPct === null ? "" : (cs.trendPct < 0 ? ` · süre %${Math.abs(cs.trendPct)} kısaldı` : (cs.trendPct > 5 ? ` · süre %${cs.trendPct} uzadı` : ""));
 lines.push(`- ${cs.category.label}: ${cs.count} çalışma · ortalama ${formatTime(cs.avgMs)} · %${cs.successRate} hatasız${trend}`);
@@ -1086,7 +1086,7 @@ const allRaw = loadSessions();
 container.innerHTML = "";
 
 if(allRaw.length === 0){
-container.innerHTML = `<div class="history-empty"><span class="history-empty-icon">${uiIconSVG("grid")}</span>Henüz kayıtlı sonuç yok. Birkaç çalışma tamamlandığında burada alan bazlı özet görünecek.</div>`;
+container.innerHTML = `<div class="history-empty"><span class="history-empty-icon">${uiIconSVG("grid")}</span>Henüz kayıtlı sonuç yok. Birkaç çalışma tamamlandığında burada alanlara göre özet görünecek.</div>`;
 return;
 }
 
@@ -1232,7 +1232,7 @@ const list = loadSessions();
 container.innerHTML = "";
 if(list.length === 0){
 document.getElementById("historyTitle").textContent = "Son sonuçlar";
-container.innerHTML = `<div class="history-empty"><span class="history-empty-icon">${uiIconSVG("chart")}</span>Henüz kayıtlı sonuç yok. Kronometreyi durdurup "Kaydet"e bastığında burada görünür.</div>`;
+container.innerHTML = `<div class="history-empty"><span class="history-empty-icon">${uiIconSVG("chart")}</span>Henüz kayıtlı sonuç yok. Kronometreyi durdurup "Kaydet"e bastığınızda burada görünür.</div>`;
 return;
 }
 
@@ -1276,7 +1276,7 @@ rpAccordion(container, "recent", ".rp-grp", ".player-group-header", el => el.dat
 function renderPlayerOptions(){
 const sel = document.getElementById("playerSelect");
 const prevValue = sel.value;
-sel.innerHTML = `<option value="">Seç...</option>` +
+sel.innerHTML = `<option value="">Seç…</option>` +
 playersList.map(name => `<option value="${escHTML(name)}">${escHTML(name)}</option>`).join("") +
 `<option value="__new__">+ Yeni kişi ekle</option>`;
 if(playersList.includes(prevValue)){
@@ -1460,7 +1460,7 @@ URL.revokeObjectURL(url);
 document.getElementById("exportCsvBtn").addEventListener("click", exportSessionsToCSV);
 
 document.getElementById("historyClearBtn").addEventListener("click", async ()=>{
-if(!await zaConfirm("Kayıtlı tüm oturum sonuçları silinecek. Bu işlem geri alınamaz. Emin misin?")) return;
+if(!await zaConfirm("Kayıtlı tüm oturum sonuçları silinecek. Bu işlem geri alınamaz. Emin misiniz?")) return;
 try{
 clearAllSessions();
 }catch(e){}
@@ -1491,7 +1491,7 @@ void row.offsetWidth;
 row.classList.add("attn");
 if(landscapeMQ.matches) setLsOpen(true);
 awaitingPlayerChoice = true;
-zaAlert("Başlamadan önce lütfen bir kişi seç veya yeni bir isim ekle.");
+zaAlert("Başlamadan önce lütfen bir kişi seçin ya da yeni bir ad ekleyin.");
 return;
 }
 if(playerPromptResolvedAt && Date.now() - playerPromptResolvedAt < 700){
@@ -1548,7 +1548,7 @@ function renderViewSwitch(){
 const v = getEtkinlikView();
 document.querySelectorAll("#viewSwitch .view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
 const d = document.getElementById("viewDesc");
-if(d) d.textContent = v === "aile" ? "Aile: çalışmalar sırayla ilerler; istersen düzeyi ve çalışmayı kendin de seçebilirsin." : "Uzman: düzeyi, çalışmayı ve aşamayı kendin seçersin.";
+if(d) d.textContent = v === "aile" ? "Aile: çalışmalar sırayla ilerler; isterseniz düzeyi ve çalışmayı kendiniz de seçebilirsiniz." : "Uzman: düzeyi, çalışmayı ve aşamayı kendiniz seçersiniz.";
 }
 
 function startApp(mode){
@@ -1817,7 +1817,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.08-e";
+const APP_VERSION = "2026.12.09-a";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

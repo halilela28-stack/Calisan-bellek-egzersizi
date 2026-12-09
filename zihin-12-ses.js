@@ -307,7 +307,7 @@ categoryIconSVG = function(id, color){ if(id === PH_CAT){ const s = `stroke="${c
 Object.assign(INSTR_SHORT, {
   "ph-sylodd":[() => "Resimlerin adlarını dinle, heceleri el çırparak say. Hece sayısı diğerlerinden farklı olana dokun."],
   "ph-mid":   [() => "Söylenen sese ya da heceye kulak ver. Ortasında o ses olan kelimenin resmine dokun."],
-  "ph-rhyme": [() => "Üstteki kelimeyi dinle. Sonu onunla aynı biten kelimenin resmine dokun."],
+  "ph-rhyme": [() => "Üstteki kelimeyi dinle. Sonu onunkiyle aynı olan kelimenin resmine dokun."],
   "ph-blend": [() => "Heceler ayrı ayrı okunacak. Kafanda birleştir ve oluşan kelimenin resmine dokun."],
   "ph-pos":   [() => yzT() === 0 ? "Kelimeyi ve heceyi dinle. Hece kelimenin başında mı, sonunda mı? Doğru yere dokun." : "Kelimeyi ve heceyi dinle. Hece kelimenin başında mı, ortasında mı, sonunda mı? Doğru yere dokun."],   /* KURAL (Sesin Yeri yönergesi, 2026-12-03): Kolay'da iki düğme (Başta / Sonda) var; yönerge “ortasında”yı sormaz */
   "ph-snd":   [() => "Kelimeyi dinle ve seslerini tek tek say. Kaç ses var? Sayıya dokun."],
@@ -336,7 +336,7 @@ Object.assign(STRATEGIES, {
   "ph-long":[0, "İçinden Say", "Ses sürerken içinden say: bir, iki… Uzun ses daha çok sayılır."], "ph-pitch":[0, "Kuş mu Ayı mı?", "İnce ses kuş gibi, kalın ses ayı gibidir."], "ph-noise":[0, "Sese Odaklan", "Hışırtıya değil, konuşan sese kulak ver."],
   "ph-gap":[0, "Yavaş Söyle", "Kelimeyi yavaşça söyle; boşluğa gelen sesi bul."],
   "ph-nwblend":[0, "Hızlıca Söyle", "Heceleri arka arkaya söyle; her seferinde biraz daha hızlı."], "ph-elide":[0, "Parçayı Sakla", "Kelimeyi içinden söyle, çıkacak parçayı sakla, kalanı söyle."],
-  "ph-letters":[0, "Gözün Önden Gitsin", "Bir harfi söylerken gözün bir sonrakine geçsin."], "ph-flash":[0, "Tek Bakışta", "Heceye bütün olarak bak, harf harf değil."], "ph-cards":[0, "Başa Bak", "Önce kartların ilk harfine bak, sonra sesliye."],
+  "ph-letters":[0, "Gözün Önden Gitsin", "Bir harfi söylerken gözün bir sonrakine geçsin."], "ph-flash":[0, "Tek Bakışta", "Heceye bütün olarak bak, harf harf değil."], "ph-cards":[0, "Başa Bak", "Önce kartların ilk harfine bak, sonra ünlüye."],
   "ph-pairs":[0, "Kulak Ver", "Kelimeleri içinden tekrar söyle: hangi seste ayrılıyorlar?"], "ph-swap":[0, "Yavaş Söyle", "Kelimeyi yavaşça söyle, değişen parçayı yerine koy, yeniden söyle."] });
 const PI = (inner) => inner;
 Object.assign(SZ_ICONS, {

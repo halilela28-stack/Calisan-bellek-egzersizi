@@ -18,7 +18,7 @@ label:"İşlemleme Hızı",
 sub:"Hızlı Adlandırma · Hızlı Dokunma · Simge Arama · Hızlı Karar",
 purpose:"Görsel bilgiyi hızlı ve doğru biçimde tarama, eşleme, isimlendirme ve karar verme becerisini çalıştırır; bu beceriler okuma akıcılığıyla ilişkilendirilir.",
 color:"#2E546F",
-group:"Hız & Dikkat",
+group:"Hız ve Dikkat",
 exerciseIds:["shape-color","cat-cold","trail-numbers","object-name","cat-living","fruit-veg","touch-card","pairs-touch","number-color","cat-fruit","ran-letter","pair-match","taste-name","dot-count","search-symbol","hot-cold","sdmt-touch","symbol-image","sem-decide","choice-reaction","quick-sort","origin-order","living-nonliving","sent-verify","number-find","search-letter","search-object","search-shape"] /* KURAL (karışık sıra, 2026-11-09): İşlemleme Hızı'nda dokunmalı ve söylemeli çalışmalar dönüşümlü dizilir; aynı biçim art arda 3'ten fazla gelmez (Doğru-Yanlış Eşleşme silinince dokunmalılar sona yığılmıştı) */,
 exerciseGroups:[["Hızlı Adlandırma", ["shape-color", "object-name", "fruit-veg", "number-color", "ran-letter", "taste-name", "hot-cold", "symbol-image", "choice-reaction", "living-nonliving"]], ["Hızlı Dokunma", ["cat-cold", "trail-numbers", "cat-living", "sdmt-touch", "quick-sort", "touch-card", "pairs-touch", "cat-fruit"]], ["Simge Arama", ["search-object", "pair-match", "search-symbol", "search-shape", "search-letter"]], ["Hızlı Karar", ["dot-count", "number-find", "origin-order", "sem-decide", "sent-verify"]]]
 },
@@ -29,7 +29,7 @@ label:"Göz Takip",
 sub:"Yumuşak İzleme · Sıçrama · Hedef ve Bakış",
 purpose:"Gözlerin hareketli bir hedefi baş hareketi olmadan izlemesini, birden çok hedefi birlikte izlemesini, okumadaki gibi satır satır ve iki kenar arasında sıçramasını, karışık çizgiyi gözle izlemesini ve göz–el koordinasyonunu çalıştırır.",
 color:"#C97F32",
-group:"Hız & Dikkat",
+group:"Hız ve Dikkat",
 exerciseIds:["eye-horizontal","eye-vertical","periph","eye-diagonal","eye-diagonal2","eye-wave","eye-touch","eye-steep-wave","eye-depth","eye-square","eye-triangle","eye-star","eye-junction","finger-trace","eye-crossbox","eye-saccade-two","eye-saccade-random","eye-count","color-tap","eye-saccade-reading","rope-trace","track-fish"],   /* yeni çalışmalar (2026-11-22) alanın sonunda */ /* KURAL (Göz Takip karışık sıra, 2026-12-02; Göz Takip denetimi): dokunmalı çalışmalar art arda en çok 2 gelir — Renk Değişince Dokun, Satır Dönüşü'nün önüne alındı (sonda üç dokunmalı art arda geliyordu) */
 exerciseGroups:[["Yumuşak İzleme", ["eye-horizontal", "eye-vertical", "eye-diagonal", "eye-diagonal2", "eye-wave", "eye-steep-wave", "eye-depth", "eye-square", "eye-triangle", "eye-star", "eye-junction", "eye-crossbox", "color-tap"]], ["Sıçrama", ["eye-saccade-two", "eye-saccade-random", "eye-saccade-reading"]], ["Hedef ve Bakış", ["periph", "eye-touch", "finger-trace", "eye-count", "rope-trace", "track-fish"]]]
 },
@@ -40,7 +40,7 @@ label:"Yürütücü İşlev",
 sub:"Ketleme · Esneklik · Planlama · Öz Denetim · Dikkat Kontrolü",
 purpose:"Dikkati yönetme, kural değiştirme, dürtüsel tepkiyi durdurma, planlama, zamanı tahmin etme ve kendi işini denetleme becerilerini çalıştırır.",
 color:"#3A6EA5",
-group:"Hız & Dikkat",
+group:"Hız ve Dikkat",
 exerciseIds:["tap-reverse","fish-flanker","stroop","touch-animal","statue","stroop-touch","hold-wait","day-night","plan-beads","day-night-touch","alt-uses","sort-color-shape","opp-do","face-go","fist","num-stroop","rule-shift","trail-number-month","go-no-go","size-stroop","reversal","zoo-map","spatial-stroop","flanker","plan-swap","box-search","sort-animal-size","zihni-says","anti-touch","less-more","hand-game","trail-animal-fruit","key-search","context-go","three-tasks","hayling","grass-snow","sort-color-shape-count","design-fluency","plan-tol","opp-world","distract","time-est","find-error","switch-touch","rev-arrow","number-letter","navon","sort-words","keep-track","creature-count","plan-cubes","plus-minus","dual-task","task-switch","rev-sort","stop-signal","trail-color-shape","cog-est","look-first","vigilance"],
 exerciseGroups:[["Ketleme", ["stroop", "day-night", "opp-do", "go-no-go", "fish-flanker", "stroop-touch", "day-night-touch", "touch-animal", "flanker", "face-go", "num-stroop", "zihni-says", "size-stroop", "spatial-stroop", "hand-game", "hayling", "anti-touch", "tap-reverse", "statue", "opp-world", "less-more", "hold-wait", "context-go", "grass-snow", "distract", "rev-arrow"]], ["Esneklik", ["sort-color-shape", "trail-number-month", "sort-animal-size", "trail-animal-fruit", "sort-color-shape-count", "number-letter", "task-switch", "sort-words", "trail-color-shape", "switch-touch", "alt-uses", "fist", "navon", "rule-shift", "plus-minus", "reversal", "creature-count", "rev-sort"]], ["Planlama", ["plan-beads", "zoo-map", "plan-swap", "box-search", "plan-tol", "plan-cubes", "key-search", "three-tasks", "design-fluency", "cog-est"]], ["Öz Denetim", ["time-est", "find-error", "look-first", "keep-track"]], ["Dikkat Kontrolü", ["dual-task", "stop-signal", "vigilance"]]]
 },
@@ -84,7 +84,7 @@ label:"Sözel Organizasyon",
 sub:"Gruplama · Ses ve Hece · Anlam İlişkileri · Akıcılık",
 purpose:"Sözcükleri anlamına ve sesine göre düzenleme becerisini çalıştırır: sözel akıcılık (kategori, harf ve eylem), anlamsal kümeleme ve üst kavram, uyak, hece, ilk ve son ses farkındalığı, ek farkındalığı, zıt ve eş anlam, parça–bütün, sıralama ve bir işin adımlarını sırasıyla anlatma.",
 color:"#8A5A8C",
-group:"Dil & Görsel Analiz",
+group:"Dil ve Görsel Analiz",
 exerciseIds:["sort-pic","odd-cat","part-whole","word-group","seq-words","free-sort","group-say","same-sound","syl-touch","rhyme-touch","syllable-count","opp-touch","sent-build","syn-touch","phon-manip","flu-cat","flu-letter","opposite-match","flu-switch","end-sound","suffix-complete","flu-verb","how-to","pk-train"],   /* yeni çalışmalar (2026-11-22) alanın sonunda, hazır oyun en sonda */
 exerciseGroups:[["Gruplama", ["word-group", "sort-pic", "group-say", "odd-cat", "part-whole", "seq-words", "free-sort"]], ["Ses ve Hece", ["syllable-count", "phon-manip", "rhyme-touch", "syl-touch", "same-sound", "end-sound", "pk-train"]], ["Anlam İlişkileri", ["opposite-match", "opp-touch", "sent-build", "syn-touch", "suffix-complete", "how-to"]], ["Akıcılık", ["flu-cat", "flu-letter", "flu-switch", "flu-verb"]]]
 },
@@ -95,7 +95,7 @@ label:"Sözel Kavrama",
 sub:"Anlama · Akıl Yürütme · Kelime ve Deyim",
 purpose:"Kelimeleri ve sözel ifadeleri anlama, aralarında ilişki kurma becerisini çalıştırır: alıcı sözcük dağarcığı, tanımlama, benzerlik ve analoji, mecaz ve atasözü, çıkarım, duygu çıkarımı, zaman sözcükleri (önce – sonra), ana fikir, mantıksızlık bulma ve temel kavramlar.",
 color:"#6B4C9A",
-group:"Dil & Görsel Analiz",
+group:"Dil ve Görsel Analiz",
 exerciseIds:["sent-pic","infer-say","word-pic","listen-answer","similarities","wh-scene","concept-touch","analogy-say","def-touch","use-touch","practical-reasoning","absurd-touch","sim-touch","proverb-say","vanalogy-touch","what-do","vocabulary","infer-touch","absurd-say","homonym-say","proverb-touch","feel-face","before-after","title-find"],   /* yeni çalışmalar (2026-11-22) alanın sonunda */
 exerciseGroups:[["Anlama", ["sent-pic", "word-pic", "listen-answer", "wh-scene", "concept-touch", "def-touch", "use-touch", "before-after", "title-find"]], ["Akıl Yürütme", ["infer-say", "absurd-touch", "similarities", "analogy-say", "practical-reasoning", "sim-touch", "vanalogy-touch", "what-do", "infer-touch", "absurd-say", "feel-face"]], ["Kelime ve Deyim", ["proverb-say", "vocabulary", "homonym-say", "proverb-touch"]]]
 },
@@ -106,7 +106,7 @@ label:"Görsel Organizasyon",
 sub:"Boyut ve Yön · Şekil Algısı · Zihinsel Döndürme ve Yapı",
 purpose:"Görsel bilgiyi çözümleyip düzenleme becerisini çalıştırır: boyut, yön ve biçim değişmezliği, zihinsel döndürme, şekil–zemin ayırt etme, görsel tamamlama, parça–boşluk eşleme, ayna görüntüsü, bloklarla desen ve küp yapıları, kopyalama, simetri ve labirent.",
 color:"#E8823A",
-group:"Dil & Görsel Analiz",
+group:"Dil ve Görsel Analiz",
 exerciseIds:["size-touch","arrow-touch","size-sort","clutter-find","spot-diff","closure","overlap-count","arrow-direction","same-number","edge-touch","embedded","block-design","mental-rot","paper-fold","copy-design","symmetry","edge-count","view-from","maze","cube-count","piece-fit","mirror-find","pk-shadow","pk-slide"],   /* yeni çalışmalar (2026-11-22) alanın sonunda, hazır oyunlar en sonda */
 exerciseGroups:[["Boyut ve Yön", ["size-sort", "arrow-direction", "size-touch", "arrow-touch", "mirror-find"]], ["Şekil Algısı", ["edge-count", "clutter-find", "spot-diff", "closure", "overlap-count", "same-number", "edge-touch", "embedded", "piece-fit", "pk-shadow"]], ["Zihinsel Döndürme ve Yapı", ["block-design", "mental-rot", "paper-fold", "copy-design", "symmetry", "view-from", "maze", "cube-count", "pk-slide"]]]
 },
@@ -117,7 +117,7 @@ label:"Algısal Akıl Yürütme",
 sub:"Örüntü ve Analoji · Sınıflama ve Kural · Neden–Sonuç ve Mantık",
 purpose:"Görsel örüntü ve ilişkileri çözümleyerek sözel olmayan akıl yürütme becerisini çalıştırır: örüntü ve matris tamamlama, analoji, kural keşfi ve örnekten kural çıkarma, sıralı ilişkiden çıkarım, adım adım düşünme, terazi, neden–sonuç ve sonuçtan nedene çıkarım.",
 color:"#B08900",
-group:"Dil & Görsel Analiz",
+group:"Dil ve Görsel Analiz",
 exerciseIds:["matrix-fill","pattern-touch","num-pattern","sequence-pattern","analogy-touch","class-table","twenty-q","visual-analogy","sudoku","odd-touch","clue-find","odd-one-out","cause-effect","pic-arrange","balance","cause-find","rule-find","order-infer","path-predict","pattern-build","common-feat","where-logic","shape-add","code-math"],   /* yeni çalışmalar (2026-11-22) alanın sonunda; sayfalar sonra alan içinde karıştırılacak */
 exerciseGroups:[["Örüntü ve Analoji", ["matrix-fill", "sequence-pattern", "visual-analogy", "pattern-touch", "num-pattern", "analogy-touch", "pattern-build", "shape-add", "code-math"]], ["Sınıflama ve Kural", ["odd-one-out", "class-table", "sudoku", "odd-touch", "clue-find", "twenty-q", "rule-find", "common-feat"]], ["Neden–Sonuç ve Mantık", ["cause-effect", "pic-arrange", "balance", "cause-find", "order-infer", "path-predict", "where-logic"]]]
 },{
@@ -229,7 +229,7 @@ function renderLevelPlayerOptions(){
 const sel = document.getElementById("levelPlayerSelect");
 if(!sel) return;
 const prevValue = sel.value;
-sel.innerHTML = `<option value="">Seç...</option>` +
+sel.innerHTML = `<option value="">Seç…</option>` +
 playersList.map(name => `<option value="${escHTML(name)}">${escHTML(name)}</option>`).join("") +
 `<option value="__new__">+ Yeni kişi ekle</option>`;
 if(playersList.includes(prevValue)) sel.value = prevValue;
@@ -1910,9 +1910,9 @@ fish:{ t2:"Akvaryumdaki balık suyun içinde yüzerek yaşar.", f2:"Balık susay
 elephant:{ t2:"Fil, hortumuyla su çekip üstüne püskürtür.", f2:"Fil küçücük olduğu için cebimize sığar.", t3:"Fil hortumunu göle daldırıp su çekti. Su içecek ya da serinleyecek.", f3:"Fil çalıları ezerek geçti. Demek ki çok küçük bir hayvan." },
 parrot:{ t2:"Papağan duyduğu kelimeleri tekrar edebilir.", f2:"Papağan tüyleri olmadığı için dört ayak üstünde koşar.", t3:"Papağan sabah 'günaydın' dedi. Birinden duyup öğrenmiş olmalı.", f3:"Papağan kafesinde sessizce uyuyor. Demek ki şarkı söylüyor." },
 penguin:{ t2:"Buzların üstünde yürüyen penguen soğuktan üşümez.", f2:"Çölde yaşayan penguen sıcak kumda yuva yapar.", t3:"Penguen buzun kenarından denize atladı. Balık avlayacak.", f3:"Penguen sıcak kumda ter içinde kaldı. Demek ki kutuplarda yaşıyor." },
-lion:{ t2:"Ormanda avlanan aslan et yer.", f2:"Aslan otla beslendiği için koyunlarla birlikte otlar.", t3:"Aslan uzun otların arasında usulca ilerledi. Avını gözetliyor.", f3:"Aslan karnı tok, gölgede uyuyor. Demek ki şu anda avlanıyor." },
-giraffe:{ t2:"Zürafa, uzun boynu sayesinde ağaçların tepesindeki yapraklara ulaşır.", f2:"Zürafa boynu kısa olduğu için yerdeki otları zor yer.", t3:"Zürafa boynunu uzatıp en yüksek dalı yedi. Boyu bu işe yetiyor.", f3:"Zürafa yerdeki otu zor yiyor. Demek ki boynu kısa." },
-zebra:{ t2:"Zebranın siyah beyaz çizgileri onu diğer atlardan ayırır.", f2:"Zebra tek renk mor olduğu için kolayca tanınır.", t3:"Zebralar birden sürü hâlinde koşmaya başladı. Bir tehlike görmüş olabilirler.", f3:"Zebra tek başına uyuyor. Demek ki arkadaşlarıyla koşuyor." },
+lion:{ t2:"Ormanda avlanan aslan et yer.", f2:"Aslan otla beslendiği için koyunlarla birlikte otlar.", t3:"Aslan uzun otların arasında usulca ilerledi. Avını gözetliyor.", f3:"Aslanın karnı tok, gölgede uyuyor. Demek ki şu anda avlanıyor." },
+giraffe:{ t2:"Zürafa, uzun boynu sayesinde ağaçların tepesindeki yapraklara ulaşır.", f2:"Zürafa, boynu kısa olduğu için yerdeki otları zor yer.", t3:"Zürafa boynunu uzatıp en yüksek dalı yedi. Boyu bu işe yetiyor.", f3:"Zürafa yerdeki otu zor yiyor. Demek ki boynu kısa." },
+zebra:{ t2:"Zebranın siyah beyaz çizgileri onu diğer hayvanlardan ayırır.", f2:"Zebra tek renk mor olduğu için kolayca tanınır.", t3:"Zebralar birden sürü hâlinde koşmaya başladı. Bir tehlike görmüş olabilirler.", f3:"Zebra tek başına uyuyor. Demek ki arkadaşlarıyla koşuyor." },
 monkey:{ t2:"Maymun daldan dala atlayarak ağaçta dolaşır.", f2:"Maymun denizin dibinde yüzgeçleriyle yüzer.", t3:"Maymun muzu kaptı ve ağaca tırmandı. Muzu yukarıda yiyecek.", f3:"Maymun yerde uyuyor. Demek ki daldan dala atlıyor." },
 bear:{ t2:"Ayı kış gelince mağarasında uzun bir uykuya yatar.", f2:"Ayı yumurtadan çıktığı için tavuğa benzer.", t3:"Ayı sonbaharda bol bol yedi ve mağarasına girdi. Kış uykusuna hazırlanıyor.", f3:"Ayı karda oynuyor. Demek ki yaz tatilindeyiz." },
 squirrel:{ t2:"Sincap kış için fındıkları toplayıp saklar.", f2:"Sincap filden büyük olduğu için ağaca sığmaz.", t3:"Sincap fındıkları toprağa gömdü. Kışın bulup yiyecek.", f3:"Sincap yazın hiç fındık saklamadı. Demek ki kışın bol yiyeceği olacak." },

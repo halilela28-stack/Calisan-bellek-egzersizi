@@ -293,7 +293,7 @@ function btMapRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots
   tr.H.forEach((h, r) => { svg += `<path d="M${pad - 10} ${Y(r)}H${M - 6}" stroke="${h[1]}" stroke-width="10" stroke-linecap="round" opacity=".85"/><rect x="2" y="${Y(r) - 9}" width="24" height="18" rx="4" fill="${h[1]}"/>`; });
   const d = Math.min(46, sp * .8), dotsHtml = [...Array(n * n).keys()].map(i => { const r = Math.floor(i / n), c = i % n, mk = btMk(st, i, tr); return `<div class="wm-pic${mk}" data-mt="${i}" style="position:absolute;left:${X(c) - d / 2}px;top:${Y(r) - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;padding:0;${mk ? "" : "background:rgba(255,255,255,.9)"}"></div>`; }).join("");
   const map = `<div style="position:relative;width:${M}px;height:${M}px;margin:0 auto;background:#EAF6E8;border-radius:14px;flex:0 0 auto"><svg width="${M}" height="${M}" style="position:absolute;left:0;top:0">${svg}</svg>${dotsHtml}</div>`;
-  const info = st.phase === "fb" ? (st.pick === tr.ans ? "<b>Buldun!</b>" : "Doğrusu yeşil olan") : "Sokaklar renkli, caddelerin başında işareti var";
+  const info = st.phase === "fb" ? (st.pick === tr.ans ? "<b>Buldun!</b>" : "Doğrusu yeşil olan") : "Sokaklar renkli, caddelerin başında işaret var";
   return { info, body: dots + btAskBody(isLs, W, btAskQ(tr), map) }; }
 
 /* ===================== PARÇA–BÜTÜN ===================== */
