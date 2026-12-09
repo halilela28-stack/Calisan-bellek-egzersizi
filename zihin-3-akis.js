@@ -1453,9 +1453,9 @@ window.addEventListener("resize", () => { clearTimeout(window._chResizeT); windo
 const imgFill = (src, flip) => `<img src="${src}" alt="" style="width:82%;height:82%;object-fit:contain;display:block;${flip ? "transform:scaleX(-1);" : ""}">`;
 
 CHOICE["sdmt-touch"] = {
-setup: () => { const shapes = shuffleArray(["circle","triangle","square","star","heart"]); const pics = shuffleArray(HOUSE_KEYS).slice(0, (isPre() ? [3, 3, 4] : [3, 4, 5])[Math.min(currentCombo().t, 2)]);   /* anahtar düzeyle büyür */
+setup: () => { const shapes = shuffleArray(["circle","triangle","square","star","heart"]); const pics = shuffleArray(HOUSE_KEYS).slice(0, SDMT_COUNT_BY_TIER[Math.min(currentCombo().t, 2)]);   /* anahtar düzeyle büyür: 2-3-4 (Şekil-Resim Eşleme 2-3-4, 2026-12-09 j) */
 const pairs = pics.map((p, i) => ({ shape: shapes[i], img: p })); return { pairs, order: shuffleArray(pairs.map(p => p.img)) }; },
-trials_make: (n, c) => { const a = []; while(a.length < n){ const p = randomItem(c.pairs); if(!a.length || a[a.length-1].shape !== p.shape) a.push(p); } return a; },
+trials_make: (n, c) => { const a = [], iki = c.pairs.length <= 2; while(a.length < n){ const p = randomItem(c.pairs), L = a.length; if(!L || (iki ? !(L >= 2 && a[L-1].shape === p.shape && a[L-2].shape === p.shape) : a[L-1].shape !== p.shape)) a.push(p); } return a; },   /* iki eşte şekiller sırayla değişip ezberlenmesin diye en çok iki kez art arda gelebilir; daha çok eşte art arda gelmez */
 stim: (t, sz) => `<svg viewBox="0 0 100 100" style="width:70%;height:70%">${sortShapeSVG(t.shape, "#1F2A33")}</svg>`,
 buttons: (c) => c.order.map(k => ({ id: k, html: imgFill(HOUSE_IMAGES[k]) })),
 correct: (t) => t.img,

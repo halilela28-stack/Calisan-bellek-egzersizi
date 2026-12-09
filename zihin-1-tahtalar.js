@@ -432,8 +432,9 @@ const SDMT_PAIRS = [
 { shape:"star",     img:"lamp",     name:"lamba" },
 { shape:"heart",    img:"bucket",   name:"kova" }
 ];
-const SDMT_COUNT_BY_TIER = [3, 4, 5];
-const PRE_SDMT_COUNT_BY_TIER = [2, 2, 3];
+/* KURAL (Şekil-Resim Eşleme 2-3-4, 2026-12-09 j; kullanıcı kararı — "Resim şekil eşleme düzeylere 2-3-4 seçenekli olsun"): Şekil-Resim Eşleme (söylemeli ve dokunmalı) anahtarında Başlangıç 2, Orta 3, Zor 4 şekil–resim eşi vardır (okul öncesi ve okul sonrası aynı) */
+const SDMT_COUNT_BY_TIER = [2, 3, 4];
+const PRE_SDMT_COUNT_BY_TIER = [2, 3, 4];
 const SDMT_INK = "#1F2A33";
 const SDMT_SHAPE_ORDER = ["circle","triangle","square","star","heart"];
 let sdmtPairs = SDMT_PAIRS.slice();
