@@ -1470,6 +1470,10 @@ html.game-mode #islDock{display:none !important}
   #islandStopsScreen .ish-art{height:104px}
   #islandStopsScreen .isl-stop .ag-ic{width:60px}
 }
+/* KURAL (yatay telefonda güvenli alan — öteki ekranlar, 2026-12-09 h): ada durakları sayfası da yatay telefonda çentik / köşe payı kadar içeriden başlar */
+@media (orientation:landscape) and (max-height:520px){
+  html body > #islandStopsScreen{left:env(safe-area-inset-left, 0px);right:env(safe-area-inset-right, 0px)}
+}
 /* ===== ETKİNLİK SAYFASININ ÜSTÜ · tek blok ===== */
 /* KURAL (etkinlik sayfasının üstü tek blokta, 2026-11-27; toparlama 4): etkinlik sayfasında tahtanın dışında kalan her şeyin (başlık ve çipler, kişi / düzey / bölüm satırları, yönerge kutusu, süre ve hata satırları, alt düğmeler, oyun çubuğu, Bugün planı çubuğu, yatay düzen çubuğu) kimlik ve kendi sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu öğelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 88 tanesi durum kuralları, satır içi stili ezmesi gereken kurallar ve tahta / ortak sınıf kurallarını ezen kurallardır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Tahtanın (#board) ve çalışmaların kendi stilleri bu blokta değildir. */
 .app{max-width:520px;margin:0 auto;min-height:100%;min-width:0;display:flex;flex-direction:column;padding:14px 14px calc(90px + var(--hb, 0px) + env(safe-area-inset-bottom, 0px));overflow-x:hidden}
@@ -1963,7 +1967,7 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html:not(.game-mode) body #mainApp .exh-exbtn{font-size:15px}
   html:not(.game-mode) body #mainApp #exhWho,html:not(.game-mode) body #mainApp #exhTier,html:not(.game-mode) body #mainApp #exhStage{display:none}
   html:not(.game-mode) body #mainApp:has(#sdmtKey.show) #instructionBox{grid-column:2 / -3;border-radius:14px 0 0 0 !important;align-self:stretch;-webkit-line-clamp:3}
-  html:not(.game-mode) body #mainApp #sdmtKey.show{zoom:.72;grid-row:3;grid-column:-3 / -1;align-self:stretch;justify-content:center;align-items:center;margin:6px 0 0;padding:3px 6px;background:#2F5577;border-radius:0 14px 0 0}
+  html:not(.game-mode) body #mainApp #sdmtKey.show{zoom:.72;grid-row:3;grid-column:-3 / -1;align-self:stretch;justify-content:center;align-items:center;margin:6px 0 0;padding:3px 6px;background:#E3F1FF;border-radius:0 14px 0 0}
   html:not(.game-mode) body #mainApp #exhCombo{display:flex;grid-column:3;min-width:0;overflow:hidden}
   html:not(.game-mode) body #mainApp #exhCombo > .avatar,html:not(.game-mode) body #mainApp #exhCombo > .exh-av,html:not(.game-mode) body #mainApp #exhCombo .exh-cv small{display:none}
   html:not(.game-mode) body #mainApp #timerDisplay{font-size:18px;padding:0 8px}
@@ -2068,6 +2072,25 @@ html:not(.game-mode) #exHead #exhStage .exh-cv b,html:not(.game-mode) #exHead #e
   html:not(.game-mode) body #mainApp #exHead>*{position:relative;z-index:1}
   html:not(.game-mode) body #mainApp #exHead::before{content:"";position:absolute;left:-14px;right:-14px;top:-80px;bottom:-62px;z-index:0;background:linear-gradient(180deg,#2E93E3,#1B70C2);border-radius:0 0 28px 28px;pointer-events:none}
   html:not(.game-mode) body #mainApp #instructionBox{z-index:1;background:#F2F8FF;border:2px solid #CFE3F8}
+}
+/* KURAL (yatay telefonda güvenli alan, 2026-12-09 h; kullanıcı bildirimi — "yatay modda üstte ve solda ciddi boşluk var"): yatay telefonda sayfa ekranın tamamını kullanır (viewport-fit=cover yalnız yatayda açılır); üstte boşluk kalmaz; sağda ve solda yalnız iPhone'un çentik / köşe payı (güvenli alan) kadar boşluk bırakılır, fazlası bırakılmaz */
+@media (orientation:landscape) and (max-height:520px){
+  html body #mainApp#mainApp.app{padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px))}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){
+  html body #mainApp#mainApp.app{padding-left:max(8px, env(safe-area-inset-left, 0px));padding-right:max(8px, env(safe-area-inset-right, 0px))}
+}
+/* KURAL (yatayda bitiş bildirimi tahtayı örtmez, 2026-12-09 h; kullanıcı bildirimi — "yatay ekran birbirine giriyor"): yatay telefonda "Çalışmayı bitirdin" kartı tahtanın üstüne değil üst satırda alıştırma adının yerine oturur; "Sonucu Kaydet" tahtanın köşesine değil üst satırda Başlat'ın yerine gelir (kaydedilince Başlat geri gelir); anahtar paneli yönergeyle aynı açık mavidir */
+@media (orientation:landscape) and (max-height:520px){
+  html:not(.game-mode) body #mainApp.app #saveHint:has(.zn),html:not(.game-mode) body #mainApp.app #saveHint{position:relative;top:auto;left:auto;right:auto;transform:none;grid-row:2;grid-column:2;align-self:stretch;width:auto;max-width:none;min-width:0;margin:0;padding:3px 10px;border-radius:12px;z-index:8;overflow:hidden;box-shadow:0 3px 0 #167A49}
+  html:not(.game-mode) body #mainApp.app #saveHint .zn{gap:8px;min-width:0}
+  html:not(.game-mode) body #mainApp.app #saveHint .zn-ic{width:28px;height:28px;flex:0 0 28px}
+  html:not(.game-mode) body #mainApp.app #saveHint .zn-ic svg{width:17px;height:17px}
+  html:not(.game-mode) body #mainApp.app #saveHint .zn-t{font-size:13.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.game-mode) body #mainApp.app #saveHint .zn-s{font-size:11.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.game-mode) body #mainApp.app #saveResultBtn{position:static;grid-row:2;grid-column:-3;align-self:center;min-height:40px;padding:8px 12px;font-size:14px;white-space:nowrap;right:auto;bottom:auto}
+  html:not(.game-mode) body #mainApp.app:has(#saveResultBtn[style*="block"]) #timerBtn{display:none}
+  html:not(.game-mode) body #mainApp.app:has(#saveHint[style*="block"]) #exhBilim{visibility:hidden}
 }
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, ebeveyn kilidi, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
@@ -2700,7 +2723,7 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
   #testResultScreen .tr-grid.p4{grid-template-columns:minmax(0,.72fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr)}
   #testResultScreen .tr-grid.p4 .tr-prof.two{display:flex}
   #testResultScreen .tr-grid.p4 .tr-prof{gap:4px}
-  #testResultScreen .tr-btns{position:absolute;top:16px;right:max(14px, env(safe-area-inset-right));flex-wrap:nowrap}
+  #testResultScreen .tr-btns{position:absolute;top:16px;right:14px;flex-wrap:nowrap}
   #testResultScreen .tr-btns button{min-height:40px;font-size:14px;padding:0 14px}
   #testResultScreen .ag-tt{padding-right:250px}
   #testResultScreen .tr-more{display:inline-flex;align-items:center;align-self:flex-start;position:relative;min-height:32px;border:0;border-radius:999px;background:#EEF1FD;padding:4px 12px;font:inherit;font-size:13px;font-weight:900;color:#4F6BD8;cursor:pointer}
@@ -2880,4 +2903,8 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
   #placeScreen .adv-wrap.pl-ls{width:calc(100vw - 96px);max-width:none}
   #placeScreen .adv-wrap.pl-ls > .place-q{display:flex;align-items:center;justify-content:center;gap:10px}
   #placeScreen .adv-wrap.pl-ls > .place-q > .qz-replay.pl-rep-in{margin:0 0 0 6px;flex:none;padding:4px 12px;min-height:40px;font-size:13px}
+}
+/* KURAL (yatay telefonda güvenli alan — öteki ekranlar, 2026-12-09 h): yatay telefonda sayfa ekranın tamamını kullandığı için (viewport-fit=cover) kendi güvenli alan payı olmayan ekranlar (ada durakları, danışanlar, bugün, bu hafta, bağlan, gelişim, ayarlar, raporlar, hakkında, test sonucu vb.) çentik / köşe payı kadar içeriden başlar; hiçbir düğme çentiğin altına girmez, üstte boşluk kalmaz */
+@media (orientation:landscape) and (max-height:520px){
+  html body > #settingsScreen,html body > #historyScreen,html body > #aboutScreen,html body > #todayScreen,html body > #weekScreen,html body > #expertScreen,html body > #linkScreen,html body > #emptyCategoryScreen,html body > #readingLevelScreen,html body > #modeScreen,html body > #childLevelScreen,html body > #childSoonScreen,html body > #childModeScreen,html body > #kidResultScreen,html body > #kidOddOneOutScreen,html body > #kidMemoryScreen,html body > #kidQuickTapScreen,html body > #testResultScreen,html body > #growthScreen,html body > #advScreen,html body > #placeScreen{left:env(safe-area-inset-left, 0px);right:env(safe-area-inset-right, 0px)}
 }
