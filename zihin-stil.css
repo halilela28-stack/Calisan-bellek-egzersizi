@@ -2067,6 +2067,10 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
 }
 /* KURAL (bilgilendirici yazılar yeni görünüş, 2026-12-08 c; kullanıcı seçimi — Düzey B, Uyarı B, Kaydet A): beyaz kart, renkli kare simge, kalın başlık + ince açıklama; düzey bildirimi kalın renkli çerçeveli; kaydet ipucu tahtanın üst kenarında yeşil şerit (yarım bırakılınca turuncu); renkler standart yeşil/turuncu, soluk zemin yok */
 .zn{display:flex;align-items:center;gap:12px;text-align:left}
+/* KURAL (bildirim içeriği örtmez, 2026-12-10 h): boş yer dar olduğunda bildirim küçük boyuna geçer */
+#zaToast.zn-sm,#levelFlash.zn-sm{padding:6px 12px!important;font-size:13.5px!important;border-radius:14px!important}
+#zaToast.zn-sm:has(.zn),#levelFlash.zn-sm:has(.zn){padding:5px 12px 5px 5px!important}
+.zn-sm .zn{gap:8px}.zn-sm .zn-ic{width:30px;height:30px;border-radius:9px}.zn-sm .zn-ic svg{width:18px;height:18px}.zn-sm .zn-t{font-size:13.5px}.zn-sm .zn-s{font-size:12px;margin-top:0}
 .zn-ic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#1FA463;color:#fff}
 .zn.zn-i-info .zn-ic{background:#145A8C}
 .zn.zn-i-warn .zn-ic,.zn.zn-i-lock .zn-ic,.zn.zn-i-heart .zn-ic{background:#F3A75A}

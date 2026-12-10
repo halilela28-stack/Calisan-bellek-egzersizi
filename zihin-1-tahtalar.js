@@ -1379,7 +1379,7 @@ return seq;
 return numberLetterSequence(n, stIx() === 1).map(x => ({t:"text", s:x}));
 }
 function trlFace(it){
-if(it.t === "img") return `<img src="${it.src}" alt="">`;
+if(it.t === "img"){ let src = it.src, cut = ""; try{ const c = typeof CUTOUT_BY_SRC !== "undefined" && CUTOUT_BY_SRC[srcKey(src)]; if(c){ src = c; cut = ' class="cut" data-cut="1"'; } }catch(e){} return `<img${cut} src="${src}" alt="">`; }   /* KURAL (iz sürme resimleri büyük, 2026-12-10 h): düğümdeki resim saydam hâliyle çizilir — beyaz kare halkayı kesmez, yeşil (tamamlanmış) düğümde beyaz kutu kalmaz; bu sayede resim halkanın içini doldurur */
 if(it.t === "paint") return paintBlobSVG(it.c);
 if(it.t === "shape") return blackShapeSVG(it.k);
 return `<span>${it.s}</span>`;
@@ -1411,22 +1411,35 @@ const n = currentGrid.length;
 const isLs = landscapeMQ.matches;
 const pre = isPre();
 const W = ((board.clientWidth || 360) - (isLs ? 16 : 20)) * (window._fitK || 1);
-const strip = pre
-? `<div class="trl-strip">` + currentGrid.map((it, i) => `<div class="st${i === trailState.next ? " next" : ""}${i < trailState.next ? " done" : ""}">${trlFace(it)}</div>` + (i < n - 1 ? `<span class="ar">›</span>` : "")).join("") + `</div>`
-: "";
-if(board.offsetHeight) board.style.minHeight = board.offsetHeight + "px";
-board.innerHTML = strip + `<div class="trl-area"></div>`;
-const stripEl = board.querySelector(".trl-strip");
-const stripH = stripEl ? stripEl.offsetHeight + 8 : 0;
-const ctrl = document.querySelector(".controls");
-const visH = window.innerHeight - (ctrl ? ctrl.offsetHeight : 90) - 24;
-const H = isLs ? Math.max(140, zaLsAvailH(board, 300) - 14 - stripH)
-: Math.round(Math.max(260, Math.min(W * 1.25, 520, visH - stripH - 24)));
+/* KURAL (iz sürme resimleri büyük, 2026-12-10 h; kullanıcı isteği — "görselleri tahtayı bozmadan ve abartmadan büyütebildiğin kadar büyüt"): resimli izlerde (hayvan–meyve, renk–şekil) 1) yol kartındaki küçük resimler satır sayısını artırmadan sığan en büyük boyda (30 – 40 px) çizilir, satırlar eşit bölünür (7 + 1 gibi yetim satır kalmaz); 2) düğüm ızgarası düğümü en büyük yapan satır × sütun düzeninden seçilir (yatay telefonda 3 yerine 2 satır) ve düğüm üst sınırı telefonda 80, tablette 92 px olur; 3) büyük yol kartı düğümü küçültecekse (kısa ekran) yol kartı 30 px'e döner. Yazılı izlerde (sayı, harf, ay) ölçüler değişmez */
+const picKind = currentGrid.some(it => it.t === "img" || it.t === "paint" || it.t === "shape");
+const bigScr = Math.min(window.innerWidth, window.innerHeight) >= 600;
+const capN = picKind ? (bigScr ? 92 : 80) : (pre ? 66 : 52);
 const hasLong = currentGrid.some(it => it.long);
 const TAG = 14;
-const L = trlPlace(W, H - TAG, n, 0, hasLong);
 const longK = hasLong ? 1.75 : 1;
-let node = Math.floor(Math.min(L.ch - 8, (L.cw - 8) / longK, pre ? 66 : 52));
+const nodeOf = (l) => Math.floor(Math.min(l.ch - 8, (l.cw - 8) / longK, capN));
+const stripAvail = W - 22;
+const perRowAt = (st) => Math.max(1, Math.floor((stripAvail + 4) / (st + 16)));
+const rows30 = Math.ceil(n / perRowAt(30));
+let stBig = 30; if(picKind){ for(const c of [40, 38, 36, 34, 32]){ if(Math.ceil(n / perRowAt(c)) <= rows30){ stBig = c; break; } } }
+const stripHtml = (st) => { if(!pre) return ""; const rws = Math.ceil(n / perRowAt(st)), per = Math.ceil(n / rws);
+  return `<div class="trl-strip" style="--st:${st}px">` + currentGrid.map((it, i) => `<div class="st${i === trailState.next ? " next" : ""}${i < trailState.next ? " done" : ""}">${trlFace(it)}</div>` + (i < n - 1 ? `<span class="ar">›</span>` : "") + (picKind && i < n - 1 && (i + 1) % per === 0 ? `<span class="brk"></span>` : "")).join("") + `</div>`; };
+if(board.offsetHeight) board.style.minHeight = board.offsetHeight + "px";
+const ctrl = document.querySelector(".controls");
+const visH = window.innerHeight - (ctrl ? ctrl.offsetHeight : 90) - 24;
+/* KURAL (iz tahtası kısa ekranda boydan kısalır, 2026-12-10 h): dikeyde çalışma sürerken (odak düzeni) iz alanının boyu, tahtaya kalan yüksekliğe göre baştan hesaplanır; genişlik tam kullanılır. Önceden tahta taşınca genişlik de adım adım küçültülüyordu (düğümler gereksiz küçülüyor, kısa telefonda yine de taşabiliyordu); adım adım küçültme artık yalnız yedek yoldur */
+let rfAvail = Infinity; if(!isLs && document.documentElement.classList.contains("run-focus")){ try{ const barH = ctrl && getComputedStyle(ctrl).display !== "none" ? ctrl.getBoundingClientRect().height : 0; const cs = getComputedStyle(board); rfAvail = Math.floor(window.innerHeight - barH - rfTop(board) - 10) - Math.ceil((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0)) - 4; }catch(e){} }
+const olc = (st) => { board.innerHTML = stripHtml(st) + `<div class="trl-area"></div>`;
+  const stripEl = board.querySelector(".trl-strip"), stripH = stripEl ? stripEl.offsetHeight + 8 : 0;
+  const H = isLs ? Math.max(140, zaLsAvailH(board, 300) - 14 - stripH) : Math.round(Math.max(rfAvail < Infinity ? 200 : 260, Math.min(W * 1.25, 520, visH - stripH - 24, rfAvail - stripH)));
+  let L = trlPlace(W, H - TAG, n, 0, hasLong);
+  if(picKind){ const target = Math.ceil(n * 1.4); let bn = nodeOf(L); for(let rows = 2; rows <= Math.ceil(target / 2); rows++){ const cols = Math.ceil(target / rows); if(cols < 2) break; const l = { cols, rows, cw: W / cols, ch: (H - TAG) / rows }, nd = nodeOf(l); if(nd > bn + 2){ bn = nd; L = l; } } }
+  return { st, stripH, H, L, node: nodeOf(L) }; };
+let M = olc(stBig);
+if(stBig > 30 && pre){ const M0 = olc(30); if(M0.node > M.node + 1) M = M0; else olc(stBig); }
+const stripH = M.stripH, H = M.H, L = M.L;
+let node = M.node;
 node = Math.max(26, node);
 const fs = Math.round(node * 0.42);
 const placeWith = (perm, jit) => {
@@ -1785,7 +1798,7 @@ function zaAutoErrClass(){ try{ const ex = currentExercise(); const auto = !!ex 
 /* yazılı tahta tek ekran kuralı: yazılı (kelime/öbek) tahtalar da Başlat'ta çalışırkenki gerçek yüksekliğe göre bir kez yeniden yerleştirilir */
 function zaSessionRelayout(){ try{ const h = document.documentElement; const bdT = document.getElementById("board"); if(typeof boardIsPic === "function" && !boardIsPic() && !(bdT && bdT.querySelector(":scope > .cell .name-cell"))) return; const go = () => { try{ window._zaLaidGrid = null; applyBoardLayout(); if(typeof runFocusFit === "function") runFocusFit(); try{ oralAnsFit(); setTimeout(oralAnsFit, 160); setTimeout(oralAnsFit, 480); setTimeout(oralAnsFit, 1100); }catch(e){} }catch(e){} }; requestAnimationFrame(go); setTimeout(go, 150); }catch(e){} }
 /* KURAL (odak, 2026-11-05 — kullanıcı kuralı 4): Başlat'a basınca yönerge, süre satırı (Bitir) ve hata sayısı görünür kalır; başlık satırı, Kişi/Düzey/Aşama çipleri, Bugün/ödev çubuğu ve alttaki Önceki · Karıştır · Sonraki düğmeleri gizlenir; Bitir'e basınca hepsi geri gelir. Süre ve hata satırları oranlı küçüktür (hata düğmeleri 46 px) */
-function runFocusOn(){ if(window.__TANI_NOFOCUS) return; const h = document.documentElement; try{ const ma = document.getElementById("mainApp"); if(ma) ma.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0); const sc = document.scrollingElement; if(sc) sc.scrollTop = 0; }catch(e){} window._fitK = 1; h.classList.add("run-focus"); try{ document.body.scrollTop = 0; window.scrollTo(0, 0); }catch(e){} runFocusSize(); runFocusWatch(); runFocusRepaint(); }
+function runFocusOn(){ if(window.__TANI_NOFOCUS) return; const h = document.documentElement; try{ const ma = document.getElementById("mainApp"); if(ma) ma.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0); const sc = document.scrollingElement; if(sc) sc.scrollTop = 0; }catch(e){} window._fitK = 1; try{ if(trailState) trailState._rfTry = 0; }catch(e){} h.classList.add("run-focus"); try{ document.body.scrollTop = 0; window.scrollTo(0, 0); }catch(e){} runFocusSize(); runFocusWatch(); runFocusRepaint(); }
 // iPhone: düzen değişikliğinden sonra tahtayı zorla yeniden çizdir (çizilmeden kalan alanlar için)
 function runFocusRepaint(){ const bd = document.getElementById("board"); if(!bd) return; const kick = () => { try{ bd.style.visibility = "hidden"; void bd.offsetHeight; bd.style.visibility = ""; }catch(e){} }; requestAnimationFrame(() => { kick(); setTimeout(kick, 120); setTimeout(kick, 400); }); }
 /* KURAL (set çubuğu görünür, 2026-11-18): Şekil Hatırlama'da "Set 1 / 3 · Şekillere bakın…" çubuğu dikey ekranda çalışırken de görünür — tahtanın en çok yüksekliği çubuk kadar kısalır, şekiller biraz küçülür (yatayda sayfa zaten boya göre ölçeklenir; yazılı listelerde küçük ekranda yazı daha fazla küçültülmez, çubuk liste kapanınca görünür) */
@@ -1813,6 +1826,7 @@ function fitShrinkStep(){ try{ const ex = currentExercise(); if(!FIT_SHRINK.has(
   /* KURAL (yazılı seçenekler sıkı düzen, 2026-11-20): yazılı seçenekli soru tahtaya sığmıyorsa önce seçenekler sıkı düzene geçer (düğme 58 → 46 px, aralık 10 → 6 px; 44 px'in altına inmez) ve çalışma bitene kadar öyle kalır — her soruda ve her dokunuşta tahta küçülüp büyümez. Yazı küçültülerek sığdırılamadığı için önceden sığdırma adımları boşa çalışıyor, tahta her soruda birkaç kez oynuyordu (Çıkarım Yap Zor: 390 px telefonda 28 px taşma) */
   try{ if(zaPicFitOver(() => renderMtBoard())) return true; }catch(e){}   /* resimli seçenekler tahtaya sığar kuralı: önce resimler taşan kadar küçülür (ölçek adımı yerine) */
   try{ const m = (typeof mtState !== "undefined") ? mtState : null; if(m && m.kind === "quiz" && !m._tight && Array.isArray(m.trials)){ const tr = m.trials[Math.min(m.ti, m.trials.length - 1)]; if(tr && tr.text && !tr.scene && !landscapeMQ.matches){ m._tight = true; renderMtBoard(); return true; } } }catch(e){}
+  if(ex.isTrail && !landscapeMQ.matches && trailState && !trailState._rfTry){ trailState._rfTry = 1; renderTrailBoard(); return true; }   /* iz tahtası kısa ekranda boydan kısalır kuralı: önce alan boyu kalan yere göre yeniden hesaplanır (genişlik küçülmez); yine taşarsa adım adım küçültme */
   const k = window._fitK || 1; if(k <= 0.61) return false;
   window._fitK = Math.max(0.6, +(k * 0.9).toFixed(3));
   if(ex.isTrail) renderTrailBoard(); else if(ex.isPlan) renderPlanBoard(); else renderMtBoard(); return true; }catch(e){ return false; } }
