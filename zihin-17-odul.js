@@ -87,7 +87,7 @@ function dlSertListe(g, S){ const D = (g.dl || {}).ser || {}, L = [];
   if(!Object.keys(D).some(k => k.indexOf("ada_") === 0)) L.unshift({ key:"ada", nm:"Ada Ustası", alt:"", ok:false, need:"Bir adanın taşını parlat", git:"tas" });
   return L; }
 function dlCiz(){ const el = document.getElementById("dlSheet"); if(!el) return; const g = gxGet(); try{ dlKazan(g, null, null); gxSave(g); }catch(e){} const S = dlDurum(g), D = g.dl || { kupa:{}, tas:{}, ser:{} };
-  const raf = dlImg("raf"); const R = (ad, sayi, ic) => `<section class="dl-raf"><h3>${ad}${sayi ? ` <b>${sayi}</b>` : ""}</h3><div class="dl-grid">${ic}</div>${raf ? `<img class="dl-tahta" src="${raf}" alt="" aria-hidden="true">` : `<span class="dl-tahta"></span>`}</section>`;
+  const raf = dlImg("raf"); const R = (ad, sayi, ic, id) => `<section class="dl-raf"${id ? ` data-dlraf="${id}"` : ""}><h3>${ad}${sayi ? ` <b>${sayi}</b>` : ""}</h3><div class="dl-grid">${ic}</div>${raf ? `<img class="dl-tahta" src="${raf}" alt="" aria-hidden="true">` : `<span class="dl-tahta"></span>`}</section>`;
   const kupalar = DL_KUPA.map(k => { const ok = !!(D.kupa || {})[k.id], n = dlN(k, S), v = k.v(S, g);
     return `<button type="button" class="dl-it${ok ? " ok" : " kilit"}" data-dl="kupa:${k.id}">${dlKupaHTML(k.id, ok)}<b>${k.nm}</b>${ok ? `<small>${dlTarih(D.kupa[k.id])}</small>` : `<small class="dl-need">${k.need}</small>${n > 1 ? dlBar(v, n) : ""}`}</button>`; }).join("");
   const taslar = Object.keys(S.tas).map(id => { const s = S.tas[id], isl = GAME_ISLANDS.find(i => i.id === id), nx = DL_TAS_ESIK[s.v + 1], tn = (DL_TAS[id] || [id])[0];
@@ -97,8 +97,8 @@ function dlCiz(){ const el = document.getElementById("dlSheet"); if(!el) return;
   const kSay = Object.keys(D.kupa || {}).length, tSay = Object.values(D.tas || {}).filter(x => x && x.v >= 0).length, sSay = SL.filter(c => c.ok).length;
   let ek = ""; try{ const C = window.__odSekmeCiz || {}; if(typeof odSekmeVar === "function"){ if(odSekmeVar("album") && C.album) ek += `<section class="dl-raf dl-od">${C.album(g)}</section>`; if(odSekmeVar("arkadas") && C.arkadas) ek += `<section class="dl-raf dl-od"><h3>Arkadaşlar</h3>${C.arkadas(g)}</section>`; } }catch(e){}
   el.innerHTML = `<div class="pl-card cl-card dl-card" role="dialog" aria-modal="true" aria-labelledby="dlTitle"><div class="pl-title dl-title" id="dlTitle">${escHTML(gameProfile())} · Dolabım</div>
-    <div class="dl-sum"><span class="dl-pill">${DL_KUPA_SVG}<b>${kSay}</b>/${DL_KUPA.length} kupa</span><span class="dl-pill">${dlGemSVG("#5CC3E8")}<b>${tSay}</b>/${S.tasN} taş</span><span class="dl-pill">${DL_BELGE_SVG}<b>${sSay}</b> belge</span></div>
-    <div class="dl-body">${R("Kupalar", `${kSay}/${DL_KUPA.length}`, kupalar)}${R("Değerli taşlar", `${S.tasP} parlayan`, taslar)}${R("Sertifikalar", "", sertler)}${ek}
+    <div class="dl-sum">${[["kupa", dlIcKupa(), kSay, "/" + DL_KUPA.length, "kupa", "Kupalar"], ["tas", dlIcTas(), tSay, "/" + S.tasN, "taş", "Değerli taşlar"], ["ser", DL_BELGE_SVG, sSay, "", "belge", "Sertifikalar"]].map(([id, ic, n, top, ad, raf]) => `<button type="button" class="dl-pill dl-pb ${id}" data-dlbolum="${id}" aria-label="${raf} bölümüne git: ${n}${top} ${ad}">${ic}<span class="dl-pt"><span class="dl-n"><b>${n}</b>${top}</span><small>${ad}</small></span><span class="dl-ok" aria-hidden="true">▾</span></button>`).join("")}</div>
+    <div class="dl-body">${R("Kupalar", `${kSay}/${DL_KUPA.length}`, kupalar, "kupa")}${R("Değerli taşlar", `${S.tasP} parlayan`, taslar, "tas")}${R("Sertifikalar", "", sertler, "ser")}${ek}
       <section class="dl-raf dl-alt">${window.__dlKaynak === "ag" ? "" : `<button type="button" class="od-belge" data-dl="giydir">${escHTML(typeof mascotName === "function" ? mascotName() : "Zihni")}'yi giydir</button>`}<button type="button" class="od-belge" data-dl="belge">Başarı belgem</button></section></div>
     <button type="button" class="cl-x dl-x" aria-label="Kapat">✕</button></div>`;
   const b = el.querySelector(".dl-body"); if(b) b.scrollTop = 0; }
@@ -106,8 +106,12 @@ function dlCiz(){ const el = document.getElementById("dlSheet"); if(!el) return;
 function dlIle(fn){ const ad = window.__dlAd; if(!ad || ad === (currentPlayerName || "")) return fn(); const P = currentPlayerName, L = readingLevel; try{ currentPlayerName = ad; try{ readingLevel = getPlayerLevel(ad) || L; }catch(e){} return fn(); } finally{ currentPlayerName = P; readingLevel = L; } }
 function dlAc(ad, kaynak){ window.__dlKaynak = kaynak || ((window.gxReturnTo === "all" || window.zaTest) ? "ag" : ""); window.__dlAd = (ad && typeof ad === "string" && ad !== "__guest__") ? ad : null;
   let el = document.getElementById("dlSheet"); if(!el){ el = document.createElement("div"); el.id = "dlSheet"; el.className = "parent-lock"; el.style.display = "none"; document.body.appendChild(el);
-    el.addEventListener("click", (e) => { if(e.target === el || e.target.closest(".dl-x")){ el.style.display = "none"; return; } const it = e.target.closest("[data-dl]"); if(!it) return; try{ sfx("pop"); }catch(x){} dlIle(() => dlTik(it)); }); }
+    el.addEventListener("click", (e) => { if(e.target === el || e.target.closest(".dl-x")){ el.style.display = "none"; return; } const bl = e.target.closest("[data-dlbolum]"); if(bl){ dlBolumGit(bl.dataset.dlbolum); return; } const it = e.target.closest("[data-dl]"); if(!it) return; try{ sfx("pop"); }catch(x){} dlIle(() => dlTik(it)); }); }
   dlIle(dlCiz); el.style.display = "flex"; }
+/* KURAL (Dolabım üst düğmeleri bölüme götürür, 2026-12-10 g): Dolabım'ın üstündeki kupa · taş · belge sayaçları düğmedir; dokununca kart içinde ilgili rafa (Kupalar, Değerli taşlar, Sertifikalar) yumuşakça kayılır ve düğme seçili görünür */
+function dlBolumGit(id){ const el = document.getElementById("dlSheet"); if(!el) return; const b = el.querySelector(".dl-body"), r = el.querySelector(`[data-dlraf="${id}"]`); if(!b || !r) return; try{ sfx("pop"); }catch(x){}
+  el.querySelectorAll("[data-dlbolum]").forEach(x => x.classList.toggle("on", x.dataset.dlbolum === id));
+  const y = r.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 2; try{ b.scrollTo({ top:y, behavior:"smooth" }); }catch(x){ b.scrollTop = y; } }
 function dlKapat(){ const el = document.getElementById("dlSheet"); if(el) el.style.display = "none"; ["odulSheet", "gameReward"].forEach(id => { const e = document.getElementById(id); if(e && id === "odulSheet") e.style.display = "none"; }); }
 function dlFlash(t){ try{ (typeof showLevelFlashGame === "function" ? showLevelFlashGame : showLevelFlash)(t); }catch(e){} }
 function dlTik(it){ const [tur, id] = (it.dataset.dl || "").split(":"), g = gxGet(), D = g.dl || { kupa:{}, tas:{}, ser:{} };

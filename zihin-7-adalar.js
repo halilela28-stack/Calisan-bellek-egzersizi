@@ -248,6 +248,10 @@ g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 o.connect(g); g.connect(sfxBus(ctx));
 o.start(t0); o.stop(t0 + dur + 0.02);
 }
+/* KURAL (Heykel çeldirici sesi zil, 2026-12-10 g): zil sesi metal zil kısmi tonlarıyla (1 · 2,76 · 5,4 · 8,9) çalar; sıkıştırıcıdan geçmez, doğrudan ve yüksek çıkar */
+function sfxZil(ctx, t0, f, dur, vol){ try{ const out = ctx.createGain(); out.gain.value = 1; out.connect(ctx.destination);
+  [[1, 1, dur], [2.76, .55, dur * .7], [5.4, .32, dur * .45], [8.93, .16, dur * .3]].forEach(([r, a, d]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * r, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol * a, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + d + 0.02); }); }catch(e){} }
 function sfx(kind){
 if(typeof soundEnabled !== "undefined" && !soundEnabled) return;
 try{ if(zaOzSus()) return; }catch(e){}
@@ -268,6 +272,9 @@ case "fanfare": [N.G5, N.C6, N.E6].forEach((f, i) => sfxTone(ctx, f, t + i * 0.1
 [N.C6, N.E6, N.G6].forEach(f => sfxTone(ctx, f, t + 0.36, 0.55, "triangle", 0.12)); break;
 case "soft":    [N.G5, N.E5, N.D5].forEach((f, i) => sfxTone(ctx, f, t + i * 0.1, 0.2, "sine", 0.14)); break;   // "bir daha dene"
 case "go":      sfxTone(ctx, N.C5, t, 0.1, "triangle", 0.18); sfxTone(ctx, N.G5, t + 0.1, 0.18, "triangle", 0.2); break;
+case "zil":  sfxZil(ctx, t, 1760, 1.4, 0.44); sfxZil(ctx, t + 0.32, 1760, 1.6, 0.4); break;   /* masa zili: iki kez çalınır */
+case "zil2": for(let i = 0; i < 9; i++) sfxZil(ctx, t + i * 0.065, 2350, 0.14, 0.34); break;   /* bisiklet zili: hızlı çın çın */
+case "zil3": sfxZil(ctx, t, 1318.5, 1.3, 0.44); sfxZil(ctx, t + 0.45, 1046.5, 1.6, 0.42); break;   /* kapı zili: ding–dong */
 }
 }catch(e){}
 }, kind === "tap" ? 160 : 300);
