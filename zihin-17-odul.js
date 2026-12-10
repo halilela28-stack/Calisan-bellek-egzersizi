@@ -6,7 +6,7 @@
    (3) Sertifika: kazanılır ve dolapta saklanır — Ada Ustası, Test Tamamlama (puansız), Gelişim (kendi önceki sonucunu geçince, puansız), Ayın Emeği (bir ayda 8 gün); var olan Başarı belgesi kalır. Yazdırılır, resim olarak paylaşılır.
    Dolabım: bütün kalıcı ödüller tek ekranda, raf raf; eksik ödülün kartında ne olduğu, nasıl alınacağı ve ne kadar kaldığı yazar, dokununca ilgili yere gider. Girişler: Ödüller, Tüm Oyunlar ve Testler üst çubuğu, oyun sonu, test sonucu, ana sayfa.
    Ödüller yalnız kazanılır, hiçbir şey geri alınmaz; süreli ödül, şans kutusu, sıralama yok. Test oyunları yine yıldız ve ışık vermez; kupa ve sertifika test bitince gelir. İlk açılışta o güne kadar hak edilenler sessizce verilir.
-   Görseller gelene kadar taş ve kupa sade simgeyle görünür; ODUL_IMG.taslar / ODUL_IMG.kupalar / ODUL_IMG.raf gelince kendiliğinden resim olur */
+   Görseller 11. resim paketindedir (zihin-gorsel-11.js, DL_IMG): taşlar 2026-12-10 c, kupalar (DL_IMG.kupalar) ve raf tahtası (DL_IMG.raf) 2026-12-10 d ile geldi; resim yoksa sade simge görünür */
 const DL_TAS = {
   hiz:["Kehribar","#E8892A"], dikkat:["Safir","#2457B8"], goz:["Ametist","#8A4FD1"], bellek:["Sitrin","#E9BE14"], resim:["Ay taşı","#EBC9B0"],
   soz:["Pembe kuvars","#F29BBE"], kavram:["Akuamarin","#5CC3E8"], bulmaca:["Tanzanit","#5B54C9"], mantik:["Elmas","#B8D9EA"], plan:["Yakut","#D2223E"],
@@ -31,7 +31,7 @@ const DL_KUPA = [
 ];
 const DL_AY_GUN = 8;
 const DL_AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-function dlImg(k, id){ try{ const P = (typeof ODUL_IMG !== "undefined") ? ODUL_IMG : null; const a = P && P[k] ? (id == null ? P[k] : P[k][id]) : null; return a ? (a.u || a) : null; }catch(e){ return null; } }
+function dlImg(k, id){ try{ const P = (typeof DL_IMG !== "undefined" && DL_IMG[k]) ? DL_IMG : (typeof ODUL_IMG !== "undefined") ? ODUL_IMG : null;   /* DL_IMG: 11. resim paketi (taşlar 2026-12-10 c; kupalar ve raf gelince) */ const a = P && P[k] ? (id == null ? P[k] : P[k][id]) : null; return a ? (a.u || a) : null; }catch(e){ return null; } }
 function dlGemSVG(c){ return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 9h26l14 15-27 32L5 24z" fill="${c}" stroke="rgba(0,0,0,.28)" stroke-width="2" stroke-linejoin="round"/><path d="M5 24h54M19 9l6 15 7 32 7-32 6-15M25 24l7-15 7 15" fill="none" stroke="rgba(255,255,255,.62)" stroke-width="1.8" stroke-linejoin="round"/></svg>`; }
 const DL_KUPA_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 7h26v15a13 13 0 0 1-26 0z" fill="#F4C64F" stroke="#B5850F" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 11h-8a8.5 8.5 0 0 0 9.5 11M45 11h8a8.5 8.5 0 0 1-9.5 11" fill="none" stroke="#B5850F" stroke-width="2.8" stroke-linecap="round"/><path d="M28 35h8v9h-8z" fill="#E0A82E"/><path d="M21 51h22l-3-7H24z" fill="#D79A12" stroke="#B5850F" stroke-width="2" stroke-linejoin="round"/><rect x="17" y="51" width="30" height="6" rx="2" fill="#B5850F"/><path d="M26 13v9" stroke="#FFF3C2" stroke-width="3" stroke-linecap="round"/></svg>`;
 const DL_BELGE_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="8" width="44" height="50" rx="5" fill="#FFFDF6" stroke="#D79A12" stroke-width="2.6"/><rect x="15" y="13" width="34" height="40" rx="3" fill="none" stroke="#F4C64F" stroke-width="2"/><path d="M22 23h20M22 30h20M22 37h13" stroke="#B9A06A" stroke-width="2.4" stroke-linecap="round"/><circle cx="42" cy="45" r="6" fill="#E0573E"/><path d="M39 50l-2 7 5-3 5 3-2-7" fill="#C8432C"/></svg>`;
