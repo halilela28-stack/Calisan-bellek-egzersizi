@@ -523,7 +523,7 @@ hideGameScreens();
 hideAllKidScreens();
 appMode = "aile";
 gameMode = true;
-document.documentElement.classList.add("game-mode"); try{ zaBilimOyunEtiket(exId); }catch(e){}   /* Bilim ne diyor? durak 3: oyun öncesi etiketi */
+document.documentElement.classList.add("game-mode");   /* KURAL (tahtada açıklama etiketi yok, 2026-12-10 e; kullanıcı kararı — "ortalardaki gereksiz açıklamaları kaldır, bu açıklama diğer noktalarda zaten yazıyor"): oyunda tahtanın üst kenarına "Bu oyun: …" etiketi konmaz; oyunun ne çalıştırdığı Bilim ne diyor? kartında, durak kartında ve oyun sonunda yazar */
 selectCategory(ci);
 zaVariantFocus(exId); const e = currentCategoryExercises().findIndex(x => x.id === exId);
 const t = gameStop.islandId === "usta" ? 2 : (opts && opts.tier != null ? Math.max(opts.tier, (exerciseById(exId) || {}).minTier || 0) : gameNextTier(exId));
@@ -725,40 +725,10 @@ if(!gameMode && !hadCb) showIslandMap();
 });
 })();
 
-let plAnswerVal = "", plExpected = 0, plOnSuccess = null;
-function showParentLock(onSuccess, subText){
-plOnSuccess = onSuccess;
-/* KURAL (kilit yazısı, 2026-11-25): kilit neden açıldığını söyler; varsayılan "Oyun modundan çıkmak…", Türkiye karşılaştırması gibi yerler kendi yazısını verir */
-{ window.plSubText = subText || "Oyun modundan çıkmak için cevabı yazın"; const __s = document.querySelector("#parentLock .pl-sub"); if(__s){ clearTimeout(__s._t); __s.textContent = window.plSubText; __s.style.color = ""; } }
-const a = 11 + Math.floor(Math.random() * 9), b = 3 + Math.floor(Math.random() * 7);
-plExpected = a * b; plAnswerVal = "";
-document.getElementById("plQuestion").textContent = `${a} × ${b}`;
-document.getElementById("plAnswer").textContent = "";
-document.getElementById("parentLock").style.display = "flex";
-}
-function plPress(k){
-if(k === "Sil"){ plAnswerVal = plAnswerVal.slice(0, -1); }
-else if(k === "Tamam"){
-if(Number(plAnswerVal) === plExpected){
-document.getElementById("parentLock").style.display = "none";
-const f = plOnSuccess; plOnSuccess = null; if(f) f();
-return;
-}
-const card = document.querySelector("#parentLock .pl-card");
-card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-showParentLock(plOnSuccess, window.plSubText);
-{ const sub = document.querySelector("#parentLock .pl-sub"); if(sub){ sub.textContent = "Cevap yanlış. Yeni soruyu deneyin."; sub.style.color = "#B45309"; clearTimeout(sub._t); sub._t = setTimeout(() => { sub.textContent = window.plSubText || "Oyun modundan çıkmak için cevabı yazın"; sub.style.color = ""; }, 2600); } }
-return;
-} else if(plAnswerVal.length < 4){ plAnswerVal += k; }
-document.getElementById("plAnswer").textContent = plAnswerVal;
-}
+/* KURAL (ebeveyn kontrolü yok, 2026-12-10 e; kullanıcı kararı — "Tüm ebeveyn kontrolü işlemlerini uygulamadan sil"): uygulamada çarpma sorulu ebeveyn kilidi yoktur. Adalardan çıkış, "10 dakika daha", Türkiye karşılaştırmasını açma ve ana menüye dönüş doğrudan yapılır (karşılaştırma yine onay sorusuyla açılır). Kilit penceresi, kodu ve stilleri silindi; geri eklenmez */
 (function initGameUI(){
-document.getElementById("plKeys").innerHTML = ["1","2","3","4","5","6","7","8","9","Sil","0","Tamam"]
-.map(k => `<button type="button" class="pl-key${k === "Tamam" ? " ok" : ""}" data-k="${k}">${k}</button>`).join("");
-document.getElementById("plKeys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b) plPress(b.dataset.k); });
-document.getElementById("plCancelBtn").addEventListener("click", () => { document.getElementById("parentLock").style.display = "none"; plOnSuccess = null; });
 document.getElementById("islandBackBtn").addEventListener("click", () => {
-showParentLock(() => { hideGameScreens(); exitGameMode(); if(viaWho) showWho(); else document.getElementById("modeScreen").style.display = "flex"; });
+hideGameScreens(); exitGameMode(); if(viaWho) showWho(); else document.getElementById("modeScreen").style.display = "flex";
 });
 document.getElementById("islandStopsBackBtn").addEventListener("click", showIslandMap);
 document.getElementById("islandScreen").addEventListener("click", e => {
@@ -788,7 +758,7 @@ if(ag){ try{ zaAgTouch(b.dataset.play); }catch(e){} let __t = null; try{ __t = z
 startGameStop(b.dataset.play, b.dataset.isl);
 });
 document.getElementById("gsExitBtn").addEventListener("click", () => { document.getElementById("gameSleep").style.display = "none"; hideGameScreens(); exitGameMode(); showWho(); });
-document.getElementById("gsMoreBtn").addEventListener("click", () => showParentLock(() => { const g = gxGet(), k = todayKey(); g.extra[k] = (g.extra[k] || 0) + 10; g.warned[k] = 0; gxSave(g); document.getElementById("gameSleep").style.display = "none"; showIslandMap(); }));
+document.getElementById("gsMoreBtn").addEventListener("click", () => { const g = gxGet(), k = todayKey(); g.extra[k] = (g.extra[k] || 0) + 10; g.warned[k] = 0; gxSave(g); document.getElementById("gameSleep").style.display = "none"; showIslandMap(); });
 document.getElementById("closetCloseBtn").addEventListener("click", () => { document.getElementById("closetSheet").style.display = "none"; showIslandMap(); });
 document.getElementById("grMapBtn").addEventListener("click", () => {
 if(gxOver()){ document.getElementById("gameReward").style.display = "none"; resetTimer(); gxShowSleep(); return; }

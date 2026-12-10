@@ -202,7 +202,7 @@ ${on ? `<p class="tr-p"><b>Açık.</b> Yeterli adsız puan toplandığında ayn�
   el.querySelector("#trAgain").onclick = () => { el.style.display = "none"; zaTestIntro(rec.kind); };
   el.querySelector("#trMore").onclick = (ev) => { const bx = ev.currentTarget.closest(".tr-box"); bx.classList.toggle("acik"); ev.currentTarget.textContent = bx.classList.contains("acik") ? "Kapat ‹" : "Ayrıntılar ›"; try{ zaPageFit(el); }catch(e){} };
   el.querySelector("#trCmp").onclick = () => { if(on){ zaTestCmpSet(n, false); showTestResult(rec); return; }
-    showParentLock(async () => { const ok = await zaConfirm("Türkiye karşılaştırması açılsın mı? Açılırsa yalnız puan, yaş grubu ve sınıf düzeyi adsız olarak kullanılır; ad ve kişisel bilgi paylaşılmaz. İstediğiniz zaman kapatabilirsiniz."); if(ok){ zaTestCmpSet(n, true); } showTestResult(rec); }, "Karşılaştırmayı açmak için cevabı yazın"); };
+    (async () => { const ok = await zaConfirm("Türkiye karşılaştırması açılsın mı? Açılırsa yalnız puan, yaş grubu ve sınıf düzeyi adsız olarak kullanılır; ad ve kişisel bilgi paylaşılmaz. İstediğiniz zaman kapatabilirsiniz."); if(ok){ zaTestCmpSet(n, true); } showTestResult(rec); })(); };   /* ebeveyn kontrolü yok (2026-12-10 e): karşılaştırma yalnız onay sorusuyla açılır */
 }
 /* Zihin Adaları kartındaki ada resmi resimler geldikten sonra yerleşir */
 function zaHomeIslImg(){ const b = document.getElementById("hcIslImg"); if(!b || b.firstChild) return; if(gimg("isl_hiz")){ b.innerHTML = `<img src="${gimg("isl_hiz")}" alt="">`; return; } setTimeout(zaHomeIslImg, 800); }
@@ -652,7 +652,7 @@ home: { key: "wm_tour_home_seen_v6", steps: [   /* KURAL (tanıtımlar güncel, 
 {sel:"#hmEtkBtn", title:"Bilişsel Etkinlik", text:"Yetişkinle birlikte yapılan çalışmalar: 18 beceri alanı ve her alanda çok sayıda etkinlik. Her alanın \"Bilim ne diyor?\" kartında neyi çalıştırdığı, günlük hayattaki karşılığı ve bilimsel kanıtı yazar."},
 {sel:"#hmToday", title:"Bugünün etkinlikleri", text:"Günlük kısa oturum: dört etkinlik. Uygulama çocuğun düzeyine göre kendisi hazırlar."},
 {sel:"#hmHw", title:"Ödevlerim", text:"Uzmanın verdiği ödevler ve çalışmalara göre önerilen sonraki adımlar."},
-{sel:"#hmGame", title:"Zihin Adaları", text:"Çocuğun tek başına oynadığı oyun haritası: her alan bir ada, her durak bir oyun. Her gün kısa bir rota hazırlanır; ödüller ve dolap da burada. Çıkış ebeveyn kontrolüyle korunur."},
+{sel:"#hmGame", title:"Zihin Adaları", text:"Çocuğun tek başına oynadığı oyun haritası: her alan bir ada, her durak bir oyun. Her gün kısa bir rota hazırlanır; ödüller ve dolap da burada."},
 {sel:"#hmAllGames", title:"Tüm Oyunlar", text:"Bütün oyunlar gruplara ayrılmış olarak burada. Çocuk istediği oyunu seçip oynar."},
 {sel:"#hmTests", title:"Testler", text:"Hafıza, Hız, Görsel, Sıra ve Plan, Dil ve Ses, Sayı ve Bütüncül testler: her testte sabit sayıda oyun art arda gelir; süre sınırı yoktur. Sonuç iki ölçekle verilir: doğruluk (doğru – yanlış sayısı) ve hız (süre)."},
 {sel:"#hmTestRes", title:"Sonuçlarım", text:"Yapılan testlerin sonuçları burada, yeniden eskiye sıralı. Bir sonuca dokununca ayrıntısı açılır."},
@@ -667,7 +667,7 @@ key: "wm_tour_modes_seen_v2",
 steps: [
 {sel:'#modeScreen .mode-card[data-mode="etkinlik"]', title:"Bilişsel Etkinlik", text:"Yetişkinle birlikte yapılan çalışmalar. Yetişkin yönergeyi verir; sözlü cevapları ve süreyi takip eder."},
 {sel:'#viewSwitch', title:"Görünüm", text:"Uzman: düzeyi, çalışmayı ve aşamayı kendiniz seçersiniz. Aile: çalışmalar sırayla ilerler, zorluk kendiliğinden ayarlanır."},
-{sel:'#modeScreen .mode-card[data-mode="cocuk"]', title:"Bilişsel Oyun", text:"Çocuk tek başına oynar: dokunarak cevap verir, uygulama puanlar ve yıldız verir. Çıkış için ebeveyn kontrolü sorulur."}
+{sel:'#modeScreen .mode-card[data-mode="cocuk"]', title:"Bilişsel Oyun", text:"Çocuk tek başına oynar: dokunarak cevap verir, uygulama puanlar ve yıldız verir."}
 ]
 },
 level: {
@@ -694,7 +694,7 @@ steps: [
 {sel:"#islandMap .isl-island", title:"Adalar ve duraklar", text:"Her ada bir beceri alanı. Her durakta Başlangıç, Orta ve Zor için üç yıldız var; zorluk kazanılan yıldıza göre kendiliğinden seçilir. Macera, Usta, Gezgin ve Mola adaları özel adalardır."},
 {sel:'#islTabs [data-isltab="dolap"]', title:"Dolap", text:"Kazanılan eşyalarla Zihni'yi giydirin, isterseniz adını değiştirin."},
 {sel:'#islTabs [data-isltab="odul"]', title:"Ödüller", text:"Haftalık üç kolay görev, ışık kesesi, rozetler, ödül hedefi ve yazdırılabilir başarı belgesi. Ödüller yalnız kazanılır, hiçbir şey geri alınmaz."},
-{sel:'#islTabs [data-isltab="cikis"]', title:"Ebeveyn kontrolü", text:"Adalardan çıkmak için bir işlem sorusu sorulur; çocuk yanlışlıkla çıkamaz."}
+{sel:'#islTabs [data-isltab="cikis"]', title:"Çıkış", text:"Adalardan ana menüye döner."}
 ]
 },
 today: { key: "wm_tour_today_seen_v3", steps: [
@@ -989,7 +989,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.10-d" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.10-e" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1144,7 +1144,7 @@ if(!("vibrate" in navigator)){ const h = document.getElementById("hapticToggle")
 }catch(e){ console.error(e); } })();
 // ===== Ana menü =====
 function goHome(lock){ ZA_LIFE.leave();  const go = () => { /* KURAL (test, 2026-11-25): ana menüye dönülünce yarım test kapanır, sayaç ve süre istisnası kalmaz */ if(window.zaTest){ try{ zaTestStopAll(); }catch(e){} } try{ resetTimer(); }catch(e){} try{ hideGameScreens(); exitGameMode(); }catch(e){} try{ hideFamScreens(); hideLinkScreens(); }catch(e){} ["mainApp","categoryScreen","growthScreen","aboutScreen"].forEach(id => { const e = document.getElementById(id); if(e) e.style.display = "none"; }); showWho(); };
-if(lock) showParentLock(go); else go(); }
+go(); }   /* ebeveyn kontrolü yok (2026-12-10 e): ana menüye dönüş doğrudan */
 function addHomeBtn(afterId, lock, inline){ const ref = document.getElementById(afterId); if(!ref || ref.parentElement.querySelector(".home-btn")) return; const b = document.createElement("button"); b.type = "button"; b.className = "home-btn" + (inline ? " inl" : ""); b.setAttribute("aria-label", "Ana menü"); b.title = "Ana menü"; b.innerHTML = HOME_SVG; b.onclick = (e) => { e.stopPropagation(); goHome(lock); }; ref.insertAdjacentElement("afterend", b); }
 [["islandStopsBackBtn", true], ["expertBackBtn", false], ["todayBackBtn", false], ["weekBackBtn", false], ["linkBackBtn", false]].forEach(([id, lk]) => addHomeBtn(id, lk));
 addHomeBtn("gameMapBtn", true, true);

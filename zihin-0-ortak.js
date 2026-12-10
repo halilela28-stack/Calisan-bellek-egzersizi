@@ -361,7 +361,7 @@ function zaAraKur(acilis){ const d = zaBilimGet(), now = Date.now(); d.ara = d.a
 function zaAraUygun(){ try{ if(!zaBilimOto() || document.getElementById("zaSplash") || document.getElementById("zaAraKart")) return false;
   if(typeof timerRunning !== "undefined" && timerRunning) return false; if(typeof gameStop !== "undefined" && gameStop && gameStop.test && typeof gameMode !== "undefined" && gameMode) return false;
   const gor = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().height > 0; };
-  if(["testsScreen", "testResultScreen", "testInterScreen", "placeScreen", "placeOffer", "whoSheet", "gameWhoSheet", "zaDlg", "parentLock", "closetSheet", "odulSheet", "gameReward"].some(gor)) return false;
+  if(["testsScreen", "testResultScreen", "testInterScreen", "placeScreen", "placeOffer", "whoSheet", "gameWhoSheet", "zaDlg", "closetSheet", "odulSheet", "gameReward"].some(gor)) return false;
   if(typeof tourState !== "undefined" && tourState) return false; return true; }catch(e){ return false; } }
 function zaAraGecis(){ try{ if(!zaBilimOto()) return; const d = zaBilimGet(), now = Date.now(); d.ara = d.ara || {}; if(!d.ara.sonraki){ zaAraKur(); return; } d.ara.gecis = (d.ara.gecis || 0) + 1; const gun = new Date().toDateString(); if(d.ara.gun !== gun){ d.ara.gun = gun; d.ara.say = 0; } zaBilimSet(d);
   if(now < d.ara.sonraki || d.ara.gecis < (d.ara.hedef || 3) || (d.ara.say || 0) >= 6) return;
@@ -392,16 +392,6 @@ function zaBilimAlanGiris(catId){ try{ if(!ZA_BILIM[catId] || !zaBilimOto() || (
     const tur = (typeof tourState !== "undefined" && tourState) || (typeof tourSeen === "function" && !tourSeen("main")) || (typeof tourBlockedByModal === "function" && tourBlockedByModal());
     if(tur){ setTimeout(dene, 900); return; } const d2 = zaBilimGet(); d2.alan[catId] = (d2.alan[catId] || 0) + 1; zaBilimSet(d2); zaBilimSheet(catId, true); };
   setTimeout(dene, 700); }catch(e){} }
-/* durak 3: oyun öncesi etiketi — çocuğa tek satır, her oyunun ilk 2 açılışında; sesli okunmaz, testlerde yoktur */
-function zaBilimOyunEtiket(exId){ try{ if(!zaBilimOto() || (typeof gameStop !== "undefined" && gameStop && gameStop.test)) return; const a = zaBilimAlanOf(exId); if(!a) return; const d = zaBilimGet(), k = (currentPlayerName || "") + "|" + exId; if((d.oyun[k] || 0) >= 2) return; d.oyun[k] = (d.oyun[k] || 0) + 1; zaBilimSet(d);
-  setTimeout(() => { try{ if(!gameMode || !gameStop || gameStop.exId !== exId) return; const bd = document.getElementById("board"); if(!bd) return; const r = bd.getBoundingClientRect(); let c = document.getElementById("bilimChip"); if(!c){ c = document.createElement("div"); c.id = "bilimChip"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); }
-    c.textContent = "Bu oyun: " + ZA_BILIM[a].oyun;
-    /* KURAL (oyun etiketi ekranda yerinde, 2026-12-09 i; kullanıcı bildirimi — "ekranda kalan bir yazı var", etiket yönergenin üstünde kalıp sağdan taşıyordu): etiket her zaman tahtanın üst kenarına oturur (sayfa yerleşince ve döndürünce yeniden yerleşir), yönergenin üstüne binmez, ekrandan taşmaz — uzun yazı iki satıra iner */
-    const yer = () => { const q = bd.getBoundingClientRect(), W = window.innerWidth; c.style.maxWidth = Math.max(160, Math.min(W - 24, q.width - 16)) + "px"; const w = c.offsetWidth, h = c.offsetHeight; const cx = Math.min(W - 12 - w / 2, Math.max(12 + w / 2, q.left + q.width / 2)); c.style.left = cx + "px"; c.style.top = Math.max(4, Math.round(q.top - h / 2)) + "px"; };
-    yer(); c.classList.remove("off"); c.classList.add("on");
-    /* KURAL (oyun etiketi dokununca geçer, 2026-12-07; kullanıcı isteği — "kartlar dokunmayla geçsin, okunmadan geçiyor"): etiket kendiliğinden kaybolmaz; etikete dokununca, oyun başlayınca (Başlat) ya da oyundan çıkınca kalkar */
-    const kalk = () => { c.classList.remove("on"); c.classList.add("off"); clearInterval(c._i); }; c.onclick = kalk; const tb = document.getElementById("timerBtn"); if(tb) tb.addEventListener("click", kalk, { once:true });
-    clearInterval(c._i); c._i = setInterval(() => { try{ if(!gameMode || !gameStop || gameStop.exId !== exId || (typeof timerRunning !== "undefined" && timerRunning) || !bd.isConnected || !bd.offsetParent) kalk(); else yer(); }catch(e){ kalk(); } }, 400); }catch(e){} }, 900); }catch(e){} }
 /* durak 4: oyun sonu satırı — her 5 oyunda bir, emeğe yönelik tek satır */
 function zaBilimOdul(exId){ try{ if(!zaBilimOto() || (typeof gameStop !== "undefined" && gameStop && gameStop.test)) return null; const a = zaBilimAlanOf(exId); const d = zaBilimGet(), k = currentPlayerName || ""; d.odul[k] = (d.odul[k] || 0) + 1; zaBilimSet(d); if(!a || d.odul[k] % 5) return null; return "Bugün: " + ZA_BILIM[a].cocuk.charAt(0).toLocaleLowerCase("tr-TR") + ZA_BILIM[a].cocuk.slice(1); }catch(e){ return null; } }
 /* durak 5: Bu hafta sayfasında Haftanın bilgisi — haftada bir; geçen haftanın (yoksa bu haftanın) en çok çalışılan alanı, 18 hafta içinde aynı alan gelmez; çocuğun sonucu ile bilimsel bilgi aynı cümlede birleştirilmez */
