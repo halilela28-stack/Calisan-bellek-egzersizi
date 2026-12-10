@@ -5,10 +5,10 @@
    - Betikler (zihin-*.js) ve resim dosyaları: önce önbellek; yoksa ağdan alınıp saklanır; aynı dosyanın eski sürümleri silinir.
    - Diğer aynı kaynaklı istekler: önbellekten ver, arkada yenile.
    Sürüm değişince (SW_VERSION) eski önbellekler temizlenir. */
-const SW_VERSION = "2026.12.09-k";
+const SW_VERSION = "2026.12.10-b";
 const CACHE = "za-" + SW_VERSION;
 const CACHE_IMG = "za-img";   /* KURAL: resim paketleri sürüm değişince silinmez; yalnızca içeriği değişen paket (adresindeki özet değişir) yeniden indirilir */
-const CORE = ["./zihin-atolyesi.html", "./zihin-0-ortak.js", "./zihin-1-tahtalar.js", "./zihin-2-calismalar.js", "./zihin-3-akis.js", "./zihin-4-bellek.js", "./zihin-5-oyun-ici.js", "./zihin-6-ekran.js", "./zihin-7-adalar.js", "./zihin-8-aile.js", "./zihin-9-zaman.js", "./zihin-10-butun.js", "./zihin-11-plan.js", "./zihin-12-ses.js", "./zihin-13-sayi.js", "./zihin-14-sosyal.js", "./zihin-15-el.js", "./zihin-16-tur.js", "./zihin-stil.css", "./manifest.json"];
+const CORE = ["./zihin-atolyesi.html", "./zihin-0-ortak.js", "./zihin-1-tahtalar.js", "./zihin-2-calismalar.js", "./zihin-3-akis.js", "./zihin-4-bellek.js", "./zihin-5-oyun-ici.js", "./zihin-6-ekran.js", "./zihin-7-adalar.js", "./zihin-8-aile.js", "./zihin-9-zaman.js", "./zihin-10-butun.js", "./zihin-11-plan.js", "./zihin-12-ses.js", "./zihin-13-sayi.js", "./zihin-14-sosyal.js", "./zihin-15-el.js", "./zihin-16-tur.js", "./zihin-17-odul.js", "./zihin-stil.css", "./manifest.json"];
 const HTML_TIMEOUT_MS = 4000;
 /* KURAL (hızlı açılış, 2026-11-25; kullanıcı isteği): HTML önce ağdan istenir ama cihazda kayıtlı kopya varsa ağ en çok 700 ms beklenir; ağ geç kalırsa kayıtlı kopya hemen açılır, ağdan gelen yeni HTML arkada kaydedilir ve sayfaya "yeni sürüm hazır" haberi gönderilir. Önceden her açılışta ağ 4 sn'ye kadar bekleniyordu — yavaş bağlantıda uygulama 3–4 sn geç açılıyordu */
 const HTML_FAST_MS = 700;

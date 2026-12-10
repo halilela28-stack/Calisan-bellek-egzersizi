@@ -1,4 +1,4 @@
-/* Zihin Atölyesi — zihin-16-tur.js (17/17): Değerlendirme turunun alan oyunları (mevcut 11 alan) ve turun iki oturuma bölünmesi. En son yüklenir; zihin-4'teki tur akışını (placeNext, answer, basamak kuralı) kullanır. */
+/* Zihin Atölyesi — zihin-16-tur.js (17/18): Değerlendirme turunun alan oyunları (mevcut 11 alan) ve turun iki oturuma bölünmesi. Sondan bir önce yüklenir; zihin-4'teki tur akışını (placeNext, answer, basamak kuralı) kullanır. */
 /* KURAL (Değerlendirme turu oyunları, 2026-12-01; onaylı yeni alanlar planı, "Değerlendirme turu (18 alan)"): tur artık alıştırma sayfalarını kullanmaz; her alanın kendi değerlendirme oyunu vardır — kendi soru bankası,
    az maddeli, basamaklı (TT 0…5). Oyunlar bilinen testlerin tarzındadır ama maddeler bizimdir, test maddeleri kopyalanmaz:
    İşlemleme hızı Sembol Kodlama (WISC Kodlama tarzı) · Göz takip Dolanık Yollar (DTVP iz takibi) · Yürütücü işlev Boyut–Renk Kartları (DCCS) · Çalışan bellek Geriye Rakam Dizisi · Sözel bellek Kelime Öğrenme (RAVLT tarzı, kısa)

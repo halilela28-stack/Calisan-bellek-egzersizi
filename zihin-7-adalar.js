@@ -509,6 +509,7 @@ return (m ? m[1] : t).trim();
 }
 
 let gamePendingStart = null;
+/* KURAL (aynı oyun her alanda aynı, 2026-12-10 a; kullanıcı kararı — "bir oyundaki hata düzeltilince diğer oyun alanlarındaki aynı oyunlar ve kodları da kapsanacak şekilde düzeltilir"): Zihin Adaları, Tüm Oyunlar ve Testler'deki oyun, Bilişsel Etkinlik'teki çalışmanın KENDİSİDİR — aynı akış kullanılır (selectCategory → goToIndex → newPage → renderBoard → applyBoardLayout); oyun için ayrı kopya yazılmaz. Bir oyunda yapılan düzeltme bu ortak koda yapılır, böylece bütün alanlara birlikte geçer. Oyuna özgü dallar (html.game-mode) yalnız çerçeveyi (üst şerit, düzey satırı, ödül) değiştirir; tahtanın dizilişini, öğe sayısını ve resim boyunu değiştirmez — yalnız yer darsa Başlat'tan önce tahtanın ekrana sığması için resimler küçülebilir. Her düzeltmeden sonra aynı oyun iki modda açılıp karşılaştırılır (denetim: istek10a, parite) */
 function startGameStop(exId, islId, opts){ try{ ["levelFlash", "zaToast", "gameToast"].forEach(id => { const el = document.getElementById(id); if(el){ clearTimeout(el._hideTimer); clearTimeout(el._h); el.style.display = "none"; el._zaSticky = 0; } }); }catch(e){}   /* KURAL (önceki oyunun yazısı kalmaz, 2026-12-08 d eki): yazı, resimler inmeyi beklese de oyun açılır açılmaz kaldırılır — önceden resim beklenirken kaldırma adımı atlanıyor, testte "Bitti! 2 hata." sıradaki oyunun başında kalıyordu */ if(!imagesReady()){ imgWait(() => startGameStop(exId, islId, opts)); return; }   /* KURAL (önceki oyunun yazısı kalmaz, 2026-11-28; kullanıcı isteği — testte sonraki oyunun başlangıcında "Bitti! 2 hata." kalıyordu): bir oyun açılırken (Testler, Zihin Adaları, Tüm Oyunlar) önceki oyunun sonuç / düzey yazısı kaldırılır; yeni oyunun kendi yazısı sonra gelir */ try{ const __c = CATEGORIES.find(c => c.exerciseIds.includes(exId)); if(__c) applyPlacedLevel(__c.id, gameProfile()); }catch(e){}
 const ci = CATEGORIES.findIndex(c => c.exerciseIds.includes(exId));
 if(ci < 0) return;
@@ -1490,7 +1491,7 @@ const OD_STK = [
   { id:"takvim", nm:"Haftalık görev",  need:"Bir haftanın üç görevini bitir",       ok:(g) => ((g.cnt || {}).wqAll || 0) >= 1 },
   { id:"roket",  nm:"Roket",           need:"5 kez kendini geç",                    ok:(g) => ((g.cnt || {}).faster || 0) >= 5 },
   { id:"ampul",  nm:"Ampul",           need:"10 durağı ipucusuz başar",             ok:(g) => ((g.cnt || {}).nohint || 0) >= 10 },
-  { id:"kupa",   nm:"Kupa",            need:"Usta Adası'nda bir durak bitir",       ok:(g) => ((g.cnt || {}).usta || 0) >= 1 },
+  { id:"kupa",   nm:"Usta Durağı",     need:"Usta Adası'nda bir durak bitir",       ok:(g) => ((g.cnt || {}).usta || 0) >= 1 },
   { id:"isik",   nm:"Işık topu",       need:"100 ışık topla",                       ok:(g) => (g.light || 0) >= 100 },
   { id:"dunya",  nm:"Bütün adalar",    need:"Bütün adalarda yıldız kazan",          ok:() => GAME_ISLANDS.filter(i => !i.legacy && !i.special).every(i => gameIslandStarInfo(i).got > 0) }
 ];
