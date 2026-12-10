@@ -667,6 +667,9 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 .hc-who{padding:0 12px 0 4px;cursor:pointer;min-width:0;flex:0 1 auto}
 .hc-who .hc-wn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;min-width:0}
 .hc-who .hc-wn b{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.hc .hc-bar > .hc-who{min-width:104px}
+.hc .hc-bar > .hc-who .hc-wn{overflow:hidden;flex:1 1 auto}
+.hc .hc-bar > .hc-who .hc-wn b,.hc .hc-bar > .hc-who .hc-wn small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* KURAL (ana sayfa çubuğu kupa çipiyle sığar, 2026-12-10 f): kişi çipi son çare daralırsa ad üç noktayla kısalır, yanındaki düğmelerin üstüne taşmaz */
 .hc-plus{width:40px;justify-content:center;padding:0;font-size:22px;font-weight:900;color:#8A4F0E;cursor:pointer;background:#FEF5E9;border:2px solid #C77A1F;box-shadow:0 4px 0 #C77A1F,0 6px 10px rgba(120,60,0,.18)}
 .hc-fill{flex:1 1 auto}
 .hc-role{height:28px;padding:0 12px;border-radius:999px;background:#FFE6C2;color:#9A5300;font-weight:800;font-size:13px;display:inline-flex;align-items:center;flex:0 0 auto}
@@ -789,6 +792,14 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-bar.c3 .hc-stat small{display:none}
   .hc .hc-bar.c4 .hc-cont-bar .hc-ct{display:none}
   .hc .hc-bar.c4 .hc-cont-bar{padding:4px 6px}
+  .hc .hc-bar.c5{gap:6px}
+  .hc .hc-bar.c5 .hc-chip{padding:0 6px;gap:3px}
+  .hc .hc-bar.c6 .hc-dl .hc-dl-s{display:none}
+  .hc .hc-bar.c6{gap:4px}
+  .hc .hc-bar.c6 .hc-chip{padding:0 5px;gap:2px}
+  .hc .hc-bar.c6 .hc-stat b{font-size:13px}
+  .hc .hc-bar.c6 .hc-stat svg{width:13px;height:13px}
+  .hc .hc-bar.c6 .hc-dl svg + svg{margin-left:4px}   /* KURAL (ana sayfa çubuğu kupa çipiyle sığar, 2026-12-10 f): kupa · taş çipi eklenince dar yatay ekranda (667×375) uzun adla çubuk taşmaz — son adımlarda çip araları daralır */
   .hc .hc-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(10px,1.6vw,18px);min-height:0}
   .hc .hc-p{min-height:0;height:auto !important;padding:clamp(8px,2vh,16px)}
   .hc .hc-game{min-height:0}
@@ -1341,6 +1352,15 @@ html:not(.calm) .isl-play:active{transform:translateY(3px) scale(.985);box-shado
 .it-st.p{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.10),0 3px 0 #D9467A,0 6px 0 rgba(10,40,80,.16),0 13px 16px rgba(8,40,90,.28)}
 .it-st.o{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.10),0 3px 0 #D9790B,0 6px 0 rgba(10,40,80,.16),0 13px 16px rgba(8,40,90,.28)}
 .it-st.b{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.10),0 3px 0 #1F74C4,0 6px 0 rgba(10,40,80,.16),0 13px 16px rgba(8,40,90,.28)}
+/* KURAL (adalarda kupa ve taş düğmesi, 2026-12-10 f): gün ve dakikanın yerinde kupa ve taş düğmeleri — renkli zeminli, resimli, öteki sayaçlardan belirgin; dokununca Dolabım */
+button.it-st{border:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.it-st.dl-st img{width:20px;height:20px;object-fit:contain}
+.it-st.dl-st svg{width:18px;height:18px}
+.it-st.dl-st.k{background:linear-gradient(180deg,#FFF7DA,#FFE39A);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.08),0 3px 0 #D99A00,0 6px 0 rgba(10,40,80,.16),0 13px 16px rgba(8,40,90,.28)}
+.it-st.dl-st.t{background:linear-gradient(180deg,#EEFBFF,#BFEFFD);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.08),0 3px 0 #1F9BC4,0 6px 0 rgba(10,40,80,.16),0 13px 16px rgba(8,40,90,.28)}
+.it-st.dl-st.k small{color:#7A5200}
+.it-st.dl-st.t small{color:#0B5E78}
+.it-st.dl-st:active{transform:translateY(2px)}
 .it-route{display:flex;align-items:center;gap:8px;border:0;border-radius:16px;background:linear-gradient(180deg,#70B6F8 0%,#3D9BF0 55%,#3990E0 100%);color:#fff;padding:6px 8px 6px 12px;font-family:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.10),0 8px 0 #1B66AD,0 11px 0 rgba(10,40,80,.16),0 18px 16px rgba(8,40,90,.28)}
 .it-route.ok{background:linear-gradient(180deg,#5FD48E,#36C26E 55%,#2FB363)}
 .it-rt{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -1399,6 +1419,9 @@ html.game-mode #islDock{display:none !important}
   #islandScreen.isl-yatay .it-st{flex:0 0 auto;flex-direction:row;align-items:center;gap:5px;height:36px;padding:0 11px;border-radius:999px;background:#fff;box-shadow:0 3px 0 rgba(16,60,100,.35);line-height:1}
   #islandScreen.isl-yatay .it-st svg{width:16px;height:16px}
   #islandScreen.isl-yatay .it-st b{font-size:15px}
+  #islandScreen.isl-yatay .it-st.dl-st.k{background:linear-gradient(180deg,#FFF7DA,#FFE39A);box-shadow:0 3px 0 #D99A00}
+  #islandScreen.isl-yatay .it-st.dl-st.t{background:linear-gradient(180deg,#EEFBFF,#BFEFFD);box-shadow:0 3px 0 #1F9BC4}
+  #islandScreen.isl-yatay .it-st.dl-st img{width:24px;height:24px}
   #islandScreen.isl-yatay .it-route{position:fixed;left:calc(var(--yL) + 80px);right:var(--yR);bottom:var(--yB);top:auto;width:auto;max-width:500px;height:56px;margin:0 auto;border-radius:999px;padding:0 6px 0 18px;pointer-events:auto;box-sizing:border-box;z-index:31}
   #islandScreen.isl-yatay .it-route .it-rt{flex:1 1 auto;min-width:0}
   #islandScreen.isl-yatay .it-route .it-rt2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2992,6 +3015,14 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 }
 /* ödül dolabı girişi: Tüm Oyunlar, Testler ve test sonucu üst çubuğunda kupa düğmesi (kural: ödül dolabı, 2026-12-10 b) */
 .tr-btns .dl-top{flex:none}
-.ag-top .dl-top,.tr-btns .dl-top{display:inline-flex;align-items:center;gap:4px;border:2px solid #F2DC9A;border-bottom-width:4px;background:#FFF6DA;border-radius:14px;padding:3px 10px 3px 6px;font:inherit;font-weight:900;font-size:16px;color:#6B4A00;min-height:42px;cursor:pointer;flex:none}
-.ag-top .dl-top svg,.tr-btns .dl-top svg{width:28px;height:28px}
+.ag-top .dl-top,.tr-btns .dl-top{display:inline-flex;align-items:center;gap:2px;border:2px solid #E0A100;border-bottom-width:5px;background:linear-gradient(180deg,#FFF3C4,#FFD866);border-radius:18px;padding:3px 10px 3px 6px;font:inherit;color:#5A3A00;min-height:50px;cursor:pointer;flex:none;box-shadow:0 6px 14px rgba(120,80,0,.18)}
+.dl-top .dt-p{display:inline-flex;align-items:center;gap:3px;padding:0 4px}
+.dl-top .dt-p + .dt-p{border-left:2px solid rgba(160,110,0,.25);padding-left:8px}
+.dl-top .dt-p img,.dl-top .dt-p svg{width:30px;height:30px;object-fit:contain}
+.dl-top .dt-p b{font-size:20px;font-weight:900;line-height:1}
+.dl-top .dt-p small{font-size:12px;font-weight:800;color:#7A5200;line-height:1}
+.dl-top:active{transform:translateY(2px);border-bottom-width:3px}
 .ag-top .dl-top.yeni,.tr-btns .dl-top.yeni{border-color:#1FA463;box-shadow:0 0 0 3px rgba(31,164,99,.25)}
+@media (max-width:430px) and (orientation:portrait){ .dl-top .dt-p small{display:none} .ag-top .dl-top,.tr-btns .dl-top{padding:3px 8px 3px 4px} }
+#testsScreen .ag-top{flex-wrap:nowrap}
+#testsScreen .ag-top .ag-tt{min-width:0;flex:1 1 auto}
