@@ -1848,7 +1848,7 @@ window.addEventListener("resize", () => { if(document.documentElement.classList.
 
 // ===== Tanı paneli (yalnızca ?tani=1 ile) =====
 (function(){ try{ if(!/[?&]tani=1/.test(location.search)) return; window.__TANI_NOFIT = /[?&]fit=0/.test(location.search); window.__TANI_NOFOCUS = /[?&]odak=0/.test(location.search); window.__TANI_NOTIGHT = window.__TANI_NOFIT; const pn = document.createElement("div"); pn.id = "taniPanel";
-pn.style.cssText = "position:fixed;left:4px;right:4px;top:calc(4px + env(safe-area-inset-top,0px));z-index:99999;background:rgba(20,20,20,.82);color:#fff;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:46vh;overflow:hidden";
+pn.style.cssText = "position:fixed;left:4px;right:4px;top:calc(4px + env(safe-area-inset-top,0px));z-index:99999;background:rgba(20,20,20,.82);color:#fff;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:calc(var(--zaIH,100vh) * 0.46);overflow:hidden";
 document.body.appendChild(pn); const R = e => { if(!e) return "yok"; const r = e.getBoundingClientRect(); return Math.round(r.top)+"→"+Math.round(r.bottom)+" h"+Math.round(r.height)+" w"+Math.round(r.width); };
 const nm = e => e ? ((e.id ? "#"+e.id : e.tagName.toLowerCase()) + (e.className && typeof e.className === "string" ? "."+e.className.split(" ").slice(0,2).join(".") : "")) : "-";
 setInterval(() => { try{ const bd = document.getElementById("board"), card = bd && bd.querySelector(".wm-card"), svg = card && card.querySelector("svg"), wrap = card && card.closest(".wm-wrap"), ma = document.getElementById("mainApp");

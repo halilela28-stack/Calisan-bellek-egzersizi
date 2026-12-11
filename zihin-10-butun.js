@@ -155,7 +155,7 @@ const BT_PARTS = [["bisiklet","bisiklet"], ["araba","araba"], ["kulube","kuş ev
 function btPartsTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], P = BT_PARTS.filter(([k]) => btSrc("par_" + k) && btSrc("tam_" + k)); if(P.length < 4) return [];
   const nRev = pre ? [0, 0, 2][t] : [0, 3, 5][t], N = Math.min(YZ_N(), P.length + nRev), nFw = Math.min(P.length, N - nRev), fw = shuffleArray(P.slice()).slice(0, nFw), rv = shuffleArray(P.slice()).slice(0, N - nFw), out = [];
   fw.map(x => [x, false]).concat(rv.map(x => [x, true])).forEach(([[k], rev]) => { const dis = shuffleArray(P.filter(x => x[0] !== k)).slice(0, K - 1).map(x => x[0]);
-    const stim = `<div style="width:min(46vw, 24vh, 180px);aspect-ratio:1/1;margin:0 auto;border:3px solid #1F3A5C;border-radius:14px;overflow:hidden;background:#fff">${btPic((rev ? "tam_" : "par_") + k)}</div>`;
+    const stim = `<div style="width:min(46vw, calc(var(--zaIH,100vh) * 0.24), 180px);aspect-ratio:1/1;margin:0 auto;border:3px solid #1F3A5C;border-radius:14px;overflow:hidden;background:#fff">${btPic((rev ? "tam_" : "par_") + k)}</div>`;
     out.push(qzMake(stim, [k].concat(dis).map(x => btPic((rev ? "par_" : "tam_") + x)), 0, { raw:true, prompt: rev ? "Bu <b>hangi parçalardan</b> yapılır?" : "Bu parçalar birleşince <b>ne olur</b>?", say: rev ? "Bu hangi parçalardan yapılır?" : "Bu parçalar birleşince ne olur?", replay: pre, btAns: (rev ? "r" : "f") + k })); });
   return shuffleArray(out); }
 
@@ -182,7 +182,7 @@ function btKroki(r, sz){ const S = 'stroke="#1F3A5C" stroke-width="1.2"', R = (a
   if(r.door){ const d = r.door, x = d[0] === "R" ? 98 : 2, s = d[0] === "R" ? -1 : 1, L = d[2] - d[1]; g += `<path d="M${x} ${d[1]}V${d[2]}" stroke="#FFFDF7" stroke-width="4"/><path d="M${x} ${d[2]}L${x + s * L} ${d[2]}A${L} ${L} 0 0 ${s > 0 ? 0 : 1} ${x} ${d[1]}" fill="none" stroke="#8D6E63" stroke-width="1.4"/>`; }
   return `<svg viewBox="-1 -1 102 82" style="width:${sz || "100%"};height:auto;display:block;margin:auto">${g}</svg>`; }
 function btKrokiTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 2, 3][t] : [2, 3, 3][t], rooms = Object.keys(BT_ROOMS).filter(k => btSrc(k)); if(rooms.length < 3) return [];
-  const nRev = pre ? [0, 0, 1][t] : [0, 2, 3][t], out = [], photo = (k) => `<div style="width:min(50vw, 36vh, 200px);margin:0 auto;border:3px solid #1F3A5C;border-radius:12px;overflow:hidden;background:#fff"><img src="${btSrc(k)}" alt="" style="width:100%;display:block"></div>`;
+  const nRev = pre ? [0, 0, 1][t] : [0, 2, 3][t], out = [], photo = (k) => `<div style="width:min(50vw, calc(var(--zaIH,100vh) * 0.36), 200px);margin:0 auto;border:3px solid #1F3A5C;border-radius:12px;overflow:hidden;background:#fff"><img src="${btSrc(k)}" alt="" style="width:100%;display:block"></div>`;
   shuffleArray(rooms.slice()).forEach(k => { const R0 = BT_ROOMS[k], sim = k === "oda_1" ? BT_ROOMS.oda_2 : k === "oda_2" ? BT_ROOMS.oda_1 : null;
     const pool = [btRoomMirror(R0)].concat(t >= 1 ? [btRoomWin(R0)] : [], t === 2 ? [btRoomSwap(R0)].concat(sim ? [sim] : []) : []), dis = [pool[0]].concat(shuffleArray(pool.slice(1))).slice(0, K - 1);
     out.push(qzMake(photo(k), [R0].concat(dis).map(r => btKroki(r, "96%")), 0, { raw:true, prompt:"Odaya yukarıdan bakılmış. <b>Hangi kroki</b> bu odanın?", say:"Odaya yukarıdan bakılmış. Hangi kroki bu odanın?", replay: pre, btAns: "f" + k })); });
@@ -274,9 +274,9 @@ function btSpicMut(parts){ const P = parts.map(p => p.slice()), sw = { kare:"dai
 function btSpicTrials(){ const t = yzT(), pre = isPre(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], nRev = pre ? [0, 1, 2][t] : [1, 2, 3][t], N = Math.min(YZ_N(), 8), keys = shuffleArray(Object.keys(BT_SPIC)), out = [];
   keys.slice(0, N).forEach((k, i) => { const parts = BT_SPIC[k], rev = i < nRev;
     if(!rev){ const opts = [parts], sg = new Set([btSpicSig(parts)]); for(let g = 0; g < 50 && opts.length < K; g++){ const m = btSpicMut(parts), s0 = btSpicSig(m); if(!sg.has(s0)){ sg.add(s0); opts.push(m); } }
-      out.push(qzMake(`<div style="width:min(44vw, 24vh, 170px);margin:0 auto">${btSpicPic(parts, "100%")}</div>`, opts.map(o => btSpicSet(o, "92%")), 0, { raw:true, prompt:"Bu resim <b>hangi şekillerden</b> yapılmış?", say:"Bu resim hangi şekillerden yapılmış?", replay: pre, btAns: "s" + k })); }
+      out.push(qzMake(`<div style="width:min(44vw, calc(var(--zaIH,100vh) * 0.24), 170px);margin:0 auto">${btSpicPic(parts, "100%")}</div>`, opts.map(o => btSpicSet(o, "92%")), 0, { raw:true, prompt:"Bu resim <b>hangi şekillerden</b> yapılmış?", say:"Bu resim hangi şekillerden yapılmış?", replay: pre, btAns: "s" + k })); }
     else { const others = shuffleArray(Object.keys(BT_SPIC).filter(x => x !== k && btSpicSig(BT_SPIC[x]) !== btSpicSig(parts))).slice(0, K - 1);
-      out.push(qzMake(`<div style="width:min(44vw, 24vh, 170px);margin:0 auto">${btSpicSet(parts, "100%")}</div>`, [k].concat(others).map(x => btSpicPic(BT_SPIC[x], "92%")), 0, { raw:true, prompt:"Bu şekillerle <b>hangi resim</b> yapılır?", say:"Bu şekillerle hangi resim yapılır?", replay: pre, btAns: "r" + k })); } });
+      out.push(qzMake(`<div style="width:min(44vw, calc(var(--zaIH,100vh) * 0.24), 170px);margin:0 auto">${btSpicSet(parts, "100%")}</div>`, [k].concat(others).map(x => btSpicPic(BT_SPIC[x], "92%")), 0, { raw:true, prompt:"Bu şekillerle <b>hangi resim</b> yapılır?", say:"Bu şekillerle hangi resim yapılır?", replay: pre, btAns: "r" + k })); } });
   return shuffleArray(out); }
 /* Haritada Kesişim (okul öncesinde yok) */
 const BT_STR_H = [["Kırmızı Sokak ile","#E5484D"], ["Mavi Sokak ile","#2E6FD8"], ["Yeşil Sokak ile","#1E9E5A"], ["Sarı Sokak ile","#F5B700"]];
@@ -324,7 +324,7 @@ function btPatchTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t]
     let dis = (t === 2 ? shuffleArray(near).concat(shuffleArray(cells.filter(j => !near.includes(j)))) : shuffleArray(cells)).map(j => btPiece(k, n, j));
     if(t === 2 && !pre) dis = [btPiece(k, n, i, "transform:scaleX(-1)")].concat(dis);
     if(dis.length < K - 1) continue; sig.add(key);
-    const grid = `<div style="display:grid;grid-template-columns:repeat(${n}, 1fr);grid-template-rows:repeat(${n}, 1fr);gap:0;width:min(62vw, 230px, max(calc(100vh - 500px), calc(100vw - 100vh)));aspect-ratio:1/1;margin:0 auto;border:3px solid #1F3A5C;border-radius:8px;overflow:hidden">${Array.from({length: n * n}, (_, j) => j === i ? `<div style="background:#fff;border:3px dashed #F5A524;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#B35C00">?</div>` : btPiece(k, n, j, "border-radius:0")).join("")}</div>`;
+    const grid = `<div style="display:grid;grid-template-columns:repeat(${n}, 1fr);grid-template-rows:repeat(${n}, 1fr);gap:0;width:min(62vw, 230px, max(calc(var(--zaIH,100vh) - 500px), calc(100vw - var(--zaIH,100vh))));aspect-ratio:1/1;margin:0 auto;border:3px solid #1F3A5C;border-radius:8px;overflow:hidden">${Array.from({length: n * n}, (_, j) => j === i ? `<div style="background:#fff;border:3px dashed #F5A524;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#B35C00">?</div>` : btPiece(k, n, j, "border-radius:0")).join("")}</div>`;
     out.push(qzMake(grid, [btPiece(k, n, i)].concat(dis.slice(0, K - 1)), 0, { raw:true, prompt:"Boşluğa <b>hangi parça</b> uyar?", say:"Boşluğa hangi parça uyar?", replay: pre, btAns: k + i })); }
   return out; }
 
@@ -345,7 +345,7 @@ function btPlaceRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDo
 /* ===================== YENİ SAYFALAR (resimsiz, 2026-11-30) ===================== */
 /* KURAL (Eşzamanlı İşlemleme resimsiz sayfalar, 2026-11-30): beş sayfa çizimle kurulur, görsel paketi beklemez.
    Tablo ve bulmaca ızgaraları ekran yüksekliğine göre küçülür (Eksik Parça ile aynı ölçü: 375 × 667'de seçeneklerle birlikte sığar); her sorunun tek doğru cevabı vardır */
-const BT_FIT = "min(62vw, 230px, max(calc(100vh - 500px), calc(100vw - 100vh)))";
+const BT_FIT = "min(62vw, 230px, max(calc(var(--zaIH,100vh) - 500px), calc(100vw - var(--zaIH,100vh))))";
 const btCell = (inner, st) => `<div style="display:flex;align-items:center;justify-content:center;padding:8%;box-sizing:border-box;min-width:0;min-height:0;${st || ""}">${inner}</div>`;
 const btHole = () => btCell(`<b style="font-size:22px;font-weight:900;color:#B35C00">?</b>`, "background:#FFF4E0;box-shadow:inset 0 0 0 3px #F5A524");
 const btShp = (s, c) => `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block"><path d="${BT_SH[s]}" fill="${BT_COLS[c]}" stroke="rgba(0,0,0,.35)" stroke-width="3" stroke-linejoin="round"/></svg>`;
@@ -402,7 +402,7 @@ function btCmbTrials(){ const t = yzT(), c = BT_CMB[isPre() ? "pre" : "post"], n
       else { a[randomItem(filled)] = -1; }
       cand.push(a); }
     const dis = shuffleArray(Array.from(new Map(cand.filter(a => keyOf(a) !== keyOf(U)).map(a => [keyOf(a), a])).values())).slice(0, K - 1); if(dis.length < K - 1) continue; sig.add(keyOf(U));
-    const sz = nc === 3 ? "max(58px, min(76px, calc((100vw - 100vh) / 6)))" : "max(76px, min(96px, calc((100vw - 100vh) / 4.5)))", op = `<b style="font-size:24px;font-weight:900;color:#1F3A5C">`;
+    const sz = nc === 3 ? "max(58px, min(76px, calc((100vw - var(--zaIH,100vh)) / 6)))" : "max(76px, min(96px, calc((100vw - var(--zaIH,100vh)) / 4.5)))", op = `<b style="font-size:24px;font-weight:900;color:#1F3A5C">`;
     const stim = `<div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap">${cardArr.map(a => `<div style="width:${sz};height:${sz};flex:0 0 auto">${btGridSvg(n, a)}</div>`).join(`${op}+</b>`)}${op}=</b><div style="width:${sz};height:${sz};flex:0 0 auto;border:3px dashed #9FD8E6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#5FA8C8;box-sizing:border-box">?</div></div>`;
     const q = "Saydam kartlar <b>üst üste</b> konunca hangi desen olur?";
     out.push(qzMake(stim, [U].concat(dis).map(a => btGridSvg(n, a, "88%")), 0, { raw:true, prompt: q, say: "Saydam kartlar üst üste konunca hangi desen olur?", replay: isPre(), btAns: keyOf(U) })); }
@@ -468,7 +468,7 @@ function btLrTrials(){ const t = yzT(), N = YZ_N(), out = [], P = BT_LR.filter(x
   for(let i = 0; i < N; i++){ let it; for(let g = 0; g < 20; g++){ it = randomItem(pool); if(it.x.k + it.fl !== last) break; } last = it.x.k + it.fl;
     const { x, fl } = it, sag = fl ? (x.sag === "elma" ? "top" : "elma") : x.sag, sol = sag === "elma" ? "top" : "elma";
     const hint = t < 2 ? `<div style="font-size:13px;font-weight:700;color:var(--ink-soft);text-align:center;margin-top:3px">${x.on ? "Çocuk sana dönük" : "Çocuk arkasını dönmüş"}</div>` : "";
-    const stim = `<div style="width:min(38vw, 21vh, 160px);margin:0 auto"><img src="${btSrc(x.k)}" alt="" draggable="false" style="width:100%;display:block;${fl ? "transform:scaleX(-1);" : ""}"></div>${hint}`;
+    const stim = `<div style="width:min(38vw, calc(var(--zaIH,100vh) * 0.21), 160px);margin:0 auto"><img src="${btSrc(x.k)}" alt="" draggable="false" style="width:100%;display:block;${fl ? "transform:scaleX(-1);" : ""}"></div>${hint}`;
     if(kinds[i] === "what"){ const side = Math.random() < .5 ? "sağ" : "sol", obj = side === "sağ" ? sag : sol;
       out.push(qzMake(stim, [obj, obj === "elma" ? "top" : "elma"].map(btLrImg), 0, { raw:true, prompt:`Çocuğun <b>${side}</b> elinde ne var?`, say:`Çocuğun ${side} elinde ne var?`, btAns: x.k + fl + side })); }
     else { const obj = Math.random() < .5 ? "elma" : "top", nm = obj === "elma" ? "Elma" : "Top";
@@ -484,7 +484,7 @@ const BT_BH_R = [ ["Hangisinde ayıcık kutunun <b>arkasında</b>?", "ark_ayi_ar
   ["Hangisinde araba kutunun <b>önünde</b>?", "ark_araba_on", ["ark_ayi_arka","ark_ayi_on","ark_bos"]] ];
 function btBehindTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], N = YZ_N(), out = [];
   if(!["ark_bos","ark_ayi_on","ark_ayi_arka","ark_araba_on","ark_kutu","ark_sandalye"].every(btSrc)) return out;
-  const nR = pre ? [0, 1, 2][t] : [1, 2, 3][t], fw = shuffleArray(BT_BH_Q.slice()), rv = shuffleArray(BT_BH_R.slice()).slice(0, nR), sc = (k) => `<div style="width:min(64vw, 26vh, 250px);margin:0 auto;border:3px solid #1F3A5C;border-radius:14px;overflow:hidden;background:#fff"><img src="${btSrc(k)}" alt="" draggable="false" style="width:100%;display:block"></div>`;
+  const nR = pre ? [0, 1, 2][t] : [1, 2, 3][t], fw = shuffleArray(BT_BH_Q.slice()), rv = shuffleArray(BT_BH_R.slice()).slice(0, nR), sc = (k) => `<div style="width:min(64vw, calc(var(--zaIH,100vh) * 0.26), 250px);margin:0 auto;border:3px solid #1F3A5C;border-radius:14px;overflow:hidden;background:#fff"><img src="${btSrc(k)}" alt="" draggable="false" style="width:100%;display:block"></div>`;
   const img = (src) => `<img src="${src}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">`;
   rv.forEach(([q, a, dis]) => { const o = [a].concat(shuffleArray(dis.slice()).slice(0, Math.min(K, 3) - 1)); out.push(qzMake("", o.map(k => img(btSrc(k))), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: pre, btAns: "r" + a })); });
   for(let i = 0; out.length < N && i < fw.length; i++){ const [s, q, a, dis] = fw[i % fw.length], o = [a].concat(shuffleArray(dis.filter(k => BT_BH_OBJ(k))).slice(0, K - 1));

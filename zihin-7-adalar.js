@@ -233,7 +233,9 @@ document.getElementById("islandStopsScreen").scrollTop = 0;
 function showLevelFlashGame(msg){
 let el = document.getElementById("gameToast");
 if(!el){ el = document.createElement("div"); el.id = "gameToast"; el.style.cssText = "position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:230;background:#1F2A33;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px;max-width:90%;text-align:center;pointer-events:none"; document.body.appendChild(el); }   /* KURAL (bilgi yazısı dokunmayı engellemez, 2026-12-04; tam oyun denetimi): oyun içi bilgi yazısı ekranın altında 2 sn durur; altındaki seçeneğe yapılan dokunuşu yutmaz, yeni oyun açılınca kalkar */
+el.style.top = ""; el.style.left = "50%"; el.style.bottom = "32px"; el.classList.remove("zn-sm");
 el.textContent = msg; el.style.display = "block";
+try{ if(typeof zaToastPlace === "function") zaToastPlace(el, true); }catch(e){}   /* KURAL (bildirim içeriği örtmez, 2026-12-11 b; kural taraması): oyun içi bilgi yazısı da aynı kurala uyar — alttaki yeri boşsa orada kalır, tahtadaki içeriğin üstüne geliyorsa boş yere taşınır */
 clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
 }
 

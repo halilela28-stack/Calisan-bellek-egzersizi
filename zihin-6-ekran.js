@@ -774,12 +774,18 @@ document.querySelectorAll(".saved-flash").forEach(e => e.remove());
 const span = document.createElement("span");
 span.className = "saved-flash";
 span.textContent = "Kaydedildi ✓";
-let ok = false;
-try{ const ma = document.getElementById("mainApp"), td = document.getElementById("timerDisplay"), r = td && td.getBoundingClientRect(); if(ma && getComputedStyle(ma).display !== "none" && r && r.width > 0 && r.bottom > 0 && r.top < innerHeight){ span.style.left = Math.round(Math.max(6, Math.min(innerWidth - 112, r.left + 4))) + "px"; span.style.top = Math.round(r.bottom - 2) + "px"; ok = true; } }catch(e){}
-if(!ok) return;
-document.body.appendChild(span);
+/* KURAL ("Kaydedildi" rozeti içeriği örtmez, 2026-12-11 b; kural taraması): rozet süre kutusunun çevresindeki boş yere konur (altı → üstü → sağı → solu); hiçbiri boş değilse genel bildirim yerleşimi kullanılır. Hiçbir yazının, düğmenin ya da resmin üstüne gelmez (ilk hâlinde yatay telefonda yönergenin ilk satırına biniyordu) */
+try{ const ma = document.getElementById("mainApp"), td = document.getElementById("timerDisplay"), r = td && td.getBoundingClientRect(); if(!(ma && getComputedStyle(ma).display !== "none" && r && r.width > 0 && r.bottom > 0 && r.top < innerHeight)) return;
+  span.style.left = "0px"; span.style.top = "0px"; document.body.appendChild(span);
+  const w = span.offsetWidth, h = span.offsetHeight, st = (typeof zaSafeInset === "function" ? zaSafeInset("top") : 0), obs = (typeof zaToastObstacles === "function" ? zaToastObstacles(span) : []);
+  const hit = (x, y) => x < 4 || y < 4 + st || x + w > innerWidth - 4 || y + h > innerHeight - 4 || obs.some(o => Math.min(x + w, o.r) - Math.max(x, o.l) > 0 && Math.min(y + h, o.b) - Math.max(y, o.t) > 0);
+  const c = [[r.left + 2, r.bottom + 3], [r.left + 2, r.top - h - 3], [r.right + 8, r.top + (r.height - h) / 2], [r.left - w - 8, r.top + (r.height - h) / 2]], p = c.find(q => !hit(q[0], q[1]));
+  if(p){ span.style.left = Math.round(p[0]) + "px"; span.style.top = Math.round(p[1]) + "px"; }
+  else { span.style.left = "50%"; span.style.transform = "translateX(-50%)"; if(!(typeof zaToastPlace === "function" && zaToastPlace(span))){ span.style.transform = ""; span.style.left = Math.round(Math.max(6, Math.min(innerWidth - w - 6, r.left + 2))) + "px"; span.style.top = Math.round(r.bottom + 3) + "px"; } }
+}catch(e){ try{ span.remove(); }catch(_){ } return; }
 setTimeout(()=>{ span.remove(); }, 1800);
 }
+
 
 function formatDateShort(ts){
 const d = new Date(ts);
@@ -1825,7 +1831,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.11-a";
+const APP_VERSION = "2026.12.11-b";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

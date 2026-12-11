@@ -10,7 +10,7 @@ const PP_PACKS = () => [typeof PP_IMAGES !== "undefined" ? PP_IMAGES : null, typ
 const ppSrc = (k) => { try{ for(const o of PP_PACKS()) if(o && o[k]) return o[k]; }catch(e){} return ""; };
 const ppPic = (k) => skImg(ppSrc(k));
 const ppImgTag = (k, sz, extra) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:${sz};height:${sz};object-fit:contain;display:block;margin:auto;${extra || ""}">`;
-const PP_FIT = "min(62vw, 230px, max(calc(100vh - 500px), calc(100vw - 100vh)))";
+const PP_FIT = "min(62vw, 230px, max(calc(var(--zaIH,100vh) - 500px), calc(100vw - var(--zaIH,100vh))))";
 const PP_COL = ["#E5484D","#2F6FDE","#F5B700","#2E9E4F"], PP_CN = ["kırmızı","mavi","sarı","yeşil"];
 
 /* ===================== PROBLEM ÇÖZME ===================== */
@@ -88,7 +88,7 @@ function ppRoadTrials(){ const t = yzT(), c = PP_RD[isPre() ? "pre" : "post"], K
     const [a, b] = block.split("~").map(s => s.split(",").map(Number)), mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2, hz = a[1] === b[1];
     svg += `<g transform="translate(${mx} ${my}) rotate(${hz ? 90 : 0})"><rect x="-17" y="-6" width="34" height="12" rx="3" fill="#fff" stroke="#C62828" stroke-width="2.5"/><path d="M-12 -6L-4 6M-1 -6L7 6M10 -6L14 0" stroke="#C62828" stroke-width="3"/></g>`;
     svg += `<image href="${ppSrc("b_ev")}" x="${X(0) - 28}" y="${Y(0) - 30}" width="44" height="44"/><image href="${ppSrc("b_okul")}" x="${X(W) - 16}" y="${Y(H) - 18}" width="46" height="46"/>`;
-    const stim = `<div style="width:min(80vw, 300px, max(calc((100vh - 470px) * 1.45), calc((100vw - 100vh) * .75)));margin:0 auto"><svg viewBox="0 0 ${X(W) + 34} ${Y(H) + 32}" style="width:100%;height:auto;display:block">${svg}</svg></div>`;
+    const stim = `<div style="width:min(80vw, 300px, max(calc((var(--zaIH,100vh) - 470px) * 1.45), calc((100vw - var(--zaIH,100vh)) * .75)));margin:0 auto"><svg viewBox="0 0 ${X(W) + 34} ${Y(H) + 32}" style="width:100%;height:auto;display:block">${svg}</svg></div>`;
     const right = ord.indexOf(0), q = mode === "short" ? "Bir sokak <b>kapalı</b>. Okula giden <b>en kısa</b> açık yol hangisi?" : "Bir sokak <b>kapalı</b>. Okula hangi yoldan gidersin?";
     const sw = (li) => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg viewBox="0 0 60 20" style="width:56px;height:20px"><path d="M4 10H56" stroke="${LC[li]}" stroke-width="8" stroke-linecap="round"/></svg><b style="font-size:14px">${LN[li]}</b></div>`;
     out.push(qzMake(stim, [right].concat(ord.map((_, li) => li).filter(li => li !== right)).map(sw), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: isPre(), ppAns: right })); }
@@ -206,7 +206,7 @@ function ppRtTrials(){ const t = yzT(), c = PP_RT[isPre() ? "pre" : "post"], m =
     for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) svg += `<rect x="${X(x) + 7}" y="${Y(y) + 7}" width="${S - 14}" height="${S - 14}" rx="5" fill="#E3F1DE"/>`;
     const pin = (p, k, col) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="21" fill="#fff" stroke="${col}" stroke-width="4.5"/><image href="${ppSrc(k)}" x="${X(p[0]) - 17}" y="${Y(p[1]) - 18}" width="34" height="34"/>`;
     svg += pin(home, "b_ev", "#8D6E63") + shops.map(s => pin(s.p, s.k, s.c)).join("");
-    const stim = `<div style="width:min(78vw, 280px, max(calc((100vh - 515px) * 1.25), calc((100vw - 100vh) * .68)));margin:0 auto"><svg viewBox="0 0 ${X(W) + 26} ${Y(H) + 26}" style="width:100%;height:auto;display:block">${svg}</svg></div>`;
+    const stim = `<div style="width:min(78vw, 280px, max(calc((var(--zaIH,100vh) - 515px) * 1.25), calc((100vw - var(--zaIH,100vh)) * .68)));margin:0 auto"><svg viewBox="0 0 ${X(W) + 26} ${Y(H) + 26}" style="width:100%;height:auto;display:block">${svg}</svg></div>`;
     const isz = (m + (back ? 2 : 1)) > 4 ? 22 : 28, cell = (k) => { const sh = PP_SHOP.find(x => x.k === k), col = sh ? sh.c : "#8D6E63"; return `<span style="width:${isz}px;height:${isz}px;display:inline-block;flex:0 0 auto;border-radius:50%;background:#fff;box-shadow:0 0 0 3px ${col};overflow:hidden">${ppImgTag(k, (isz - 4) + "px", "margin-top:1px")}</span>`; };   /* KURAL: sıra seçeneği kartın içine sığar (beş resim + ok, 375 px telefonda) */
     const seq = (o) => `<div style="display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;max-width:100%">${[cell("b_ev")].concat(o.map(i => cell(shops[i].k)), back ? [cell("b_ev")] : []).join(`<b style="color:#1F3A5C;font-size:12px;flex:0 0 auto">›</b>`)}</div>`;
     const names = shops.map(s => s.n), q = back ? "Dükkânlara uğrayıp <b>eve döneceksin</b>. Hangi sırayla gidersen <b>en az</b> yürürsün?" : "Evden çıkıp dükkânlara uğrayacaksın. Hangi sırayla gidersen <b>en az</b> yürürsün?";
@@ -522,7 +522,7 @@ const PP_ND_TXT = [ ["Topun yola kaçtı.", "Bir büyüğe söylerim", ["Hemen y
   ["Oyuncakların her yere dağıldı, yemek vakti.", "Oyuncakları toplarım", ["Üstlerine basarak geçerim","Kardeşime toplatırım"]], ["Eldivenlerinden biri kayboldu.", "Geldiğim yerlere bakarım", ["Öbür eldiveni de atarım","Elim üşüse de aramam"]] ];
 function ppNdTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], K = pre ? [2, 3, 3][t] : [3, 3, 4][t], Kt = pre && t === 0 ? 2 : 3, P = shuffleArray(PP_ND_PIC.filter(p => ppSrc(p.s) && ppSrc(p.c)));
   const pic = (k, w) => `<div style="width:${w};margin:0 auto;border:3px solid #E07B2A;border-radius:14px;overflow:hidden;background:#fff"><img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;display:block"></div>`;
-  const img = (k) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none">`, W1 = "min(62vw, 24vh, 240px)";
+  const img = (k) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none">`, W1 = "min(62vw, calc(var(--zaIH,100vh) * 0.24), 240px)";
   const nF = Math.min(P.length, pre ? [3, 2, 2][t] : 2), nR = Math.min(P.length - nF, pre ? [0, 1, 1][t] : [1, 1, 2][t]), nT = pre ? [1, 1, 2][t] : [1, 2, 2][t];
   P.slice(0, nF).forEach(a => { const dis = shuffleArray(P.filter(x => x !== a)).slice(0, K - 1);
     out.push(qzMake(pic(a.s, W1), [a].concat(dis).map(x => img(x.c)), 0, { raw:true, prompt:"Bu çocuk <b>ne yapmalı</b>?", say: a.q + " Bu çocuk ne yapmalı?", replay:true, ppAns: "p" + a.s })); });
@@ -530,7 +530,7 @@ function ppNdTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], K =
     out.push(qzMake(pic(b.c, W1), [b].concat(dis).map(x => img(x.s)), 0, { raw:true, prompt:"Bu çocuk <b>hangi sorunu</b> çözüyor?", say:"Bu çocuk hangi sorunu çözüyor?", replay:true, ppAns: "r" + b.c })); });
   const rest = P.slice(nF + nR).concat(shuffleArray(P.slice(0, nF + nR)));
   rest.slice(0, nT).forEach(c => { const opts = [c.good].concat(shuffleArray(c.bad.slice()).slice(0, Kt - 1));
-    out.push(soTextQ(soStory(c.q, `<div style="width:min(46vw, 17vh, 170px)">${pic(c.s, "100%")}</div>`), `${c.q} Ne yapmalı?`, opts, 0, { prompt:"Ne <b>yapmalı</b>?", ppAns: "t" + c.s })); });
+    out.push(soTextQ(soStory(c.q, `<div style="width:min(46vw, calc(var(--zaIH,100vh) * 0.17), 170px)">${pic(c.s, "100%")}</div>`), `${c.q} Ne yapmalı?`, opts, 0, { prompt:"Ne <b>yapmalı</b>?", ppAns: "t" + c.s })); });
   shuffleArray(PP_ND_TXT.slice()).slice(0, Math.max(0, N - out.length)).forEach(([q, good, bad]) => { const opts = [good].concat(shuffleArray(bad.slice()).slice(0, Kt - 1));
     out.push(soTextQ(soStory(q), `${q} Ne yaparsın?`, opts, 0, { prompt:"Ne <b>yaparsın</b>?", ppAns: q })); });
   return shuffleArray(out).slice(0, Math.max(N, nF + nR + nT)); }
