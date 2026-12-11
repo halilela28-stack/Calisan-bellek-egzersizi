@@ -513,6 +513,7 @@ html body #board[data-hold]{min-height:var(--zaHold) !important}   /* yenilemede
 /* KURAL (dönüşte geçişler durur, 2026-11-29; dönüşte tek hareket kuralının stili): zaRotSync dönüş sürerken za-rot koyar — sayfa gizlenmez (beyaz ekran yok), yalnız geçiş animasyonları durur; bekleyen yerleşimler dönüşte beklemeden yapılır (zaRotD) */
 html.za-rot *,html.za-rot *::before,html.za-rot *::after{transition:none !important}
 /* KURAL (dönüşte sayfa aşağıdan kaymaz, 2026-11-29; kullanıcı bildirimi — dikeyden yataya çevirince sayfa önce aşağıda duruyor, sonra hızla yukarı kayıp oturuyordu): üst güvenli alan payı tek değişkenden (--sat) okunur; yatay telefonda üst güvenli alan her zaman 0'dır, iOS'un dönüşten sonra geç güncellediği dikey çentik payı (~50 px) yatay sayfanın üstüne eklenmez */
+/* KURAL (ekran boyu ölçülür, 2026-12-11 a; kullanıcı bildirimi — telefon yataya dönünce ana sayfa kartları ekranın iki katı boyda çıkıyordu): sayfa boyu hesabında tarayıcının ekran-boyu birimi (dvh) tek başına kullanılmaz; uygulamanın ölçtüğü --zaIH (piksel) kullanılır. iPhone'da ana ekrana eklenmiş uygulama döndürülünce bu birim dikey ekranın boyunda kalabiliyor (yatay kurallar uygulanıyor ama boy eski kalıyor). Bu dosyaya çıplak "dvh" yazılmaz */
 :root{--sat:env(safe-area-inset-top, 0px)}
 @media (orientation:landscape) and (max-height:520px){:root{--sat:0px}}
 
@@ -521,10 +522,10 @@ html.za-rot *,html.za-rot *::before,html.za-rot *::after{transition:none !import
 #whoScreen{position:fixed;inset:0;display:none;justify-content:center;overflow-y:auto;padding:calc(14px + var(--sat)) 14px calc(16px + var(--hb, 0px) + env(safe-area-inset-bottom));z-index:300;background:linear-gradient(180deg,#A5D0EE 0%,#BEDCF1 22%,#C9DEF8 48%)}
 .hm-wrap{width:min(520px,100%);display:flex;flex-direction:column;padding-bottom:20px;gap:14px}
 .hm-set{width:42px;height:42px;border-radius:14px;border:2px solid #DDE6EE;background:#fff;color:#0A5284;font-size:20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:0}
-#hmEtk{padding:16px;background:#fff;border:2px solid #DDE6EE;border-bottom-width:4px;box-shadow:none;height:clamp(200px, calc((100dvh - 330px) / 2), 300px) !important;min-height:0;flex:0 0 auto;display:flex;flex-direction:column;padding-top:14px;padding-bottom:16px}
+#hmEtk{padding:16px;background:#fff;border:2px solid #DDE6EE;border-bottom-width:4px;box-shadow:none;height:clamp(200px, calc((var(--zaIH,100dvh) - 330px) / 2), 300px) !important;min-height:0;flex:0 0 auto;display:flex;flex-direction:column;padding-top:14px;padding-bottom:16px}
 html.text-lg .hm-wrap,html.text-xl .hm-wrap{gap:10px}
 html.text-lg #hmEtk,html.text-lg #hmGame,html.text-xl #hmEtk,html.text-xl #hmGame{padding:12px}
-#hmGame{background:#fff;border:2px solid #DDE6EE;border-bottom-width:4px;box-shadow:none;padding:16px;height:clamp(200px, calc((100dvh - 330px) / 2), 300px) !important;min-height:0;flex:0 0 auto}
+#hmGame{background:#fff;border:2px solid #DDE6EE;border-bottom-width:4px;box-shadow:none;padding:16px;height:clamp(200px, calc((var(--zaIH,100dvh) - 330px) / 2), 300px) !important;min-height:0;flex:0 0 auto}
 #whoScreen .hm-wrap{gap:10px;padding-top:calc(8px + var(--sat))}
 #hmEtk:active,#hmGame:active{transform:none !important;filter:none !important}
 .ha-person{display:flex;align-items:center;gap:8px;margin:12px 0 10px;background:#EEF5FD;border:2px solid #D8E4EC;border-bottom-width:5px;border-radius:18px;padding:8px 10px}
@@ -568,7 +569,7 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 .hm-bang{width:30px;height:30px;border-radius:50%;background:#C77A1F;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 #8E520F}
 .hm-mn-tx{flex:1;font-size:14px;font-weight:700;color:#5A3E12}
 .hm-mn-btn{border:2px solid #C77A1F;background:#fff;color:#8A4F0E;border-radius:999px;padding:8px 12px;font-family:inherit;font-weight:900;font-size:13px;min-height:40px;white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(199,122,31,.12),0 4px 0 #C77A1F,0 8px 12px rgba(120,60,0,.20)}
-.ha-wrap{display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - 44px);box-sizing:border-box}
+.ha-wrap{display:flex;flex-direction:column;gap:14px;min-height:calc(var(--zaIH,100dvh) - 44px);box-sizing:border-box}
 #hmEtk.ha-card{border-radius:28px;padding:20px;position:relative;overflow:hidden;cursor:pointer;border:0;margin:0}
 /* KURAL (ana ekran derinliği): kartlar ve düğmeler onaylanan 3B dilde — kalın koyu alt kenar, ikinci gölge katı, yumuşak düşen gölge, üstte ışık, açıktan koyuya renk geçişi */
 #hmEtk.ha-etk{flex:1 1 0;min-height:270px;color:#fff;display:flex;flex-direction:column;gap:12px;background:linear-gradient(170deg,#3399DD 0%,#188CD5 55%,#0A7BC2 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.40),inset 0 -3px 0 rgba(0,0,0,.08),0 10px 0 #054C7B,0 14px 0 rgba(10,40,80,.14),0 24px 24px rgba(10,40,80,.18)}
@@ -680,7 +681,7 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 .hc .ha-big .ha-bbt{min-width:0;max-width:100%}
 .hc #hmEtk .ha-big i{display:none}
 .hc #hmEtk .ha-grid > *{min-height:0}
-html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((100vw - 28px) / var(--tabZ,1)));height:calc((100dvh - 34px - var(--sat) - env(safe-area-inset-bottom)) / var(--tabZ,1))}
+html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((100vw - 28px) / var(--tabZ,1)));height:calc((var(--zaIH,100dvh) - 34px - var(--sat) - env(safe-area-inset-bottom)) / var(--tabZ,1))}
 /* KURAL (ana sayfa dikey · başlıksız, 2026-11-27; kullanıcı isteği): dikeyde "Zihin Atölyesi / Merhaba!" yazıları yoktur; en üstte kişi kartı ile ayarlar düğmesi tek satırdadır. Üç bölme kalan yüksekliği dengeli paylaşır (Bilişsel Etkinlik ≈ Bilişsel Oyun > Testler), aralıklar eşittir, mod notu en altta ve ilk ekrandadır */
 .hc .hc-prow{display:flex;align-items:stretch;gap:8px;min-width:0}
 .hc .hc-prow .ha-person{flex:1 1 auto;min-width:0;margin:0}
@@ -726,7 +727,7 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc #hmEtk .ha-grid .ha-b i{display:none}
 }
 @media (orientation:portrait), (max-width:599px){
-  /* KURAL (ana sayfa · C yükseklik, 2026-11-25): dikeyde sarmalayıcı ekranın kalan yüksekliğine uzanır (sabit 100dvh − 44 px hesabı yok; alt güvenli alan ve tablet ölçeği taşma yaratmaz) */
+  /* KURAL (ana sayfa · C yükseklik, 2026-11-25): dikeyde sarmalayıcı ekranın kalan yüksekliğine uzanır (sabit var(--zaIH,100dvh) − 44 px hesabı yok; alt güvenli alan ve tablet ölçeği taşma yaratmaz) */
   #whoScreen .ha-wrap.hc{min-height:0;align-self:stretch}
   #whoScreen .hm-wrap.hc{gap:clamp(8px,1.6vh,16px);padding-bottom:4px}
   #whoScreen:has(.hc){padding-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -769,7 +770,7 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
 }
 @media (orientation:landscape) and (min-width:600px){
   #whoScreen{padding:calc(8px + var(--sat)) max(14px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));align-items:flex-start}
-  html #whoScreen .hm-wrap.hc{zoom:1;width:min(1240px,100%);max-width:none;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,2.4vh,16px);padding:0;margin:0 auto;height:calc(100dvh - 34px - var(--sat) - env(safe-area-inset-bottom))}
+  html #whoScreen .hm-wrap.hc{zoom:1;width:min(1240px,100%);max-width:none;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,2.4vh,16px);padding:0;margin:0 auto;height:calc(var(--zaIH,100dvh) - 34px - var(--sat) - env(safe-area-inset-bottom))}
   .hc .ha-person{display:none}
   .hc .hc-bar{display:flex;align-items:center;gap:7px;min-width:0}
   /* KURAL (yatay üst çubuk · iri ve geniş dokunma alanı, 2026-12-04; kullanıcı bildirimi — yatayda kişi değiştir, kişi ekle, ayarlar ve Sonuçlarım çalışmıyordu): üst çubuk düğmeleri 46 – 48 px boyundadır, dokunma alanları
@@ -1082,7 +1083,7 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
   #categoryScreen.cat-v2 #exReportsBtn .fh-rep-ic{width:28px;height:28px;flex:0 0 28px;border:0;background:#F08A24}
   #categoryScreen.cat-v2 #exReportsBtn .fh-rep-ic svg{width:17px;height:17px}
   #categoryScreen.cat-v2 #fhTodayBtn .fh-go{padding:5px 12px;font-size:13px;min-height:0}
-  #categoryScreen.cat-v2 #categoryList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(max(84px, calc((100dvh - 96px - var(--yB)) / 3)),auto);gap:9px;align-content:start;align-items:stretch;margin:0;padding:0}
+  #categoryScreen.cat-v2 #categoryList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(max(84px, calc((var(--zaIH,100dvh) - 96px - var(--yB)) / 3)),auto);gap:9px;align-content:start;align-items:stretch;margin:0;padding:0}
   #categoryScreen.cat-v2 .category-group-header{display:none}
   #categoryScreen.cat-v2 .category-card:not(.open){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;align-self:stretch;gap:0 6px;min-height:0;height:auto;max-height:none;margin:0;padding:0 10px 8px;border:0;border-top:8px solid var(--cc);border-radius:16px;text-align:left;overflow:hidden}
   #categoryScreen.cat-v2 .category-card:not(.open)::before{content:attr(data-grp);position:static;display:block;grid-column:1 / -1;width:auto;height:auto;background:none;border:0;margin:6px 0 0;font-size:11px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#4A5C6E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
@@ -1142,7 +1143,7 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #categoryScreen.cat-v2.cat-2s.cat-2d .category-card{gap:3px;padding-left:8px;padding-right:6px}
 /* yatay telefonda 18 alan: dört sütun × beş ince satır — yalnız alan adı ve ok; üst renk şeridi kalır */
 @media (orientation:landscape) and (max-height:520px) and (min-width:600px){
-  #categoryScreen.cat-v2.cat-5r #categoryList{grid-auto-rows:minmax(max(40px, calc(((100dvh - 98px - var(--yB)) / var(--cz,1) - 36px) / 5)),auto);gap:7px 9px}
+  #categoryScreen.cat-v2.cat-5r #categoryList{grid-auto-rows:minmax(max(40px, calc(((var(--zaIH,100dvh) - 98px - var(--yB)) / var(--cz,1) - 36px) / 5)),auto);gap:7px 9px}
   html.text-lg #categoryScreen.cat-v2.cat-5r{--cz:1.1}
   html.text-xl #categoryScreen.cat-v2.cat-5r{--cz:1.2}
   html.text-lg #categoryScreen.cat-v2.cat-5r .category-card:not(.open) .category-card-title{font-size:12.5px}
@@ -1804,7 +1805,7 @@ html.exh-on:not(.game-mode) .timer-row{padding-top:6px;padding-bottom:6px;margin
   .ls-instruction{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:calc(2 * 1.35em + 10px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;margin-bottom:6px;flex:0 0 auto;font-size:11.5px;line-height:1.35;color:var(--ink)}
   .ls-instruction b{color:var(--teal-dark)}
   .ls-instruction .example{display:none}
-  .app{max-width:none;height:100vh;height:100dvh;min-height:0;padding:6px 12px;overflow:hidden}
+  .app{max-width:none;height:100vh;height:var(--zaIH,100dvh);min-height:0;padding:6px 12px;overflow:hidden}
   .ls-toggle{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;padding:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;cursor:pointer}
   .ls-toggle svg{width:20px;height:20px;transition:transform .15s}
   html.ls-open .ls-toggle{background:var(--teal-dark);border-color:var(--teal-dark);color:#fff}
@@ -1954,7 +1955,7 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
 /* KURAL (yatay etkinlik sayfası: Tel 5 / Tablet 5, 2026-12-08 b; kullanıcı kararı — taslaklardan Tel 5 ile Tablet 5 seçildi, "yazı içerenler üst satırda, tek düğmeli olanlar sol yan satırda"): yatay telefonda ve yatay tablette etkinlik sayfasında tek düğmeli olanlar (geri, ana sayfa, sıfırla, karıştır, Önceki, Sonraki, ayarlar; tablette bulut da) soldaki dikey çubukta; yazı içerenler (etkinlik adı, kişi/düzey/aşama, süre ve Başlat, hata) üstte tek satırda; yönerge hoparlörüyle tahtanın lacivert başlık şeridinde, tahta altta kalan yerin tamamında. Telefonda kişi, düzey ve aşama tek özet çipinde (dokununca üç seçici açılır); tablette üç ayrı çip. ▾ (üst bölüm) düğmesi ve alttaki Önceki/Sonraki çubuğu yoktur. Zihin Adaları ve oyunlar (oyun modu) bu düzene girmez. Düğmeler yer değiştirir, kopyalanmaz: işlevleri aynıdır */
 @media (orientation:landscape) and (max-height:520px), (min-width:1000px) and (orientation:landscape) and (min-height:600px){
   html:not(.game-mode){--l5rw:50px;--l5rb:40px;--l5g:6px;--l5h:44px}
-  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){display:grid !important;grid-template-columns:var(--l5rw) minmax(0,1fr) auto auto auto auto;grid-template-rows:auto var(--l5h) auto auto auto auto minmax(0,1fr) auto auto auto auto auto auto auto;column-gap:var(--l5g);row-gap:0;align-items:center;align-content:stretch;height:100vh;height:100dvh;box-sizing:border-box;overflow:hidden}
+  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){display:grid !important;grid-template-columns:var(--l5rw) minmax(0,1fr) auto auto auto auto;grid-template-rows:auto var(--l5h) auto auto auto auto minmax(0,1fr) auto auto auto auto auto auto auto;column-gap:var(--l5g);row-gap:0;align-items:center;align-content:stretch;height:100vh;height:var(--zaIH,100dvh);box-sizing:border-box;overflow:hidden}
   html:not(.game-mode) body #mainApp.app::before{content:"";grid-column:1;grid-row:1 / 12;align-self:stretch;background:#fff;border-radius:14px;box-shadow:0 3px 0 #C9D9E6;border:2px solid #DCE8F1;box-sizing:border-box}
   html:not(.game-mode) body #mainApp > *,html:not(.game-mode) body #mainApp > #board,html:not(.game-mode) body #mainApp #instructionBox,html:not(.game-mode) body #mainApp > #touchStatus{grid-column:2 / -1}
   html:not(.game-mode) body #mainApp #lsMore,html:not(.game-mode) body #mainApp #exHead,html:not(.game-mode) body #mainApp .exh-top,html:not(.game-mode) body #mainApp .exh-ics,html:not(.game-mode) body #mainApp .ls-bar,html:not(.game-mode) body #mainApp .timer-row,html:not(.game-mode) body #mainApp .timer-btns,html:not(.game-mode) body #mainApp .controls{display:contents !important}
