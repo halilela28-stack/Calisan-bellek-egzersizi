@@ -2230,11 +2230,21 @@ html:not(.game-mode) #exHead #exhStage .exh-cv b,html:not(.game-mode) #exHead #e
 .game-reward.k1 .gr-inner{padding-top:20px;gap:8px}.game-reward.k1 .gr-mascot{width:80px;height:80px}.game-reward.k1{--grT:32px}.game-reward.k1 .gr-stars svg{width:48px;height:48px}.game-reward.k1 .gr-stars svg.mid{width:62px;height:62px}.game-reward.k1 .gr-card{padding:11px 14px;gap:7px}.game-reward.k1 .gr-line{font-size:14px;line-height:1.3}
 .game-reward.k2 .gr-mascot{width:56px;height:56px}.game-reward.k2{--grT:27px}.game-reward.k2 .gr-stars{margin:0}.game-reward.k2 .gr-stars svg{width:38px;height:38px}.game-reward.k2 .gr-stars svg.mid{width:48px;height:48px}.game-reward.k2 .gr-chip{padding:4px 10px;font-size:11px}.game-reward.k2 .gr-card{padding:9px 12px;gap:5px}.game-reward.k2 .gr-line{font-size:13px}.game-reward.k2 .gr-btn{height:50px}
 .game-reward.k3 .gr-inner{padding-top:12px;gap:6px}.game-reward.k3 .gr-mascot{display:none}.game-reward.k3 .gr-where{font-size:13px}.game-reward.k3{--grT:24px}
+/* KURAL (oyun sonu yatayda sığar, 2026-12-11 c; kullanıcı bildirimi — günün rotası bitince gelen ekran yatayda sığmıyordu: satır kartının üstü ekranın dışında kalıyor, "Haritaya dön" ve "Bir daha" düğmeleri görünmüyordu): yatay telefonda oyun sonu ekranı iki sütundur — solda başlık, yıldızlar, düzey çipleri ve altlarında üç düğme; sağda satır kartı ekran boyunca. Sayfa kaymaz; satırlar sığmayacak kadar çoksa yalnız kart kendi içinde kayar, düğmeler hep görünür. (Önceden kart ve düğmeler aynı sütunda dikeyde ortalanıyordu; sütun ekrandan uzun olunca üstü de altı da dışarıda kalıyordu.) Zihni yer varsa görünür, yoksa baştan gizlidir */
 @media (orientation:landscape) and (max-height:560px){
-  #gameReward .gr-inner{max-width:900px;flex-direction:row;align-items:center;justify-content:center;gap:28px;min-height:0;height:100%;padding:12px max(24px, env(safe-area-inset-right)) 8px max(24px, env(safe-area-inset-left))}
-  #gameReward .gr-head{flex:1 1 0;min-width:0;gap:8px}
-  #gameReward .gr-body{flex:1 1 0;min-width:0;max-width:420px;margin-top:0;gap:10px}
-  #gameReward .gr-rays{left:28%;top:46%}
+  #gameReward{overflow:hidden}
+  #gameReward .gr-inner{max-width:940px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:minmax(0,1fr) auto;column-gap:22px;row-gap:8px;align-items:center;min-height:0;height:100%;padding:10px max(24px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))}
+  #gameReward .gr-head{grid-column:1;grid-row:1;flex:none;align-self:stretch;justify-content:center;min-width:0;min-height:0;gap:6px;overflow:hidden}
+  #gameReward .gr-body{display:contents}
+  #gameReward .gr-card{grid-column:2;grid-row:1 / span 2;align-self:center;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0}
+  #gameReward .gr-btns{grid-column:1;grid-row:2;padding-bottom:0;padding-top:0;gap:8px 12px}
+  #gameReward #grRouteBtn.gr-primary{margin:0}
+  #gameReward > .gr-inner > #grRouteBtn{grid-column:1}
+  #gameReward .gr-mascot,#gameReward.many .gr-mascot{width:66px !important;height:66px !important;margin-bottom:-4px}
+  #gameReward.k2 .gr-mascot{width:52px !important;height:52px !important}
+  #gameReward.k3 .gr-mascot{display:none}
+  #gameReward.many .gr-inner{padding-top:10px;gap:8px 22px}
+  #gameReward .gr-rays{left:26%;top:40%}
 }
 .gr-raysbox{position:absolute;left:0;top:0;width:100%;height:100%;min-height:var(--zaIH,100vh);overflow:hidden;pointer-events:none;z-index:0}
 .gr-inner{max-width:440px;margin:0 auto;padding:max(36px, env(safe-area-inset-top)) 22px 10px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-sizing:border-box;min-height:100%;position:relative;z-index:1}
@@ -2565,7 +2575,18 @@ img.dl-tahta{height:30px;width:100%;object-fit:cover;object-position:center bott
   .dl-pill.dl-pb .dl-pt{flex-direction:row;align-items:baseline;gap:3px}
   #dlSheet .dl-sum{padding-right:50px}   /* kapatma düğmesi üçüncü düğmenin üstüne binmez */
   .dl-pill.dl-pb .dl-pt b{font-size:19px}
-  .dl-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  /* KURAL (Dolabım yatayda sığar, 2026-12-11 c; kullanıcı bildirimi — oyun sonundan açılan Dolabım yatay telefonda sığmıyor, kupaların ikinci sırası kesiliyordu): yatay telefonda dolap kartları yatık dizilir (resim solda, ad / koşul / ilerleme sağda) ve dört sütun olur; on iki kupanın hepsi kaydırmadan görünür. Taşlar ve belgeler aynı düzeni kullanır; liste yine kendi içinde kayar */
+  .dl-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .dl-it{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:8px;row-gap:1px;align-items:center;align-content:center;justify-items:start;text-align:left;padding:4px 8px 4px 6px;border-radius:14px;box-shadow:0 2px 0 #EADBC2}
+  .dl-it > .dl-kp,.dl-it > .dl-tas{grid-column:1;grid-row:1 / span 5;width:42px;height:42px;align-self:center}
+  .dl-it > :not(.dl-kp):not(.dl-tas){grid-column:2;min-width:0;max-width:100%}
+  .dl-it b{font-size:13px;line-height:1.1}
+  .dl-it small{font-size:11.5px;line-height:1.15}
+  .dl-it .dl-bar{height:6px;margin-top:1px}
+  .dl-it .dl-n{line-height:1.1}
+  .dl-raf{padding-bottom:12px}
+  .dl-raf h3{margin-bottom:4px}
+  .dl-body{gap:8px}
   #dlKart{top:8px}
 }
 @media (prefers-reduced-motion: reduce){ .dl-tas.s2::after{animation:none;opacity:.8} #dlKart{transition:none} }
@@ -3051,3 +3072,23 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 @media (max-width:430px) and (orientation:portrait){ .dl-top .dt-p small{display:none} .ag-top .dl-top,.tr-btns .dl-top{padding:3px 8px 3px 4px} }
 #testsScreen .ag-top{flex-wrap:nowrap}
 #testsScreen .ag-top .ag-tt{min-width:0;flex:1 1 auto}
+
+/* KURAL (oyun çubuğu renkleri, 2026-12-11 c; kullanıcı isteği — "başla butonunu lacivert yap, düzey butonunu beyaz yap"): oyun modunda (Zihin Adaları, Tüm Oyunlar, Testler; yatay ve dikey) Başlat düğmesi lacivert zeminde beyaz yazılıdır; seçili düzey düğmesi beyazdır (lacivert yazı, ince çerçeve). Eylem düğmesi koyu, seçim düğmesi açık renktedir — ikisi karışmaz. Bitir (kırmızı) değişmez */
+html.game-mode body #mainApp #timerBtn.timer-btn:not(.running){background-color:#0A5284 !important;background-image:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,0) 52%,rgba(0,0,0,.06) 100%) !important;color:#fff !important;-webkit-text-fill-color:#fff;text-shadow:none !important;box-shadow:0 4px 0 #053352 !important}
+html.game-mode body #mainApp #timerBtn.timer-btn:not(.running)::before{display:none}
+html.game-mode body #mainApp #timerBtn.timer-btn:not(.running) *{color:#fff !important}
+html.game-mode .gm-lv-seg{background:#DCE6EF}
+html.game-mode .gm-lv-seg button.on{background:#fff;color:#0A3C5F;box-shadow:0 2px 0 #B5C7D6, inset 0 0 0 2px #B5C7D6}
+/* KURAL (yatay oyun tahtasında yönerge hoparlörü, 2026-12-11 c) */
+#lsInstrSpk{display:none}
+html.game-mode #lsInstructionBox{position:relative}
+html.game-mode #lsInstructionBox > #lsInstrSpk{display:inline-flex;position:absolute;left:6px;top:50%;margin-top:0;transform:translateY(-50%);height:min(28px, calc(100% - 2px));width:auto;aspect-ratio:1 / 1;min-width:0;min-height:0;padding:0;background:#fff;color:#0B466F}   /* tek satırlık kısa yönerge kutusunda hoparlör kutunun boyuna uyar, kutudan taşmaz */
+html.game-mode #lsInstructionBox > #lsInstrSpk::after{content:"";position:absolute;inset:0 -7px}   /* dokunma alanı yalnız yana genişler; kutunun boyunu taşırmaz */
+html.game-mode #lsInstructionBox > #lsInstrSpk svg{width:58%;height:58%}
+html.game-mode #mainApp > #lsInstructionBox:not(.ls-spk-olc):not(.ls-spk-dar){padding-left:42px !important}
+/* hoparlör tahtayı küçültmez: hoparlörün yeri yönergeye satır ekleyecekse (kod ölçer) "Yönerge:" sözü yerini hoparlöre bırakır — yazıya kalan genişlik hoparlörsüz hâlinden az olmaz */
+html.game-mode #lsInstructionBox.ls-spk-olc > #lsInstrSpk{display:none}
+html.game-mode #mainApp > #lsInstructionBox.ls-spk-dar::before{content:none}
+html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk{position:relative;left:auto;top:auto;transform:none;display:inline-flex;vertical-align:top;height:18px;width:18px;margin:-2px 5px -3px 0}   /* dar düzen: hoparlör ilk satırın başında, "Yönerge:" sözünün yerinde durur (18 + 5 px, sözden dar; bir satır boyunda, alt satıra binmez) — öteki satırlardan yer almaz */
+html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk::after{inset:-8px -7px -1px -7px}   /* dokunma alanı yukarı ve yana genişler; alta taşmaz */
+html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk svg{width:66%;height:66%}

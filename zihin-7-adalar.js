@@ -7,6 +7,8 @@ let gameIsland = null;
 function gameStoreAll(){ try{ return JSON.parse(localStorage.getItem(GAME_KEY) || "{}"); }catch(e){ return {}; } }
 function gameStoreSave(d){ try{ localStorage.setItem(GAME_KEY, JSON.stringify(d)); }catch(e){} }
 function gameProfile(){ return (currentPlayerName || "").trim() || "Misafir"; }
+/* KURAL (Zihin Adaları kayıtları çocuğun genel düzeyiyle anılır, 2026-12-11 c; kullanıcı bildirimi — "günün rotasını bitirdiğimde rotaya devam etmemişim, çalışmamışım gibi görünüyor; bunu daha önce ödevler için düzeltmiştik"): günün rotası, "yeni ada görüldü" kaydı ve haftalık Usta / Gezgin durakları çocuğun GENEL okul dönemiyle anahtarlanır (Bugünün etkinliklerindeki famLvl ile aynı ilke). KÖK NEDEN: anahtar o anki okul dönemini kullanıyordu; durak açılınca okul dönemi o alanın dönemine geçtiği için (alan başına okul dönemi), alanı farklı dönemde olan bir durak bitince rota başka bir anahtar altında aranıyor, orada yeni bir rota kuruluyor ve asıl rotadaki adım işaretlenmiyordu. Çocuk ikinci rotayı bitirip "Bugünün rotası tamam!" görüyor, haritaya dönünce asıl rota 0/3 duruyordu. Geçici okul dönemi (readingLevel) hiçbir kalıcı kaydın anahtarında kullanılmaz */
+function gxLvl(){ let g = null; try{ const n = gameProfile(); g = n && n !== "Misafir" ? getPlayerLevel(n) : null; }catch(e){} return (g || readingLevel) === "pre" ? "pre" : "post"; }
 /* KURAL (Zihin Adaları): her durak kendi kategorisinin kademesiyle gelir ve yıldızları o kademede tutulur; çocuk kademe etiketi görmez */
 function gameLevelFor(exId){ try{ const c = CATEGORIES.find(c => c.exerciseIds.includes(exId)); if(c) return catLevelFor(c.id, gameProfile()); }catch(e){} return readingLevel || "post"; }
 function gameRecord(exId){
@@ -47,7 +49,7 @@ function gameIslandNeed(isl){ return PROG_UNLOCK[isl.id] != null ? PROG_UNLOCK[i
 function gameIslandTouched(isl){ try{ return gameIslandStops(isl).some(id => { const r = gameRecord(id); return r.plays > 0 || r.stars.some(Boolean); }); }catch(e){ return false; } }
 function gameIslandLocked(isl){ const need = gameIslandNeed(isl); if(!need) return false; if(!isl.special && gameIslandTouched(isl)) return false; return gameTotalStars() < need; }   // oynanmış ada bir daha kilitlenmez
 const UNLOCK_SEEN_KEY = "wm_unlock_seen_v1";
-function gxUnlockCheck(){ const k = gameProfile() + "|" + (readingLevel || "post"); let d = {}; try{ d = JSON.parse(localStorage.getItem(UNLOCK_SEEN_KEY) || "{}"); }catch(e){}
+function gxUnlockCheck(){ const k = gameProfile() + "|" + gxLvl(); let d = {}; try{ d = JSON.parse(localStorage.getItem(UNLOCK_SEEN_KEY) || "{}"); }catch(e){}
 const open = GAME_ISLANDS.filter(i => gameIslandNeed(i) && !gameIslandLocked(i)).map(i => i.id);
 const first = !d[k]; const fresh = first ? [] : open.filter(id => !d[k].includes(id)); d[k] = Array.from(new Set((d[k] || []).concat(open)));
 try{ localStorage.setItem(UNLOCK_SEEN_KEY, JSON.stringify(d)); }catch(e){}
@@ -618,8 +620,12 @@ showGameReward({ ex, t, good, newStar, faster, r, gx });
 /* KURAL (oyun sonu sığar, 2026-12-06): oyun sonu ekranı açılınca ve ekran dönünce grFit çalışır — taşma varsa k1, k2, k3 sırayla eklenir; "Sıradaki …" yazısı 18 px'ten 14 px'e kadar küçülür, yine sığmazsa iki satıra dengeli bölünür */
 function grFit(){ try{ const g = document.getElementById("gameReward"); if(!g || g.style.display === "none") return; g.classList.remove("k1", "k2", "k3"); const rb = document.getElementById("grRouteBtn"), rl = rb && rb.querySelector(".gr-rl");
   if(rl){ rb.classList.remove("wrap"); rl.style.fontSize = ""; let fs = 18; rl.style.fontSize = fs + "px"; while(rl.scrollWidth > rl.clientWidth + 1 && fs > 14){ fs--; rl.style.fontSize = fs + "px"; } if(rl.scrollWidth > rl.clientWidth + 1) rb.classList.add("wrap"); }
-  const tas = () => g.scrollHeight - g.clientHeight > 1; for(const k of ["k1", "k2", "k3"]){ if(!tas()) break; g.classList.add(k); } }catch(e){} }
-window.addEventListener("resize", () => { clearTimeout(window.__grFitT); window.__grFitT = setTimeout(grFit, 120); });
+  /* KURAL (oyun sonu yatayda sığar, 2026-12-11 c): yatay telefonda sıkıştırma, sol sütundaki başlık bölümü kendi yerine sığmadığında yapılır (sayfa orada kaymaz). Ekran dönünce ölçüm hemen yapılır, 0,12 ve 0,4 sn sonra yinelenir — önceden 0,12 sn beklendiği için Zihni yataya dönüşte bir an görünüp kayboluyordu */
+  const ls = window.matchMedia && window.matchMedia("(orientation:landscape) and (max-height:560px)").matches, hd = g.querySelector(".gr-head");
+  const hdNeed = () => { try{ const ks = [...hd.children].filter(e => e.offsetHeight > 0); if(!ks.length) return 0; return (ks[ks.length - 1].offsetTop + ks[ks.length - 1].offsetHeight) - ks[0].offsetTop; }catch(e){ return 0; } };   /* yerleşim boyu: yıldız patlaması gibi hareketli süsler ölçümü şişirmez */
+  const tas = () => g.scrollHeight - g.clientHeight > 1 || (ls && hd && hdNeed() - hd.clientHeight > 1); for(const k of ["k1", "k2", "k3"]){ if(!tas()) break; g.classList.add(k); } }catch(e){} }
+window.addEventListener("resize", () => { grFit(); clearTimeout(window.__grFitT); window.__grFitT = setTimeout(() => { grFit(); setTimeout(grFit, 280); }, 120); });
+try{ window.addEventListener("orientationchange", () => { grFit(); }); }catch(e){}
 function showGameReward({ ex, t, good, newStar, faster, r, gx }){
 const isl = GAME_ISLANDS.find(x => x.id === (gameStop && gameStop.islandId));
 const agEnd = window.gxReturnTo === "all"; let agCat = null; try{ if(agEnd){ const g0 = zaAllGamesList().find(g => g.id === ex.id); const ck = g0 ? g0.isl : (isl && isl.id); agCat = ZA_AG_CATS[ck] ? ZA_AG_CATS[ck][0] : null; } }catch(e){}   /* KURAL (Tüm Oyunlar oyun sonu kendi adıyla, 2026-11-29; kullanıcı bildirimi — Tüm Oyunlar'daki oyunun sonu Zihin Adaları gibi "Hız Adası · Durak tamam!" diyordu): Tüm Oyunlar'dan açılan oyunun sonunda üst yazı Tüm Oyunlar kategori adını ("Hız Oyunları · …") ve başlık "Oyun tamam!" gösterir; ekran ag-rw sınıfını alır. Ada adı ve "Durak tamam!" yalnız Zihin Adaları'ndan girilince */
@@ -874,7 +880,7 @@ function gxWeekDays(g){ return (g.weeks[weekKey()] || []); }
 function gxIslandOf(exId){ return GAME_ISLANDS.find(i => !i.legacy && !i.special && gameIslandStops(i).includes(exId)); }
 function gxExpertGames(){ const p = typeof familyProgram === "function" ? familyProgram() : null; return p && Array.isArray(p.games) ? p.games.filter(id => { const i = gxIslandOf(id); return i && !gameIslandLocked(i); }) : []; }
 function gxBuildRoute(){
-const rnd = seededRand("route" + todayKey() + gameProfile() + (readingLevel || "post"));
+const rnd = seededRand("route" + todayKey() + gameProfile() + gxLvl());
 const pick = (arr) => arr.length ? arr[Math.floor(rnd() * arr.length)] : null;
 const open = GAME_ISLANDS.filter(i => !i.legacy && !i.special && !gameIslandLocked(i));
 const stopsOf = (i) => gameIslandStops(i);
@@ -882,7 +888,7 @@ const notFull = (ids) => { const a = ids.filter(id => gameStars(id) < 3); return
 const used = new Set(), steps = [];
 const add = (id, role, expert) => { if(id && !used.has(id)){ used.add(id); steps.push({ id, isl: gxIslandOf(id).id, role, expert: !!expert }); } };
 const goz = open.find(i => i.id === "goz"); if(goz) add(pick(notFull(stopsOf(goz))), "Isınma");
-const L = isPre() ? 3 : 4;
+const L = (appMode === "cocuk" || gxLvl() === "pre") ? 3 : 4;
 gxExpertGames().slice(0, 2).forEach(id => add(id, "Özel görev", true));
 const tgt = (() => { try{ return famTarget(); }catch(e){ return null; } })();
 const tgtIds = open.flatMap(stopsOf).filter(id => tgt && (CATEGORIES.find(c => c.id === tgt) || { exerciseIds:[] }).exerciseIds.includes(id) && !used.has(id));
@@ -899,14 +905,15 @@ return { steps, done: steps.map(() => false), sig: gxExpertGames().join("+") };
 }
 function gxRoute(){
 let st; try{ st = JSON.parse(localStorage.getItem(GX_ROUTE_KEY) || "{}"); }catch(e){ st = {}; }
-const k = gameProfile() + "|" + (readingLevel || "post") + "|" + todayKey();
+const k = gameProfile() + "|" + gxLvl() + "|" + todayKey();
+try{ const pre = gameProfile() + "|", suf = "|" + todayKey(), n = (r) => r && Array.isArray(r.done) ? r.done.filter(Boolean).length : -1; for(const kk in st){ if(kk !== k && kk.startsWith(pre) && kk.endsWith(suf)){ if(n(st[kk]) > n(st[k]) && n(st[kk]) > 0) st[k] = st[kk]; delete st[kk]; } } }catch(e){}   /* eski sürümde aynı gün iki okul dönemi anahtarıyla bölünmüş rota tek kayıtta birleşir: en çok ilerlemiş olan geçerlidir */
 const sig = gxExpertGames().join("+");
 if(!st[k] || (st[k].sig !== sig && !st[k].done.some(Boolean))){ st[k] = gxBuildRoute(); }
 for(const kk in st){ if(!kk.endsWith(todayKey())) delete st[kk]; }
 try{ localStorage.setItem(GX_ROUTE_KEY, JSON.stringify(st)); }catch(e){}
 return st[k];
 }
-function gxRouteSave(r){ let st; try{ st = JSON.parse(localStorage.getItem(GX_ROUTE_KEY) || "{}"); }catch(e){ st = {}; } st[gameProfile() + "|" + (readingLevel || "post") + "|" + todayKey()] = r; try{ localStorage.setItem(GX_ROUTE_KEY, JSON.stringify(st)); }catch(e){} }
+function gxRouteSave(r){ let st; try{ st = JSON.parse(localStorage.getItem(GX_ROUTE_KEY) || "{}"); }catch(e){ st = {}; } st[gameProfile() + "|" + gxLvl() + "|" + todayKey()] = r; try{ localStorage.setItem(GX_ROUTE_KEY, JSON.stringify(st)); }catch(e){} }
 function gxRouteNext(){ const r = gxRoute(); const i = r.done.findIndex(x => !x); return i < 0 ? null : r.steps[i]; }
 const I_LETTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
 const I_SPARK = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z" fill="#FFC83D" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/></svg>';
@@ -951,9 +958,9 @@ let gx0Usta = false;
 function gxWeekDone(islId){ const g = gxGet(), k = weekKey(); return ((g.spw || {})[k] || {})[islId] || {}; }
 function gxWeekMark(islId, exId){ const g = gxGet(), k = weekKey(); g.spw = g.spw || {}; for(const w in g.spw) if(w !== k) delete g.spw[w]; g.spw[k] = g.spw[k] || {}; g.spw[k][islId] = g.spw[k][islId] || {}; g.spw[k][islId][exId] = true; gxSave(g); }
 function gxSeeded(seedStr){ let h = 2166136261; for(const c of seedStr) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h >>> 0) % 10000) / 10000; }; }
-function gxUstaStops(){ const rnd = gxSeeded(weekKey() + "|usta|" + (currentPlayerName || "") + "|" + readingLevel);
+function gxUstaStops(){ const rnd = gxSeeded(weekKey() + "|usta|" + (currentPlayerName || "") + "|" + gxLvl());
 return GAME_ISLANDS.filter(i => !i.legacy && !i.special && i.id !== "goz").map(i => { const st = gameIslandStops(i).filter(id => !exerciseById(id).isMotion); return st.length ? st[Math.floor(rnd() * st.length)] : null; }).filter(Boolean); }
-function gxGezginStops(){ const rnd = gxSeeded(weekKey() + "|gezgin|" + (currentPlayerName || "") + "|" + readingLevel);
+function gxGezginStops(){ const rnd = gxSeeded(weekKey() + "|gezgin|" + (currentPlayerName || "") + "|" + gxLvl());
 const all = GAME_ISLANDS.filter(i => !i.legacy && !i.special && !gameIslandLocked(i)).flatMap(i => gameIslandStops(i)).filter(id => !exerciseById(id).isMotion);
 const score = (id) => { const r = gameRecord(id); return (r.lastBad ? -100 : 0) + (r.plays || 0) * 3 + rnd() * 2; };
 const out = [], seenIsl = new Set();

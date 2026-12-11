@@ -130,7 +130,7 @@ function zaTestIntro(kind){ const T = ZA_TESTS.find(t => t.id === kind); if(!T) 
   try{ speakText(`${T.name}. ${bat.length} oyun var. Hazırsan başla!`); }catch(e){}
 }
 function zaTestBegin(T, bat){
-  window.zaTest = { kind: T.id, fmt: 2, t0: Date.now(), bat, idx: 0, items: [], skipped: 0, player: gameProfile(), level: readingLevel === "pre" ? "pre" : "post" };
+  window.zaTest = { kind: T.id, fmt: 2, t0: Date.now(), bat, idx: 0, items: [], skipped: 0, player: gameProfile(), level: (typeof gxLvl === "function" ? gxLvl() : (readingLevel === "pre" ? "pre" : "post")) };   /* KURAL (geçici düzey kalıcı kayda yazılmaz, 2026-12-11 c — rota hatasının varyasyon taraması): test kaydı çocuğun GENEL düzeyiyle tutulur. Test oyunları kendi alanlarının düzeyini geçici olarak kurar; aynı oturumda ikinci test ("Tekrar" ya da listeden) son oynanan alanın düzeyiyle kaydedilirse önceki sonuçla karşılaştırma bulunamıyordu */
   document.documentElement.classList.add("za-testing"); zaTestNext(); }
 function zaTestNext(){ const Z = window.zaTest; if(!Z) return; const it = document.getElementById("testInterScreen"); if(it) it.style.display = "none";
   const g = Z.bat[Z.idx]; if(!g) return zaTestFinish(); Z.cur = g; Z.tier = g.tier; window.gxReturnTo = "test";
@@ -989,7 +989,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.11-b" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.11-c" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1083,7 +1083,7 @@ document.getElementById("returnSloganText").textContent = randomItem(RETURN_SLOG
 document.getElementById("returnSplashBtn").addEventListener("click", proceedAfterOnboarding);
 const LAST_KEY = "wm_last_v1";
 function lastGet(){ try{ return JSON.parse(localStorage.getItem(LAST_KEY) || "null"); }catch(e){ return null; } }
-function lastSave(mode, player){ const p = (player || "").trim(); if(!p || p === "Misafir" || p === "Oyuncu") return; const rec = { mode, level: readingLevel === "pre" ? "pre" : "post", player: p, t: Date.now() };
+function lastSave(mode, player){ const p = (player || "").trim(); if(!p || p === "Misafir" || p === "Oyuncu") return; /* KURAL (geçici düzey kalıcı kayda yazılmaz, 2026-12-11 c — rota hatasının varyasyon taraması): "kaldığın yerden devam" kaydı çocuğun GENEL düzeyini tutar; bir alanın kendi düzeyi (o an açık olan sayfanın düzeyi) bu kayda karışmaz, yoksa devam edilince çocuğun genel düzeyi alan düzeyiyle değişebilirdi */ let __gl = null; try{ __gl = getPlayerLevel(p); }catch(e){} const rec = { mode, level: (__gl || readingLevel) === "pre" ? "pre" : "post", player: p, t: Date.now() };
 try{ localStorage.setItem(LAST_KEY, JSON.stringify(rec)); const m = JSON.parse(localStorage.getItem("wm_last_by") || "{}"); m[p] = rec; localStorage.setItem("wm_last_by", JSON.stringify(m)); }catch(e){} }
 function lastFor(n){ try{ const m = JSON.parse(localStorage.getItem("wm_last_by") || "{}"); if(m[n]) return m[n]; }catch(e){} const L = lastGet(); if(L && L.player === n) return L; return lastInfer(n); }
 function lastInfer(n){ try{ const lv = getPlayerLevel(n) || "post"; let sT = 0; loadSessions().forEach(r => { if((r.player || "").trim() === n && r.t > sT) sT = r.t; });
