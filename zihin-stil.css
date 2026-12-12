@@ -647,6 +647,7 @@ html.tabui-ls #whoScreen .hm-wrap{max-width:720px;margin-left:auto;margin-right:
 /* KURAL (dikey ana sayfa puan ve devam stili, 2026-11-29; kullanıcının seçtiği taslak B): dikeyde "Kaldığın Yerden Devam Et" en altta, mod notunun üstünde tam genişlikte; puanlar Bilişsel Oyun başlığının yanında küçük yuvarlak etiketler (yatayda puanlar üst şeritte kalır) */
 .hc .hc-foot .hc-cont{display:flex;order:-1;width:100%;box-sizing:border-box;justify-content:space-between;padding:6px 8px 6px 18px;min-height:50px}
 .hc .hc-foot .hc-cont .hc-ct{display:flex;flex-direction:column;min-width:0;text-align:left}
+.hc .hc-foot .hc-cont .hc-ct small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc #hmGamePanel .hc-lbl{flex-wrap:nowrap}
 .hc .hc-gs{display:flex;gap:6px;margin-left:auto;flex:0 1 auto;min-width:0;letter-spacing:0}
 .hc .hc-gs .hc-stat{display:flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 6px;border-radius:999px;background:#FEF5E9;box-shadow:0 2px 0 rgba(160,90,0,.25);border:0;min-height:0}
@@ -797,6 +798,7 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-res::after{content:"";position:absolute;inset:-8px}
   .hc .hc-bar .hc-cont-bar{flex:0 0 auto;min-height:46px;padding:4px 6px 4px 16px;gap:10px;border-radius:999px;box-shadow:0 3px 0 #E2B46A,0 6px 10px rgba(120,80,20,.14);white-space:nowrap}
   .hc .hc-bar .hc-cont-bar .hc-ct b{font-size:15px}
+  .hc .hc-bar .hc-cont-bar .hc-ct small{max-width:190px;overflow:hidden;text-overflow:ellipsis}   /* KURAL (devam düğmesi nereye götüreceğini yazar, 2026-12-12 a): uzun yer adı (alan / oyun adı) çubukta üç noktayla kısalır, düğmeyi şişirmez */
   .hc .hc-bar .hc-cont-bar .hc-cplay{width:32px;height:32px}
   .hc .hc-bar.fitp > .hc-who{flex:0 0 auto}
   .hc .hc-bar > #hcAbout,.hc .hc-bar > #hcSet{flex-shrink:0}   /* KURAL (ana sayfa kişi çipi, 2026-12-09 g): Hakkında ve Ayarlar düğmeleri daralmaz; çubuk sığmazsa önce puan yazıları, sonra Devam Et yazısı kısalır */
@@ -812,6 +814,12 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc .hc-bar.c6 .hc-chip{padding:0 5px;gap:2px}
   .hc .hc-bar.c6 .hc-stat b{font-size:13px}
   .hc .hc-bar.c6 .hc-stat svg{width:13px;height:13px}
+  .hc .hc-bar.c7{gap:3px}
+  .hc .hc-bar.c7 .hc-cont-bar{padding:4px 5px 4px 10px;gap:6px}
+  .hc .hc-bar.c7 .hc-cont-bar .hc-ct b{font-size:13px}
+  .hc .hc-bar.c7 .hc-cont-bar .hc-cplay{width:28px;height:28px}
+  .hc .hc-bar.c7 .hc-chip{padding:0 4px}
+  .hc .hc-bar.c7 .hc-stat b{font-size:12px}   /* KURAL (Devam Et yazısı çubukta kalır, 2026-12-12 a): yazı gizlenmeden önceki son sıkıştırma adımı — düğme ve sayılar bir boy küçülür */
   .hc .hc-bar.c6 .hc-dl svg + svg{margin-left:4px}   /* KURAL (ana sayfa çubuğu kupa çipiyle sığar, 2026-12-10 f): kupa · taş çipi eklenince dar yatay ekranda (667×375) uzun adla çubuk taşmaz — son adımlarda çip araları daralır */
   .hc .hc-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(10px,1.6vw,18px);min-height:0}
   .hc .hc-p{min-height:0;height:auto !important;padding:clamp(8px,calc(var(--zaIH,100vh) * 0.02),16px)}

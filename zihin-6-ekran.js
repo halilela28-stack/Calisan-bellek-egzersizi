@@ -426,7 +426,7 @@ renderHistory();
 /* Kaydırma konumunu koru (Karıştır gibi tahtayı yeniden çizen işlemlerde iOS Safari konumu yukarı çekebiliyor) */
 function keepScrollSnapshot(){ const els = [document.scrollingElement, document.documentElement, document.body, document.getElementById("mainApp")].filter(Boolean); return { els, tops: els.map(e => e.scrollTop), winY: window.scrollY }; }
 function restoreScrollSnapshot(snap){ if(!snap) return; const apply = () => { snap.els.forEach((e, i) => { if(e && Math.abs(e.scrollTop - snap.tops[i]) > 2) e.scrollTop = snap.tops[i]; }); if(Math.abs(window.scrollY - snap.winY) > 2) window.scrollTo(0, snap.winY); }; apply(); requestAnimationFrame(apply); setTimeout(apply, 60); setTimeout(apply, 180); }
-function newPage(){ if(qsRuleKey) qsRulePrev = qsRuleKey; qsRuleKey = null; /* Hızlı Seç: her yeni sayfada, bir önceki sayfadan farklı bir kural seçilir */
+function newPage(){ try{ if(typeof zaLastSayfa === "function") zaLastSayfa(); }catch(e){}   /* KURAL (kaldığın yerden devam: yer kaydı, 2026-12-12 a): Bilişsel Etkinlik'te açılan her sayfa kişinin "kaldığı yer" olarak kaydedilir (oyun, test, tur, ödev ve günlük plan sayfaları hariç) */ if(qsRuleKey) qsRulePrev = qsRuleKey; qsRuleKey = null; /* Hızlı Seç: her yeni sayfada, bir önceki sayfadan farklı bir kural seçilir */
 try{ chClear(); mtClear(); }catch(e){}   /* önceki sayfanın bekleyen zamanlayıcıları (seçimli tepki / etkileşimli tahta) yeni sayfada Başlat'tan sonra tahtayı yeniden çizmesin */
 document.documentElement.classList.remove("board-run");
 setLsOpen(false);
@@ -1831,7 +1831,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.11-g";
+const APP_VERSION = "2026.12.12-a";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

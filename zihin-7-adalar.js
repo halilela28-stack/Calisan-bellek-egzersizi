@@ -175,7 +175,7 @@ function islLagHTML(L){ const cur = L.stops.find(x => gameStars(x) < 3) || null;
 function islScroller(){ const sc = document.getElementById("islandScreen"); const oy = getComputedStyle(sc).overflowY; return (oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight + 2 ? sc : (document.scrollingElement || document.documentElement); }
 /* KURAL (Zihin Adaları geçişi): ada açılıp kapanırken ekran gizlenip yeniden açılmaz, sayfa başa sıçramaz; dokunulan ada ekranda yerinde kalır, ardından üst çubuğun hemen altına yumuşakça kayar; adacıklar yavaşça belirir */
 function islScrollFix(scr, fn){ /* iOS: süren kaydırma programla verilen konumu yok sayar; kaydırmayı bir an kapatıp konumu öyle verir */ const prev = scr.style.overflowY; scr.style.overflowY = "hidden"; try{ fn(); }catch(e){} void scr.offsetHeight; scr.style.overflowY = prev; }
-function islToggle(id){ const isl = GAME_ISLANDS.find(x => x.id === id); if(!isl) return; if(isl.legacy || isl.special || isl.mola || isl.adv || gameIslandLocked(isl)) return showIslandStops(id); const opening = window.islOpenId !== id; window.islOpenId = opening ? id : null; const q = () => document.querySelector(`#islandMap .isl-island[data-isl="${id}"]`); const b0 = q(), y0 = b0 ? b0.getBoundingClientRect().top : 0, x0 = b0 ? b0.getBoundingClientRect().left : 0, scr = islScroller();
+function islToggle(id){ const isl = GAME_ISLANDS.find(x => x.id === id); if(!isl) return; if(isl.legacy || isl.special || isl.mola || isl.adv || gameIslandLocked(isl)) return showIslandStops(id); const opening = window.islOpenId !== id; window.islOpenId = opening ? id : null; if(opening){ try{ lastSave("cocuk", gameProfile(), { isl: id }); }catch(e){} }   /* kaldığın yerden devam: haritada açılan ada kaydedilir (2026-12-12 a) */ const q = () => document.querySelector(`#islandMap .isl-island[data-isl="${id}"]`); const b0 = q(), y0 = b0 ? b0.getBoundingClientRect().top : 0, x0 = b0 ? b0.getBoundingClientRect().left : 0, scr = islScroller();
   window.__islSoft = true; try{ showIslandMap(); } finally { window.__islSoft = false; }
   if(islYatay()){ const wr = document.querySelector("#islandScreen .isl-wrap"), b1 = q(); if(wr && b1){ const d = opening ? b1.getBoundingClientRect().left - (wr.getBoundingClientRect().left + 8) : b1.getBoundingClientRect().left - x0; const go = () => { try{ wr.scrollLeft += d; }catch(e){} }; if(Math.abs(d) > 2){ if(opening && wr.scrollTo) wr.scrollTo({ left: wr.scrollLeft + d, behavior: "smooth" }); else go(); } } return; }
   const th = () => ((document.getElementById("islTop") || {}).offsetHeight || 0) + 8;
@@ -213,6 +213,7 @@ if(gameIslandLocked(isl)){ showLevelFlashGame(`${isl.name} ${gameIslandNeed(isl)
 if(isl.mola){ showMola(); return; }
 if(isl.adv){ showAdventure(); return; }
 gameIsland = islId;
+try{ lastSave("cocuk", gameProfile(), { isl: islId }); }catch(e){}   /* kaldığın yerden devam: açılan ada kaydedilir (2026-12-12 a) */
 exitGameMode();
 hideGameScreens();
 document.getElementById("mainApp").style.display = "none";
@@ -527,6 +528,7 @@ if(ci < 0) return;
 if(!(currentPlayerName || "").trim()){ gamePendingStart = [exId, islId]; openGameWho(); return; }
 if(!(opts && opts.test) && gxOver()){ gxShowSleep(); return; }   /* testler oyun süresine sayılmaz */
 gameStop = { exId, islandId: islId || gameIsland, coop: opts && opts.coop ? opts.coop : null, test: !!(opts && opts.test) };
+try{ if(typeof zaLastOyun === "function") zaLastOyun(exId, gameStop.islandId, gameStop.test); }catch(e){}   /* KURAL (kaldığın yerden devam: yer kaydı, 2026-12-12 a): açılan oyun, geldiği alana göre (Zihin Adaları · Tüm Oyunlar · Testler) kişinin kaldığı yer olarak kaydedilir */
 try{ const mb = document.getElementById("gameMapBtn"); if(mb && mb.lastChild) mb.lastChild.textContent = gameStop.test ? " Testi bitir" : (window.gxReturnTo === "all" ? " Oyunlar" : " Harita"); }catch(e){}   /* KURAL (Tüm Oyunlar / Testler, 2026-11-25): geri düğmesi geldiği yere döner */
 gameIsland = gameStop.islandId;
 hideGameScreens();

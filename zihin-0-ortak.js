@@ -365,17 +365,37 @@ function zaAraUygun(){ try{ if(!zaBilimOto() || document.getElementById("zaSplas
   if(typeof tourState !== "undefined" && tourState) return false; return true; }catch(e){ return false; } }
 function zaAraGecis(){ try{ if(!zaBilimOto()) return; const d = zaBilimGet(), now = Date.now(); d.ara = d.ara || {}; if(!d.ara.sonraki){ zaAraKur(); return; } d.ara.gecis = (d.ara.gecis || 0) + 1; const gun = new Date().toDateString(); if(d.ara.gun !== gun){ d.ara.gun = gun; d.ara.say = 0; } zaBilimSet(d);
   if(now < d.ara.sonraki || d.ara.gecis < (d.ara.hedef || 3) || (d.ara.say || 0) >= 6) return;
-  setTimeout(() => { if(!zaAraUygun()) return; const d2 = zaBilimGet(); d2.ara.say = (d2.ara.say || 0) + 1; zaBilimSet(d2); zaAraGoster(); zaAraKur(); }, 900); }catch(e){} }
+  setTimeout(() => { if(!zaAraUygun()) return; if(!(typeof imagesReady === "function" && imagesReady())) return;   /* resim paketleri bitmeden ara kart gösterilmez (2026-12-12 a) */ const d2 = zaBilimGet(); d2.ara.say = (d2.ara.say || 0) + 1; zaBilimSet(d2); zaAraGoster(); zaAraKur(); }, 900); }catch(e){} }
 function zaAraGoster(k0){ try{ const k = k0 || zaKartSec(), c = zaKartHTML(k); const o = document.createElement("div"); o.id = "zaAraKart"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
   o.innerHTML = `<div class="zak-kart zsb-${c.tur}">${c.h}<div class="zsb-g"><span class="zsb-devam">Devam etmek için dokun ›</span></div></div>`; document.body.appendChild(o); zaKartImgFill(o); window.__zaAraKart = k;
   let acik = Date.now(); o.addEventListener("click", () => { if(Date.now() - acik < 700) return; o.classList.add("kalk"); setTimeout(() => { try{ o.remove(); }catch(e){} }, 380); });   /* açılır açılmaz gelen dokunuş (ekran geçişindeki dokunuş) sayılmaz */
   requestAnimationFrame(() => o.classList.add("on")); return o; }catch(e){ return null; } }
 /* durak 1: açılış kartı — yüklenirken; dokununca geçer */
+/* KURAL (açılış kartı resmiyle birlikte görünür, 2026-12-12 a; kullanıcı bildirimi — "Biliyor muydun görselindeki resimler sonra geliyor, ilk önce daha önceki tasarım görünüyor"): resimli bilgi kartı açılış ekranında önce çizgi simgeyle görünüp sonra resme dönmez.
+   1) Bir sonraki açılışın kartı önceden seçilir, resminin küçük bir kopyası cihazda saklanır (za_sp_kart_v1); açılışta kart ilk andan resmiyle çıkar (resim paketleri beklenmez).
+   2) Saklı kart yoksa (ilk açılış, saklama alanı dolu) kart, resmi gelene kadar görünmez — yeri ayrılır, ekran oynamaz — ve resmiyle birlikte belirir. Resim paketleri bittiği hâlde resim yoksa ya da uygulama hazır olduktan 2,5 sn sonra hâlâ gelmediyse kart çizgi simgesiyle gösterilir ve sonradan DEĞİŞMEZ.
+   3) Ara geçiş kartı resim paketleri bitmeden gösterilmez (o da çizgi simgeyle açılıp sonradan resme dönmez) */
+const ZA_SP_KART = "za_sp_kart_v1";
+function zaKartGecerli(k){ try{ const t = k[0], id = k.slice(2); return t === "b" ? !!ZA_BILIM[id] : t === "o" ? ZA_KART_OZ.some(x => x.id === id) : t === "i" ? ZA_KART_IL.some(x => x.id === id) : false; }catch(e){ return false; } }
+function zaSpKartSakla(){ try{ if(!zaBilimOto() || localStorage.getItem(ZA_SP_KART)) return; const k = zaKartSec(); let g = null; if(k[0] === "i"){ const i = ZA_KART_IL.find(x => x.id === k.slice(2)); g = i && i.g; }
+  const yaz = (src) => { try{ localStorage.setItem(ZA_SP_KART, JSON.stringify({ k, src: src || "" })); }catch(e){ try{ localStorage.setItem(ZA_SP_KART, JSON.stringify({ k, src: "" })); }catch(e2){} } };
+  const src = g ? zaKartImg(g) : null; if(!src){ yaz(""); return; }
+  const im = new Image(); im.onload = () => { try{ const B = 168, c = document.createElement("canvas"), o = Math.min(1, B / Math.max(im.naturalWidth, im.naturalHeight)); c.width = Math.max(1, Math.round(im.naturalWidth * o)); c.height = Math.max(1, Math.round(im.naturalHeight * o)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); yaz(c.toDataURL("image/png")); }catch(e){ yaz(src.length < 120000 ? src : ""); } }; im.onerror = () => yaz(""); im.src = src; }catch(e){} }
+function zaSpKartSonraki(n){ try{ if(!zaBilimOto()) return; if(typeof imagesReady === "function" && imagesReady()){ zaSpKartSakla(); return; } if((n || 0) < 200) setTimeout(() => zaSpKartSonraki((n || 0) + 1), 3000); }catch(e){} }
+function zaSpKartBekle(kt, emo, t0){ try{ const sp = document.getElementById("zaSplash"); if(!sp || !document.body.contains(kt)){ kt.removeAttribute("data-bek"); return; }
+  const src = zaKartImg(emo.dataset.g);
+  if(src){ let bitti = false; const son = () => { if(bitti) return; bitti = true; emo.innerHTML = `<img src="${src}" alt="" data-cut="1">`; kt.removeAttribute("data-bek"); }; const im = new Image(); im.onload = son; im.onerror = son; im.src = src; setTimeout(son, 1500); return; }
+  const now = Date.now(); if(sp.__off && !sp.__hzT) sp.__hzT = now;
+  if((typeof imagesReady === "function" && imagesReady()) || (sp.__hzT && now - sp.__hzT > 2500) || now - t0 > 30000){ kt.removeAttribute("data-bek"); return; }   /* resim gelmeyecek: çizgi simgeyle göster, sonradan değiştirme */
+  setTimeout(() => zaSpKartBekle(kt, emo, t0), 120); }catch(e){ try{ kt.removeAttribute("data-bek"); }catch(e2){} } }
 function zaBilimAcilis(){ try{ const sp = document.getElementById("zaSplash"), kt = document.getElementById("zaSpBilim"); if(!sp || !kt || sp.__off || !zaBilimOto()) return;
-  const k = (navigator.webdriver && window.__zaKartZorla) || zaKartSec(), c = zaKartHTML(k); window.__zaSpKart = k;   /* __zaKartZorla: yalnız otomatik denetimde belirli kartı göstermek için */
+  let hazir = null; try{ hazir = JSON.parse(localStorage.getItem(ZA_SP_KART) || "null"); localStorage.removeItem(ZA_SP_KART); }catch(e){}
+  const zorla = navigator.webdriver && window.__zaKartZorla; if(zorla || !hazir || !hazir.k || !zaKartGecerli(hazir.k)) hazir = null;
+  const k = zorla || (hazir && hazir.k) || zaKartSec(), c = zaKartHTML(k); window.__zaSpKart = k;   /* __zaKartZorla: yalnız otomatik denetimde belirli kartı göstermek için */
   kt.className = "zsb-" + c.tur; kt.innerHTML = c.h + `<div class="zsb-g" id="zaSpDevam"><span class="zsb-bekle">Hazırlanıyor…</span><span class="zsb-devam">Devam etmek için dokun ›</span></div>`;
-  kt.style.display = ""; zaKartImgFill(kt); window.__zaSpTapOnly = true; sp.classList.add("bilim"); zaAraKur(true); }catch(e){} }
-zaBilimAcilis();
+  const emo = kt.querySelector(".zsb-emo[data-g]"); if(emo && !emo.querySelector("img")){ if(hazir && hazir.src) emo.innerHTML = `<img src="${hazir.src}" alt="" data-cut="1">`; else { kt.setAttribute("data-bek", "1"); zaSpKartBekle(kt, emo, Date.now()); } }
+  kt.style.display = ""; window.__zaSpTapOnly = true; sp.classList.add("bilim"); zaAraKur(true); }catch(e){} }
+zaBilimAcilis(); setTimeout(zaSpKartSonraki, 4000);
 /* durak 2: alan kartı — Bilim ne diyor? */
 function zaBilimSheet(catId, oto){ const b = ZA_BILIM[catId]; if(!b || typeof whoSheet !== "function") return null;
   const sec = (k, t, ek) => `<div class="bl-sec"><div class="bl-k">${k}</div><div class="bl-p">${zaBilimEsc(t)}</div>${ek || ""}</div>`;
