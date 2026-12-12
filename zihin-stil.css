@@ -395,6 +395,18 @@ html.ins-xs .sdmt-pair > div{width:36px;height:36px;padding:4px}   /* küçük t
 #board .wm-wrap.za-side{position:relative}
 #board .wm-wrap.za-side > .wm-info{position:absolute;top:50%;transform:translateY(-50%);margin:0;line-height:1.35;min-height:0}
 #board .wm-wrap.za-side > .wm-dots{position:absolute;margin:0;justify-content:center;flex-wrap:wrap}
+/* KURAL (yatayda küçültme yerine yan düzen, 2026-12-11 g; kullanıcı kararı): yatay telefonda soru + seçenek tahtası boydan sığmıyorsa (za-gen) yazılı seçenek sütunu yazının gerektirdiği kadar genişler (yer yoksa daralır, yazı alt satıra geçer) — dar sütunda üç dört satıra bölünüp tahtayı boydan taşırmaz; sığıyorsa seçenek düğmeleri eski enindedir; "Bir daha dinle" düğmesi seçeneklerin altına geçtiğinde ortalı durur */
+@media (orientation:landscape) and (max-height:520px){
+  #board .wm-wrap > .qz-ls.za-gen{max-width:100%;box-sizing:border-box}
+  #board .wm-wrap > .qz-ls.za-gen > div:first-child{flex:0 1 auto;min-width:0}
+  #board .wm-wrap > .qz-ls.za-gen .qz-txt-grid{flex:0 1 auto;width:max-content;max-width:100%;margin:0}
+  #board .wm-wrap > .qz-ls > .qz-ls-r{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;flex:0 1 auto}
+  #board .wm-wrap > .qz-ls > .qz-ls-r > .qz-replay{margin-bottom:0}
+  #board .wm-wrap.za-tek{position:relative}
+  #board .wm-wrap.za-tek > .wm-dots{position:absolute;right:0;width:auto;margin:0;align-items:center}
+  #board .wm-wrap.za-tek > .wm-info{align-self:flex-start;text-align:left;max-width:calc(100% - var(--zaTekW,160px))}
+  #board .wm-wrap.za-sik{gap:6px;padding-top:0;padding-bottom:0}
+}
 /* KURAL (Hangisi Benziyor düzeni, 2026-11-20; kullanıcı kararı): örnek resimler açık zemin üstünde düz çerçeveli kartlarda; resim kenara taşmaz */
 #board .sim-stim{display:flex;gap:10px;justify-content:center;align-items:center;width:max-content;max-width:100%;margin:0 auto;padding:8px 10px;border-radius:20px;background:#EEF2F6;box-sizing:border-box}
 #board .sim-ref{box-sizing:border-box;width:104px;height:104px;padding:7px;border-radius:16px;background:var(--panel, #fff);border:2px solid var(--line, #DDE6EE);display:flex;align-items:center;justify-content:center;flex:0 1 104px;min-width:0}
@@ -727,7 +739,7 @@ html.tabui-ls #whoScreen .hm-wrap.hc{zoom:var(--tabZ,1);width:min(1240px,calc((1
   .hc #hmEtk .ha-grid .ha-b i{display:none}
 }
 @media (orientation:portrait), (max-width:599px){
-  /* KURAL (ana sayfa · C yükseklik, 2026-11-25): dikeyde sarmalayıcı ekranın kalan yüksekliğine uzanır (sabit var(--zaIH,100dvh) − 44 px hesabı yok; alt güvenli alan ve tablet ölçeği taşma yaratmaz) */
+  /* KURAL (ana sayfa · C yükseklik, 2026-11-25): dikeyde sarmalayıcı ekranın kalan yüksekliğine uzanır (sabit 100dvh − 44 px hesabı yok; alt güvenli alan ve tablet ölçeği taşma yaratmaz) */
   #whoScreen .ha-wrap.hc{min-height:0;align-self:stretch}
   #whoScreen .hm-wrap.hc{gap:clamp(8px,calc(var(--zaIH,100vh) * 0.016),16px);padding-bottom:4px}
   #whoScreen:has(.hc){padding-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -1972,7 +1984,7 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html:not(.game-mode) body #mainApp #timerBtn{grid-row:2;grid-column:-3;align-self:center;min-height:40px !important;padding:8px 14px;font-size:15px !important;white-space:nowrap}
   html:not(.game-mode) body #mainApp #errorRow{grid-row:2;grid-column:-2;align-self:stretch;margin:0;padding:2px 10px;border-radius:12px}
   html:not(.game-mode) body #mainApp #errorRowLabel{font-size:11.5px;max-width:64px;line-height:1.1;white-space:normal}
-  html:not(.game-mode) body #mainApp #instructionBox{grid-row:3;align-self:end;margin:6px 0 0 !important;border:0 !important;border-radius:14px 14px 0 0 !important;background:#E3F1FF !important;color:#14385F !important;font-size:12.5px !important;line-height:1.3 !important;padding:5px 12px 5px 44px !important;min-height:36px;box-sizing:border-box;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;box-shadow:none !important}
+  html:not(.game-mode) body #mainApp #instructionBox{grid-row:3;align-self:end;margin:5px 0 0 !important;border:0 !important;border-radius:14px 14px 0 0 !important;background:#E3F1FF !important;color:#14385F !important;font-size:12.5px !important;line-height:1.3 !important;padding:5px 12px 5px 44px !important;min-height:36px;box-sizing:border-box;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;box-shadow:none !important}
   html:not(.game-mode) body #mainApp #instructionBox *,html:not(.game-mode) body #mainApp #instructionBox .ib-lbl{color:#14385F !important}
   html:not(.game-mode) body #mainApp #instructionBox .example{display:none}
   html:not(.game-mode) body #mainApp #instructionBox .instr-spk{left:6px;top:50%;margin-top:-15px;width:30px;height:30px;background:#fff;color:#1F3A5C !important}
@@ -2000,7 +2012,9 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html:not(.game-mode).za-running body #mainApp #reshuffleBtn,html:not(.game-mode).za-running body #mainApp #prevBtn,html:not(.game-mode).za-running body #mainApp #nextBtn{visibility:hidden}
 }
 @media (orientation:landscape) and (max-height:520px){
-  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){grid-template-columns:var(--l5rw) minmax(90px,1fr) minmax(64px,auto) auto auto auto;padding-top:8px;padding-bottom:6px}
+  html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){grid-template-columns:var(--l5rw) minmax(90px,1fr) minmax(64px,auto) auto auto auto;padding-top:13px;padding-bottom:6px}   /* KURAL (yatayda üst kenara düğme konmaz — yeni yatay düzende de, 2026-12-11 f; tam denetim bulgusu): 8 Aralık'taki sol çubuklu yatay düzende üst sıra 8 – 10 px'ten başlıyordu (Başlat / Bitir, geri, süre); 28 Kasım kuralı en az 13 px istiyor. Üst boşluk 13 px (önceden 8); tahta küçülmesin diye üst sıranın boyu 40 px (önceden 44; düğmeler zaten 40 px), yönerge kutusunun üst aralığı 5 px (önceden 6): tahtanın boyu değişmez */
+  html:not(.game-mode){--l5h:40px}
+  html:not(.game-mode) body #mainApp .exh-cat .exh-bl{top:0;right:-12px;width:20px;height:20px;font-size:12px}   /* "Bilim ne diyor?" (i) düğmesi de üst kenardan 13 px aşağıda: kartın üst köşesinden yukarı taşmaz; başlık daralmasın diye 20 px'lik hâliyle kartın sağ kenarında durur (dokunma alanı aynı) */
   html:not(.game-mode) body #mainApp #exhCloud,html:not(.game-mode) body #mainApp .exh-mode,html:not(.game-mode) body #mainApp .exh-cat > span:first-child{display:none}
   html:not(.game-mode) body #mainApp .exh-ttl{padding:1px 8px}
   html:not(.game-mode) body #mainApp .exh-exbtn{font-size:15px}
@@ -2069,8 +2083,8 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
 /* KURAL (bilgilendirici yazılar yeni görünüş, 2026-12-08 c; kullanıcı seçimi — Düzey B, Uyarı B, Kaydet A): beyaz kart, renkli kare simge, kalın başlık + ince açıklama; düzey bildirimi kalın renkli çerçeveli; kaydet ipucu tahtanın üst kenarında yeşil şerit (yarım bırakılınca turuncu); renkler standart yeşil/turuncu, soluk zemin yok */
 .zn{display:flex;align-items:center;gap:12px;text-align:left}
 /* KURAL (bildirim içeriği örtmez, 2026-12-10 h): boş yer dar olduğunda bildirim küçük boyuna geçer */
-#zaToast.zn-sm,#levelFlash.zn-sm,#gameToast.zn-sm{padding:6px 12px!important;font-size:13.5px!important;border-radius:14px!important}
-#zaToast.zn-sm:has(.zn),#levelFlash.zn-sm:has(.zn){padding:5px 12px 5px 5px!important}
+html body #zaToast.zn-sm,html body #levelFlash.zn-sm,html body #gameToast.zn-sm{padding:6px 12px;font-size:13.5px;border-radius:14px}
+html body #zaToast.zn-sm:has(.zn),html body #levelFlash.zn-sm:has(.zn){padding:5px 12px 5px 5px}
 .zn-sm .zn{gap:8px}.zn-sm .zn-ic{width:30px;height:30px;border-radius:9px}.zn-sm .zn-ic svg{width:18px;height:18px}.zn-sm .zn-t{font-size:13.5px}.zn-sm .zn-s{font-size:12px;margin-top:0}
 .zn-ic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#1FA463;color:#fff}
 .zn.zn-i-info .zn-ic{background:#145A8C}
@@ -2135,6 +2149,26 @@ html:not(.game-mode) #exHead #exhStage .exh-cv b,html:not(.game-mode) #exHead #e
   html:not(.game-mode) body #mainApp.app:has(#saveResultBtn[style*="block"]) #timerBtn{display:none}
   html:not(.game-mode) body #mainApp.app:has(#saveHint[style*="block"]) #exhBilim{visibility:hidden}
 }
+/* KURAL (stil eklemeleri kendi bloğunda, 2026-12-11 e — tam denetim bulgusu): oyun çubuğu ve yatay hoparlör kuralları 11 Aralık c'de dosyanın sonuna eklenmişti; etkinlik sayfasının üstüne ait oldukları için bu bloğa alındı ve !important'sız yazıldı (blok sınırı 122) */
+/* KURAL (oyun çubuğu renkleri, 2026-12-11 c; kullanıcı isteği — "başla butonunu lacivert yap, düzey butonunu beyaz yap"): oyun modunda (Zihin Adaları, Tüm Oyunlar, Testler; yatay ve dikey) Başlat düğmesi lacivert zeminde beyaz yazılıdır; seçili düzey düğmesi beyazdır (lacivert yazı, ince çerçeve). Eylem düğmesi koyu, seçim düğmesi açık renktedir — ikisi karışmaz. Bitir (kırmızı) değişmez */
+html.game-mode body #mainApp #timerBtn.timer-btn:not(.running){background-color:#0A5284;background-image:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,0) 52%,rgba(0,0,0,.06) 100%);color:#fff;-webkit-text-fill-color:#fff;text-shadow:none;box-shadow:0 4px 0 #053352}
+html.game-mode body #mainApp #timerBtn.timer-btn:not(.running)::before{display:none}
+html.game-mode body #mainApp #timerBtn.timer-btn:not(.running) *{color:#fff}
+html.game-mode .gm-lv-seg{background:#DCE6EF}
+html.game-mode .gm-lv-seg button.on{background:#fff;color:#0A3C5F;box-shadow:0 2px 0 #B5C7D6, inset 0 0 0 2px #B5C7D6}
+/* KURAL (yatay oyun tahtasında yönerge hoparlörü, 2026-12-11 c) */
+#lsInstrSpk{display:none}
+html.game-mode #lsInstructionBox{position:relative}
+html.game-mode #lsInstructionBox > #lsInstrSpk{display:inline-flex;position:absolute;left:6px;top:50%;margin-top:0;transform:translateY(-50%);height:min(28px, calc(100% - 2px));width:auto;aspect-ratio:1 / 1;min-width:0;min-height:0;padding:0;background:#fff;color:#0B466F}   /* tek satırlık kısa yönerge kutusunda hoparlör kutunun boyuna uyar, kutudan taşmaz */
+html.game-mode #lsInstructionBox > #lsInstrSpk::after{content:"";position:absolute;inset:0 -7px}   /* dokunma alanı yalnız yana genişler; kutunun boyunu taşırmaz */
+html.game-mode #lsInstructionBox > #lsInstrSpk svg{width:58%;height:58%}
+html.game-mode #mainApp > #lsInstructionBox:not(.ls-spk-olc):not(.ls-spk-dar){padding-left:42px}
+/* hoparlör tahtayı küçültmez: hoparlörün yeri yönergeye satır ekleyecekse (kod ölçer) "Yönerge:" sözü yerini hoparlöre bırakır — yazıya kalan genişlik hoparlörsüz hâlinden az olmaz */
+html.game-mode #lsInstructionBox.ls-spk-olc > #lsInstrSpk{display:none}
+html.game-mode #mainApp > #lsInstructionBox.ls-spk-dar::before{content:none}
+html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk{position:relative;left:auto;top:auto;transform:none;display:inline-flex;vertical-align:top;height:18px;width:18px;margin:-2px 5px -3px 0}   /* dar düzen: hoparlör ilk satırın başında, "Yönerge:" sözünün yerinde durur (18 + 5 px, sözden dar; bir satır boyunda, alt satıra binmez) — öteki satırlardan yer almaz */
+html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk::after{inset:-8px -7px -1px -7px}   /* dokunma alanı yukarı ve yana genişler; alta taşmaz */
+html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk svg{width:66%;height:66%}
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
 .gr-line.gx{color:#7A5600}
@@ -2234,14 +2268,14 @@ html:not(.game-mode) #exHead #exhStage .exh-cv b,html:not(.game-mode) #exHead #e
 @media (orientation:landscape) and (max-height:560px){
   #gameReward{overflow:hidden}
   #gameReward .gr-inner{max-width:940px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:minmax(0,1fr) auto;column-gap:22px;row-gap:8px;align-items:center;min-height:0;height:100%;padding:10px max(24px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))}
-  #gameReward .gr-head{grid-column:1;grid-row:1;flex:none;align-self:stretch;justify-content:center;min-width:0;min-height:0;gap:6px;overflow:hidden}
+  #gameReward .gr-head{grid-column:1;grid-row:1 / span 2;flex:none;align-self:stretch;justify-content:center;min-width:0;min-height:0;gap:6px;overflow:hidden}
   #gameReward .gr-body{display:contents}
-  #gameReward .gr-card{grid-column:2;grid-row:1 / span 2;align-self:center;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0}
-  #gameReward .gr-btns{grid-column:1;grid-row:2;padding-bottom:0;padding-top:0;gap:8px 12px}
+  #gameReward .gr-card{grid-column:2;grid-row:1;align-self:end;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0}
+  #gameReward .gr-btns{grid-column:2;grid-row:2;align-self:start;padding-bottom:0;padding-top:0;gap:8px 12px}   /* KURAL (oyun sonu sığar, 2026-12-06 — yatayda solda maskot, yer, başlık, yıldızlar, düzeyler; sağda kart ve düğmeler): 11 Aralık c'de düğmeler sola alınmıştı; tam denetimde kurala aykırı bulundu ve 11 Aralık e'de yeniden sağa, kartın altına alındı. Kart uzunsa yalnız kartın içi kayar, düğmeler hep ekrandadır */
   #gameReward #grRouteBtn.gr-primary{margin:0}
-  #gameReward > .gr-inner > #grRouteBtn{grid-column:1}
-  #gameReward .gr-mascot,#gameReward.many .gr-mascot{width:66px !important;height:66px !important;margin-bottom:-4px}
-  #gameReward.k2 .gr-mascot{width:52px !important;height:52px !important}
+  #gameReward > .gr-inner > #grRouteBtn{grid-column:2}
+  html body #gameReward .gr-inner .gr-mascot,html body #gameReward.many .gr-inner .gr-mascot{width:66px;height:66px;margin-bottom:-4px}
+  html body #gameReward.k2 .gr-inner .gr-mascot{width:52px;height:52px}
   #gameReward.k3 .gr-mascot{display:none}
   #gameReward.many .gr-inner{padding-top:10px;gap:8px 22px}
   #gameReward .gr-rays{left:26%;top:40%}
@@ -3072,23 +3106,3 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 @media (max-width:430px) and (orientation:portrait){ .dl-top .dt-p small{display:none} .ag-top .dl-top,.tr-btns .dl-top{padding:3px 8px 3px 4px} }
 #testsScreen .ag-top{flex-wrap:nowrap}
 #testsScreen .ag-top .ag-tt{min-width:0;flex:1 1 auto}
-
-/* KURAL (oyun çubuğu renkleri, 2026-12-11 c; kullanıcı isteği — "başla butonunu lacivert yap, düzey butonunu beyaz yap"): oyun modunda (Zihin Adaları, Tüm Oyunlar, Testler; yatay ve dikey) Başlat düğmesi lacivert zeminde beyaz yazılıdır; seçili düzey düğmesi beyazdır (lacivert yazı, ince çerçeve). Eylem düğmesi koyu, seçim düğmesi açık renktedir — ikisi karışmaz. Bitir (kırmızı) değişmez */
-html.game-mode body #mainApp #timerBtn.timer-btn:not(.running){background-color:#0A5284 !important;background-image:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,0) 52%,rgba(0,0,0,.06) 100%) !important;color:#fff !important;-webkit-text-fill-color:#fff;text-shadow:none !important;box-shadow:0 4px 0 #053352 !important}
-html.game-mode body #mainApp #timerBtn.timer-btn:not(.running)::before{display:none}
-html.game-mode body #mainApp #timerBtn.timer-btn:not(.running) *{color:#fff !important}
-html.game-mode .gm-lv-seg{background:#DCE6EF}
-html.game-mode .gm-lv-seg button.on{background:#fff;color:#0A3C5F;box-shadow:0 2px 0 #B5C7D6, inset 0 0 0 2px #B5C7D6}
-/* KURAL (yatay oyun tahtasında yönerge hoparlörü, 2026-12-11 c) */
-#lsInstrSpk{display:none}
-html.game-mode #lsInstructionBox{position:relative}
-html.game-mode #lsInstructionBox > #lsInstrSpk{display:inline-flex;position:absolute;left:6px;top:50%;margin-top:0;transform:translateY(-50%);height:min(28px, calc(100% - 2px));width:auto;aspect-ratio:1 / 1;min-width:0;min-height:0;padding:0;background:#fff;color:#0B466F}   /* tek satırlık kısa yönerge kutusunda hoparlör kutunun boyuna uyar, kutudan taşmaz */
-html.game-mode #lsInstructionBox > #lsInstrSpk::after{content:"";position:absolute;inset:0 -7px}   /* dokunma alanı yalnız yana genişler; kutunun boyunu taşırmaz */
-html.game-mode #lsInstructionBox > #lsInstrSpk svg{width:58%;height:58%}
-html.game-mode #mainApp > #lsInstructionBox:not(.ls-spk-olc):not(.ls-spk-dar){padding-left:42px !important}
-/* hoparlör tahtayı küçültmez: hoparlörün yeri yönergeye satır ekleyecekse (kod ölçer) "Yönerge:" sözü yerini hoparlöre bırakır — yazıya kalan genişlik hoparlörsüz hâlinden az olmaz */
-html.game-mode #lsInstructionBox.ls-spk-olc > #lsInstrSpk{display:none}
-html.game-mode #mainApp > #lsInstructionBox.ls-spk-dar::before{content:none}
-html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk{position:relative;left:auto;top:auto;transform:none;display:inline-flex;vertical-align:top;height:18px;width:18px;margin:-2px 5px -3px 0}   /* dar düzen: hoparlör ilk satırın başında, "Yönerge:" sözünün yerinde durur (18 + 5 px, sözden dar; bir satır boyunda, alt satıra binmez) — öteki satırlardan yer almaz */
-html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk::after{inset:-8px -7px -1px -7px}   /* dokunma alanı yukarı ve yana genişler; alta taşmaz */
-html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk svg{width:66%;height:66%}
