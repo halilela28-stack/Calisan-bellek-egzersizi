@@ -85,7 +85,7 @@ function elRoadPts(n, orient){ for(let g = 0; g < 60; g++){ const cp = Array.fro
     let pts = elSpline(cp, 14); if(pts.some(p => p[1] < 12 || p[1] > 88)) continue; if(orient) pts = pts.map(p => [p[1], p[0]]); if(Math.random() < .5) pts = pts.reverse(); return pts; }
   return [[12, 50], [88, 50]]; }
 const EL_DASH = {
-  line: () => Math.random() < .5 ? [[12, 50], [88, 50]] : [[15, 80], [85, 20]],
+  line: () => randomItem([[[12, 50], [88, 50]], [[15, 80], [85, 20]], [[50, 14], [50, 86]], [[14, 36], [86, 64]]]),   /* 2026-12-13 c: düz çizgi dört yönde (yatay, yükselen, dikey, hafif inen) */
   diag: () => [[15, 20], [85, 80]],
   zig: (k) => Array.from({length: 2 * k + 1}, (_, i) => [12 + 76 * i / (2 * k), i % 2 ? 32 : 68]),
   wave: (k) => Array.from({length: 81}, (_, i) => [12 + 76 * i / 80, 50 - 20 * Math.sin(Math.PI * 2 * k * i / 80)]),
@@ -93,8 +93,9 @@ const EL_DASH = {
   steps: (k) => { const o = []; for(let i = 0; i < k; i++){ const x0 = 12 + 76 * i / k, x1 = 12 + 76 * (i + 1) / k, y = i % 2 ? 34 : 66, y2 = i % 2 ? 66 : 34; o.push([x0, y], [x1, y]); if(i < k - 1) o.push([x1, y2]); } return o; },
   mount: (k) => Array.from({length: 2 * k + 1}, (_, i) => [12 + 76 * i / (2 * k), i % 2 ? 22 : 75]),
   loops: (k) => Array.from({length: 161}, (_, i) => { const t = Math.PI * 2 * k * i / 160, a = 76 / (2 * Math.PI * k + 2.2); return [12 + a * (t + 1.1) - 13 * Math.sin(t), 55 - 16 * Math.cos(t)]; }) };
-const EL_DASH_PLAN = { pre:[[["line"],["diag"]], [["zig",2],["wave",1],["arch"]], [["zig",3],["wave",2],["steps",3],["mount",2]]],
-  post:[[["zig",3],["wave",2],["steps",3],["arch"]], [["zig",4],["wave",3],["steps",4],["mount",3]], [["loops",3],["wave",4],["zig",5],["loops",4]]] };
+/* KURAL (tek tip tahta olmaz, 2026-12-13 c): Kesik Çizgiyi Geç'te her düzeyin çizgi listesi turdan uzundur (5 – 6 çizgi), tur her oturumda başka bir alt kümeyle açılır; önce düzeyin 3 – 4 çizgisi her oturumda aynen geliyordu */
+const EL_DASH_PLAN = { pre:[[["line"],["diag"]], [["zig",2],["wave",1],["arch"],["mount",1],["steps",2]], [["zig",3],["wave",2],["steps",3],["mount",2],["arch"],["wave",1.5]]],
+  post:[[["zig",3],["wave",2],["steps",3],["arch"],["mount",2],["zig",2]], [["zig",4],["wave",3],["steps",4],["mount",3],["loops",2],["wave",2.5]], [["loops",3],["wave",4],["zig",5],["loops",4],["mount",4],["steps",5]]] };
 const EL_DASH_TR = { line:"düz çizgi", diag:"eğik çizgi", zig:"zikzak", wave:"dalga", arch:"kemer", steps:"basamak", mount:"dağlar", loops:"ilmek" };
 /* harf ve şekiller (kalem darbeleri): okul öncesi şekiller ve yazı öncesi çizgiler, okul sonrası harf ve rakamlar */
 const EL_LT = {
@@ -112,6 +113,10 @@ const EL_LT = {
 const EL_LT_PLAN = { pre:[["dikey çizgi","yatay çizgi","daire","artı"], ["kare","üçgen","çarpı","baklava"], ["zikzak","dalga","ilmek","baklava","üçgen"]],
   post:[["L","T","E","F","H","1"], ["A","K","M","N","V","Y","Z","4","7"], ["C","O","U","S","D","P","B","2","3","5"]] };
 const elLtName = (k) => k.length === 1 ? (/\d/.test(k) ? `${k} rakamı` : `${k} harfi`) : k;
+/* KURAL (tek tip tahta olmaz, 2026-12-13 c; gözle bakışta bulundu): Taşırmadan Boya ve Şeklin Etrafından Geç'te tur, düzeyin kendi şekillerinin yarısından çoğu + bütün şekillerden (11 şekil) karışık kalanla kurulur;
+   önce her oturum düzeyin aynı 3 – 4 şekliyle açılıyordu. Zorluk fırça / şerit genişliğinden gelir, o düzeye göre değişmez. Turda aynı şekil iki kez gelmez */
+const EL_SH_HEPSI = ["circle","square","triangle","diamond","hexagon","heart","house","fish","star","moon","cloud"];
+function elKaris(cekirdek, N){ const k = Math.min(cekirdek.length, Math.floor(N / 2) + 1), a = shuffleArray(cekirdek.slice()).slice(0, Math.min(k, N)), b = shuffleArray(EL_SH_HEPSI.filter(x => !a.includes(x))); return shuffleArray(a.concat(b).slice(0, N)); }
 function elPickN(list, lower, N){ const a = shuffleArray(list.slice()), b = shuffleArray([...new Set((lower || []).filter(x => !list.includes(x)))]); return a.concat(b).slice(0, N); }   /* alt düzey listesi birden çok düzeyden gelince aynı öğe iki kez alınmaz (2026-12-03) */
 
 /* KURAL (Şeklin Etrafından Geç şeridi, 2026-12-03; alan denetimi): şerit, şeklin dışbükey zarfının her yönden aynı uzaklıktaki çizgisidir (yuvarlak köşeli). Önceden şekil büyütülerek
@@ -131,7 +136,7 @@ function elTraceTrials(id){ const t = yzT(), pre = isPre(), N = EL_N(), out = []
       out.push({ G: elResample(P, 1.5), tol, style:"road", P, need:.94 }); } }
   if(id === "el-around"){ const tol = elTier([8, 7, 6], [6.5, 5.5, 4.6]), list = pre ? [["circle","square","triangle"], ["heart","house","diamond"], ["star","fish","heart","hexagon"]][t] : [["circle","square","triangle","hexagon"], ["heart","house","fish","diamond"], ["star","moon","cloud","fish"]][t];
     const lower = pre ? [["heart","house","diamond"], ["circle","square","triangle"], ["heart","house","diamond"]][t] : [["heart","house","fish","diamond"], ["circle","square","triangle","hexagon"], ["heart","house","fish","diamond"]][t];
-    elPickN(list, lower, N).forEach(sh => { const r = 21 - t * 1.5, S = elShape(sh, 50, 50, r), gap = tol + 4, ring = elRing(S, gap), col = randomItem(EL_COLS), G = elResample(ring.concat([ring[0]]), 1.5);
+    elKaris(list, N).forEach(sh => { const r = 21 - t * 1.5, S = elShape(sh, 50, 50, r), gap = tol + 4, ring = elRing(S, gap), col = randomItem(EL_COLS), G = elResample(ring.concat([ring[0]]), 1.5);
       out.push({ G, tol, style:"ring", P: ring, S, col, nm: EL_SH_TR[sh], need:.95 }); }); }
   if(id === "el-letter"){ const tol = elTier([9, 8, 7], [7, 6, 5.2]), plan = EL_LT_PLAN[pre ? "pre" : "post"];
     elPickN(plan[t], t ? plan[t - 1] : plan[1], N).forEach(k => { const strokes = EL_LT[k].map(s => elResample(s, 1.5)); out.push({ G: strokes.flat(), tol, style:"letter", strokes, nm: elLtName(k), need:.9 }); }); }
@@ -274,8 +279,13 @@ const EL_NUM_FIG = { uçurtma:[[50,10],[78,40],[50,90],[22,40]], ev:[[25,85],[25
   balık:[[12,50],[32,30],[58,28],[76,44],[90,28],[90,72],[76,56],[58,72],[32,70]], gemi:[[12,60],[40,60],[40,12],[80,48],[52,48],[52,60],[88,60],[74,86],[26,86]],
   yıldız: Array.from({length: 10}, (_, k) => { const a = (-90 + 36 * k) * Math.PI / 180, r = k % 2 ? 16 : 38; return [50 + r * Math.cos(a), 54 + r * Math.sin(a)]; }),
   çam:[[50,8],[72,32],[58,32],[78,55],[62,55],[82,80],[56,80],[56,92],[44,92],[44,80],[18,80],[38,55],[22,55],[42,32],[28,32]], roket:[[50,8],[62,28],[62,62],[75,78],[60,74],[56,88],[44,88],[40,74],[25,78],[38,62],[38,28]],
-  kalp: Array.from({length: 12}, (_, k) => { const t = 2 * Math.PI * k / 12; return [50 + 36 * Math.pow(Math.sin(t), 3), 48 - 36 / 16 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; }) };
-const EL_NUM_PLAN = { pre:[["uçurtma","ev","baklava"], ["taç","balık","gemi"], ["yıldız","balık","gemi","çam"]], post:[["balık","gemi","taç","yıldız"], ["yıldız","çam","roket","kalp"], ["çam","roket","yıldız","kalp"]] };
+  kalp: Array.from({length: 12}, (_, k) => { const t = 2 * Math.PI * k / 12; return [50 + 36 * Math.pow(Math.sin(t), 3), 48 - 36 / 16 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; }),
+  /* KURAL (tek tip tahta olmaz, 2026-12-13 c; gözle bakışta bulundu): Noktaları Birleştir 10 → 19 şekil; önce her düzeyde 3 – 4 şekil vardı, her oturum aynı şekillerle açılıyordu. Yeni şekiller düzeyin nokta sayısına uygun (Başlangıç 4 – 5, Orta 7 – 9, Zor 10 – 15 nokta) */
+  "kare": [[26,26],[74,26],[74,74],[26,74]], "tekne": [[14,42],[86,42],[70,74],[30,74]], "beşgen": [[50,16],[84,42],[71,82],[29,82],[16,42]],
+  "ok": [[14,42],[54,42],[54,22],[88,50],[54,78],[54,58],[14,58]], "araba": [[10,72],[10,52],[28,50],[36,30],[66,30],[76,50],[90,54],[90,72]], "mantar": [[38,88],[38,58],[14,58],[26,30],[50,16],[74,30],[86,58],[62,58],[62,88]],
+  "kedi": [[22,16],[36,34],[64,34],[78,16],[82,58],[66,82],[50,88],[34,82],[18,58]], "kale": [[16,86],[16,24],[30,24],[30,38],[43,38],[43,24],[57,24],[57,38],[70,38],[70,24],[84,24],[84,86]],
+  "tişört": [[30,18],[42,26],[58,26],[70,18],[88,34],[78,48],[68,42],[68,86],[32,86],[32,42],[22,48],[12,34]] };
+const EL_NUM_PLAN = { pre:[["uçurtma","ev","baklava","kare","tekne","beşgen"], ["taç","balık","gemi","ok","araba","mantar","kedi"], ["yıldız","balık","gemi","çam","mantar","kedi","kale"]], post:[["balık","gemi","taç","yıldız","ok","araba","mantar","kedi"], ["yıldız","çam","roket","kalp","kale","tişört"], ["çam","roket","yıldız","kalp","kale","tişört"]] };
 /* KURAL (Noktaları Birleştir noktaları, 2026-12-03; alan denetimi): ardışık iki nokta birbirine yakalama yarıçapından yakın olmaz (gemide 5 → 6 dokunmadan kendiliğinden birleşiyordu: noktalar yeniden çizildi);
    numaralar alanın içinde kalır (çam ve roketin tepe numarası kenardan taşıyordu: şekil kenara çok yakınsa ortaya doğru küçültülür). Okul sonrası Zor'da tur Orta'dan kısa olmaz (alt düzeylerin şekilleri de kullanılır) */
 function elNumTrials(){ const t = yzT(), pre = isPre(), plan = EL_NUM_PLAN[pre ? "pre" : "post"], sub = elTier([0, 0, 0], [0, 1, 1]), hr = elTier([7, 6.5, 6], [6, 5.2, 4.6]);
@@ -331,7 +341,7 @@ function elObstStart(){ const st = mtState; st.tc = elTC([[0, 0]], 1); st.hits =
 function elPaintTrials(){ const t = yzT(), pre = isPre(), list = pre ? [["circle","square","heart"], ["star","house","fish","heart"], ["star","moon","cloud","fish"]][t] : [["heart","house","fish","star"], ["star","moon","cloud","fish"], ["star","moon","cloud","heart"]][t];
   const br = elTier([8, 7, 6], [6.5, 5.5, 4.6]), sc = elTier([1, .95, .9], [.95, .88, .8]);
   const L3 = pre ? [["circle","square","heart"], ["star","house","fish","heart"], ["star","moon","cloud","fish"]] : [["heart","house","fish","star"], ["star","moon","cloud","fish"], ["star","moon","cloud","heart"]];   /* KURAL (Taşırmadan Boya tur uzunluğu, 2026-12-03): tur EL_N kadar; şekil yetmezse alt düzeylerin şekilleri (önceden Zor'da 4 şekil, tur Orta'dan kısa kalıyordu) */
-  return elPickN(list, (t ? L3.slice(0, t).flat() : L3[1]).concat(["circle","square","triangle","diamond","hexagon"]), EL_N()).map(sh => { const P = elShape(sh, 50, 51, 36 * sc), cells = []; for(let y = 1.5; y < 100; y += 3) for(let x = 1.5; x < 100; x += 3) if(elInside(P, [x, y]) && elPolyDist(P, [x, y]) > 1.2) cells.push([x, y]); return { sh, nm: EL_SH_TR[sh], P, cells, br, col: randomItem(EL_COLS.slice(0, 7)) }; }); }
+  return elKaris(list, EL_N()).map(sh => { const P = elShape(sh, 50, 51, 36 * sc), cells = []; for(let y = 1.5; y < 100; y += 3) for(let x = 1.5; x < 100; x += 3) if(elInside(P, [x, y]) && elPolyDist(P, [x, y]) > 1.2) cells.push([x, y]); return { sh, nm: EL_SH_TR[sh], P, cells, br, col: randomItem(EL_COLS.slice(0, 7)) }; }); }
 function elPaintRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs), pct = Math.round(100 * (st.nc || 0) / tr.cells.length);
   const g = `<path d="${elPathD(tr.P, true)}" fill="#FAFCFE"/>` + elInkSvg(st.tc) + `<path d="${elPathD(tr.P, true)}" fill="none" stroke="${EL_LINE}" stroke-width="1.8" stroke-linejoin="round"/>` + `<rect x="10" y="95" width="80" height="2.2" rx="1.1" fill="#E6ECF3"/><rect id="elProg" x="10" y="95" width="${elF(.8 * Math.min(100, pct / (tr.need || .88)))}" height="2.2" rx="1.1" fill="${EL_GREEN}"/>`;
   const info = st.phase === "fb" ? (st.outs ? `Boyandı · <b>${st.outs}</b> kez çizginin dışına taştın` : "<b>Harika!</b> Hiç taşırmadın") : `${szCap(tr.nm)} şeklinin içini <b>taşırmadan</b> boya · ${st.ti + 1}/${st.trials.length}`;

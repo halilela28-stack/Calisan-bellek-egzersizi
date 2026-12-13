@@ -151,7 +151,20 @@ units:["Cuma günü","Nil'in sınıfı","beyaz","tavşan geldi","çocuklar","hav
 q:[["Sınıfa ne geldi?","Beyaz bir tavşan"],["Hangi gün geldi?","Cuma günü"],["Çocuklar ona ne verdi?","Havuç"],["Tavşan nerede uyudu?","Nil'in kucağında"]] },
 { id:"k6", text:"Gece rüzgâr Arda'nın şapkasını balkondan uçurdu. Sabah babası şapkayı ağaçta gördü. Arda şapkasını bir sopayla aldı.",
 units:["gece","rüzgâr","Arda'nın şapkası","balkondan uçtu","sabah","babası gördü","ağaçta","sopayla aldı"],
-q:[["Şapka kimindi?","Arda'nın"],["Şapkayı ne uçurdu?","Rüzgâr"],["Şapkayı kim gördü?","Babası"],["Arda şapkayı neyle aldı?","Bir sopayla"]] }
+q:[["Şapka kimindi?","Arda'nın"],["Şapkayı ne uçurdu?","Rüzgâr"],["Şapkayı kim gördü?","Babası"],["Arda şapkayı neyle aldı?","Bir sopayla"]] },
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 c): Hikâye Hatırlama her düzeyde 6 → 10 hikâye */
+{ id:"k7", text:"Sabah Aslı bahçede bir kirpi gördü. Ona bir tabak su koydu. Kirpi suyu içip çalıların arasına girdi.",
+units:["sabah","Aslı","bahçede","kirpi gördü","bir tabak su koydu","kirpi suyu içti","çalıların arasına girdi"],
+q:[["Aslı bahçede ne gördü?","Kirpi"],["Ne zaman gördü?","Sabah"],["Kirpiye ne verdi?","Su"],["Kirpi sonra nereye gitti?","Çalıların arasına"]] },
+{ id:"k8", text:"Cumartesi günü Tuna annesiyle kurabiye yaptı. Hamura fındık koydular. Kurabiyeleri komşularına götürdüler.",
+units:["Cumartesi günü","Tuna","annesiyle","kurabiye yaptı","hamura fındık koydular","kurabiyeleri","komşularına götürdüler"],
+q:[["Tuna kurabiyeyi kiminle yaptı?","Annesiyle"],["Hangi gün yaptılar?","Cumartesi"],["Hamura ne koydular?","Fındık"],["Kurabiyeleri kime götürdüler?","Komşularına"]] },
+{ id:"k9", text:"Akşam Duru'nun balonu ağaca takıldı. Abisi merdivene çıkıp balonu aldı. Duru abisine teşekkür etti.",
+units:["akşam","Duru","balonu","ağaca takıldı","abisi","merdivene çıktı","balonu aldı","teşekkür etti"],
+q:[["Kimin balonu ağaca takıldı?","Duru'nun"],["Balon nereye takıldı?","Ağaca"],["Balonu kim aldı?","Abisi"],["Abisi nereye çıktı?","Merdivene"]] },
+{ id:"k10", text:"Salı günü Berk okula şemsiyesiz gitti. Çıkışta yağmur başladı. Arkadaşı Sena şemsiyesini onunla paylaştı.",
+units:["Salı günü","Berk","okula","şemsiyesiz gitti","çıkışta yağmur başladı","arkadaşı Sena","şemsiyesini paylaştı"],
+q:[["Berk okula nasıl gitti?","Şemsiyesiz"],["Hangi gündü?","Salı"],["Çıkışta ne oldu?","Yağmur başladı"],["Şemsiyesini kim paylaştı?","Sena"]] }
 ];
 const STORIES_POST_U = [
 { id:"u1", text:"Geçen cumartesi Defne'nin sınıfı otobüsle hayvanat bahçesine gitti. Kapıda her çocuğa birer harita verdiler. Önce zürafaları, sonra maymunları gördüler. Maymunlardan biri Defne'nin elindeki muzu kaptı ve herkes güldü. Öğle yemeğini büyük bir çınar ağacının altında yediler. Dönüş yolunda yağmur başladı ve Defne otobüste uyuyakaldı. Akşam gördüklerini küçük kardeşine anlattı, ona bir de zürafa resmi çizdi.",
@@ -171,7 +184,20 @@ units:["Mart ayı","Yusuf'un okulu","bahçeye fidan dikti","her sınıfa üç fi
 q:[["Okul bahçeye ne dikti?","Fidan"],["Ne zaman diktiler?","Mart ayında"],["Her sınıfa kaç fidan verildi?","Üç"],["Yusuf fidanı kiminle dikti?","Arkadaşı Elçin'le"],["Hangi fidanı seçtiler?","Kiraz fidanı"],["Çukuru neyle kazdılar?","Kürekle"],["Öğretmenleri fidanın yanına ne koydu?","Adlarının yazdığı bir tabela"],["Fidan ne zaman yaprak açtı?","İki ay sonra"]] },
 { id:"u6", text:"Bir sonbahar akşamı Lale ve annesi pazardan dönüyordu. Yolda yerde kahverengi bir cüzdan buldular. Cüzdanın içinde biraz para ve bir kimlik kartı vardı. Karttaki adresi okuyup iki sokak ötedeki mavi kapılı eve gittiler. Kapıyı yaşlı bir teyze açtı; cüzdanını sabahtan beri arıyormuş. Teyze çok sevindi ve onlara taze ceviz ikram etti. Lale eve dönerken doğru davrandığı için kendini çok iyi hissetti.",
 units:["sonbahar","akşam","Lale","annesi","pazardan dönüyorlardı","yerde","kahverengi cüzdan","biraz para","kimlik kartı","karttaki adres","iki sokak öte","mavi kapılı ev","yaşlı teyze açtı","sabahtan beri arıyormuş","teyze sevindi","taze ceviz ikram etti","Lale kendini iyi hissetti"],
-q:[["Lale kiminle yürüyordu?","Annesiyle"],["Nereden dönüyorlardı?","Pazardan"],["Yerde ne buldular?","Kahverengi bir cüzdan"],["Cüzdanın içinde ne vardı?","Biraz para ve bir kimlik kartı"],["Adresi nereden öğrendiler?","Kimlik kartından"],["Gittikleri evin kapısı ne renkti?","Mavi"],["Kapıyı kim açtı?","Yaşlı bir teyze"],["Teyze onlara ne ikram etti?","Taze ceviz"]] }
+q:[["Lale kiminle yürüyordu?","Annesiyle"],["Nereden dönüyorlardı?","Pazardan"],["Yerde ne buldular?","Kahverengi bir cüzdan"],["Cüzdanın içinde ne vardı?","Biraz para ve bir kimlik kartı"],["Adresi nereden öğrendiler?","Kimlik kartından"],["Gittikleri evin kapısı ne renkti?","Mavi"],["Kapıyı kim açtı?","Yaşlı bir teyze"],["Teyze onlara ne ikram etti?","Taze ceviz"]] },
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 c): Hikâye Hatırlama her düzeyde 6 → 10 hikâye */
+{ id:"u7", text:"Geçen pazar Efe'nin ailesi trenle dedesinin köyüne gitti. Yolculuk üç saat sürdü ve Efe camdan ayçiçeği tarlalarını izledi. İstasyonda onları dedesi traktörle karşıladı. Öğleden sonra Efe ilk kez inek sağmayı denedi ama kovayı devirdi. Ninesi gülerek ona taze süt ısıttı. Akşam bahçede ateş yakıp mısır közlediler. Dönerken ninesi çantasına bir kavanoz bal koydu.",
+units:["geçen pazar","Efe'nin ailesi","trenle","dedesinin köyüne","üç saat sürdü","ayçiçeği tarlaları","istasyonda","dedesi karşıladı","traktörle","öğleden sonra","inek sağmayı denedi","kovayı devirdi","ninesi süt ısıttı","akşam","ateş yaktılar","mısır közlediler","bir kavanoz bal"],
+q:[["Efe'nin ailesi köye neyle gitti?","Trenle"],["Yolculuk kaç saat sürdü?","Üç saat"],["Efe camdan neyi izledi?","Ayçiçeği tarlalarını"],["Dedesi onları neyle karşıladı?","Traktörle"],["Efe ilk kez neyi denedi?","İnek sağmayı"],["İnek sağarken ne oldu?","Kovayı devirdi"],["Akşam bahçede ne yaptılar?","Ateş yakıp mısır közlediler"],["Ninesi çantasına ne koydu?","Bir kavanoz bal"]] },
+{ id:"u8", text:"Kasım ayında Elçin'in sınıfı bir tiyatro oyunu hazırladı. Elçin tavşan rolünü aldı ve annesi ona beyaz bir kostüm dikti. Provada Elçin sözlerini iki kez unuttu. Öğretmeni ona sözlerini aynanın karşısında çalışmasını söyledi. Elçin bir hafta boyunca her akşam çalıştı. Oyun günü salon velilerle doldu. Elçin hiç takılmadan oynadı ve en çok alkışı o aldı.",
+units:["Kasım ayı","Elçin'in sınıfı","tiyatro oyunu","tavşan rolü","annesi","beyaz kostüm dikti","provada","sözlerini unuttu","iki kez","öğretmeni","aynanın karşısında çalış","bir hafta","her akşam çalıştı","oyun günü","salon velilerle doldu","takılmadan oynadı","en çok alkışı aldı"],
+q:[["Sınıf ne hazırladı?","Bir tiyatro oyunu"],["Elçin hangi rolü aldı?","Tavşan rolünü"],["Kostümü kim dikti?","Annesi"],["Kostüm ne renkti?","Beyaz"],["Provada ne oldu?","Sözlerini iki kez unuttu"],["Öğretmeni ona ne önerdi?","Aynanın karşısında çalışmasını"],["Elçin ne kadar süre çalıştı?","Bir hafta boyunca her akşam"],["Oyun günü Elçin nasıl oynadı?","Hiç takılmadan"]] },
+{ id:"u9", text:"Bir kış sabahı Baran uyandığında her yer karla kaplıydı. Okullar tatil edilince kardeşi Su ile bahçeye koştular. Önce büyük bir kardan adam yaptılar, burnuna havuç, başına eski bir tencere koydular. Sonra komşunun oğlu Tarık kızağını getirdi. Üçü sırayla yokuştan kaydılar. Öğlene doğru Baran'ın eldivenleri sırılsıklam oldu. Anneleri onları içeri çağırıp sıcak çorba verdi.",
+units:["kış sabahı","Baran","her yer karla kaplı","okullar tatil","kardeşi Su","bahçeye koştular","kardan adam","burnuna havuç","başına tencere","komşunun oğlu Tarık","kızağını getirdi","sırayla kaydılar","yokuştan","öğlene doğru","eldivenleri ıslandı","anneleri çağırdı","sıcak çorba"],
+q:[["Baran uyandığında dışarısı nasıldı?","Karla kaplıydı"],["Baran bahçeye kiminle koştu?","Kardeşi Su ile"],["Önce ne yaptılar?","Kardan adam"],["Kardan adamın başına ne koydular?","Eski bir tencere"],["Kızağı kim getirdi?","Tarık"],["Nereden kaydılar?","Yokuştan"],["Baran'ın eldivenlerine ne oldu?","Sırılsıklam oldu"],["Anneleri onlara ne verdi?","Sıcak çorba"]] },
+{ id:"u10", text:"Nisan ayında Ada'nın mahallesinde bir kitap şenliği düzenlendi. Ada okuduğu beş kitabı bir masaya dizip takas etmek istedi. İlk bir saat kimse gelmedi ve Ada üzüldü. Sonra yaşlı bir amca ona bir deniz atlası gösterdi. Ada iki kitabını verip atlası aldı. Öğleden sonra arkadaşı Mina ile kalan kitaplarını değiştirdi. Akşam eve dört yeni kitapla döndü ve ilk olarak atlası açtı.",
+units:["Nisan ayı","Ada'nın mahallesi","kitap şenliği","beş kitabı","masaya dizdi","takas etmek istedi","ilk bir saat kimse gelmedi","üzüldü","yaşlı bir amca","deniz atlası","iki kitabını verdi","atlası aldı","öğleden sonra","arkadaşı Mina","kitaplarını değiştirdi","dört yeni kitap","önce atlası açtı"],
+q:[["Mahallede ne düzenlendi?","Kitap şenliği"],["Ada masaya kaç kitap dizdi?","Beş"],["Ada neden üzüldü?","İlk bir saat kimse gelmediği için"],["Yaşlı amca ona ne gösterdi?","Bir deniz atlası"],["Ada atlas için kaç kitap verdi?","İki"],["Kalan kitaplarını kiminle değiştirdi?","Arkadaşı Mina ile"],["Eve kaç yeni kitapla döndü?","Dört"],["Eve gelince ilk neyi açtı?","Atlası"]] }
 ];
 function storyBank(t){ return [STORIES_POST_K, STORIES_POST, STORIES_POST_U][Math.min(t == null ? currentCombo().t : t, 2)]; }
 function storyById(id){ return STORIES_POST_K.concat(STORIES_POST, STORIES_POST_U).find(x => x.id === id); }
@@ -196,7 +222,20 @@ units:["yaz tatili","Zeynep","anneannesinin köyü","her sabah","tavuklara yem",
 q:[["Zeynep nereye gitti?","Anneannesinin köyüne"],["Her sabah ne yaptı?","Tavuklara yem verip yumurta topladı"],["Ne buldu?","Küçük bir kaplumbağa"],["Kaplumbağanın adı neydi?","Tosbik"],["Kaplumbağaya ne yedirdi?","Marul"],["Tatil bitince ne yaptı?","Kaplumbağayı bahçeye bıraktı"]] },
 { id:"s6", text:"Perşembe öğleden sonra Burak ve kardeşi parkta bisiklet sürüyordu. Burak'ın bisikletinin zinciri çıktı. Yaşlı bir amca durup zinciri taktı ve ellerini silmeleri için mendil verdi. Burak teşekkür etti ve eve dönünce annesine bu iyiliği anlattı.",
 units:["Perşembe","öğleden sonra","Burak","kardeşi","parkta","bisiklet","zincir çıktı","yaşlı amca","zinciri taktı","mendil verdi","teşekkür etti","annesine anlattı"],
-q:[["Burak nerede bisiklet sürüyordu?","Parkta"],["Ne oldu?","Bisikletinin zinciri çıktı"],["Kim yardım etti?","Yaşlı bir amca"],["Eve dönünce ne yaptı?","Annesine anlattı"],["Bisiklete ne zaman biniyorlardı?","Perşembe öğleden sonra"],["Amca onlara ne verdi?","Mendil"]] }
+q:[["Burak nerede bisiklet sürüyordu?","Parkta"],["Ne oldu?","Bisikletinin zinciri çıktı"],["Kim yardım etti?","Yaşlı bir amca"],["Eve dönünce ne yaptı?","Annesine anlattı"],["Bisiklete ne zaman biniyorlardı?","Perşembe öğleden sonra"],["Amca onlara ne verdi?","Mendil"]] },
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 c): Hikâye Hatırlama her düzeyde 6 → 10 hikâye */
+{ id:"s7", text:"Pazar sabahı Kerem babasıyla bisikletle sahile gitti. Yolda Kerem'in zinciri attı, babası onu beş dakikada taktı. Sahilde simit yiyip martıları beslediler. Dönüşte yokuşu çıkarken ikisi de bisikletten inip yürüdü.",
+units:["Pazar","sabah","Kerem","babasıyla","bisikletle","sahile","zincir attı","babası taktı","beş dakikada","simit yediler","martıları beslediler","yokuşta","inip yürüdüler"],
+q:[["Kerem sahile kiminle gitti?","Babasıyla"],["Sahile neyle gittiler?","Bisikletle"],["Yolda ne oldu?","Kerem'in zinciri attı"],["Sahilde ne yediler?","Simit"],["Hangi kuşları beslediler?","Martıları"],["Yokuşta ne yaptılar?","Bisikletten inip yürüdüler"]] },
+{ id:"s8", text:"Çarşamba günü Nehir'in sınıfı itfaiyeyi ziyaret etti. Bir itfaiyeci onlara hortumun nasıl açıldığını gösterdi. Nehir kırmızı kaskı takıp fotoğraf çektirdi. Dönerken herkes büyüyünce itfaiyeci olmak istediğini söyledi.",
+units:["Çarşamba","Nehir'in sınıfı","itfaiyeyi ziyaret etti","bir itfaiyeci","hortumun açılışını gösterdi","Nehir","kırmızı kask","fotoğraf çektirdi","dönerken","itfaiyeci olmak istediler"],
+q:[["Sınıf nereyi ziyaret etti?","İtfaiyeyi"],["Hangi gün gittiler?","Çarşamba"],["İtfaiyeci onlara ne gösterdi?","Hortumun nasıl açıldığını"],["Nehir başına ne taktı?","Kırmızı kask"],["Nehir kaskla ne yaptı?","Fotoğraf çektirdi"],["Çocuklar büyüyünce ne olmak istediklerini söyledi?","İtfaiyeci"]] },
+{ id:"s9", text:"Geçen yaz Arda kuzenleriyle bahçede çadır kurdu. Gece olunca el feneriyle gölge oyunu oynadılar. Yakından bir baykuş sesi gelince biraz korktular. Sabah uyandıklarında çadırın üstü çiyle ıslanmıştı.",
+units:["geçen yaz","Arda","kuzenleriyle","bahçede","çadır kurdu","gece","el feneriyle","gölge oyunu","baykuş sesi","korktular","sabah","çadır çiyle ıslanmıştı"],
+q:[["Arda çadırı kimlerle kurdu?","Kuzenleriyle"],["Çadırı nereye kurdular?","Bahçeye"],["Gece ne oynadılar?","Gölge oyunu"],["Neyin sesinden korktular?","Baykuşun"],["Ne zaman çadır kurdular?","Geçen yaz"],["Sabah çadırın üstü nasıldı?","Çiyle ıslanmıştı"]] },
+{ id:"s10", text:"Cuma akşamı Melis ve dedesi balkonda teleskopla gökyüzüne baktı. Önce Ay'ın çukurlarını, sonra parlak bir yıldızı gördüler. Dedesi ona yıldızın adının Sirius olduğunu söyledi. Melis gördüklerini defterine çizdi.",
+units:["Cuma","akşam","Melis","dedesi","balkonda","teleskopla","önce Ay'ın çukurları","sonra parlak bir yıldız","adı Sirius","defterine çizdi"],
+q:[["Melis gökyüzüne kiminle baktı?","Dedesiyle"],["Neyle baktılar?","Teleskopla"],["Nerede baktılar?","Balkonda"],["Önce neyi gördüler?","Ay'ın çukurlarını"],["Yıldızın adı neydi?","Sirius"],["Melis gördüklerini ne yaptı?","Defterine çizdi"]] }
 ];
 
 
@@ -676,10 +715,20 @@ const WHATDO = [
 { img:3, q:"Oyuncak araba kırıldı. Ne yapmalısın?", a:"Parçaları toplayıp bir büyüğe göstermeli; birlikte tamir etmeyi denemeli.", why:"Küçük parçalar kaybolmasın, kimse yaralanmasın." },
 { img:7, q:"Bebek ağlıyor. Ne yapmalısın?", a:"Annesine ya da bir büyüğe haber vermeli.", why:"Bebeğin bir ihtiyacı olabilir; ona büyükler bakar." },
 { img:5, q:"Arkadaşın düştü, dizi acıyor. Ne yapmalısın?", a:"Nasıl olduğunu sormalı, bir büyüğe haber vermeli.", why:"Yarası temizlenmeli; yardım gerekebilir." },
-{ img:4, q:"Kapı zili çaldı, evde bir büyük var. Ne yapmalısın?", a:"Kapıyı kendisi açmamalı, bir büyüğe haber vermeli.", why:"Kapıdakini tanımıyor olabiliriz; güvenlik için." }
+{ img:4, q:"Kapı zili çaldı, evde bir büyük var. Ne yapmalısın?", a:"Kapıyı kendisi açmamalı, bir büyüğe haber vermeli.", why:"Kapıdakini tanımıyor olabiliriz; güvenlik için." },
+/* KURAL (resimli havuz dar kalmaz, 2026-12-13 d; kullanıcının gönderdiği resimler): Ne Yapmalı? 8 → 16 durum; yeni durumların resmi SAHNE_IMG'de (12. resim paketi; img bir ad). kolay: okul öncesi Başlangıç havuzuna da girer (4 → 10). Paket inmeden yeni durumlar seçilmez */
+{ img:"wd_musluk", kolay:1, q:"Musluk açık kalmış, lavabodan su taşıyor. Ne yapmalısın?", a:"Musluğu kapatmalı, bir büyüğe haber vermeli.", why:"Su boşa akmasın, yer ıslanıp kimse kaymasın." },
+{ img:"wd_mont", kolay:1, q:"Güneş yakıyor, çocuk kalın montla terliyor. Ne yapmalı?", a:"Montunu çıkarmalı, gölgeye geçip su içmeli.", why:"Sıcakta kalın giysi insanı bunaltır, hasta edebilir." },
+{ img:"wd_kedi", kolay:1, q:"Kedinin mama kabı boş, kedi miyavlıyor. Ne yapmalısın?", a:"Kabına mama koymalı ya da bir büyüğe söylemeli.", why:"Kedi acıkmış; hayvanlara bakmak gerekir." },
+{ img:"wd_camur", kolay:1, q:"Ellerin çamurlu, yemek masasındasın. Ne yapmalısın?", a:"Yemekten önce ellerini sabunla yıkamalı.", why:"Kirli ellerle yemek yenirse mikroplar ağza gider." },
+{ img:"wd_cicek", kolay:1, q:"Saksıdaki çiçek solmuş, toprağı kupkuru. Ne yapmalısın?", a:"Çiçeği sulamalı.", why:"Bitki susuz kalınca solar; su onu canlandırır." },
+{ img:"wd_top", q:"Top çitin öbür yanına kaçmış. Ne yapmalısın?", a:"Çite tırmanmamalı; bir büyükten ya da komşudan yardım istemeli.", why:"Tırmanırsak düşebiliriz; başkasının bahçesine izinsiz girilmez." },
+{ img:"wd_hapsirik", q:"Hapşırıyorsun, burnun akıyor, mendilin yok. Ne yapmalısın?", a:"Ağzını dirseğinle kapatmalı, mendil isteyip ellerini yıkamalı.", why:"Mikroplar başkalarına bulaşmasın." },
+{ img:"wd_oyuncak", kolay:1, q:"Odadan çıkacaksın ama oyuncaklar yerde dağınık. Ne yapmalısın?", a:"Çıkmadan önce oyuncakları toplamalı.", why:"Biri basıp düşebilir, oyuncaklar kırılabilir." }
 ];
+const zaSahneSrc = (k) => typeof k === "number" ? (typeof SIT_IMAGES !== "undefined" ? SIT_IMAGES[k] : "") : (typeof SAHNE_IMG !== "undefined" && SAHNE_IMG[k]) || (typeof SIRA_IMG !== "undefined" && SIRA_IMG[k]) || "";   /* 12. paket SAHNE_IMG, 13. paket SIRA_IMG */
 function whatdoTrials(){ const t = currentCombo().t, N = (isPre() ? [3, 4, 5] : [4, 5, 6])[t];
-const pool = isPre() ? (t === 0 ? WHATDO.slice(0, 4) : WHATDO) : WHATDO; return shuffleArray(pool).slice(0, N); }
+const pool = (isPre() && t === 0 ? WHATDO.filter((x, i) => i < 4 || x.kolay) : WHATDO).filter(x => typeof x.img === "number" || zaSahneSrc(x.img)); return shuffleArray(pool).slice(0, N); }
 
 const FLU_CATS = { pre:[ { k:"hayvan", n:"HAYVANLAR", say:"Bildiğin hayvanları söyle." }, { k:"yiyecek", n:"YİYECEKLER", say:"Yenebilen şeylerden olabildiğince çok söyle." }, { k:"oyuncak", n:"OYUNCAKLAR", say:"Bildiğin oyuncakları söyle." },
     { k:"meyve", n:"MEYVELER", say:"Bildiğin meyveleri söyle." }, { k:"giysi", n:"GİYSİLER", say:"Giyebileceğin şeylerden olabildiğince çok söyle." }, { k:"tasit", n:"TAŞITLAR", say:"Bildiğin taşıtları söyle." }, { k:"vucut", n:"VÜCUDUMUZ", say:"Vücudumuzun bölümlerini söyle." },
@@ -834,15 +883,22 @@ return qzMake(`<div style="font-size:26px;font-weight:900;color:var(--teal-dark)
 const own = PW.filter(p => p[1] === wh).map(p => p[0]), dis = shuffleArray(parts.filter(p => !own.includes(p))).slice(0, N - 1);
 return qzMake(`<div style="font-size:26px;font-weight:900;color:var(--teal-dark)">${wh}</div>`, [pa].concat(dis).map(x => `<b style="font-size:19px">${x}</b>`), 0, { prompt:"Bunun <b>parçası</b> hangisi?", fixed:true, text:true, raw:true }); }); }
 const SEQW = [ ["sabah","öğle","akşam","gece"], ["ilkbahar","yaz","sonbahar","kış"], ["bebek","çocuk","genç","yaşlı"], ["tohum","fidan","ağaç","meyve"], ["yumurta","civciv","tavuk"],
-["pazartesi","salı","çarşamba","perşembe","cuma"], ["karınca","kedi","at","fil"], ["damla","su birikintisi","göl","deniz"], ["ocak","şubat","mart","nisan","mayıs"], ["bir","üç","beş","yedi","dokuz"] ];
-const SW_PRE_ANIMALS = () => [ ["papağan", TA_ANIMALS.parrot()], ["kedi", TA_ANIMALS.cat()], ["köpek", TA_ANIMALS.dog()], ["inek", TA_ANIMALS.cow()], ["fil", TA_ANIMALS.elephant()] ];
-function swBuildPre(){ const t = currentCombo().t, A = SW_PRE_ANIMALS();   /* turlarda aynı içerik gelmez kuralı: her tur başka hayvanlarla (boy farkları aynı açıklıkta); Zor'da kedi ile köpek birlikte gelmediğinden iki dörtlü var, art arda gelmezler */
-const sets = t === 0 ? shuffleArray([[0, 1, 4], [0, 1, 3], [0, 3, 4]]) : t === 1 ? shuffleArray([[0, 1, 4], [0, 2, 3], [1, 3, 4]]) : (() => { const z = shuffleArray([[0, 1, 3, 4], [0, 2, 3, 4]]); return [z[0], z[1], z[0]]; })();
-return sets.map(idx => ({ seq: idx.map(i => A[i][0]), pics: idx.map(i => A[i][1]), cards: swMix(idx.length) })); }
+["pazartesi","salı","çarşamba","perşembe","cuma"], ["karınca","kedi","at","fil"], ["damla","su birikintisi","göl","deniz"], ["ocak","şubat","mart","nisan","mayıs"], ["bir","üç","beş","yedi","dokuz"],
+/* KURAL (üretici çeşitliliği, 2026-12-13 c): Sıraya Diz okul sonrası 10 → 21 dizi (beş ve daha uzun dizi 3 → 10); önce Zor'da (beş kart) yalnız üç dizi vardı, her oturumda aynı üçü geliyordu. Büyüklük / derece dizilerinde yön tahtada yazar (SEQW_YON) */
+["iki","dört","altı","sekiz","on"], ["beş","on","on beş","yirmi","yirmi beş"], ["çarşamba","perşembe","cuma","cumartesi","pazar"], ["buz gibi","soğuk","ılık","sıcak","kaynar"], ["minicik","küçük","orta","büyük","kocaman"],
+["köy","kasaba","şehir","ülke","dünya"], ["e","f","g","ğ","h"], ["milimetre","santimetre","metre","kilometre"], ["birler","onlar","yüzler","binler"], ["on","yüz","bin","milyon"], ["emeklemek","yürümek","koşmak"] ];
+const SEQW_YON = { "karınca":"<b>Küçükten büyüğe</b> diz", "damla":"<b>Azdan çoğa</b> diz", "buz gibi":"<b>Soğuktan sıcağa</b> diz", "minicik":"<b>Küçükten büyüğe</b> diz", "köy":"<b>Küçükten büyüğe</b> diz", "milimetre":"<b>Kısadan uzuna</b> diz", "birler":"<b>Küçük basamaktan büyüğe</b> diz", "on":"<b>Küçükten büyüğe</b> diz", "emeklemek":"<b>Bebek büyürken</b> önce hangisini öğrenir?", "bebek":"<b>Küçükten büyüğe</b> diz", "yarım":"<b>Azdan çoğa</b> diz", "hece":"<b>Küçükten büyüğe</b> diz", "dün gece":"<b>Önce olandan sonra olana</b> diz" };
+const SW_PRE_ANIMALS = () => [ ["papağan", TA_ANIMALS.parrot()], ["kedi", TA_ANIMALS.cat()], ["köpek", TA_ANIMALS.dog()], ["inek", TA_ANIMALS.cow()], ["fil", TA_ANIMALS.elephant()], ["balık", TA_ANIMALS.fish()], ["tavşan", TA_ANIMALS.rabbit()] ];
+function swBuildPre(){ const t = currentCombo().t, A = SW_PRE_ANIMALS();   /* turlarda aynı içerik gelmez kuralı: her tur başka hayvanlarla (boy farkları aynı açıklıkta) */
+/* KURAL (üretici çeşitliliği, 2026-12-13 c): Sıraya Diz okul öncesi 5 → 7 hayvan ve üretilen takımlar; önce düzey başına 3 sabit takım vardı, Zor'da aynı takım oturumda iki kez geliyordu. Boy sınıfları: küçük (papağan, balık) < orta (kedi, tavşan, köpek) < büyük (inek) < çok büyük (fil);
+   aynı sınıftan iki hayvan bir takımda bulunmaz (kedi ile köpek, kedi ile tavşan, papağan ile balık birlikte gelmez). Başlangıç'ta orta–büyük–çok büyük üçlüsü yok (farklar en açık olanlar); bir oturumda aynı takım yinelenmez */
+const S = [[0, 5], [1, 2, 6], [3], [4]], tip = t === 0 ? [[0, 1, 3], [0, 1, 2], [0, 2, 3]] : t === 1 ? [[0, 1, 3], [0, 1, 2], [0, 2, 3], [1, 2, 3]] : [[0, 1, 2, 3]], out = [], gor = new Set(), tc = mkCycle(tip);
+for(let g = 0; g < 200 && out.length < 3; g++){ const idx = tc().map(c => randomItem(S[c].filter(i => A[i] && A[i][1]))), key = idx.join(","); if(idx.some(i => i == null) || gor.has(key)) continue; gor.add(key); out.push(idx); }
+return out.map(idx => ({ seq: idx.map(i => A[i][0]), pics: idx.map(i => A[i][1]), cards: swMix(idx.length) })); }
 /* KURAL (Sıraya Diz karışık, 2026-12-03): kartlar doğru sırada gelmez (okul sonrası Başlangıç'ta üç kartlık turların bir kısmı karışmadan geliyordu; Ardıl İşlemleme uyarlamasındaki gibi) */
 function swMix(n){ let c, g = 0; do{ c = shuffleArray(Array.from({length:n}, (_, i) => i)); } while(g++ < 40 && n > 1 && c.every((v, i) => v === i)); return c; }
 function swBuild(){ if(isPre()) return swBuildPre(); const t = currentCombo().t, L = [3, 4, 5][t];
-return shuffleArray(SEQW.filter(q => q.length >= L)).slice(0, 3).map(q => { const start = Math.floor(Math.random() * (q.length - L + 1)), seq = q.slice(start, start + L); return { seq, cards: swMix(seq.length) }; }); }
+return shuffleArray(SEQW.filter(q => q.length >= L)).slice(0, 3).map(q => { const start = Math.floor(Math.random() * (q.length - L + 1)), seq = q.slice(start, start + L), yon = SEQW_YON[q[0]]; return yon ? { seq, cards: swMix(seq.length), info: yon } : { seq, cards: swMix(seq.length) }; }); }
 /* RHYME_TIPS: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
 /* (2026-11-02: Uyak Söyle çalışması kullanıcı isteğiyle silindi) */
 /* rhsRender: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
@@ -1056,9 +1112,11 @@ const PROVERB_MC = [ /* 0–19 deyimler (kolay) · 20–39 atasözleri (orta) ·
 ["Ağaç yaşken eğilir.", "Eğitim küçük yaşta daha kolaydır.", "Islak ağaç kolay bükülür.", "Yaşlı ağaçlar devrilir."], ["Ayağını yorganına göre uzat.", "Harcamanı gelirine göre ayarla.", "Uyurken ayağını yorgandan çıkarma.", "Uzun yorgan al."], ["Sakla samanı, gelir zamanı.", "Gereksiz görünen şey bir gün işe yarar.", "Samanı ahırda sakla.", "Saman zamanla çürür."], ["İşleyen demir ışıldar.", "Çalışan kişi gelişir.", "Demir parlatılınca ışık verir.", "Demir çabuk paslanır."], ["Dağ dağa kavuşmaz, insan insana kavuşur.", "İnsanlar bir gün yeniden karşılaşabilir.", "Dağlar yan yana durur.", "İnsanlar dağa tırmanır."], ["Gülü seven dikenine katlanır.", "Sevdiğin şeyin zorluklarına katlanırsın.", "Güllerin dikeni vardır.", "Diken ele batar."], ["Ne ekersen onu biçersin.", "Ne yaparsan sonucunu görürsün.", "Tarlaya tohum ekilir.", "Ekinler yazın biçilir."], ["Lafla peynir gemisi yürümez.", "Konuşmak yetmez, iş yapmak gerekir.", "Gemiyle peynir taşınır.", "Peynir gemide bozulur."],
 ["Öfkeyle kalkan zararla oturur.", "Öfkeyle davranan sonunda zarar görür.", "Hızla ayağa kalkan yere düşer.", "Oturarak dinlenilir."], ["Yuvarlanan taş yosun tutmaz.", "Sürekli iş ya da yer değiştiren bir şey biriktiremez.", "Yuvarlak taşlarda yosun yetişmez.", "Taşlar suda batar."] /* 2026-11-20 (20-e; kullanıcı onayıyla): Zor düzeyde 10 soru için iki yeni atasözü */, ["Ak akçe kara gün içindir.", "Biriktirilen para zor günde işe yarar.", "Beyaz para karanlıkta parlar.", "Para harcamak eğlencelidir."], ["Ateş düştüğü yeri yakar.", "Acıyı en çok başına gelen hisseder.", "Ateş yere düşünce yakar.", "Ateşle oynanmaz."], ["Ağlamayan çocuğa meme vermezler.", "İhtiyacını söylemeyene yardım gelmez.", "Ağlayan bebek süt içer.", "Çocuklar erken uyumalı."], ["Kervan yolda düzülür.", "İşe başlayınca eksikler yolda tamamlanır.", "Develer yolda sıraya girer.", "Yolculuk çok uzun sürer."], ["Keskin sirke küpüne zarar.", "Çok öfkelenen önce kendine zarar verir.", "Sirke küpü eritir.", "Sirke salataya konur."], ["Atı alan Üsküdar'ı geçti.", "İş işten geçti, artık çok geç.", "Atlı biri Üsküdar'a gitti.", "Atlar çok hızlı koşar."], ["Damdan düşen halimi bilir.", "Bir derdi ancak onu yaşayan anlar.", "Damdan düşen yaralanır.", "Damlar kiremitle örtülür."], ["Yalancının mumu yatsıya kadar yanar.", "Yalan çabuk ortaya çıkar.", "Mum akşama kadar yanar.", "Mumlar çabuk erir."], ["Su testisi su yolunda kırılır.", "İnsan en çok yaptığı iş yüzünden zarar görebilir.", "Testi su taşırken kırılır.", "Testiler topraktan yapılır."], ["Kaz gelecek yerden tavuk esirgenmez.", "Büyük kazanç için küçük şeyden vazgeçilir.", "Kazlar tavuklarla gezer.", "Tavuklar yumurta verir."] ];
 /* KURAL (deyim ve atasözü sayısı, 2026-11-23; kullanıcı isteği): Ne Anlama Geliyor?'da her düzeyde 20 söz vardır (Kolay 20 deyim, Orta 20 atasözü, Zor 20 atasözü); düz anlam tuzağı doğru yanıtla aynı anlama gelmez; art arda oturumlarda son oturumda sorulan sözler sona bırakılır. Soru sayısı 6 – 8 – 10 değişmez */
-let pmcRecent = [[], [], []]; const PMC_BAND = 20;
+let pmcRecent = [[], [], []], pmcSon = { t:-1, at:0, pick:null }; const PMC_BAND = 20;
 function pmcBuild(){ const t = Math.max(0, Math.min(2, currentCombo().t)), NQ = QZ_N_BY_TIER[t], band = (i) => PROVERB_MC.slice(i * PMC_BAND, (i + 1) * PMC_BAND), fresh = (L) => { const r = pmcRecent[t]; const sh = shuffleArray(L.slice()); return sh.filter(x => !r.includes(x[0])).concat(sh.filter(x => r.includes(x[0]))); };   /* dört çalışmada soru sayısı 6 – 8 – 10 kuralı: Zor'da 10 zor atasözü; liste kısalırsa eksikler orta düzeyden. Deyim ve atasözü sayısı kuralı: son oturumda gelen sözler sona bırakılır */
-const pick = (t === 2 ? fresh(band(2)).concat(fresh(band(1))) : fresh(band(t))).slice(0, NQ); pmcRecent[t] = pick.map(x => x[0]);
+/* KURAL (Ne Anlama Geliyor? her açılışta başka sözler, 2026-12-13 c): bir sayfa açılırken soru listesi art arda birkaç kez kurulur (4 kez); "son gelenleri sona bırak" belleği her kurulumda döndüğü için Zor'da (20 sözün 10'u) hep aynı 10 söz geliyordu — öteki 10 söz hiç görünmüyordu.
+   Yarım saniye içindeki yinelenen kurulumlar aynı seti verir; bellek sayfa başına bir kez döner → art arda iki oturum birbirinin tümleyeni olur, 20 sözün hepsi görünür. Aynı bellek mantığı başka bir üreticide kullanılırsa aynı önlem alınır */
+const now = Date.now(); let pick; if(pmcSon.pick && pmcSon.t === t && pmcSon.pre === isPre() && now - pmcSon.at < 500) pick = pmcSon.pick; else { pick = (t === 2 ? fresh(band(2)).concat(fresh(band(1))) : fresh(band(t))).slice(0, NQ); pmcRecent[t] = pick.map(x => x[0]); } pmcSon = { t, pre: isPre(), at: now, pick };
 return shuffleArray(pick).map(([p, ok, lit, un]) => qzMake(`<div style="font-size:21px;font-weight:900;color:var(--teal-dark);text-align:center">“${p}”</div>`, [ok, lit, un].map(x => `<b style="font-size:16px">${x}</b>`), 0, { prompt:"<b>Ne anlama geliyor?</b>", fixed:true, text:true, raw:true })); }
 const ABSURD = { pre:[ ["Kedi miyavlar.", true], ["Balık ağaca çıktı.", false], ["Kuşlar uçar.", true], ["Ayakkabılarımı ellerime giydim.", false], ["Yağmur yağınca şemsiye açarız.", true],
 ["İnek havladı.", false], ["Elmayı yedim.", true], ["Güneş gece doğar.", false], ["Dondurma sıcak bir yiyecektir.", false], ["Dişlerimizi diş fırçasıyla fırçalarız.", true],
@@ -1404,7 +1462,12 @@ return qzMake(stim, opts, 0, Object.assign({ prompt:`<b>${prompt}</b>`, raw:true
 const ABS_PIC = [ ["Bu resimde yanlış olan ne?", "Ayakkabılar ayağa giyilir; o ellerine giymiş."], ["Burada garip olan ne?", "Balık ağaçta yaşamaz, suda yaşar."],
 ["Ne yanlış?", "Şemsiye elde tutulup başın üstünde açılır; ayağına takmış."], ["Bu resimde yanlış olan ne?", "Çorba çatalla içilmez, kaşıkla içilir."],
 ["Burada garip olan ne?", "Arabanın tekerlekleri yuvarlak olmalı; kare tekerlekle gidemez."], ["Ne yanlış?", "Sıcak plajda kalın mont, bere ve atkı giyilmez."],
-["Bu resimde yanlış olan ne?", "Dişler saç fırçasıyla değil, diş fırçasıyla fırçalanır."], ["Burada garip olan ne?", "İnek yatakta yatmaz; ahırda uyur."] ];
+["Bu resimde yanlış olan ne?", "Dişler saç fırçasıyla değil, diş fırçasıyla fırçalanır."], ["Burada garip olan ne?", "İnek yatakta yatmaz; ahırda uyur."],
+/* KURAL (resimli havuz dar kalmaz, 2026-12-13 d; kullanıcının gönderdiği resimler): Saçmalığı Bul (okul öncesi) 8 → 16 resim; yeni resimler SAHNE_IMG'de (üçüncü öğe resmin adı) ve Ne Ters Gitti? ile ortak. Paket inmeden yeni resimler seçilmez */
+["Bu resimde yanlış olan ne?", "Şapka başa takılır; o ayağına geçirmiş.", "ab_sapka"], ["Burada garip olan ne?", "Yağmurda çamaşır asılmaz; ıslak çamaşır kurumaz.", "ab_camasir"],
+["Ne yanlış?", "Köpek ağaç dalına tünemez; dala kuşlar konar.", "ab_kopek"], ["Bu resimde yanlış olan ne?", "Sıcak kumsalda kardan adam olmaz; kar sıcakta erir.", "ab_kardan"],
+["Burada garip olan ne?", "Kitap ters tutulmuş; resimler baş aşağı.", "ab_kitap"], ["Ne yanlış?", "Dondurma tavada pişirilmez; soğuk yenir.", "ab_dondurma"],
+["Bu resimde yanlış olan ne?", "Çorap ayağa giyilir; o eline geçirmiş.", "ab_corap"], ["Burada garip olan ne?", "Gemi denizde yüzer; caddede arabaların arasında gidemez.", "ab_gemi"] ];
 const ABS_SENT = [ ["Ali sabah okula geç kalmamak için saatini iki saat geriye aldı.", "Saati geri almak onu daha da geç bırakır; ileri alması ya da erken kalkması gerekirdi."],
 ["Hava çok soğuk olduğu için Ece serinlemek amacıyla montunu giydi.", "Mont ısıtır, serinletmez; zaten hava soğukken serinlemeye gerek yok."],
 ["Elektrikler kesildiği için Kerem odasını aydınlatmak amacıyla elektrikli lambayı açtı.", "Elektrik yokken elektrikli lamba yanmaz; fener ya da mum gerekir."],
@@ -1427,7 +1490,7 @@ const ABS_SENT = [ ["Ali sabah okula geç kalmamak için saatini iki saat geriye
   ["Yiğit ıslak saçını çabuk kurutmak için başını musluğun altına tuttu.","Musluk saçı daha çok ıslatır; kurutmak için havlu gerekir."] ];
 /* KURAL (soru havuzu dar kalmaz, 2026-12-13 a): yazılı soru havuzu her düzeyde bir oturumun en az iki katıdır ve okul sonrası en az 20, okul öncesi en az 12 kayıt tutar — çocuk çalışmayı arka arkaya açtığında aynı soruları görmez. Saçmalığı Bul (okul sonrası) 8 → 20; Başlığını Bul okul sonrası 10 → 20, okul öncesi 7 → 14 (her düzey). Yeni kayıt eklenirken var olan kayıtlar silinmez; ölçüm: soru_havuzu.py */
 function absayTrials(){ const t = currentCombo().t;
-if(isPre()){ const N = [3, 4, 5][t]; return shuffleArray(ABS_PIC.map((x, i) => ({ img: i, q: x[0], a: x[1] }))).slice(0, N); }
+if(isPre()){ const N = [3, 4, 5][t]; return shuffleArray(ABS_PIC.map((x, i) => ({ img: x[2] || i, q: x[0], a: x[1] })).filter(x => typeof x.img === "number" || zaSahneSrc(x.img))).slice(0, N); }
 const N = [4, 5, 6][t]; return shuffleArray(ABS_SENT.map(x => ({ s: x[0], q:"Bu cümlede ne mantıksız? Neden?", a: x[1] }))).slice(0, N); }
 const WP_OBJ = ["pusula","dürbün","mikroskop","çapa","huni","kum saati","stetoskop","termometre","gözlük","fener","termos","yelpaze","ip","mıknatıs","kutu","kask","bilezik","kemer"];
 /* 9. nesneden itibaren resimler NI(2) içinde */
@@ -1473,13 +1536,16 @@ let rot = 0; if(stIx() === 1) rot = pre ? 2 : 1;
 /* KURAL (Bloklarla Desen: modeldeki her blok yapılabilir, 2026-12-04; tam oyun denetimi 4. grup — oynanarak bulundu): okul öncesi Zor'da ev modeli her tur başka yöne döner; dönünce üçgen bloklar da döner, ama çocuğun bloğu yalnız iki üçgeni gösterebiliyordu — dört yönden üçünde model yapılamıyor, doğru oynayana hata yazılıyordu. Çocuğun bloğunda, o turun modelinde geçen üçgenler bulunur (yine dört yüz: boş, dolu, iki üçgen) */ return Object.assign({ model, rot }, cfg, cfg.house ? { faces: [0, 1].concat([2, 3, 4, 5].filter(f => model.includes(f))) } : {}); }); }
 const blkRotFace = (f, k) => { let x = f; for(let i = 0; i < k; i++) x = ({ 2:3, 3:4, 4:5, 5:2 })[x] || x; return x; };
 function blkRotModel(model, n, k){ let m = model.slice(); for(let i = 0; i < k; i++){ const r = Array(n * n); for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) r[x * n + (n - 1 - y)] = blkRotFace(m[y * n + x], 1); m = r; } return m; }
-const MR_LETTERS = ["R","F","L","G","J","P","4","7"];
+const MR_LETTERS = ["R","F","L","G","J","P","4","7","2","5","Q"];   /* 2026-12-13 c: 8 → 11; yalnız hiçbir bakışımı olmayan harf / rakam (E, B, K gibi yatay eksenli harflerde ayna = 180° dönüş olur) */
 function mrShapeSVG(cells, col, size){ const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]), w = Math.max(...xs) + 1, h = Math.max(...ys) + 1, s = 100 / Math.max(w, h), ox = (100 - w * s) / 2, oy = (100 - h * s) / 2;
 return `<svg viewBox="0 0 100 100" width="100%" height="100%">${cells.map(([x, y]) => `<rect x="${ox + x * s + 1}" y="${oy + y * s + 1}" width="${s - 2}" height="${s - 2}" rx="3" fill="${col}"/>`).join("")}</svg>`; }
 const mrNorm = (cells) => { const mx = Math.min(...cells.map(c => c[0])), my = Math.min(...cells.map(c => c[1])); return cells.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
 const mrRot = (cells) => mrNorm(cells.map(([x, y]) => [-y, x])), mrFlip = (cells) => mrNorm(cells.map(([x, y]) => [-x, y]));
 const mrKey = (c) => JSON.stringify(mrNorm(c));
-const MR_POLY = [ [[0,0],[0,1],[0,2],[1,2]], [[0,0],[1,0],[1,1],[1,2],[2,2]], [[0,0],[0,1],[1,1],[1,2],[1,3]], [[1,0],[0,1],[1,1],[2,1],[2,2]], [[0,0],[1,0],[2,0],[2,1],[0,1],[0,2]] ];
+const MR_POLY = [ [[0,0],[0,1],[0,2],[1,2]], [[0,0],[1,0],[1,1],[1,2],[2,2]], [[0,0],[0,1],[1,1],[1,2],[1,3]], [[1,0],[0,1],[1,1],[2,1],[2,2]], [[0,0],[1,0],[2,0],[2,1],[0,1],[0,2]],
+  /* KURAL (üretici çeşitliliği, 2026-12-13 c): Zihinsel Döndürme 5 → 12 parça (okul öncesi 3 → 6); önce okul öncesinde 3 parça 4 soruda, Orta'da 5 parça 8 soruda yineleniyordu. Her parça kiraldir: aynadaki hâli hiçbir dönüşüne eşit değildir (yoksa "ayna" çeldiricisi doğru cevap olurdu) */
+  [[0,0],[1,0],[1,1],[2,1]], [[0,0],[0,1],[0,2],[0,3],[1,3]], [[0,0],[1,0],[0,1],[1,1],[0,2]], [[0,0],[0,1],[0,2],[0,3],[1,1]], [[0,0],[0,1],[0,2],[1,2],[2,2],[2,3]], [[0,0],[1,0],[1,1],[1,2],[1,3],[2,3]], [[0,0],[0,1],[1,1],[2,1],[2,2],[3,2]] ];
+const MR_POLY_PRE = [0, 1, 2, 5, 6, 7].map(i => MR_POLY[i]);   /* okul öncesi: 4 – 5 kareli yalın parçalar */
 const MR_CUBES = [ [[0,0,0],[1,0,0],[2,0,0],[2,1,0],[2,1,1]], [[0,0,0],[0,1,0],[1,1,0],[1,1,1],[1,2,1]], [[0,0,0],[0,1,0],[0,2,0],[1,2,0],[1,2,1]], [[0,0,0],[0,0,1],[1,0,1],[1,1,1],[2,1,1]], [[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,1,1]], [[0,0,0],[1,0,0],[1,0,1],[1,1,1],[1,2,1]] ], MR_CUBE_COLS = ["#7FB3E8","#F2A65A","#8FD19E","#E59AC9","#F5D76E","#A99BE8"];
 const cubeRot = (cs) => cs.map(([x, y, z]) => [-y, x, z]), cubeFlip = (cs) => cs.map(([x, y, z]) => [-x, y, z]);
 const cubeKey = (cs) => { const mx = Math.min(...cs.map(c => c[0])), my = Math.min(...cs.map(c => c[1])); return JSON.stringify(cs.map(([x, y, z]) => [x - mx, y - my, z]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])); };
@@ -1497,7 +1563,7 @@ for(let k = 0; k < N; k++){ let stim, opts, ans = 0, prompt;
 if(pre && t === 0){ const pool = qzCats().sea.items.concat(qzCats().wild.items), [a, b, c] = shuffleArray(pool).slice(0, 3), r = [90, 180, 270];
 const im = (x, deg, fl) => `<div style="width:100%;height:100%;transform:rotate(${deg}deg)${fl ? " scaleX(-1)" : ""}">${qzPic(x.src)}</div>`;
 stim = im(a, 0); opts = [im(a, randomItem(r)), im(b, randomItem(r)), im(c, randomItem(r))]; prompt = "Aynı hayvan, başka yöne <b>dönmüş</b>: hangisi?"; }
-else if(pre){ let base = (mrPolyCycle || (mrPolyCycle = mkCycle(MR_POLY.slice(0, 3))))(); const col = (mrColCycle || (mrColCycle = mkCycle(COLORS)))();
+else if(pre){ let base = (mrPolyCycle || (mrPolyCycle = mkCycle(MR_POLY_PRE)))(); const col = (mrColCycle || (mrColCycle = mkCycle(COLORS)))();
 if(t === 2){ for(let i = 0; i < Math.floor(k / 3); i++) base = mrRot(base); }   /* turlarda aynı içerik gelmez kuralı (2026-11-20): Zor düzeyde boşluk renksizdir ve üç parça vardır; dördüncü soruda aynı parça yeniden gelince boşluk çeyrek tur dönük çizilir — aynı resim iki kez sorulmaz (ısınma soruları kalkınca, 19-b, dört sorunun hepsi bu düzeyden geliyor) */
 let rot = base; for(let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) rot = mrRot(rot);
 const mir = mrFlip(base); let mir2 = mrRot(mir);
@@ -1734,12 +1800,18 @@ if(rs * s / A + rc * c / A + gaps > Hav){ const c1 = (Hav - gaps - rs * s / A) *
 if(s >= 36 && c >= 36) take({ s, c, cs, cc, side: false }); } }
 if(isLs){ const wh = (W - 16) / 2, bs = box(n, wh, Hav), bc = box(m, wh, Hav); take({ s: bs.size, c: bc.size, cs: bs.cols, cc: bc.cols, side: true }); }
 return best || { s: 60, c: 60, cs: n, cc: Math.max(1, m), side: false }; }
+/* KURAL (sıralı hikâye havuzu, 2026-12-13 d; kullanıcının gönderdiği resimler, SIRA_IMG): Resimleri Sırala'ya üç (çadır, limonata, yağmur–gökkuşağı), Adım Adım Sırala'ya üç (düşen diş, kuş yuvası, berber) dört kareli hikâye eklendi; iki çalışmanın hikâyeleri ayrı.
+   Her düzeyde oturumun iki hikâyesi eski hikâyelerle yenilerin karışık havuzundan seçilir (önce düzey başına 2 – 3 hikâye vardı, her açılış aynıydı). Okul sonrası Zor'da beş kareli hikâye yine her zaman gelir. Paket inmeden yeni hikâyeler seçilmez */
+const PA_EK = { ekPic: [ ["cadir", ["Çadır kurma","malzemeleri çimene seriyor","direkleri takıyor","çadır kuruldu","fenerle çadırda oturuyor"]], ["limon", ["Limonata","limonları sıkıyor","sürahiye dolduruyor","tezgâhı kuruyor","arkadaşına limonata veriyor"]], ["gokkusagi", ["Yağmur","kara bulutlar geliyor","şemsiyeyle yağmurda duruyor","yağmur dinmiş, su birikintisine bakıyor","gökkuşağına seviniyor"]] ],
+  ekAr: [ ["dis", ["Düşen diş","sallanan dişini aynada gösteriyor","düşen diş avucunda","dişi yastığın altına koyuyor","sabah eksik dişiyle gülüyor"]], ["yuva", ["Kuş yuvası","kuş gagasında dal taşıyor","yuva bitti","yuvada yumurtalar var","yavrular çıktı"]], ["berber", ["Berber","uzun saçla koltukta oturuyor","berber saçını kesiyor","saçı kısaldı, yerde saçlar","aynaya bakıp gülüyor"]] ] };
+function paEkInit(){ if(typeof SIRA_IMG === "undefined") return; Object.keys(PA_EK).forEach(L => { if(PA_IMAGES[L]) return; const ok = PA_EK[L].filter(([k]) => [1, 2, 3, 4].every(i => SIRA_IMG["st_" + k + i])); if(!ok.length) return; PA_IMAGES[L] = ok.map(([k]) => [1, 2, 3, 4].map(i => SIRA_IMG["st_" + k + i])); PA_TEXT[L] = ok.map(x => x[1]); }); }
+function paSec(lvl, allowed, tt, pre, ek){ paEkInit(); const C = allowed.map(si => ({ lvl, si })).concat((PA_IMAGES[ek] || []).map((_, si) => ({ lvl: ek, si }))); if(!pre && tt === 2){ const z = C.find(c => c.lvl === lvl && c.si === 2); return [z].concat(shuffleArray(C.filter(c => c !== z)).slice(0, 1)); } return shuffleArray(C).slice(0, 2); }
 function paTrials(){ const t = currentCombo().t, pre = isPre(), lvl = pre ? "pre" : "post";
 // öncesi: 3–4 kare+ilk kare yerinde → 4 kare+ilk kare yerinde → 4 kare ipucusuz
 // sonrası: 4 kare+ilk kare yerinde → 4 kare ipucusuz → 5 karelik hikâye dahil
 const tt = Math.min(t, 2), allowed = pre ? [[0, 1], [1, 2], [1, 2]][tt] : [[0, 1], [0, 1], [2, 0, 1]][tt];
-const pick = (!pre && tt === 2) ? [2].concat(shuffleArray([0, 1]).slice(0, 1)) : shuffleArray(allowed).slice(0, 2), given = (pre ? tt < 2 : tt === 0) ? 1 : 0;
-return pick.map(si => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); return { si, lvl, n: imgs.length, cards: shufMixed(imgs.length, given), given }; }); }
+const pick = paSec(lvl, allowed, tt, pre, "ekPic"), given = (pre ? tt < 2 : tt === 0) ? 1 : 0;
+return pick.map(({ lvl, si }) => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); return { si, lvl, n: imgs.length, cards: shufMixed(imgs.length, given), given }; }); }
 /* KURAL (sıralanacak kartlar karışık gelir, 2026-12-03; Ardıl İşlemleme denetimi): Resimleri Sırala ve Adım Adım Sırala'da kartlar, verilen (yerine konmuş) kart dışında, hiçbir zaman doğru sırada gelmez — önceden 4 kartlık olayda karıştırma kimi zaman sırayı bozmuyor, çocuk soldan sağa dokunarak bitiriyordu; Kim Nerede?'de de hayvan kartları çözüm sırasında gelmez */
 function shufMixed(n, given){ let c, g = 0; do{ c = shuffleArray([...Array(n).keys()]); }while(g++ < 40 && n - (given || 0) >= 2 && c.filter(x => x >= (given || 0)).every((v, i, a) => !i || v > a[i - 1])); return c; }
 const PART_PAIRS = [ ["araba","tekerlek"], ["kuş","kanat"], ["ağaç","yaprak"], ["ev","kapı"] ];
@@ -1967,11 +2039,16 @@ return { learn, lure, test }; }
 const SP_PAIRS = [ { t:1, a:["Köpek kediyi kovalıyor.", 0], b:["Kedi köpeği kovalıyor.", 1] }, { t:1, a:["Kız oğlanı itiyor.", 2], b:["Oğlan kızı itiyor.", 3] },
 { t:0, a:["Top kutunun içinde.", 4], b:["Kutu topun üstünde.", 5] }, { t:0, a:["Kuş ağacın önünde.", 6], b:["Kuş ağacın arkasında.", 7] },
 { t:1, a:["Anne bebeği yıkıyor.", 8], b:["Bebek anneyi yıkıyor.", 9] }, { t:0, a:["Çocuk ata biniyor.", 10], b:["At çocuğun yanında yürüyor.", 11] },
-{ t:2, a:["Kız elmayı yiyor.", 12], b:["Kız elmayı yiyecek.", 13] } ];
-function spTrials(){ const t = currentCombo().t, pool = SP_PAIRS.filter(p => p.t <= t), N = isPre() ? [4, 5, 6][t] : [5, 6, 8][t], out = [];
+{ t:2, a:["Kız elmayı yiyor.", 12], b:["Kız elmayı yiyecek.", 13] },
+/* KURAL (resimli havuz dar kalmaz, 2026-12-13 d; kullanıcının gönderdiği resimler, SIRA_IMG): Cümle–Resim Eşleştir 7 → 13 çift; Başlangıç'ta 3 → 7 çift (oturum 4 – 5 cümle, havuz 14 cümle). Resim adı yazılıysa resim 13. paketten gelir; paket inmeden o çift seçilmez */
+{ t:0, a:["Kedi masanın üstünde.", "cr_kedi_ust"], b:["Kedi masanın altında.", "cr_kedi_alt"] }, { t:0, a:["Kız topu atıyor.", "cr_top_at"], b:["Kız topu tutuyor.", "cr_top_tut"] },
+{ t:0, a:["Kuş kafesin içinde.", "cr_kus_a"], b:["Kuş kafesin üstünde.", "cr_kus_b"] }, { t:0, a:["Çocuk kutuyu açıyor.", "cr_kutu_a"], b:["Çocuk kutuyu kapatıyor.", "cr_kutu_b"] },
+{ t:1, a:["Çocuk köpeği yıkıyor.", "cr_kopek_a"], b:["Köpek çocuğu ıslatıyor.", "cr_kopek_b"] }, { t:1, a:["Fil fareyi çekiyor.", "cr_fil_a"], b:["Fare fili çekiyor.", "cr_fil_b"] } ];
+const spSrc = (i) => typeof i === "number" ? SENTPIC_IMAGES[i] : zaSahneSrc(i);
+function spTrials(){ const t = currentCombo().t, pool = SP_PAIRS.filter(p => p.t <= t && spSrc(p.a[1]) && spSrc(p.b[1])), N = isPre() ? [4, 5, 6][t] : [5, 6, 8][t], out = [];
 const order = shuffleArray(pool.filter(p => p.t === t)).concat(shuffleArray(pool.filter(p => p.t < t))); const combos = []; order.forEach(pr => { const sidesO = shuffleArray([true, false]); combos.push([pr, sidesO[0]]); }); order.forEach(pr => combos.push([pr, !combos.find(c => c[0] === pr)[1]])); /* önce her çiftin bir yüzü, sonra öbür yüzü: turda aynı cümle tekrarlanmaz */ for(let k = 0; k < N; k++){ const [pr, useA] = combos[k % combos.length], tg = useA ? pr.a : pr.b, foil = useA ? pr.b : pr.a;
-const extra = t === 2 ? [randomItem(SP_PAIRS.filter(p => p !== pr))[Math.random() < 0.5 ? "a" : "b"][1]] : [];
-const opts = [tg[1], foil[1]].concat(extra).map(i => qzPic(SENTPIC_IMAGES[i]));
+const extra = t === 2 ? [randomItem(pool.filter(p => p !== pr))[Math.random() < 0.5 ? "a" : "b"][1]] : [];
+const opts = [tg[1], foil[1]].concat(extra).map(i => qzPic(spSrc(i)));
 out.push(qzMake(isPre() ? "" : `<div style="font-size:20px;font-weight:900;text-align:center;color:var(--teal-dark)">${tg[0]}</div>`, opts, 0, { prompt:"Cümleye <b>uyan resim</b> hangisi?", raw:true, fixed:true, cell:120, say: tg[0], replay:true })); }
 return out; }
 
@@ -4092,13 +4169,13 @@ body = dots + (stack ? slots + cards : `<div style="display:flex;gap:14px;align-
 } else if(st.kind === "absay"){
 const it = st.trials[Math.min(ti, st.trials.length - 1)], sz = Math.min(isLs ? Math.min(H - 70, W * 0.3) : 210, W * 0.62);
 info = `${isPre() ? "Resim" : "Cümle"} <b>${ti + 1}/${st.trials.length}</b>`;
-const pic = it.img != null ? `<div class="wm-card" style="width:${sz}px;height:${sz}px;padding:4px"><img src="${ABS_PIC_IMAGES[it.img]}" alt="" style="width:100%;height:100%;object-fit:contain"></div>` : `<div class="flu-card" style="max-width:${isLs ? 300 : 360}px;font-size:${isLs ? 16 : 19}px;font-weight:800;line-height:1.35;text-align:center">${it.s}</div>`;
+const pic = it.img != null ? `<div class="wm-card" style="width:${sz}px;height:${sz}px;padding:4px"><img src="${typeof it.img === "number" ? ABS_PIC_IMAGES[it.img] : zaSahneSrc(it.img)}" alt="" style="width:100%;height:100%;object-fit:contain"></div>` : `<div class="flu-card" style="max-width:${isLs ? 300 : 360}px;font-size:${isLs ? 16 : 19}px;font-weight:800;line-height:1.35;text-align:center">${it.s}</div>`;
 body = dots + `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center">${pic}<div style="max-width:${isLs ? "60%" : "380px"}"><div style="font-weight:900;font-size:${isLs ? 15 : 19}px;margin-bottom:4px">${it.q}</div><div class="aud-key" style="${isLs ? "font-size:12px;line-height:1.2" : ""}">Beklenen: <b>${it.a}</b></div>` +
 `<div class="aud-key" style="text-align:center;margin-top:6px">Yetişkin: yanlış ya da eksikse <b>Hata sayısı +</b></div><div class="wm-btns" style="margin:6px auto 0"><button type="button" class="wm-btn same" data-judge="9">Sonraki ▶</button></div></div></div>`;
 } else if(st.kind === "whatdo"){
 const it = st.trials[Math.min(ti, st.trials.length - 1)], why = stIx() === 1, sz = Math.min(isLs ? Math.min(H - 70, W * 0.27) : 210, W * 0.62) * (window._fitK || 1);
 info = `Durum <b>${ti + 1}/${st.trials.length}</b>`;
-body = dots + `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center"><div class="wm-card" style="width:${sz}px;height:${sz}px;padding:4px"><img src="${SIT_IMAGES[it.img]}" alt="" style="width:100%;height:100%;object-fit:contain"></div>` +
+body = dots + `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center"><div class="wm-card" style="width:${sz}px;height:${sz}px;padding:4px"><img src="${zaSahneSrc(it.img)}" alt="" style="width:100%;height:100%;object-fit:contain"></div>` +
 `<div style="max-width:${isLs ? "70%" : "380px"}"><div style="font-weight:900;font-size:${isLs ? 14 : 19}px;margin-bottom:${isLs ? 2 : 4}px">${it.q}${why ? " <span style='color:#B07D00'>Neden?</span>" : ""}</div><div class="aud-key" style="${isLs ? "font-size:12px;line-height:1.2" : ""}">${isLs ? "Örnek" : "Uygun cevap örneği"}: <b>${it.a}</b>${why ? `<br>Gerekçe: <b>${it.why}</b>` : ""}</div>` +
 `<div class="aud-key" style="text-align:center;margin-top:6px">Yetişkin: yanlış ya da eksikse <b>Hata sayısı +</b></div><div class="wm-btns" style="margin:6px auto 0"><button type="button" class="wm-btn same" data-judge="9">Sonraki ▶</button></div></div></div>`;
 } else if(st.kind === "size"){
@@ -4657,12 +4734,18 @@ function pfTrials2(){ const t = yzT(), c = isPre() ? PF_CFG.pre : PF_CFG.post, n
   return out; }
 
 /* Ters Döneni Bul: aynı şekiller; biri aynada görünen hâli (sağ–sol ters). Döndürme yok. Okul sonrası Zor'da harf benzeri şekiller */
-const MF_SHAPES = { blok:"20,10 45,10 45,62 82,62 82,90 20,90", bayrak:"22,8 34,8 34,14 84,30 34,48 34,92 22,92", cizme:"30,8 56,8 56,58 88,66 88,92 30,92", ok:"14,40 58,40 58,18 90,50 58,82 58,60 30,60 30,90 14,90", kanca:"52,8 72,8 72,70 58,90 30,90 18,72 34,64 42,72 52,72", merdiven:"12,90 12,66 36,66 36,42 60,42 60,18 88,18 88,90" };
-const MF_LETTERS = ["F","R","J","L","G","K","N","Z","S","P","E","B"];   /* rakam yok: rakam seçenekler sayı sorusu sanılıp ardışık sayılara çevriliyordu (yatayda ters dönmüş 7 – 12 çıktı) */
+const MF_SHAPES = { blok:"20,10 45,10 45,62 82,62 82,90 20,90", bayrak:"22,8 34,8 34,14 84,30 34,48 34,92 22,92", cizme:"30,8 56,8 56,58 88,66 88,92 30,92", ok:"14,40 58,40 58,18 90,50 58,82 58,60 30,60 30,90 14,90", kanca:"52,8 72,8 72,70 58,90 30,90 18,72 34,64 42,72 52,72", merdiven:"12,90 12,66 36,66 36,42 60,42 60,18 88,18 88,90",
+  /* KURAL (üretici çeşitliliği, 2026-12-13 c): Ters Döneni Bul 6 → 20 şekil; önce 6 şekil 8 soruluk oturumda yineleniyordu. Her şekil sağ–sol bakışımsızdır (aynadaki hâli kendisinden ayırt edilir) */
+  ev:"14,90 14,48 50,16 62,26 62,12 76,12 76,38 86,48 86,90", balik:"10,50 34,28 66,28 78,40 92,24 92,76 78,60 66,72 34,72", anahtar:"10,38 46,38 46,26 70,14 90,34 90,66 70,86 46,74 46,62 34,62 34,74 24,74 24,62 10,62",
+  kupa:"18,16 66,16 66,30 86,30 86,64 66,64 66,88 18,88", yelkenli:"46,8 54,8 54,20 84,62 54,62 54,70 92,70 80,90 22,90 8,70 46,70", simsek:"56,6 22,54 44,54 32,94 80,40 56,40 70,6",
+  pe:"22,8 74,8 86,22 86,44 74,56 46,56 46,92 22,92", levha:"30,8 44,8 44,20 78,20 92,34 78,48 44,48 44,92 30,92", kus:"8,44 30,30 52,34 70,18 74,40 92,48 70,56 56,74 34,70 30,58",
+  cekic:"14,18 70,18 86,30 70,42 52,42 52,92 36,92 36,42 14,42", dikucgen:"16,90 16,12 86,90", paralel:"30,22 92,22 70,78 8,78", kivrik:"16,14 60,14 86,40 86,90 62,90 62,50 50,38 16,38",
+  ge:"84,26 62,10 30,10 12,30 12,70 30,90 70,90 88,70 88,46 52,46 52,62 68,62 60,72 36,72 30,64 30,36 38,28 58,28 68,36" };
+const MF_LETTERS = ["F","R","J","L","G","K","N","Z","S","P","E","B","C","D","Q"];   /* rakam yok: rakam seçenekler sayı sorusu sanılıp ardışık sayılara çevriliyordu (yatayda ters dönmüş 7 – 12 çıktı) */
 const MF_CFG = { pre:[3, 3, 4], post:[4, 5, 6] };
 function mfDraw(kind, v, col, mir){ const tf = mir ? ` transform="translate(100 0) scale(-1 1)"` : ""; return v.letter ? `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block"><g${tf}><text x="50" y="80" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="88" fill="${col}">${v.letter}</text></g></svg>` : `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block"><g${tf}><polygon points="${MF_SHAPES[v.shape]}" fill="${col}" stroke="#2B3A4A" stroke-width="2" stroke-linejoin="round"/></g></svg>`; }
 function mfTrials(){ const t = yzT(), pre = isPre(), K = (pre ? MF_CFG.pre : MF_CFG.post)[t], N = YZ_N(), out = [], letters = !pre && t === 2, sh = mkCycle(letters ? MF_LETTERS : Object.keys(MF_SHAPES)), cols = mkCycle([ACC.mavi, ACC.kirmizi, ACC.yesil, ACC.mor, ACC.turuncu]);
-  for(let g = 0; g < N; g++){ const s = sh(), v = letters ? { letter: s } : { shape: s }, col = cols(), mirAll = false;   /* çoğunluk düz, tek biri aynada görünen hâli */
+  for(let g = 0; g < N; g++){ const s = sh(), v = letters ? { letter: s } : { shape: s }, col = cols(), mirAll = !letters && Math.random() < 0.5;   /* 2026-12-13 c: şekillerde çoğunluk kimi soruda düz, kimi soruda aynadaki hâl — "hep aynı yöne bakan" tek tip tahta olmasın (harflerde çoğunluk hep düz: ters harf doğru cevaptır) */   /* çoğunluk düz, tek biri aynada görünen hâli */
     const opts = [mfDraw(null, v, col, !mirAll)].concat(Array.from({length: K - 1}, () => mfDraw(null, v, col, mirAll)));
     out.push(qzMake(null, opts, 0, { prompt:"Hangisi <b>ters dönmüş</b>?", fixed:true, cell:96, mfKey: s })); }
   return out; }
@@ -4925,7 +5008,10 @@ function arNdTrials(){ const pre = isPre(), t = yzT(), L = (pre ? AR_ND_LEN.pre 
   return out; }
 
 /* --- 6. Heceleri Sırala (okul sonrası): resim ve adı okunur; karışık hece kartları kelimenin sırasıyla dizilir. 2 → 3 → 4 heceli kelimeler; kelimede aynı hece iki kez yok --- */
-function arSoTrials(){ const t = yzT(), S = [2, 3, 4][t], P = shuffleArray(arHcPool().filter(x => x.syl.length === S && new Set(x.syl).size === S)), N = Math.min(5, P.length);
+/* KURAL (üretici çeşitliliği, 2026-12-13 c): Heceleri Sırala'da üç heceli kelime 10 → 19, dört heceli 5 → 10; önce Zor'da oturum hep aynı beş kelimeydi. Ek kelimeler uygulamadaki var olan resimlerle (Planlama / eşleştirme paketleri); yalnız bu çalışmada kullanılır */
+const AR_SO_EK = [["kelebek","butterfly"],["kurbağa","frog"],["mıknatıs","magnet"],["bilezik","bracelet"],["yağmurluk","yagmurluk"],["eldiven","eldiven"],["patates","potato"],["yelpaze","handfan"],["telefon","phone"],["tornavida","screwdriver"],["kalemtıraş","sharpener"],["çikolata","chocolate"],["ayakkabı","shoe"],["ayçiçeği","sunflower"]];
+function arSoEk(){ const src = (k) => { try{ return (typeof ppSrc === "function" && ppSrc(k)) || (typeof PAIR_IMAGES !== "undefined" && PAIR_IMAGES[k]) || ""; }catch(e){ return ""; } }; return AR_SO_EK.map(([n, k]) => ({ n, src: src(k), syl: arSylSplit(n) })).filter(x => x.src); }
+function arSoTrials(){ const t = yzT(), S = [2, 3, 4][t], H = arHcPool(), ad = new Set(H.map(x => x.n)), P = shuffleArray(H.concat(arSoEk().filter(x => !ad.has(x.n))).filter(x => x.syl.length === S && new Set(x.syl).size === S)), N = Math.min(5, P.length);
   return P.slice(0, N).map(x => { let cards; do { cards = shuffleArray(x.syl.map((s, i) => i)); } while(cards.every((v, i) => v === i)); return { seq: x.syl, cards, wpic: x.src, say: x.n, syl: true }; }); }
 
 /* --- kayıt --- */
@@ -4989,11 +5075,13 @@ const AR_SMN_KEYS = [ { c:"#2E6FD8", f:330, sh:"circle" }, { c:"#2E6FD8", f:440,
 const AR_TONE_KEYS = [ { c:ACC.mor, f:523 }, { c:ACC.pembe, f:659 }, { c:"#12A5A5", f:784 }, { c:"#B8860B", f:1047 } ];
 
 /* Sıraya Koy (Sıraya Diz mantığı): okul öncesi noktalı kartlar azdan çoğa (3 – 3 – 4 kart; 1 – 5, 1 – 6, 1 – 8 nokta); okul sonrası Sıraya Diz'de olmayan sıra takımları */
-const AR_SEQW = [ ["dün","bugün","yarın"], ["un","hamur","ekmek"], ["yumurta","tırtıl","koza","kelebek"], ["gün","hafta","ay","yıl"], ["haziran","temmuz","ağustos","eylül","ekim"], ["birinci","ikinci","üçüncü","dördüncü","beşinci"], ["anaokulu","ilkokul","ortaokul","lise","üniversite"], ["on","yirmi","otuz","kırk","elli"], ["a","b","c","ç","d"] ];
+const AR_SEQW = [ ["dün","bugün","yarın"], ["un","hamur","ekmek"], ["yumurta","tırtıl","koza","kelebek"], ["gün","hafta","ay","yıl"], ["haziran","temmuz","ağustos","eylül","ekim"], ["birinci","ikinci","üçüncü","dördüncü","beşinci"], ["anaokulu","ilkokul","ortaokul","lise","üniversite"], ["on","yirmi","otuz","kırk","elli"], ["a","b","c","ç","d"],
+  /* KURAL (üretici çeşitliliği, 2026-12-13 c): Sıraya Koy okul sonrası 9 → 16 dizi (beş ve daha uzun dizi 5 → 11); önce Zor'da oturum hep aynı beş diziden çıkıyordu. Sıraya Diz'deki dizilerle ortak dizi yok */
+  ["altıncı","yedinci","sekizinci","dokuzuncu","onuncu"], ["altmış","yetmiş","seksen","doksan","yüz"], ["k","l","m","n","o"], ["yüz","iki yüz","üç yüz","dört yüz","beş yüz"], ["dün gece","bu sabah","bu öğle","bu akşam","yarın sabah"], ["yarım","bir","bir buçuk","iki","iki buçuk"], ["hece","kelime","cümle","paragraf"] ];
 const arDotsUri = (n) => { const cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), r = rows >= 3 ? 11 : 13, gx = 100 / (cols + 1), gy = 100 / (rows + 1); let d = ""; for(let i = 0; i < n; i++){ const rw = Math.floor(i / cols), inRow = Math.min(cols, n - rw * cols), x0 = 50 - (inRow - 1) * gx / 2; d += `<circle cx="${(x0 + (i % cols) * gx).toFixed(1)}" cy="${((rw + 1) * gy).toFixed(1)}" r="${r}"/>`; } return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="16" fill="#F3F7FB" stroke="#9FB3C8" stroke-width="3"/><g fill="#1F4E8C">${d}</g></svg>`); };   /* yalnız nokta (rakam yok): azdan çoğa dizmede sayı okunmaz, nokta sayılır */
 function arSwBuild(){ const t = Math.min(2, currentCombo().t), mix = (n) => { let c; do { c = shuffleArray(Array.from({length: n}, (_, i) => i)); } while(c.every((v, i) => v === i)); return c; };
   if(isPre()){ const L = [3, 3, 4][t], M = [5, 6, 8][t]; return arUniqSets(3, () => shuffleArray(Array.from({length: M}, (_, i) => i + 1)).slice(0, L).sort((a, b) => a - b)).map(v => ({ seq: v.map(String), pics: v.map(x => arDotsUri(x)), cards: mix(L), info:"<b>Azdan çoğa</b> diz: önce en az noktalı kart" })); }
-  const L = [3, 4, 5][t]; return shuffleArray(AR_SEQW.filter(q => q.length >= L)).slice(0, 3).map(q => { const start = Math.floor(Math.random() * (q.length - L + 1)), seq = q.slice(start, start + L); return { seq, cards: mix(L) }; }); }
+  const L = [3, 4, 5][t]; return shuffleArray(AR_SEQW.filter(q => q.length >= L)).slice(0, 3).map(q => { const start = Math.floor(Math.random() * (q.length - L + 1)), seq = q.slice(start, start + L), yon = SEQW_YON[q[0]]; return yon ? { seq, cards: mix(L), info: yon } : { seq, cards: mix(L) }; }); }
 
 /* İzle, Dinle, Sırala (Hikâyeyi Sırala mantığı): dört yeni hikâye, üçer kare (resimler zihin-gorsel-6.js: AR_STORY_IMAGES; aynı sırada) */
 const AR_STORY_TEXT = [ ["Çocuk ekmeğine bal sürdü.","Ballı ekmeğini yedi.","Boş tabağını kaldırdı."]   /* 2026-12-01 j: kahvaltı kareleri yenilendi (sarı tişört, mavi kareli örtü, üçü aynı) */, ["Çocuk balonu şişirdi.","Balon kocaman oldu.","Balon birden patladı."], ["Çocuk kedinin kabına mama koydu.","Kedi mamasını yedi.","Kedi minderinde uyudu."], ["Çocuk kâğıda resim çizmeye başladı.","Çizdiği elmayı boyadı.","Resmini duvara astı."] ];
@@ -5002,8 +5090,8 @@ const AR_STORY_TEXT = [ ["Çocuk ekmeğine bal sürdü.","Ballı ekmeğini yedi.
 const AR_PA_TEXT = [ ["Kardan adam","kar topu yuvarlıyor","iki topu üst üste koyuyor","kardan adamı tamamlıyor"], ["Okula hazırlık","yataktan kalkıyor","kazağını giyiyor","ayakkabısını giyiyor","çantasıyla evden çıkıyor"], ["Kek","kaba yumurta kırıyor","hamuru karıştırıyor","kalıbı fırına koyuyor","pişmiş keke bakıyor"], ["Bisiklet","bisiklet sürüyor","lastik iniyor","inik lastiğe bakıyor","lastiği pompayla şişiriyor","yeniden bisiklet sürüyor"] ];
 function arPaInit(){ if(PA_IMAGES.arPre || typeof AR_PA_IMAGES === "undefined") return; const S = AR_PA_IMAGES, T = AR_PA_TEXT; PA_IMAGES.arPre = [S[0], S[1], S[2]]; PA_IMAGES.arPost = [S[1], S[2], S[3]]; PA_TEXT.arPre = [T[0], T[1], T[2]]; PA_TEXT.arPost = [T[1], T[2], T[3]]; }
 function arPaTrials(){ arPaInit(); const t = currentCombo().t, pre = isPre(), lvl = pre ? "arPre" : "arPost", tt = Math.min(t, 2), allowed = pre ? [[0, 1], [1, 2], [1, 2]][tt] : [[0, 1], [0, 1], [2, 0, 1]][tt];
-  const pick = (!pre && tt === 2) ? [2].concat(shuffleArray([0, 1]).slice(0, 1)) : shuffleArray(allowed).slice(0, 2), given = (pre ? tt < 2 : tt === 0) ? 1 : 0;
-  return pick.map(si => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); const tr = { si, lvl, n: imgs.length, cards: shufMixed(imgs.length, given), given };   /* sıralanacak kartlar karışık gelir kuralı */ if(lvl === "arPost" && si === 2){ tr.eq = [0, 4]; tr.show = [0, 1, 2, 3, 4]; } return tr; }); }
+  const pick = paSec(lvl, allowed, tt, pre, "ekAr"), given = (pre ? tt < 2 : tt === 0) ? 1 : 0;
+  return pick.map(({ lvl, si }) => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si); const tr = { si, lvl, n: imgs.length, cards: shufMixed(imgs.length, given), given };   /* sıralanacak kartlar karışık gelir kuralı */ if(lvl === "arPost" && si === 2){ tr.eq = [0, 4]; tr.show = [0, 1, 2, 3, 4]; } return tr; }); }
 const AR_HAND_NAMES = ["yumruk", "düz avuç", "yan el"];
 function arHandTrials(){ const L = (isPre() ? [2, 3, 4] : [3, 4, 5])[Math.min(2, currentCombo().t)]; return arUniqSets(isPre() ? 3 : 4, () => { const s = []; while(s.length < L){ const x = Math.floor(Math.random() * 3); if(s[s.length - 1] !== x) s.push(x); } return s; }); }
 

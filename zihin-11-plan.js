@@ -6,7 +6,7 @@ const PP_CAT = "problem", PP_HIDDEN = false;   /* 2026-11-30 l sürümü: 15 say
 const PP_PACKS = () => [typeof PP_IMAGES !== "undefined" ? PP_IMAGES : null, typeof PAIR_IMAGES !== "undefined" ? PAIR_IMAGES : null, typeof OS_IMAGES !== "undefined" ? OS_IMAGES : null,
   typeof NEW_IMAGES_1 !== "undefined" ? NEW_IMAGES_1 : null, typeof NEW_IMAGES_2 !== "undefined" ? NEW_IMAGES_2 : null, typeof LIVING_IMAGES !== "undefined" ? LIVING_IMAGES : null,
   typeof FLK_IMAGES !== "undefined" ? FLK_IMAGES : null, typeof HOUSE_IMAGES !== "undefined" ? HOUSE_IMAGES : null, typeof OBJECT_IMAGES !== "undefined" ? OBJECT_IMAGES : null,
-  typeof SRH_IMAGES !== "undefined" ? SRH_IMAGES : null, typeof SZ_IMAGES !== "undefined" ? SZ_IMAGES : null, typeof TOY_IMAGES !== "undefined" ? TOY_IMAGES : null];
+  typeof SRH_IMAGES !== "undefined" ? SRH_IMAGES : null, typeof SZ_IMAGES !== "undefined" ? SZ_IMAGES : null, typeof TOY_IMAGES !== "undefined" ? TOY_IMAGES : null, typeof SAHNE_IMG !== "undefined" ? SAHNE_IMG : null, typeof SIRA_IMG !== "undefined" ? SIRA_IMG : null];   /* 2026-12-13 d: SAHNE_IMG (12. paket), SIRA_IMG (13. paket) */
 const ppSrc = (k) => { try{ for(const o of PP_PACKS()) if(o && o[k]) return o[k]; }catch(e){} return ""; };
 const ppPic = (k) => skImg(ppSrc(k));
 const ppImgTag = (k, sz, extra) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:${sz};height:${sz};object-fit:contain;display:block;margin:auto;${extra || ""}">`;
@@ -578,12 +578,19 @@ function ppCrossGo(){ const st = mtState; if(!st || st.kind !== "ppcross" || st.
   gameSfx("pop"); renderMtBoard(); }
 /* KURAL (Ne Yaparsın?, 2026-12-01 f): kullanıcının gönderdiği iki sorun–çözüm resim çifti (top ağaçta kaldı / süt döküldü) ve resimsiz kısa durumlar. Sorun resmine bakıp çözüm resmini seçme,
    çözüm resminden hangi sorunu çözdüğünü bulma (Orta / Zor), sorun resmiyle ya da yalnız durum cümlesiyle numaralı, sesle okunan seçeneklerden en iyi davranışı seçme. Durumlar İki Çözüm'dekilerden farklıdır */
-const PP_ND_PIC = [ { s:"ny_top_sorun", c:"ny_top_cozum", q:"Çocuğun topu ağaçta kaldı.", good:"Bir büyükten yardım istemeli", bad:["Ağaca taş atmalı","Ağlayıp eve gitmeli"] },
-  { s:"ny_sut_sorun", c:"ny_sut_cozum", q:"Çocuk sütü masaya döktü.", good:"Bezle silmeli", bad:["Kimseye söylemeden gitmeli","Üstüne oyuncak koymalı"] },
+const PP_ND_PIC = [ { s:"ny_top_sorun", c:"ny_top_cozum", g:"yardim", q:"Çocuğun topu ağaçta kaldı.", good:"Bir büyükten yardım istemeli", bad:["Ağaca taş atmalı","Ağlayıp eve gitmeli"] },
+  { s:"ny_sut_sorun", c:"ny_sut_cozum", g:"silme", q:"Çocuk sütü masaya döktü.", good:"Bezle silmeli", bad:["Kimseye söylemeden gitmeli","Üstüne oyuncak koymalı"] },
   { s:"ny_yag_sorun", c:"ny_yag_cozum", q:"Yağmur yağıyor, çocuk ıslanıyor.", good:"Şemsiyesini açmalı", bad:["Yağmurda oturup beklemeli","Montunu çıkarmalı"] },
   { s:"ny_bag_sorun", c:"ny_bag_cozum", q:"Çocuğun ayakkabısının bağı çözüldü.", good:"Durup bağcığını bağlamalı", bad:["Koşmaya devam etmeli","Ayakkabısını çıkarıp atmalı"] },
   { s:"ny_kal_sorun", c:"ny_kal_cozum", q:"Çocuğun kaleminin ucu kırıldı.", good:"Kalemtıraşla açmalı", bad:["Kalemi atıp ödevi bırakmalı","Kırık uçla yazmaya çalışmalı"] },
-  { s:"ny_ark_sorun", c:"ny_ark_cozum", q:"Arkadaşı düştü, dizi acıyor.", good:"Yanına gidip yardım etmeli", bad:["Ona gülmeli","Görmezden gelip gitmeli"] } ];   /* 2026-12-01 g: altı sorun–çözüm çifti */
+  { s:"ny_ark_sorun", c:"ny_ark_cozum", q:"Arkadaşı düştü, dizi acıyor.", good:"Yanına gidip yardım etmeli", bad:["Ona gülmeli","Görmezden gelip gitmeli"] },   /* 2026-12-01 g: altı sorun–çözüm çifti */
+  /* KURAL (resimli havuz dar kalmaz, 2026-12-13 d; kullanıcının gönderdiği resimler): Ne Yaparsın? 6 → 12 sorun–çözüm çifti (SAHNE_IMG). Aynı çözümü gösteren iki çift (g: aynı grup — dökülen süt ve dökülen su, ikisinde de bezle silinir; ağaçtaki top ve yüksek raf, ikisinde de bir büyük yardım eder) bir soruda birbirinin çeldiricisi olmaz */
+  { s:"ny_oyun_sorun", c:"ny_oyun_cozum", q:"Odada oyuncaklar her yere dağılmış.", good:"Oyuncakları kutuya toplamalı", bad:["Üstlerine basarak geçmeli","Odadan çıkıp kapıyı kapatmalı"] },
+  { s:"ny_su_sorun", c:"ny_su_cozum", g:"silme", q:"Çocuk bardağı devirdi, masaya su döküldü.", good:"Bezle silmeli", bad:["Üstüne peçete koyup gitmeli","Bardağı yeniden doldurmalı"] },
+  { s:"ny_boya_sorun", c:"ny_boya_cozum", q:"Çocuğun elleri boya oldu.", good:"Ellerini sabunla yıkamalı", bad:["Ellerini duvara silmeli","Boyalı elle yemek yemeli"] },
+  { s:"ny_usu_sorun", c:"ny_usu_cozum", q:"Hava soğuk, çocuk tişörtle titriyor.", good:"Montunu giymeli", bad:["Dondurma yemeli","Tişörtünü de çıkarmalı"] },
+  { s:"ny_raf_sorun", c:"ny_raf_cozum", g:"yardim", q:"Çocuk yüksek raftaki kitaba uzanamıyor.", good:"Bir büyükten yardım istemeli", bad:["Rafa tırmanmalı","Kitabı çekip düşürmeli"] },
+  { s:"ny_dugme_sorun", c:"ny_dugme_cozum", q:"Çocuğun ceketinin düğmesi koptu.", good:"Düğmeyi saklayıp annesine diktirmeli", bad:["Düğmeyi yere atmalı","Ceketi bir daha giymemeli"] } ];
 const PP_ND_TXT = [ ["Topun yola kaçtı.", "Bir büyüğe söylerim", ["Hemen yola koşarım","Arabaların arasına girerim"]],
   ["Ellerin kirlendi, yemek yiyeceksin.", "Ellerimi yıkarım", ["Elimi tişörtüme silerim","Öyle yerim"]], ["Dışarıda kar yağıyor, çıkacaksın.", "Montumu giyerim", ["Şort giyerim","Terlikle çıkarım"]],
   ["Çorban çok sıcak.", "Biraz bekleyip üflerim", ["Hemen bir kaşık içerim","Tabağı itip dökerim"]], ["Kardeşin ağlıyor.", "Ona ne olduğunu sorarım", ["Ben de ağlarım","Sesimi açıp şarkı söylerim"]],
@@ -604,12 +611,14 @@ const PP_ND_TXT = [ ["Topun yola kaçtı.", "Bir büyüğe söylerim", ["Hemen y
   ["Otobüste oturacak yer yok.","Bir yere sıkıca tutunurum",["Koridorda koşarım","Birini yerinden kaldırırım"]],
   ["Yemek yedin, dişlerin kirlendi.","Dişlerimi fırçalarım",["Üstüne şeker yerim","Ağzımı hiç çalkalamam"]] ];
 function ppNdTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], K = pre ? [2, 3, 3][t] : [3, 3, 4][t], Kt = pre && t === 0 ? 2 : 3, P = shuffleArray(PP_ND_PIC.filter(p => ppSrc(p.s) && ppSrc(p.c)));
-  const pic = (k, w) => `<div style="width:${w};margin:0 auto;border:3px solid #E07B2A;border-radius:14px;overflow:hidden;background:#fff"><img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;display:block"></div>`;
+  const kare = (k) => typeof SAHNE_IMG !== "undefined" && !!SAHNE_IMG[k];   /* 2026-12-13 d: yeni çiftler kare (eskiler 3:2) — kare resim aynı yüksekliğe yakın kalsın diye daha dar çizilir */
+  const pic = (k, w) => `<div style="width:${kare(k) ? `calc(${w} * .78)` : w};margin:0 auto;border:3px solid #E07B2A;border-radius:14px;overflow:hidden;background:#fff"><img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;display:block"></div>`;
   const img = (k) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none">`, W1 = "min(62vw, calc(var(--zaIH,100vh) * 0.24), 240px)";
   const nF = Math.min(P.length, pre ? [3, 2, 2][t] : 2), nR = Math.min(P.length - nF, pre ? [0, 1, 1][t] : [1, 1, 2][t]), nT = pre ? [1, 1, 2][t] : [1, 2, 2][t];
-  P.slice(0, nF).forEach(a => { const dis = shuffleArray(P.filter(x => x !== a)).slice(0, K - 1);
+  const ayri = (a) => (x) => x !== a && !(a.g && x.g === a.g);   /* aynı çözümlü çift çeldirici olmaz */
+  P.slice(0, nF).forEach(a => { const dis = shuffleArray(P.filter(ayri(a))).slice(0, K - 1);
     out.push(qzMake(pic(a.s, W1), [a].concat(dis).map(x => img(x.c)), 0, { raw:true, prompt:"Bu çocuk <b>ne yapmalı</b>?", say: a.q + " Bu çocuk ne yapmalı?", replay:true, ppAns: "p" + a.s })); });
-  P.slice(nF, nF + nR).forEach(b => { const dis = shuffleArray(P.filter(x => x !== b)).slice(0, K - 1);
+  P.slice(nF, nF + nR).forEach(b => { const dis = shuffleArray(P.filter(ayri(b))).slice(0, K - 1);
     out.push(qzMake(pic(b.c, W1), [b].concat(dis).map(x => img(x.s)), 0, { raw:true, prompt:"Bu çocuk <b>hangi sorunu</b> çözüyor?", say:"Bu çocuk hangi sorunu çözüyor?", replay:true, ppAns: "r" + b.c })); });
   const rest = P.slice(nF + nR).concat(shuffleArray(P.slice(0, nF + nR)));
   rest.slice(0, nT).forEach(c => { const opts = [c.good].concat(shuffleArray(c.bad.slice()).slice(0, Kt - 1));
@@ -624,7 +633,16 @@ const PP_NT = [ { k:"nt_balik", r:1.5, hs:[[.43,.15,.34,.34]], what:"Balık ağa
   { k:"nt_semsiye", r:1312 / 1199, hs:[[.37,.02,.5,.32]], what:"Şemsiye ters dönmüş, içine yağmur doluyor.", fix:"Şemsiyeyi düz tutmalı", bad:["Çizmelerini çıkarmalı","Su birikintisine oturmalı"] },
   { k:"nt_kar", r:1.5, hs:[[.37,.04,.25,.92]], what:"Kar yağıyor, çocuk mayoyla dondurma yiyor.", fix:"Montunu, botlarını giymeli", bad:["Dondurmayı iki eliyle tutmalı","Bankın üstüne çıkmalı"] },
   { k:"nt_tablo", r:1.5, hs:[[.42,.07,.27,.31]], what:"Tablo baş aşağı asılmış.", fix:"Tablo düz asılmalı", bad:["Koltuk kırmızı olmalı","Çiçekler yere konmalı"] },
-  { k:"nt_tarak", r:1.5, hs:[[.17,.38,.31,.19]], what:"Çocuk makarnayı tarakla yiyor.", fix:"Makarnayı çatalla yemeli", bad:["Sütü önce içmeli","Elmayı tabağa koymalı"] } ];
+  { k:"nt_tarak", r:1.5, hs:[[.17,.38,.31,.19]], what:"Çocuk makarnayı tarakla yiyor.", fix:"Makarnayı çatalla yemeli", bad:["Sütü önce içmeli","Elmayı tabağa koymalı"] },
+  /* KURAL (resimli havuz dar kalmaz, 2026-12-13 d; kullanıcının gönderdiği resimler): Ne Ters Gitti? 6 → 14 resim (kare resimler, SAHNE_IMG; Saçmalığı Bul ile ortak). Dokunma alanı ters giden şeyin tamamını kaplar, biraz geniş tutulur; ötekine dokunmak hata. Önce 6 resim 6 – 10 soruluk turun hepsini dolduruyordu */
+  { k:"ab_sapka", r:1, hs:[[.45,.76,.32,.22]], what:"Çocuk şapkayı ayağına geçirmiş.", fix:"Şapkayı başına takmalı", bad:["Öbür ayağına da şapka geçirmeli","Ayakkabısını çıkarmalı"] },
+  { k:"ab_camasir", r:1, hs:[[.11,.35,.78,.35]], what:"Yağmur yağarken çamaşır asıyor.", fix:"Çamaşırları kuru bir yere asmalı", bad:["Çamaşırları daha sık asmalı","Sepeti yağmurun altına koymalı"] },
+  { k:"ab_kopek", r:1, hs:[[.16,.15,.66,.48]], what:"Köpek ağaç dalına tünemiş.", fix:"Köpek yerde durmalı", bad:["Ağacın yaprakları dökülmeli","Köpeğin tasması çıkarılmalı"] },
+  { k:"ab_kardan", r:1, hs:[[.52,.19,.46,.74]], what:"Sıcak kumsalda kardan adam duruyor.", fix:"Kardan adam karda, kışın yapılmalı", bad:["Şemsiye kapatılmalı","Top denize atılmalı"] },
+  { k:"ab_kitap", r:1, hs:[[.24,.39,.54,.38]], what:"Çocuk kitabı ters tutuyor.", fix:"Kitabı düz tutmalı", bad:["Kitabı kapatmalı","Yere oturmamalı"] },
+  { k:"ab_dondurma", r:1, hs:[[.10,.32,.70,.40]], what:"Dondurma tavada pişiriliyor.", fix:"Dondurma soğuk yenmeli", bad:["Ocağın altı kısılmalı","Dondurmaya şeker serpilmeli"] },
+  { k:"ab_corap", r:1, hs:[[.04,.33,.26,.42]], what:"Çocuk çorabı eline geçirmiş.", fix:"Çorabı ayağına giymeli", bad:["Öbür eline de çorap geçirmeli","Montunun fermuarını açmalı"] },
+  { k:"ab_gemi", r:1, hs:[[.22,.01,.59,.76]], what:"Gemi caddede arabaların arasında gidiyor.", fix:"Gemi denizde yüzmeli", bad:["Arabalar kenara çekilmeli","Ağaçlar budanmalı"] } ];
 function ppWrongTrials(){ const t = yzT(), pre = isPre(), fix = pre ? t === 2 : t >= 1, K = pre ? 2 : 3;
   return shuffleArray(PP_NT.filter(x => ppSrc(x.k))).slice(0, Math.min(YZ_N(), PP_NT.length)).map(x => { const ord = shuffleArray([0, 1, 2].slice(0, K)), opts = [x.fix].concat(shuffleArray(x.bad.slice()).slice(0, K - 1));
     return Object.assign({}, x, { fix: fix, opts: ord.map(i => opts[i]), ans: ord.indexOf(0) }); }); }

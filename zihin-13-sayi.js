@@ -80,12 +80,13 @@ function nmLineTrials(){ const { t, pre } = nmLvl(), cfg = pre ? [[10, 1, 5], [1
   return out; }
 
 /* --- Hangisi Büyük?: rakamlar yan yana; en büyüğü seç. Okul öncesi tek basamak; okul sonrası Orta 10–20, Zor iki basamaklı ve onlukları aynı ya da basamakları yer değiştirmiş (46 – 64) --- */
-function nmBigTrials(){ const { t, pre } = nmLvl(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t], out = [];
+function nmBigTrials(){ const { t, pre } = nmLvl(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t], out = [], gor = new Set();   /* KURAL (üretici çeşitliliği, 2026-12-13 c): bir oturumda aynı sayı takımı iki kez sorulmaz (okul öncesi Başlangıç'ta 1 – 5 arasından ikili: 10 takım, 6 soru — önce aynı ikili yineleniyordu) */
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ let nums;
     if(pre){ const top = [5, 9, 9][t]; nums = shuffleArray(Array.from({length: top}, (_, i) => i + 1)).slice(0, K); }
     else if(t === 0) nums = shuffleArray(Array.from({length: 9}, (_, i) => i + 1)).slice(0, K);
     else if(t === 1) nums = shuffleArray(Array.from({length: 11}, (_, i) => i + 10)).slice(0, K);
     else { const a = nmRng(1, 8), b = nmRng(a + 1, 9); nums = [b * 10 + a, a * 10 + b, b * 10 + nmRng(0, a), a * 10 + nmRng(0, 9)]; nums = [...new Set(nums)].slice(0, K); if(nums.length < K) continue; }
+    const nk = nums.slice().sort((a, b) => a - b).join(","); if(gor.has(nk)) continue; gor.add(nk);
     const mx = Math.max(...nums), sq = [mx].concat(shuffleArray(nums.filter(v => v !== mx)));
     out.push(Object.assign(qzMake("", sq.map(nmBig), 0, { text:true, prompt:"<b>En büyük</b> sayı hangisi?", say:"En büyük sayı hangisi?", nmAns: mx }), { opts: sq.map(nmBig), ans: 0, _nmPos: true })); }   /* cevap yeri tekrar ayıklandıktan sonra torbadan (nmUniq) */
   return out; }
