@@ -1707,9 +1707,8 @@ target: () => zaPace("distract"), selfPaced: true, gap: 300, cols: 4, wideStim: 
 CHOICE["grass-snow"] = {
 setup: () => ({ order: shuffleArray(["green","white"]) }),
 trials_make: (n) => makeDayNightGrid(n).map(x => ({ k: x.k === "sun" ? "grass" : "snow" })),
-stim: (t) => t.k === "grass"
-  ? `<svg viewBox="0 0 100 100" style="width:82%;height:82%;display:block"><rect x="4" y="60" width="92" height="36" rx="10" fill="${ACC.yesil}"/><path d="M14 62 C16 48 10 40 18 28 M26 62 C24 46 32 42 30 26 M40 62 C44 50 36 40 46 30 M54 62 C52 46 60 44 58 28 M68 62 C72 50 64 40 74 30 M84 62 C82 46 90 44 88 30" stroke="${ACC.yesil}" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`
-  : `<svg viewBox="0 0 100 100" style="width:82%;height:82%;display:block"><rect x="4" y="4" width="92" height="92" rx="18" fill="#DCEBFA"/><g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"><path d="M50 16V84M20 33l60 34M20 67l60-34"/><path d="M50 16l-8 8M50 16l8 8M50 84l-8-8M50 84l8-8M20 33l11-3M20 33l3 11M80 67l-11 3M80 67l-3-11M20 67l11 3M20 67l3-11M80 33l-11-3M80 33l-3 11"/></g></svg>`,
+/* KURAL (Çimen–Kar gerçek resimle, 2026-12-12 b; kullanıcı isteği — "görsel oluşturalım ve ekleyelim"; resimleri kullanıcı gönderdi): çimen ve kar çizim değil, fotoğraf gerçekliğinde resimdir (EF_IMAGES.cimen, EF_IMAGES.kar; kareyi dolduran doku, köşeleri yuvarlak). Çizim yalnız soyut uyaranlarda kalır */
+stim: (t) => `<img src="${EF_IMAGES[t.k === "grass" ? "cimen" : "kar"]}" alt="" data-cut="1" draggable="false" style="width:86%;height:86%;display:block;object-fit:cover;border-radius:14%">`,
 buttons: (c) => c.order.map(col => ({ id: col, html: `<div style="width:54px;height:54px;border-radius:12px;background:${col === "green" ? ACC.yesil : "#FFFFFF"};border:3px solid #9AA8B5"></div>` })),
 correct: (t) => t.k === "grass" ? "white" : "green", cols: 2
 };

@@ -51,7 +51,30 @@ const SO_STORIES = [ ["{n} parkta dondurmasını yere düşürdü.","üzgün",1]
   ["{n} kapıyı açınca bütün arkadaşlarını sürpriz partide gördü.","şaşkın",1], ["{n} bütün gün parkta koştu, akşam gözleri kapanıyordu.","yorgun",0], ["Yarın {g} ilk sınavı var; ya iyi geçmezse diye düşünüyor.","endişeli",0], ["{n} yarın lunaparka gidecek, yerinde duramıyor.","heyecanlı",0],
   ["Yağmur yağıyor, dışarı çıkılamıyor; {g} yapacak hiçbir şeyi yok.","sıkılmış",0], ["{n} resim yarışmasında birinci oldu.","gururlu",0], ["Öğretmen {g} adını herkesin önünde söyleyince yüzü kızardı.","utangaç",0], ["{n} hayvanat bahçesine gidecekti ama gezi iptal oldu.","hayal kırıklığına uğramış",0],
   ["Kayıp kedisi akşam kapının önünde bekliyordu; {n} derin bir nefes aldı.","rahatlamış",0], ["Arkadaşına yeni bir bisiklet alınmış, {g} bisikleti ise eski.","kıskanç",0], ["{n} bahçede hiç görmediği renkte bir böcek buldu.","meraklı",0], ["{n} topunu ağaçta unuttu, sonra bulamadı.","üzgün",1],
-  ["{n} kaybolan oyuncağını yatağın altında buldu.","mutlu",1], ["Biri {g} sırasını hiç sormadan aldı.","kızgın",1], ["Karanlık odada bir ses duyan {n} yerinden kıpırdayamadı.","korkmuş",1] ];
+  ["{n} kaybolan oyuncağını yatağın altında buldu.","mutlu",1], ["Biri {g} sırasını hiç sormadan aldı.","kızgın",1], ["Karanlık odada bir ses duyan {n} yerinden kıpırdayamadı.","korkmuş",1],
+  ["{n} en sevdiği oyuncağını kırdı.","üzgün",1],
+  ["{g} yaptığı resmi biri karaladı.","kızgın",1],
+  ["{n} parkta havlayarak üstüne koşan büyük bir köpek gördü.","korkmuş",1],
+  ["{n} şapkadan tavşan çıkaran sihirbazı izledi.","şaşkın",1],
+  ["Dedesi {n} için bahçeye salıncak kurdu.","mutlu",1],
+  ["{g} balonu elinden kaçıp gökyüzüne uçtu.","üzgün",1],
+  ["Arkadaşı {g} defterini izinsiz alıp sayfasını yırttı.","kızgın",1],
+  ["{n} gece kötü bir rüya görüp uyandı.","korkmuş",1],
+  ["{n} çantasını açınca içinden yavru bir kedi çıktı.","şaşkın",1],
+  ["Annesi {g} en sevdiği yemeği pişirdi.","mutlu",1],
+  ["{g} en yakın arkadaşı başka bir şehre taşındı.","üzgün",1],
+  ["{n} asansörde kaldı, ışıklar söndü.","korkmuş",1],
+  ["{n} uzun bir yürüyüşten sonra koltuğa oturur oturmaz esnedi.","yorgun",0],
+  ["{g} annesi eve hâlâ gelmedi; {n} pencereden yola bakıp duruyor.","endişeli",0],
+  ["{n} yarın ilk kez uçağa binecek, gece gözüne uyku girmedi.","heyecanlı",0],
+  ["{n} uzun yolculukta saatlerdir arabada oturuyor, yapacak bir şey yok.","sıkılmış",0],
+  ["{n} bisiklete ilk kez yardımsız bindi ve hiç düşmedi.","gururlu",0],
+  ["{n} sınıfta yanlışlıkla öğretmenine “anne” dedi.","utangaç",0],
+  ["{n} en sevdiği çizgi filmi izleyecekti ama elektrikler kesildi.","hayal kırıklığına uğramış",0],
+  ["{n} ödevini evde unuttuğunu sandı ama çantasının dibinde buldu.","rahatlamış",0],
+  ["Annesi bütün gün yeni doğan bebekle ilgilendi; {n} uzaktan izledi.","kıskanç",0],
+  ["{n} kapalı kutunun içinden tıkırtılar geldiğini duydu.","meraklı",0],
+  ["Komşusu {g} kaybolan topunu bulup getirdi.","minnettar",0] ];
 /* KURAL (Duygu Hikâyesi ve Karışık Duygular tek doğru, 2026-12-03; alan denetimi): hikâyeye de uyan duygular çeldirici olmaz (çift doğru olmasın). Önceden "resim yarışmasında birinci oldu"
    (gururlu) sorusunda "mutlu", "gezi iptal oldu" (hayal kırıklığı) sorusunda "üzgün", "lunaparka gidecek" (heyecanlı) sorusunda "mutlu" da seçenekteydi — Zor'daki "yakın duygu" tuzağı
    dahil. SO_FIT: her hikâyede doğru sayılabilecek öteki duygular; çeldiriciler bunların dışından seçilir */
@@ -66,8 +89,13 @@ const SO_FIT = {
   /* Karışık Duygular */
   "{n} yeni okuluna başlayacak.":["korkmuş","mutlu","utangaç","meraklı"], "{n} sınavı geçti ama en sevdiği arkadaşı geçemedi.":["gururlu","hayal kırıklığına uğramış","rahatlamış","heyecanlı"], "{n} yarışmada ikinci oldu; birinciliği çok istiyordu.":["mutlu","üzgün","kıskanç"],
   "{n} ilk kez sahneye çıkacak, herkes onu izleyecek.":["endişeli","korkmuş","mutlu","gururlu"], "Kaybolan köpeği bulundu ama ayağı yaralanmıştı.":["mutlu","endişeli","hayal kırıklığına uğramış","minnettar"], "{n} lunaparkta ilk kez büyük trene binecek.":["endişeli","mutlu","meraklı"],
-  "Ablası kardeşine yeni bir oyuncak aldı; {n} kardeşi için sevindi ama aynısını o da istiyordu.":["heyecanlı","üzgün","hayal kırıklığına uğramış","kızgın"], "{n} taşınıyor: yeni evi büyük ama eski arkadaşları uzakta kalacak.":["endişeli","mutlu","meraklı","hayal kırıklığına uğramış"] };
+  "Ablası kardeşine yeni bir oyuncak aldı; {n} kardeşi için sevindi ama aynısını o da istiyordu.":["heyecanlı","üzgün","hayal kırıklığına uğramış","kızgın"], "{n} taşınıyor: yeni evi büyük ama eski arkadaşları uzakta kalacak.":["endişeli","mutlu","meraklı","hayal kırıklığına uğramış"],
+  /* KURAL (soru havuzu dar kalmaz, 2026-12-13 a): Karışık Duygular'a eklenen 12 hikâyenin "bu da olabilir" duyguları — çeldirici bunlardan seçilmez */
+  "{n} uzun bir yürüyüşün sonunda dağın tepesine çıktı.":["mutlu","heyecanlı","rahatlamış"], "{n} maçı kazandı ama en yakın arkadaşı karşı takımdaydı ve üzüldü.":["gururlu","heyecanlı","endişeli"], "{n} ilk kez uçağa binecek.":["endişeli","meraklı","mutlu"], "Kedisi bütün gün kayıptı; {n} onu saatlerce aradı ve akşam buldu.":["mutlu","endişeli","minnettar"], "{n} sınıfta şiir okudu, herkes alkışladı; bütün gözler ondaydı.":["mutlu","heyecanlı","şaşkın","endişeli"], "Yaz tatili bitti; {n} okuldaki arkadaşlarına kavuşacak ama tatil yerinden ayrılıyor.":["mutlu","hayal kırıklığına uğramış","meraklı"], "{n} kapıyı açınca sürpriz doğum günü partisiyle karşılaştı.":["heyecanlı","utangaç","minnettar"], "Kardeşine büyük bir hediye kutusu geldi; {n} içinde ne olduğunu bilmek istiyor ama kutu onun değil.":["heyecanlı","üzgün","hayal kırıklığına uğramış"], "{n} sınavdan çıktı: sınav bitti ama bir soruyu yanlış yaptığını fark etti.":["üzgün","endişeli","yorgun","kızgın"], "{n} uzun bir yolculuktan sonra ninesinin evine vardı.":["heyecanlı","rahatlamış"], "{n} arkadaşını oyun için bekledi ama arkadaşı gelmedi; sonra onun hastalandığını öğrendi.":["üzgün","sıkılmış","kızgın","şaşkın"], "{n} yağmurda kalmış bir yavru köpeği eve getirdi; annesinin ne diyeceğini bilmiyor.":["heyecanlı","korkmuş","gururlu","meraklı"],
+  /* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Duygu Hikâyesi'ne eklenen 23 hikâyenin "bu da olabilir" duyguları — çeldirici bunlardan seçilmez */
+  "{n} en sevdiği oyuncağını kırdı.":["hayal kırıklığına uğramış","kızgın"], "{g} yaptığı resmi biri karaladı.":["üzgün","hayal kırıklığına uğramış","şaşkın"], "{n} parkta havlayarak üstüne koşan büyük bir köpek gördü.":["şaşkın","endişeli"], "{n} şapkadan tavşan çıkaran sihirbazı izledi.":["mutlu","heyecanlı","meraklı"], "Dedesi {n} için bahçeye salıncak kurdu.":["heyecanlı","şaşkın","minnettar"], "{g} balonu elinden kaçıp gökyüzüne uçtu.":["hayal kırıklığına uğramış","şaşkın","kızgın"], "Arkadaşı {g} defterini izinsiz alıp sayfasını yırttı.":["üzgün","şaşkın","hayal kırıklığına uğramış"], "{n} gece kötü bir rüya görüp uyandı.":["endişeli","şaşkın","yorgun"], "{n} çantasını açınca içinden yavru bir kedi çıktı.":["mutlu","korkmuş","meraklı","heyecanlı"], "Annesi {g} en sevdiği yemeği pişirdi.":["heyecanlı","şaşkın","minnettar"], "{g} en yakın arkadaşı başka bir şehre taşındı.":["hayal kırıklığına uğramış","endişeli","şaşkın"], "{n} asansörde kaldı, ışıklar söndü.":["endişeli","şaşkın"], "{n} uzun bir yürüyüşten sonra koltuğa oturur oturmaz esnedi.":["sıkılmış","rahatlamış","mutlu"], "{g} annesi eve hâlâ gelmedi; {n} pencereden yola bakıp duruyor.":["korkmuş","üzgün","meraklı","sıkılmış"], "{n} yarın ilk kez uçağa binecek, gece gözüne uyku girmedi.":["endişeli","korkmuş","mutlu","meraklı","yorgun"], "{n} uzun yolculukta saatlerdir arabada oturuyor, yapacak bir şey yok.":["yorgun","üzgün"], "{n} bisiklete ilk kez yardımsız bindi ve hiç düşmedi.":["mutlu","heyecanlı","şaşkın"], "{n} sınıfta yanlışlıkla öğretmenine “anne” dedi.":["şaşkın","endişeli"], "{n} en sevdiği çizgi filmi izleyecekti ama elektrikler kesildi.":["üzgün","kızgın","sıkılmış"], "{n} ödevini evde unuttuğunu sandı ama çantasının dibinde buldu.":["mutlu","şaşkın"], "Annesi bütün gün yeni doğan bebekle ilgilendi; {n} uzaktan izledi.":["üzgün","sıkılmış","kızgın","hayal kırıklığına uğramış"], "{n} kapalı kutunun içinden tıkırtılar geldiğini duydu.":["şaşkın","korkmuş","heyecanlı","endişeli"], "Komşusu {g} kaybolan topunu bulup getirdi.":["mutlu","rahatlamış","şaşkın"] };
 const soFits = (txt, x) => (SO_FIT[txt] || []).includes(x);
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Duygu Hikâyesi 19 → 42 hikâye (temel duygular 9 → 21, öteki duygular 10 → 21; Zor'da havuz oturum kadardı). Havuz her düzeyde oturumun en az iki katı; okul sonrası en az 20, okul öncesi en az 12 kayıt. Yeni kayıt eklenirken var olanlar silinmez; ölçüm: soru_havuzu.py */
 function soStoryTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], out = [], S = shuffleArray(SO_STORIES.filter(s => pre ? s[2] : (t === 0 ? s[2] : t === 1 ? true : !s[2])));
   S.slice(0, SO_N()).forEach(([txt, emo]) => { const kid = randomItem(SO_KIDS), story = txt.replace("{n}", kid.n).replace("{g}", kid.g), e = soEmo(emo); if(!e || !soSrc(e.k)) return;
     const pool = SO_EMO.filter(x => x !== e && soSrc(x.k) && !soFits(txt, x.n) && (pre ? x.b : true) && (!pre && t === 2 || !soAmb(emo, x.n))), close = !pre && t === 2 && SO_CLOSE[emo] && !soFits(txt, SO_CLOSE[emo]) ? [soEmo(SO_CLOSE[emo])].filter(x => x && x !== e) : [];
@@ -79,7 +107,19 @@ function soStoryTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t]
 /* --- Karışık Duygular (okul öncesinde yok): bazı olaylar iki duyguyu birden doğurur. Hangi ikili doğru? Çeldirici ikililerde duygulardan biri yanlış --- */
 const SO_MIX = [ ["{n} yeni okuluna başlayacak.", "heyecanlı", "endişeli"], ["{n} sınavı geçti ama en sevdiği arkadaşı geçemedi.", "mutlu", "üzgün"], ["{n} yarışmada ikinci oldu; birinciliği çok istiyordu.", "gururlu", "hayal kırıklığına uğramış"],
   ["{n} ilk kez sahneye çıkacak, herkes onu izleyecek.", "heyecanlı", "utangaç"], ["Kaybolan köpeği bulundu ama ayağı yaralanmıştı.", "rahatlamış", "üzgün"], ["{n} lunaparkta ilk kez büyük trene binecek.", "heyecanlı", "korkmuş"],
-  ["Ablası kardeşine yeni bir oyuncak aldı; {n} kardeşi için sevindi ama aynısını o da istiyordu.", "mutlu", "kıskanç"]   /* 2026-12-03: önceki cümle ("Ablası Ali'ye yeni bir oyuncak aldı ama Ali de aynısını istiyordu") anlamsızdı */, ["{n} taşınıyor: yeni evi büyük ama eski arkadaşları uzakta kalacak.", "heyecanlı", "üzgün"] ];
+  ["Ablası kardeşine yeni bir oyuncak aldı; {n} kardeşi için sevindi ama aynısını o da istiyordu.", "mutlu", "kıskanç"]   /* 2026-12-03: önceki cümle ("Ablası Ali'ye yeni bir oyuncak aldı ama Ali de aynısını istiyordu") anlamsızdı */, ["{n} taşınıyor: yeni evi büyük ama eski arkadaşları uzakta kalacak.", "heyecanlı", "üzgün"],
+  ["{n} uzun bir yürüyüşün sonunda dağın tepesine çıktı.","gururlu","yorgun"],
+  ["{n} maçı kazandı ama en yakın arkadaşı karşı takımdaydı ve üzüldü.","mutlu","üzgün"],
+  ["{n} ilk kez uçağa binecek.","heyecanlı","korkmuş"],
+  ["Kedisi bütün gün kayıptı; {n} onu saatlerce aradı ve akşam buldu.","rahatlamış","yorgun"],
+  ["{n} sınıfta şiir okudu, herkes alkışladı; bütün gözler ondaydı.","gururlu","utangaç"],
+  ["Yaz tatili bitti; {n} okuldaki arkadaşlarına kavuşacak ama tatil yerinden ayrılıyor.","heyecanlı","üzgün"],
+  ["{n} kapıyı açınca sürpriz doğum günü partisiyle karşılaştı.","şaşkın","mutlu"],
+  ["Kardeşine büyük bir hediye kutusu geldi; {n} içinde ne olduğunu bilmek istiyor ama kutu onun değil.","meraklı","kıskanç"],
+  ["{n} sınavdan çıktı: sınav bitti ama bir soruyu yanlış yaptığını fark etti.","rahatlamış","hayal kırıklığına uğramış"],
+  ["{n} uzun bir yolculuktan sonra ninesinin evine vardı.","yorgun","mutlu"],
+  ["{n} arkadaşını oyun için bekledi ama arkadaşı gelmedi; sonra onun hastalandığını öğrendi.","hayal kırıklığına uğramış","endişeli"],
+  ["{n} yağmurda kalmış bir yavru köpeği eve getirdi; annesinin ne diyeceğini bilmiyor.","mutlu","endişeli"] ];
 function soMixTrials(){ const t = yzT(), K = [3, 3, 4][t], out = [];
   shuffleArray(SO_MIX.slice()).slice(0, SO_N()).forEach(([txt, a, b]) => { const kid = randomItem(SO_KIDS), story = txt.replace("{n}", kid.n).replace("{d}", kid.d), A = soEmo(a), B = soEmo(b); if(!A || !B) return;
     const pool = SO_EMO.filter(x => x !== A && x !== B && soSrc(x.k) && !soFits(txt, x.n)), dis = [];
@@ -105,7 +145,11 @@ function soSallyTrials(){ const t = yzT(), pre = isPre(), out = [];
   return out; }
 
 /* --- Kutuda Ne Var Sanır? (beklenmedik içerik): kurabiye kutusunun içinden kalem çıkar. Kolay: kutuda gerçekte ne var? Orta: kutuyu hiç açmayan arkadaş ne sanır? Zor: sen açmadan önce ne sanmıştın? --- */
-const SO_BOXES = [ { out:"EF:kurabiye", ok:"kurabiye", in:"pencil", inn:"kalem" }, { out:"chocolate", ok:"çikolata", in:"key", inn:"anahtar" }, { out:"egg", ok:"yumurta", in:"ball", inn:"top" }, { out:"apple", ok:"elma", in:"nail", inn:"çivi" } ];
+const SO_BOXES = [ { out:"EF:kurabiye", ok:"kurabiye", in:"pencil", inn:"kalem" }, { out:"chocolate", ok:"çikolata", in:"key", inn:"anahtar" }, { out:"egg", ok:"yumurta", in:"ball", inn:"top" }, { out:"apple", ok:"elma", in:"nail", inn:"çivi" },
+  /* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Kutuda Ne Var Sanır? 4 → 15 kutu; yeni kutular uygulamadaki var olan resimlerle. Önce 6 – 10 soruluk oturumda aynı kutu iki üç kez geliyordu. İçinden çıkan nesne Zor'daki ek seçeneklerden (ayıcık, kupa, tarak) biri olmaz */
+  { out:"banana", ok:"muz", in:"spoon", inn:"kaşık" }, { out:"orange", ok:"portakal", in:"sock", inn:"çorap" }, { out:"strawberry", ok:"çilek", in:"slipper", inn:"terlik" }, { out:"milk", ok:"süt", in:"paintbrush", inn:"fırça" },
+  { out:"cheese", ok:"peynir", in:"sharpener", inn:"kalemtıraş" }, { out:"bread", ok:"ekmek", in:"scissors", inn:"makas" }, { out:"grapes", ok:"üzüm", in:"hammer", inn:"çekiç" }, { out:"tea", ok:"çay", in:"bracelet", inn:"bilezik" },
+  { out:"potato", ok:"patates", in:"magnet", inn:"mıknatıs" }, { out:"onion", ok:"soğan", in:"flashlight", inn:"el feneri" }, { out:"flour", ok:"un", in:"rope", inn:"ip" } ];
 function soBoxTrials(){ const t = yzT(), pre = isPre(), out = [], bc = mkCycle(SO_BOXES.map((_, i) => i));
   for(let g = 0; g < 60 && out.length < SO_N(); g++){ const B = SO_BOXES[bc()], kid = randomItem(SO_KIDS), mode = t === 0 ? "real" : t === 1 ? "other" : (g % 2 ? "self" : "other"); if(!soSrc(B.out) || !soSrc(B.in)) continue;
     const box = (lab, open) => `<div style="position:relative;width:70px;height:62px;flex:0 0 auto"><div style="position:absolute;left:4px;right:4px;bottom:0;height:44px;background:#F3D9A6;border:2.5px solid #8D6E63;border-radius:6px"></div>${open ? `<div style="position:absolute;left:0;right:22px;top:2px;height:12px;background:#E8C98A;border:2.5px solid #8D6E63;border-radius:4px;transform:rotate(-18deg)"></div>` : `<div style="position:absolute;left:0;right:0;top:12px;height:12px;background:#E8C98A;border:2.5px solid #8D6E63;border-radius:4px"></div>`}<div style="position:absolute;left:20px;bottom:8px;width:30px;height:30px">${soImg(lab, "30px")}</div></div>`;
@@ -118,9 +162,26 @@ function soBoxTrials(){ const t = yzT(), pre = isPre(), out = [], bc = mkCycle(S
 
 /* --- Kim Biliyor? (görmek bilmeyi sağlar): iki çocuktan biri kutunun içine bakar ya da konuşmayı duyar, öbürü bakmaz / duymaz. Kim bilir? Zor'da "kim bilmez?" diye sorulur --- */
 const SO_KNOW = [ ["{a} kutunun içine baktı. {b} sadece kutuyu tuttu.", "Kutuda ne olduğunu"], ["{a} öğretmeni dinliyordu. {b} kulaklarını kapatmıştı.", "Öğretmenin ne söylediğini"], ["{a} pencereden dışarı baktı. {b} gözlerini kapatmıştı.", "Dışarıda yağmur yağdığını"],
-  ["{a} mektubu okudu. {b} zarfı açmadan bıraktı.", "Mektupta ne yazdığını"], ["{a} saklanan arkadaşını gördü. {b} o sırada arkasını dönmüştü.", "Arkadaşın nerede saklandığını"] ];
+  ["{a} mektubu okudu. {b} zarfı açmadan bıraktı.", "Mektupta ne yazdığını"], ["{a} saklanan arkadaşını gördü. {b} o sırada arkasını dönmüştü.", "Arkadaşın nerede saklandığını"],
+  ["{a} dolabın kapağını açıp içine baktı. {b} dolabın önünden geçip gitti.","Dolapta ne olduğunu"],
+  ["{a} kitabın son sayfasını okudu. {b} kitabı hiç açmadı.","Hikâyenin nasıl bittiğini"],
+  ["{a} annesinin fısıldadığını duydu. {b} o sırada başka odadaydı.","Annenin ne fısıldadığını"],
+  ["{a} hediye paketini açtı. {b} paketi yalnızca dışından gördü.","Paketten ne çıktığını"],
+  ["{a} çorbanın tadına baktı. {b} çorbaya hiç dokunmadı.","Çorbanın tuzlu olup olmadığını"],
+  ["{a} tahtadaki yazıyı okudu. {b} tahtaya arkası dönük oturuyordu.","Tahtada ne yazdığını"],
+  ["{a} çantanın fermuarını açıp içine baktı. {b} çantayı yalnızca taşıdı.","Çantada ne olduğunu"],
+  ["{a} telefonda dedesiyle konuştu. {b} o sırada bahçede oynuyordu.","Dedenin ne söylediğini"],
+  ["{a} haritayı açıp baktı. {b} haritayı açmadan cebine koydu.","Yolun nereden gittiğini"],
+  ["{a} perdenin arkasına baktı. {b} perdeye hiç yaklaşmadı.","Perdenin arkasında ne olduğunu"],
+  ["{a} kavanozun kapağını açıp içine baktı. {b} kavanoza hiç dokunmadı.","Kavanozda ne olduğunu"],
+  ["{a} anahtar deliğinden odaya baktı. {b} koridorda bekledi.","Odada kimin olduğunu"],
+  ["{a} öğretmenin duyurusunu dinledi. {b} o sırada tuvaletteydi.","Gezinin hangi gün olduğunu"],
+  ["{a} zarfın içindeki davetiyeyi okudu. {b} zarfı masada bıraktı.","Doğum gününün nerede olacağını"],
+  ["{a} buzdolabını açıp baktı. {b} mutfağa hiç girmedi.","Buzdolabında süt olup olmadığını"] ];
 function soKnowTrials(){ const t = yzT(), out = [];
-  for(let g = 0; g < 60 && out.length < SO_N(); g++){ const [A, B] = shuffleArray(SO_KIDS.slice()).slice(0, 2), [tx, what] = randomItem(SO_KNOW), neg = t === 2 && g % 2, story = tx.replace("{a}", A.n).replace("{b}", B.n);
+  /* KURAL (soru havuzu dar kalmaz, 2026-12-13 a): hikâye havuzdan karılarak sırayla çekilir — aynı hikâye bir oturumda iki kez gelmez (önce her soruda rastgele seçiliyordu; 5 hikâyeyle 6–10 soruluk oturumda yineleme kaçınılmazdı) */
+  const D = shuffleArray(SO_KNOW.slice());
+  for(let g = 0; g < 60 && out.length < SO_N(); g++){ const [A, B] = shuffleArray(SO_KIDS.slice()).slice(0, 2), [tx, what] = D[g % D.length], neg = t === 2 && g % 2, story = tx.replace("{a}", A.n).replace("{b}", B.n);
     const q = neg ? `${what} kim <b>bilmez</b>?` : `${what} kim <b>bilir</b>?`, ans = neg ? B : A;
     out.push(qzMake(soStory(story), [ans].concat([A, B].filter(x => x !== ans)).concat(t >= 1 ? [] : []).map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:70px">${soImg(x.k, "70px")}</div><b style="font-size:15px">${x.n}</b></div>`), 0, { raw:true, prompt: q, sayParts:[story, q.replace(/<[^>]+>/g, "")], gap: 450, replay:true, soAns: ans.n })); }
   return out; }
@@ -136,7 +197,10 @@ function soWantTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] 
 
 /* --- Hediye Seç: kime hediye alıyoruz, o neyi sever? Onun ilgisine uyan hediyeyi seç (kendi sevdiğimizi değil). Zor'da çeldiricilerden biri çocukların sevdiği bir oyuncaktır --- */
 const SO_GIFT = [ ["Dede bahçeyle uğraşmayı çok sever.", "wateringcan", "dedeye"], ["Abla resim yapmayı çok sever.", "paint", "ablaya"], ["Arkadaşın top oynamayı çok sever.", "ball", "arkadaşına"], ["Anne kitap okumayı ve not almayı sever.", "notebook", "anneye"],
-  ["Amca müzik yapmayı sever.", "drum", "amcaya"], ["Teyze çay içmeyi çok sever.", "tea", "teyzeye"], ["Kardeşin uçurtma uçurmaya bayılır.", "kite", "kardeşine"], ["Nine örgü örerken iyi görmek ister.", "glasses", "nineye"] ];
+  ["Amca müzik yapmayı sever.", "drum", "amcaya"], ["Teyze çay içmeyi çok sever.", "tea", "teyzeye"], ["Kardeşin uçurtma uçurmaya bayılır.", "kite", "kardeşine"], ["Nine örgü örerken iyi görmek ister.", "glasses", "nineye"],
+  /* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Hediye Seç 8 → 14 hediye; yeni hediyeler uygulamadaki var olan resimlerle. Bir hikâyeye iki hediye birden uymaz (el feneri "iyi görmek ister" hikâyesine de uyabileceği için alınmadı) */
+  ["Dayı kışın boynu üşüyor diye söylenir.", "atki", "dayıya"], ["Kuzenin bisiklete binmeyi çok sever.", "helmet", "kuzenine"], ["Hala süslenmeyi, takı takmayı sever.", "bracelet", "halaya"],
+  ["Babaanne sıcak odada elini sallayıp serinlemeye çalışır.", "handfan", "babaanneye"], ["Baba güneşte balık tutar; başı yanar.", "cap", "babaya"], ["Komşu teyze yağmurda yürüyüşe çıkar, ıslanır.", "yagmurluk", "komşu teyzeye"] ];
 function soGiftTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t], out = [], G = SO_GIFT.filter(x => soSrc(x[1]));
   shuffleArray(G.slice()).slice(0, SO_N()).forEach(([story, gift, dat]) => { const toy = t === 2 ? ["teddy","car","puzzle"].filter(x => x !== gift && soSrc(x)) : []; const dis = toy.slice(0, 1).concat(shuffleArray(G.map(x => x[1]).filter(x => x !== gift && !toy.includes(x)))).slice(0, K - 1);
     const q = `${szCap(dat)} <b>hangi hediyeyi</b> alırsın?`;
@@ -157,7 +221,17 @@ const SO_REPLY = [ ["Arkadaşın düştü ve dizini acıttı.", "İyi misin? Kal
   ["Arkadaşın “Resmimi beğendin mi?” diye sordu.", "Çok güzel olmuş, renkleri sevdim.", "Benimki daha güzel.", "Bilmem, başka şey konuşalım."], ["Annen “Sofraya gel, yemek hazır” dedi.", "Tamam anne, geliyorum.", "Ben yemek istemiyorum, git.", "Televizyon çok güzel."],
   ["Bir arkadaşın “Doğum günüme gelir misin?” dedi.", "Çok isterim, teşekkür ederim!", "Pasta var mı yoksa gelmem.", "Ne zaman olduğu umurumda değil."], ["Kardeşin oyuncağını kırdığı için ağlıyor.", "Üzülme, birlikte yapıştırmayı deneyelim.", "Sen kırdın, sen ağla.", "Benim oyuncağım daha güzel."],
   ["Komşu teyze sana kurabiye ikram etti.", "Teşekkür ederim, çok lezzetli.", "Bir tane daha ver.", "Ben kurabiye sevmem, al bunu."], ["Arkadaşın “Oyunu kaybettim” diyerek üzüldü.", "Bir dahaki sefere kazanabilirsin.", "Çünkü sen hiç iyi oynamıyorsun.", "Ben kazandım, yaşasın!"],
-  ["Yeni gelen bir çocuk “Merhaba, adım Deniz” dedi.", "Merhaba Deniz, hoş geldin! Tanıştığımıza sevindim.", "Seni tanımıyorum.", "Git başka yerde otur."], ["Öğretmen “Bu soruyu kim bilir?” diye sordu ve sen biliyorsun.", "Parmak kaldırıp sıramı beklerim.", "Hemen bağırarak söylerim.", "Arkadaşımın kulağına söylerim."] ];
+  ["Yeni gelen bir çocuk “Merhaba, adım Deniz” dedi.", "Merhaba Deniz, hoş geldin! Tanıştığımıza sevindim.", "Seni tanımıyorum.", "Git başka yerde otur."], ["Öğretmen “Bu soruyu kim bilir?” diye sordu ve sen biliyorsun.", "Parmak kaldırıp sıramı beklerim.", "Hemen bağırarak söylerim.", "Arkadaşımın kulağına söylerim."],
+  ["Arkadaşın “Kalemimi kaybettim” dedi.","İstersen benimkini kullanabilirsin.","Dikkat etseydin kaybetmezdin.","Bugün hava çok güzel."],
+  ["Ninen “Nasılsın yavrum?” diye sordu.","İyiyim nineciğim, sen nasılsın?","Sana ne.","Televizyonda çizgi film var."],
+  ["Arkadaşın yeni ayakkabılarını gösterdi.","Çok güzelmiş, güle güle giy.","Benimkiler daha pahalı.","Karnım acıktı."],
+  ["Öğretmen “Ödevini neden yapmadın?” diye sordu.","Özür dilerim, yarın getireceğim.","Canım istemedi.","Teneffüs ne zaman?"],
+  ["Kardeşin “Benimle oynar mısın?” dedi.","Olur, hangi oyunu oynayalım?","Git başımdan.","Ayakkabım nerede?"],
+  ["Arkadaşın “Dedem hastanede” dedi.","Çok geçmiş olsun, umarım çabuk iyileşir.","Benim dedem hiç hasta olmaz.","Bugün yemekte ne var?"],
+  ["Baban “Bana yardım eder misin?” dedi.","Tabii baba, ne yapmamı istersin?","Hep ben mi yapacağım?","Topum nerede?"],
+  ["Bir arkadaşın “Bu oyunu bilmiyorum” dedi.","İstersen sana öğretebilirim.","Bunu bilmeyen mi var?","Benim kırmızı bir kalemim var."],
+  ["Bakkal amca “İyi günler” dedi.","Size de iyi günler.","Bana ne.","Benim ayakkabım yeni."],
+  ["Arkadaşın “Yarışmayı kazandım!” dedi.","Tebrik ederim, çok sevindim!","Şansın varmış, o kadar.","Benim de kedim var."] ];
 function soReplyTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_REPLY.slice()).slice(0, SO_N()).forEach(([sit, ok, b1, b2]) => out.push(soTextQ(soStory(sit), sit + " En uygun cevap hangisi?", [ok, b1, b2].slice(0, K), 0, { prompt:"En <b>uygun cevap</b> hangisi?", soAns: ok })));
   return out; }
@@ -165,7 +239,15 @@ function soReplyTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
 /* --- Doğru Davranış mı? (Saçma mı?'dan uyarlama: anlamsızlık yerine davranışın uygunluğunu yargılamak). Kısa durum okunur; bu doğru bir davranış mı? Doğru – Yanlış düğmeleri sabit sırada --- */
 const SO_BEH = [ ["Can sırada beklerken öne geçti.", 0], ["Elif oyuncağını kardeşiyle paylaştı.", 1], ["Mert kütüphanede yüksek sesle şarkı söyledi.", 0], ["Ayşe yere düşen çöpü alıp çöp kutusuna attı.", 1], ["Ali arkadaşının resmini izinsiz aldı.", 0],
   ["Elif hapşırırken ağzını kapattı.", 1], ["Can konuşan öğretmenin sözünü kesti.", 0], ["Mert yemekten sonra tabağını mutfağa götürdü.", 1], ["Ayşe arkadaşına yeni gelen bir çocuğu tanıştırdı.", 1], ["Ali kaybeden arkadaşıyla dalga geçti.", 0],
-  ["Can yolda karşıdan karşıya yeşil ışıkta geçti.", 1], ["Elif öfkelenince oyuncağını fırlattı.", 0], ["Mert yardım ettiği için annesine teşekkür etti.", 1], ["Ayşe arkadaşının sırrını herkese anlattı.", 0], ["Ali hasta olan arkadaşını aradı.", 1], ["Can başkasının bisikletine sormadan bindi.", 0] ];
+  ["Can yolda karşıdan karşıya yeşil ışıkta geçti.", 1], ["Elif öfkelenince oyuncağını fırlattı.", 0], ["Mert yardım ettiği için annesine teşekkür etti.", 1], ["Ayşe arkadaşının sırrını herkese anlattı.", 0], ["Ali hasta olan arkadaşını aradı.", 1], ["Can başkasının bisikletine sormadan bindi.", 0],
+  ["Zeynep otobüste yaşlı bir teyzeye yerini verdi.",1],
+  ["Emre parkta salıncak sırasını bekledi.",1],
+  ["Deniz arkadaşına lakap takıp güldü.",0],
+  ["Ece ödünç aldığı kitabı temiz geri verdi.",1],
+  ["Kaan sinemada film boyunca yüksek sesle konuştu.",0],
+  ["Defne kapıyı arkasından gelen için tuttu.",1],
+  ["Burak çöpünü yere attı.",0],
+  ["Selin oyunu kaybedince oyun tahtasını devirdi.",0] ];
 function soBehTrials(){ const out = [], S = shuffleArray(SO_BEH.slice()), yes = S.filter(x => x[1]), no = S.filter(x => !x[1]), N = SO_N();
   for(let i = 0; i < N; i++){ const it = (i % 2 ? no : yes)[Math.floor(i / 2) % (i % 2 ? no : yes).length]; if(!it) continue;
     out.push(phQ(soStory(it[0]), [`<b style="font-size:20px;line-height:1.2;color:#1E8E4B">✓<br>Doğru</b>`, `<b style="font-size:20px;line-height:1.2;color:#C62828">✗<br>Yanlış</b>`], it[1] ? 0 : 1, { raw:true, text:true, fixed:true, prompt:"Bu <b>doğru bir davranış</b> mı?", sayParts:[it[0], "Bu doğru bir davranış mı?"], gap: 400, replay:true, soAns: it[1] }, true)); }
@@ -174,7 +256,18 @@ function soBehTrials(){ const out = [], S = shuffleArray(SO_BEH.slice()), yes = 
 /* --- Şaka mı Gerçek mi? (okul öncesinde yok): söylenen söz şaka mı, gerçek mi? Bağlam ipucu verir (gülümseyerek söyledi, abartılı söz) --- */
 const SO_JOKE = [ ["Babası gülerek “Bu çanta o kadar ağır ki içinde fil var!” dedi.", 1], ["Öğretmen “Yarın okul saat dokuzda başlayacak” dedi.", 0], ["Ali kahkahayla “Kedim bugün bana matematik öğretti!” dedi.", 1], ["Annesi “Dışarıda yağmur yağıyor, şemsiyeni al” dedi.", 0],
   ["Arkadaşı göz kırparak “Bu pastayı bir lokmada yerim!” dedi.", 1], ["Doktor “Bu ilacı günde iki kez iç” dedi.", 0], ["Dedesi gülümseyerek “Ben yüz yaşında bir dinozorum” dedi.", 1], ["Ablası “Saat beşte eve döneceğim” dedi.", 0],
-  ["Elif gülerek “Bu sabah aya gidip geldim” dedi.", 1], ["Can “Ayakkabımın bağcığı çözüldü” dedi.", 0] ];
+  ["Elif gülerek “Bu sabah aya gidip geldim” dedi.", 1], ["Can “Ayakkabımın bağcığı çözüldü” dedi.", 0],
+  ["Abisi gülerek “O kadar acıktım ki bir fili bile yerim!” dedi.",1],
+  ["Babası “Arabanın anahtarı masanın üstünde” dedi.",0],
+  ["Teyzesi gülümseyerek “Bu çorap o kadar büyük ki içinde uyuyabilirsin!” dedi.",1],
+  ["Öğretmen “Yarın resim defterinizi getirin” dedi.",0],
+  ["Mert kıkırdayarak “Balığım bugün bana günaydın dedi!” dedi.",1],
+  ["Annesi “Fırındaki kek yarım saate pişer” dedi.",0],
+  ["Ninesi gülerek “Bu karpuz o kadar büyük ki içine ev kurulur!” dedi.",1],
+  ["Zeynep “Bugün sınıfa yeni bir öğrenci geldi” dedi.",0],
+  ["Amcası gülerek “O kadar çok yağmur yağdı ki balıklar sokakta yüzüyor!” dedi.",1],
+  ["Kaptan “Gemi birazdan limandan ayrılacak” dedi.",0] ];
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 a): yazılı soru havuzu her düzeyde bir oturumun en az iki katıdır ve okul sonrası en az 20, okul öncesi en az 12 kayıt tutar — çocuk çalışmayı arka arkaya açtığında aynı soruları görmez. Şaka mı Gerçek mi? 10 → 20, Ne Demek İstiyor? 8 → 20, Uygun Cevap 10 → 20, Doğru Davranış mı? 16 → 24, Nasıl Yardım Edersin? 8 → 20, Kırıcı Söz 6 → 20, Nezaket Sözleri 10 → 25, Kim Biliyor? 5 → 20, Karışık Duygular 8 → 20. Yeni kayıt eklenirken var olan kayıtlar silinmez; ölçüm: soru_havuzu.py */
 function soJokeTrials(){ const out = [];
   shuffleArray(SO_JOKE.slice()).slice(0, SO_N()).forEach(([s, j]) => out.push(phQ(soStory(s), [`<b style="font-size:19px;line-height:1.2;color:#7E3FA8">😄<br>Şaka</b>`, `<b style="font-size:19px;line-height:1.2;color:#1F3A5C">📌<br>Gerçek</b>`], j ? 0 : 1, { raw:true, text:true, fixed:true, prompt:"Bu söz <b>şaka mı</b>, <b>gerçek mi</b>?", sayParts:[s, "Bu söz şaka mı, gerçek mi?"], gap: 400, replay:true, soAns: j }, true)));
   return out; }
@@ -183,7 +276,19 @@ function soJokeTrials(){ const out = [];
 const SO_MEAN = [ ["Ayşe pencerenin yanında titreyerek “Burası çok soğuk” dedi.", "Pencerenin kapatılmasını istiyor.", "Soğuğu çok seviyor.", "Hava durumunu anlatıyor."], ["Öğretmen “Sınıf çok gürültülü oldu” dedi.", "Sessiz olmamızı istiyor.", "Gürültüyü seviyor.", "Ders bitti diyor."],
   ["Arkadaşın “Kalemim yok” dedi.", "Ona kalem vermemizi istiyor.", "Kalem almak istemiyor.", "Kalemini evde sevdiğini söylüyor."], ["Annesi “Odan savaş alanına dönmüş” dedi.", "Odanın çok dağınık olduğunu söylüyor.", "Odada savaş olduğunu söylüyor.", "Odanın güzel olduğunu söylüyor."],
   ["Dedesi “Gözüm yollarda kaldı” dedi.", "Bizi çok beklediğini söylüyor.", "Gözünün yolda düştüğünü söylüyor.", "Yola bakmayı sevdiğini söylüyor."], ["Can “Karnım zil çalıyor” dedi.", "Çok acıktığını söylüyor.", "Karnında zil olduğunu söylüyor.", "Zil sesi duyduğunu söylüyor."],
-  ["Elif “Ayaklarıma kara sular indi” dedi.", "Çok yürüyüp yorulduğunu söylüyor.", "Ayaklarının ıslandığını söylüyor.", "Denize girdiğini söylüyor."], ["Babası “Kulağın bende olsun” dedi.", "Onu dikkatle dinlememizi istiyor.", "Kulağımızı istiyor.", "Kulağının ağrıdığını söylüyor."] ];
+  ["Elif “Ayaklarıma kara sular indi” dedi.", "Çok yürüyüp yorulduğunu söylüyor.", "Ayaklarının ıslandığını söylüyor.", "Denize girdiğini söylüyor."], ["Babası “Kulağın bende olsun” dedi.", "Onu dikkatle dinlememizi istiyor.", "Kulağımızı istiyor.", "Kulağının ağrıdığını söylüyor."],
+  ["Annesi dağınık masaya bakıp “Bu masa ne zaman toplanacak acaba?” dedi.","Masayı toplamamızı istiyor.","Saati öğrenmek istiyor.","Masayı çok beğendiğini söylüyor."],
+  ["Öğretmen “Arka sıradan ses geliyor” dedi.","Arka sıradakilerin susmasını istiyor.","Arka sırada müzik çaldığını söylüyor.","Arka sıraya oturmak istiyor."],
+  ["Ali “Bu çanta taş gibi” dedi.","Çantanın çok ağır olduğunu söylüyor.","Çantanın içinde taş olduğunu söylüyor.","Çantayı çok sevdiğini söylüyor."],
+  ["Ablası “Ağzın kulaklarına varmış” dedi.","Çok sevindiğimizi fark ettiğini söylüyor.","Ağzımızın büyüdüğünü söylüyor.","Kulağımızın kirli olduğunu söylüyor."],
+  ["Babası “İçeride ışıklar boşuna yanıyor” dedi.","Işıkları kapatmamızı istiyor.","Işıkları çok sevdiğini söylüyor.","Lambanın bozulduğunu söylüyor."],
+  ["Zeynep “Bu soruyu çözerken kafam karıştı” dedi.","Soruyu anlamakta zorlandığını söylüyor.","Saçının dağıldığını söylüyor.","Başının ağrıdığını söylüyor."],
+  ["Ninesi “Bugün kuş gibi hafifim” dedi.","Kendini çok iyi hissettiğini söylüyor.","Uçabildiğini söylüyor.","Kuş beslediğini söylüyor."],
+  ["Arkadaşın boş suluğunu sallayıp “Suyum bitmiş” dedi.","Biraz su istiyor.","Suyu sevmediğini söylüyor.","Suluğunu satmak istiyor."],
+  ["Annesi “Televizyonun sesi sokaktan duyuluyor” dedi.","Sesi kısmamızı istiyor.","Sokakta televizyon olduğunu söylüyor.","Sesi açmamızı istiyor."],
+  ["Mert “Bu kitabı bir solukta okudum” dedi.","Kitabı çok hızlı okuduğunu söylüyor.","Okurken nefesini tuttuğunu söylüyor.","Kitabı okumadığını söylüyor."],
+  ["Dayısı “Bu işte benim de parmağım var” dedi.","O işe kendisinin de katıldığını söylüyor.","Parmağının sıkıştığını söylüyor.","Parmaklarını saydığını söylüyor."],
+  ["Elif, kapıda ıslak ayakkabılarıyla duran kardeşine “Yerler yeni silindi” dedi.","Ayakkabılarını çıkarmasını istiyor.","Yerleri onun silmesini istiyor.","Yerlerin eski olduğunu söylüyor."] ];
 function soMeanTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_MEAN.slice()).slice(0, SO_N()).forEach(([s, ok, b1, b2]) => out.push(soTextQ(soStory(s), s + " Aslında ne demek istiyor?", [ok, b1, b2].slice(0, K), 0, { prompt:"Aslında <b>ne demek istiyor</b>?", soAns: ok })));
   return out; }
@@ -204,7 +309,19 @@ function soTurnTrials(){ const t = yzT(), pre = isPre(), out = [];
 const SO_HELP = [ ["Nine ağır poşetleri taşımakta zorlanıyor.", "Poşetlerden birini taşırım.", "Hızlıca yanından geçerim.", "Poşetlerin içine bakarım."], ["Arkadaşının kalemi kırıldı, ödev yazacak.", "Kendi kalemimi ödünç veririm.", "Kırık kaleme gülerim.", "Ödevi onun yerine yazarım."],
   ["Kardeşin ayakkabısını bağlayamıyor.", "Nasıl bağlandığını gösteririm.", "Ayakkabısını saklarım.", "Bağlamadan koşmasını söylerim."], ["Arkadaşın yeni geldiği okulda yalnız oturuyor.", "Yanına gidip oyuna çağırırım.", "Onu görmezden gelirim.", "Başkalarına onu anlatırım."],
   ["Annen sofrayı kuruyor.", "Tabakları dağıtırım.", "Yemeğin ne zaman biteceğini sorarım.", "Odama gidip oyun oynarım."], ["Arkadaşın suyunu masaya döktü.", "Peçeteyle silmesine yardım ederim.", "Herkese döktüğünü söylerim.", "Kalkıp giderim."],
-  ["Küçük bir çocuk parkta annesini kaybetmiş, ağlıyor.", "Bir büyüğe haber veririm.", "Onu kendi başına bırakırım.", "Onu evime götürürüm."], ["Arkadaşın matematik sorusunu anlamadı.", "Nasıl çözdüğümü anlatırım.", "Cevabı söylemem, saklarım.", "Ona bilmiyorsun derim."] ];
+  ["Küçük bir çocuk parkta annesini kaybetmiş, ağlıyor.", "Bir büyüğe haber veririm.", "Onu kendi başına bırakırım.", "Onu evime götürürüm."], ["Arkadaşın matematik sorusunu anlamadı.", "Nasıl çözdüğümü anlatırım.", "Cevabı söylemem, saklarım.", "Ona bilmiyorsun derim."],
+  ["Öğretmen kucak dolusu kitapla kapıya geldi.","Kapıyı açarım.","Geçmesini beklerim, bir şey yapmam.","Kitapları sayarım."],
+  ["Arkadaşının ayakkabı bağcığı çözülmüş, fark etmedi.","Bağcığının çözüldüğünü söylerim.","Düşmesini beklerim.","Arkasından gülerim."],
+  ["Deden gözlüğünü bulamıyor.","Onunla birlikte ararım.","Kendi bulsun diye bakmam.","Gözlüğünü saklarım."],
+  ["Kardeşin yüksek raftaki kitaba uzanamıyor.","Kitabı ona uzatırım.","Boyunun kısa olduğunu söylerim.","Kitabı kendime alırım."],
+  ["Arkadaşın beslenmesini evde unutmuş.","Beslenmemi onunla paylaşırım.","Hepsini onun önünde yerim.","Unuttuğunu herkese söylerim."],
+  ["Komşunun kedisi ağaçta kalmış, inemiyor.","Bir büyüğe haber veririm.","Ağaca taş atarım.","Yoluma devam ederim."],
+  ["Annen çamaşırları asıyor.","Mandalları uzatırım.","Çamaşırları yere atarım.","Dışarı oyuna çıkarım."],
+  ["Arkadaşın boya kalemlerini yere dökmüş.","Toplamasına yardım ederim.","Kalemlerin üstünden atlarım.","Kalemlerden birini alırım."],
+  ["Yolda birinin cüzdanı düştü, fark etmedi.","Seslenip cüzdanını veririm.","Cüzdanı cebime koyarım.","Görmemiş gibi yaparım."],
+  ["Arkadaşın ödev sayfasını bulamıyor.","Hangi sayfa olduğunu gösteririm.","Bulamadığı için gülerim.","Kendi ödevime bakarım."],
+  ["Baban market poşetlerini arabadan indiriyor.","Hafif poşetleri ben taşırım.","Poşetleri karıştırırım.","İçeri girip televizyonu açarım."],
+  ["Sınıf arkadaşın koltuk değnekleriyle merdivenden iniyor.","Çantasını taşımayı teklif ederim.","Önüne geçip hızla inerim.","Durup onu izlerim."] ];
 function soHelpTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_HELP.slice()).slice(0, SO_N()).forEach(([s, ok, b1, b2]) => out.push(soTextQ(soStory(s), s + " En iyi nasıl yardım edersin?", [ok, b1, b2].slice(0, K), 0, { prompt:"En iyi <b>nasıl yardım edersin</b>?", soAns: ok })));
   return out; }
@@ -212,14 +329,43 @@ function soHelpTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
 /* --- Kırıcı Söz (okul öncesinde yok): durumda söylenebilecek sözlerden hangisi karşıdakini kırar? Zor'da kırıcı söz "şaka" kılığındadır --- */
 const SO_HURT = [ ["Arkadaşın yeni gözlük taktı.", "Gözlükle çok komik görünüyorsun!", "Gözlüğün sana yakışmış.", "Artık daha iyi görüyor musun?"], ["Arkadaşın resim yarışmasında kazanamadı.", "Zaten resmin hiç güzel değildi.", "Bir dahaki sefere yine dene.", "Resminin renkleri çok güzeldi."],
   ["Kardeşin şarkı söylüyor.", "Sesin kulağımı acıtıyor, sus!", "Bu şarkıyı nereden öğrendin?", "Birlikte söyleyelim mi?"], ["Arkadaşın koşuda geride kaldı.", "Kaplumbağa bile senden hızlı!", "Yorulmuş olmalısın, dinlen.", "Yarın birlikte çalışalım mı?"],
-  ["Arkadaşın sana kendi yaptığı kurabiyeyi verdi.", "Bu ne biçim kurabiye, çok kötü!", "Teşekkür ederim, eline sağlık.", "Tarifini bana da öğretir misin?"], ["Yeni gelen çocuk Türkçeyi yeni öğreniyor.", "Doğru konuşamıyorsun bile!", "İstersen sana yardım ederim.", "Hangi dilleri biliyorsun?"] ];
+  ["Arkadaşın sana kendi yaptığı kurabiyeyi verdi.", "Bu ne biçim kurabiye, çok kötü!", "Teşekkür ederim, eline sağlık.", "Tarifini bana da öğretir misin?"], ["Yeni gelen çocuk Türkçeyi yeni öğreniyor.", "Doğru konuşamıyorsun bile!", "İstersen sana yardım ederim.", "Hangi dilleri biliyorsun?"],
+  ["Arkadaşın saçını kısacık kestirmiş.","Saçın çok kötü olmuş!","Yeni saçın sana yakışmış.","Saçını nerede kestirdin?"],
+  ["Arkadaşın okurken bir kelimede takıldı.","Okumayı bile bilmiyorsun!","Acele etme, bekliyoruz.","Bu kelime gerçekten zor."],
+  ["Kardeşin sana yaptığı resmi gösterdi.","Bu karalama da ne böyle?","Bunu sen mi yaptın, çok güzel!","Bana da öğretir misin?"],
+  ["Arkadaşın topu kaçırdı ve takımınız gol yedi.","Senin yüzünden kaybettik!","Olur böyle şeyler, devam edelim.","Bir dahaki sefere tutarsın."],
+  ["Arkadaşın yemeğini yavaş yiyor.","Kaplumbağa gibi yiyorsun, bıktım!","Acele etme, seni bekliyorum.","Yemeğin güzel mi?"],
+  ["Yeni gelen çocuk oyunun kurallarını bilmiyor.","Sen bu oyunu bozarsın, çekil!","Gel, sana kuralları anlatayım.","İlk turda bizi izleyebilirsin."],
+  ["Arkadaşın eski bir çanta taşıyor.","Çantan çok eski, hiç yakışmıyor!","Çantanın rengi güzelmiş.","Çantanda kaç göz var?"],
+  ["Arkadaşın tahtada soruyu yanlış çözdü.","Bunu bilmeyen mi olur?","Bu soru beni de zorladı.","Birlikte yeniden bakalım mı?"],
+  ["Kardeşin karanlıktan korktuğunu söyledi.","Bebek gibisin, korkak!","Ben de bazen korkuyorum.","İstersen ışığı açık bırakalım."],
+  ["Arkadaşın dişlerine tel taktırmış.","Ağzın demir dolu, çok çirkin!","Tel takmak acıtıyor mu?","Dişlerin çok güzel olacak."],
+  ["Arkadaşın ip atlarken ipe takıldı.","Sen bunu hiç beceremiyorsun!","Bir daha dene, olacak.","İstersen ipi ben çevireyim."],
+  ["Arkadaşının boyu sınıftakilerden kısa.","Sen çok kısasın, top oynayamazsın!","Gel, bizim takımda oyna.","Sen çok hızlı koşuyorsun."],
+  ["Arkadaşın evden getirdiği yemeği yiyor.","Yemeğin iğrenç kokuyor!","Yemeğin güzel görünüyor.","Afiyet olsun."],
+  ["Arkadaşın sunum yaparken heyecanlandı, sesi titredi.","Sesin titriyordu, çok komiktin!","Sunumun güzeldi.","Ben de olsam heyecanlanırdım."] ];
 function soHurtTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_HURT.slice()).slice(0, SO_N()).forEach(([s, bad, k1, k2]) => out.push(soTextQ(soStory(s), s + " Hangi söz onu kırar?", [bad, k1, k2].slice(0, K), 0, { prompt:"Hangi söz onu <b>kırar</b>?", soAns: bad })));
   return out; }
 
 /* --- Nezaket Sözleri: duruma uygun nezaket sözü hangisi? (lütfen, teşekkür ederim, özür dilerim, günaydın, geçmiş olsun, afiyet olsun, kolay gelsin …) --- */
 const SO_POL = [ ["Arkadaşından silgisini istiyorsun.", "Lütfen"], ["Biri sana hediye verdi.", "Teşekkür ederim"], ["Yanlışlıkla birinin ayağına bastın.", "Özür dilerim"], ["Sabah okula geldin, öğretmenini gördün.", "Günaydın"], ["Arkadaşın hasta oldu.", "Geçmiş olsun"],
-  ["Ailen yemeğe başlıyor.", "Afiyet olsun"], ["Komşun bahçede çalışıyor.", "Kolay gelsin"], ["Arkadaşın yarışmada kazandı.", "Tebrik ederim"], ["Akşam yatmaya gidiyorsun.", "İyi geceler"], ["Biri hapşırdı.", "Çok yaşa"] ];
+  ["Ailen yemeğe başlıyor.", "Afiyet olsun"], ["Komşun bahçede çalışıyor.", "Kolay gelsin"], ["Arkadaşın yarışmada kazandı.", "Tebrik ederim"], ["Akşam yatmaya gidiyorsun.", "İyi geceler"], ["Biri hapşırdı.", "Çok yaşa"],
+  ["Annenden bir bardak su istiyorsun.","Lütfen"],
+  ["Arkadaşın yere düşen kalemini alıp sana verdi.","Teşekkür ederim"],
+  ["Koşarken arkadaşına çarptın.","Özür dilerim"],
+  ["Arkadaşının kulesini yanlışlıkla devirdin.","Özür dilerim"],
+  ["Sabah uyandın, mutfakta anneni gördün.","Günaydın"],
+  ["Teyzen ameliyat olmuş, onu ziyarete gittin.","Geçmiş olsun"],
+  ["Arkadaşın beslenmesini yemeye başladı.","Afiyet olsun"],
+  ["Görevli merdivenleri siliyor.","Kolay gelsin"],
+  ["Baban arabayı tamir ediyor.","Kolay gelsin"],
+  ["Ablan okulu birincilikle bitirdi.","Tebrik ederim"],
+  ["Deden uyumak için odasına gidiyor.","İyi geceler"],
+  ["Öğretmenin hapşırdı.","Çok yaşa"],
+  ["Evinize misafir geldi.","Hoş geldiniz"],
+  ["Dayın uzun bir yolculuğa çıkıyor.","İyi yolculuklar"],
+  ["Kardeşin banyodan çıktı.","Sıhhatler olsun"] ];
 function soPolTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t], out = [], W = [...new Set(SO_POL.map(x => x[1]))];
   shuffleArray(SO_POL.slice()).slice(0, SO_N()).forEach(([s, ok]) => { const dis = shuffleArray(W.filter(w => w !== ok)).slice(0, K - 1); out.push(soTextQ(soStory(s), s + " Ne dersin?", [ok].concat(dis), 0, { prompt:"Bu durumda <b>ne dersin</b>?", soAns: ok })); });
   return out; }

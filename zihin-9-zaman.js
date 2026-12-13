@@ -88,15 +88,18 @@ function szAfterTrials(){ const t = yzT(), pre = isPre(), c = SZ_AFTER[pre ? "pr
    Zor'da (okul sonrası) ters sıra da sorulur. Yetişkin ve yaşlı köpek birbirine benzer: okul öncesinde ikisi aynı soruda gelmez --- */
 const SZ_GROW = [ { id:"insan", fr:["bebek","cocuk","genc","yetiskin","yasli"], ad:["bebek","çocuk","genç","yetişkin","yaşlı"], nm:"insan" },
   { id:"kopek", fr:["kopek_yavru","kopek_genc","kopek_yetiskin","kopek_yasli"], ad:["yavru köpek","genç köpek","yetişkin köpek","yaşlı köpek"], nm:"köpek" },
-  { id:"elma", fr:["cekirdek","filiz","fidan","agac_meyveli"], ad:["çekirdek","filiz","fidan","meyveli ağaç"], nm:"elma ağacı" } ];
+  { id:"elma", fr:["cekirdek","filiz","fidan","agac_meyveli"], ad:["çekirdek","filiz","fidan","meyveli ağaç"], nm:"elma ağacı" },
+  /* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Büyüme Sırasıyla Dokun 3 → 7 dizi; yeni dört dizi uygulamadaki var olan resimlerle (üçer kare). Üç kareli diziler okul öncesinde ve okul sonrası Başlangıç'ta gelir; okul sonrası Orta ve Zor'da (4 – 5 kare) yalnız uzun diziler kalır */
+  { id:"tavuk", fr:["egg","chick","hen"], ad:["yumurta","civciv","tavuk"], nm:"tavuk" }, { id:"kelebek", fr:["caterpillar","cocoon","butterfly"], ad:["tırtıl","koza","kelebek"], nm:"kelebek" },
+  { id:"kurbaga", fr:["frogspawn","tadpole","frog"], ad:["kurbağa yumurtası","iribaş","kurbağa"], nm:"kurbağa" }, { id:"aycicegi", fr:["seed","sprout","sunflower"], ad:["çekirdek","filiz","ayçiçeği"], nm:"ayçiçeği" } ];
 const SZ_GROWC = { pre:{ L:[3, 3, 4], rev:[false, false, false] }, post:{ L:[4, 4, 5], rev:[false, false, true] } };
-function szGrowTrials(){ const t = Math.min(2, currentCombo().t), pre = isPre(), c = SZ_GROWC[pre ? "pre" : "post"], out = [], G = SZ_GROW.filter(x => x.fr.every(k => szSrc(k)));
+function szGrowTrials(){ const t = Math.min(2, currentCombo().t), pre = isPre(), c = SZ_GROWC[pre ? "pre" : "post"], out = [], src = (k) => szSrc(k) || (typeof ppSrc === "function" ? ppSrc(k) : ""), G = SZ_GROW.filter(x => x.fr.every(k => src(k)) && (x.fr.length >= 4 || pre || t === 0));
   const mix = (n) => { let q; do { q = shuffleArray(Array.from({length: n}, (_, i) => i)); } while(q.every((v, i) => v === i)); return q; };
   shuffleArray(G.slice()).forEach((st, n) => { if(out.length >= 3) return; let L = Math.min(c.L[t], st.fr.length), ix;
     for(let g = 0; g < 60; g++){ ix = shuffleArray(st.fr.map((_, i) => i)).slice(0, L).sort((a, b) => a - b); if(pre && st.id === "kopek" && ix.includes(2) && ix.includes(3)) continue; if(pre && t === 0 && ix.some((v, i) => i && v - ix[i - 1] < 2) && st.fr.length >= 5) continue; break; }
     if(pre && st.id === "kopek" && ix.includes(2) && ix.includes(3)){ ix = [0, 1, 2]; L = 3; }
     const rev = c.rev[t] && n % 2 === 0, ord = rev ? ix.slice().reverse() : ix;
-    out.push({ seq: ord.map(i => st.ad[i]), pics: ord.map(i => szSrc(st.fr[i])), cards: mix(ord.length), info: rev ? `${szCap(st.nm)}: <b>en yaşlıdan</b> başla, sırayla dokun` : `${szCap(st.nm)}: <b>en küçükten</b> başla, büyüme sırasıyla dokun` }); });
+    out.push({ seq: ord.map(i => st.ad[i]), pics: ord.map(i => src(st.fr[i])), cards: mix(ord.length), info: rev ? `${szCap(st.nm)}: <b>en yaşlıdan</b> başla, sırayla dokun` : `${szCap(st.nm)}: <b>en küçükten</b> başla, büyüme sırasıyla dokun` }); });
   return out; }
 
 /* --- Önce, Sonra, Aynı Anda (30 Kasım 2026 g sürümü): okul öncesi bir resme bakıp sonra / aynı anda / önce olanı seçer; okul sonrası iki resimdeki olayın zamanını karşılaştırır (önce, sonra, aynı anda).
@@ -140,8 +143,29 @@ function szDurTrials(){ const t = yzT(), pre = isPre(), c = SZ_DUR[pre ? "pre" :
 
 /* --- Günün Bölümleri: resimdeki an günün hangi bölümünde? Okul öncesi seçenekler aynı evin sabah / öğle / akşam / gece resimleri (sabah ve akşam evi birbirine benzer: aynı soruda ikisi birden çıkmaz) --- */
 const SZ_PART = ["sabah","öğle","akşam","gece"], SZ_PART_IMG = { "sabah":"sabah", "öğle":"ogle", "akşam":"aksam", "gece":"gece" };
-const SZ_PART_KNOW = [["Güneş doğarken günün hangi bölümündeyiz?","sabah"],["Ay ve yıldızlar en çok ne zaman görünür?","gece"],["Güneş tepedeyken günün hangi bölümündeyiz?","öğle"],["Güneş batarken günün hangi bölümündeyiz?","akşam"],["Herkes uyurken günün hangi bölümündeyiz?","gece"],["Güne başlayıp okula hazırlandığımız bölüm hangisidir?","sabah"],["Okulda öğle yemeği yediğimiz bölüm hangisidir?","öğle"],["Hava kararıp ailece akşam yemeği yediğimiz bölüm hangisidir?","akşam"]];
-const SZ_PART_ORD = [["Sabahtan sonra hangi bölüm gelir?","öğle"],["Öğleden sonra hangi bölüm gelir?","akşam"],["Akşamdan sonra hangi bölüm gelir?","gece"],["Geceden sonra hangi bölüm gelir?","sabah"],["Öğleden önce hangi bölüm vardır?","sabah"],["Geceden önce hangi bölüm vardır?","akşam"],["Akşamdan önce hangi bölüm vardır?","öğle"],["Sabahtan önce hangi bölüm vardır?","gece"],["Sabahtan iki bölüm sonra hangisi gelir?","akşam"],["Öğleden iki bölüm sonra hangisi gelir?","gece"],["Geceden iki bölüm önce hangisi vardır?","öğle"]];   /* KURAL (Günün Bölümleri Zor soru sayısı, 2026-12-03; Sıra ve Zaman denetimi): okul sonrası Zor'da sıra sorusu 11 çeşit — önceden 7 çeşit olduğundan Zor turu 7 soruda kalıyor, Orta'dan (8) kısa oluyordu; "iki bölüm sonra / önce" soruları eklendi */
+const SZ_PART_KNOW = [["Güneş doğarken günün hangi bölümündeyiz?","sabah"],["Ay ve yıldızlar en çok ne zaman görünür?","gece"],["Güneş tepedeyken günün hangi bölümündeyiz?","öğle"],["Güneş batarken günün hangi bölümündeyiz?","akşam"],["Herkes uyurken günün hangi bölümündeyiz?","gece"],["Güne başlayıp okula hazırlandığımız bölüm hangisidir?","sabah"],["Okulda öğle yemeği yediğimiz bölüm hangisidir?","öğle"],["Hava kararıp ailece akşam yemeği yediğimiz bölüm hangisidir?","akşam"],
+  ["Kahvaltı ettiğimiz bölüm hangisidir?","sabah"],
+  ["Horozun ötüp herkesi uyandırdığı bölüm hangisidir?","sabah"],
+  ["Gökyüzünde ayın parladığı bölüm hangisidir?","gece"],
+  ["Gölgemizin en kısa olduğu bölüm hangisidir?","öğle"],
+  ["Sokak lambalarının yanmaya başladığı bölüm hangisidir?","akşam"],
+  ["“Günaydın” dediğimiz bölüm hangisidir?","sabah"],
+  ["“İyi geceler” deyip yattığımız bölüm hangisidir?","gece"],
+  ["“İyi akşamlar” dediğimiz bölüm hangisidir?","akşam"],
+  ["Pijamalarımızla yatakta uyuduğumuz bölüm hangisidir?","gece"],
+  ["Okul servisinin bizi okula götürdüğü bölüm hangisidir?","sabah"],
+  ["Günün tam ortasındaki bölüm hangisidir?","öğle"],
+  ["Baykuşun uyanıp avlandığı bölüm hangisidir?","gece"] ];
+const SZ_PART_ORD = [["Sabahtan sonra hangi bölüm gelir?","öğle"],["Öğleden sonra hangi bölüm gelir?","akşam"],["Akşamdan sonra hangi bölüm gelir?","gece"],["Geceden sonra hangi bölüm gelir?","sabah"],["Öğleden önce hangi bölüm vardır?","sabah"],["Geceden önce hangi bölüm vardır?","akşam"],["Akşamdan önce hangi bölüm vardır?","öğle"],["Sabahtan önce hangi bölüm vardır?","gece"],["Sabahtan iki bölüm sonra hangisi gelir?","akşam"],["Öğleden iki bölüm sonra hangisi gelir?","gece"],["Geceden iki bölüm önce hangisi vardır?","öğle"],
+  ["Akşamdan iki bölüm sonra hangisi gelir?","sabah"],
+  ["Geceden iki bölüm sonra hangisi gelir?","öğle"],
+  ["Akşamdan iki bölüm önce hangisi vardır?","sabah"],
+  ["Öğleden iki bölüm önce hangisi vardır?","gece"],
+  ["Sabahtan iki bölüm önce hangisi vardır?","akşam"],
+  ["Sabah ile akşam arasında hangisi var?","öğle"],
+  ["Öğle ile gece arasında hangisi var?","akşam"],
+  ["Akşam ile sabah arasında hangisi var?","gece"],
+  ["Gece ile öğle arasında hangisi var?","sabah"] ];   /* KURAL (Günün Bölümleri Zor soru sayısı, 2026-12-03; Sıra ve Zaman denetimi): okul sonrası Zor'da sıra sorusu 11 çeşit — önceden 7 çeşit olduğundan Zor turu 7 soruda kalıyor, Orta'dan (8) kısa oluyordu; "iki bölüm sonra / önce" soruları eklendi */
 function szPartOptsPre(right, k){ const twin = right === "sabah" ? "akşam" : right === "akşam" ? "sabah" : null, pool = SZ_PART.filter(p => p !== right && p !== twin); let o = shuffleArray(pool); if(!twin) o = o.filter(p => p !== (Math.random() < 0.5 ? "sabah" : "akşam")); return [right].concat(o.slice(0, k - 1)); }
 function szPartTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], sig = new Set(), pc = mkCycle(SZ_PART);
   if(pre){ const k = [2, 3, 3][t];
@@ -260,7 +284,22 @@ function szClockTrials(){ const t = yzT(), N = YZ_N(), out = [], sig = new Set()
 /* --- Tarif Sırası (Cümleyi Diz mantığından uyarlama): okul sonrası bir tarifin adımlarını sırayla diz; okul öncesi Zihni'nin gününü resimlerle sırayla diz --- */
 const SZ_RECIPE = [ ["Limonata", ["Limonları sık","Suyu ekle","Şekeri koy","Karıştır","Bardaklara dök"]], ["Peynirli sandviç", ["Ekmeği aç","Peyniri koy","Domatesi ekle","Ekmeği kapat","Afiyetle ye"]],
   ["Meyve salatası", ["Meyveleri yıka","Kabuklarını soy","Küçük doğra","Kaseye koy","Karıştır"]], ["Kek", ["Yumurtaları kır","Şekeri ekle","Unu karıştır","Kalıba dök","Fırına koy"]],
-  ["Ayran", ["Yoğurdu kaba koy","Suyu ekle","Tuzu ekle","Çırp","Bardağa dök"]], ["Ihlamur", ["Suyu kaynat","Ihlamuru at","Demlenmesini bekle","Süz","Fincana koy"]] ];
+  ["Ayran", ["Yoğurdu kaba koy","Suyu ekle","Tuzu ekle","Çırp","Bardağa dök"]], ["Ihlamur", ["Suyu kaynat","Ihlamuru at","Demlenmesini bekle","Süz","Fincana koy"]],
+  ["Menemen",["Biberleri doğra","Tavada kavur","Domatesi ekle","Yumurtayı kır","Sofraya getir"]],
+  ["Makarna",["Suyu kaynat","Makarnayı at","Haşlanınca süz","Sosu ekle","Tabağa koy"]],
+  ["Çay",["Çaydanlığa su koy","Suyu kaynat","Çayı demle","Bardağa doldur","Şekerini karıştır"]],
+  ["Haşlanmış yumurta",["Tencereye su koy","Yumurtayı suya koy","Kaynamasını bekle","Soğuk suya al","Kabuğunu soy"]],
+  ["Salata",["Sebzeleri yıka","Küçük doğra","Kaseye koy","Limon sık","Karıştır"]],
+  ["Tost",["Ekmeği aç","Kaşarı koy","Ekmeği kapat","Makineye koy","Kızarınca çıkar"]],
+  ["Portakal suyu",["Portakalı yıka","İkiye kes","Suyunu sık","Bardağa dök","Afiyetle iç"]],
+  ["Sütlaç",["Pirinci haşla","Sütü ekle","Şekeri koy","Kaselere dök","Soğumasını bekle"]],
+  ["Patlamış mısır",["Tencereye yağ koy","Mısırı ekle","Kapağı kapat","Patlamasını bekle","Kaseye boşalt"]],
+  ["Kurabiye",["Hamuru yoğur","Küçük toplar yap","Tepsiye diz","Fırında pişir","Soğuyunca ye"]],
+  ["Mercimek çorbası",["Mercimeği yıka","Tencereye koy","Suyu ekle","Pişince ez","Kaseye doldur"]],
+  ["Sıcak süt",["Sütü tencereye koy","Ocağı yak","Isınınca kapat","Bardağa dök","Ilıyınca iç"]],
+  ["Yoğurtlu meyve",["Meyveyi yıka","Küçük doğra","Kaseye koy","Yoğurdu ekle","Kaşıkla ye"]],
+  ["Pilav",["Pirinci yıka","Tereyağında kavur","Suyu ekle","Kısık ateşte pişir","Demlenince ye"]] ];
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Günün Bölümleri Orta 8 → 20 ve Zor 11 → 20 soru, Tarif Sırası 6 → 20 tarif. Havuz her düzeyde oturumun en az iki katı; okul sonrası en az 20, okul öncesi en az 12 kayıt. Yeni kayıt eklenirken var olanlar silinmez; ölçüm: soru_havuzu.py */
 function szRecipeTrials(){ const t = Math.min(2, currentCombo().t), mix = (n) => { let c; do { c = shuffleArray(Array.from({length: n}, (_, i) => i)); } while(c.every((v, i) => v === i)); return c; };
   if(isPre()){ const L = [3, 3, 4][t], out = [], sig = new Set(); for(let g = 0; g < 100 && out.length < 3; g++){ const it = szRoutinePick(L, t === 0 ? 2 : 1), key = it.map(r => r.k).join(); if(sig.has(key)) continue; sig.add(key);
       out.push({ seq: it.map(r => r.ad), pics: it.map(r => szSrc(r.k)), cards: mix(L), info:"Zihni'nin gününü <b>sırayla</b> diz: önce olanı seç" }); } return out; }
@@ -270,11 +309,49 @@ function szRecipeTrials(){ const t = Math.min(2, currentCombo().t), mix = (n) =>
 /* KURAL (Bağlacı Seç tek doğru sözcük, 2026-12-03; Sıra ve Zaman denetimi): boşluğa yalnız bir seçenek uyar — "Yemekten ___ ellerimizi yıkarız" (önce de sonra da doğru) "Yemeğe oturmadan ___" oldu; "Karnım acıkmıştı, ___ bir elma yedim" ve "Çok yorulmuştum, ___ erkenden uyudum" cümlelerinde "önce" çeldiricisi ("önce bir elma yedim" de anlamlı) yerine "yarın" geldi */
 const SZ_CONJ = [
   [ ["Önce ellerimi yıkadım, ___ yemeğimi yedim.","sonra",["önce"]], ["Yemeğe oturmadan ___ ellerimizi yıkarız.","önce",["sonra"]], ["Ayakkabımı giydim, ___ dışarı çıktım.","sonra",["önce"]], ["Uyumadan ___ dişlerimi fırçalarım.","önce",["sonra"]],
-    ["Kahvaltı ettim, ___ okula gittim.","sonra",["önce"]], ["Karşıya geçmeden ___ sağa sola bakarız.","önce",["sonra"]], ["Ödevimi bitirdim, ___ oyun oynadım.","sonra",["önce"]], ["Denize girmeden ___ güneş kremi süreriz.","önce",["sonra"]] ],
+    ["Kahvaltı ettim, ___ okula gittim.","sonra",["önce"]], ["Karşıya geçmeden ___ sağa sola bakarız.","önce",["sonra"]], ["Ödevimi bitirdim, ___ oyun oynadım.","sonra",["önce"]], ["Denize girmeden ___ güneş kremi süreriz.","önce",["sonra"]],
+  ["Çorabımı giydim, ___ ayakkabımı giydim.","sonra",["önce"]],
+  ["Yemeğe başlamadan ___ sofrayı kurarız.","önce",["sonra"]],
+  ["Dişlerimi fırçaladım, ___ yattım.","sonra",["önce"]],
+  ["Resim yapmaya başlamadan ___ önlüğümü giyerim.","önce",["sonra"]],
+  ["Çantamı hazırladım, ___ okula gittim.","sonra",["önce"]],
+  ["Suya girmeden ___ kollukları takarız.","önce",["sonra"]],
+  ["Elmayı yıkadım, ___ yedim.","sonra",["önce"]],
+  ["Yola çıkmadan ___ kemerimizi takarız.","önce",["sonra"]],
+  ["Kitabı okudum, ___ rafa koydum.","sonra",["önce"]],
+  ["Pastayı kesmeden ___ mumları üfleriz.","önce",["sonra"]],
+  ["Zil çaldı, ___ sınıfa girdik.","sonra",["önce"]],
+  ["Eve girmeden ___ ayakkabılarımızı çıkarırız.","önce",["sonra"]] ],
   [ ["Dün parka gittik. ___ sinemaya gideceğiz.","Yarın",["Dün","Geçen hafta"]], ["___ dedemi ziyaret ettim, çok eğlendik.","Dün",["Yarın","Gelecek hafta"]], ["Önce hamuru yoğurduk, sonra fırına koyduk, ___ keki yedik.","en sonunda",["ilk önce","yarın"]],
-    ["Ben resim yaparken kardeşim de ___ şarkı söylüyordu.","o sırada",["yarın","gelecek yıl"]], ["___ ayakkabılarımızı giyeriz, sonra dışarı çıkarız.","İlk önce",["En sonunda","Dün"]], ["Film bitti, ___ ışıklar yandı.","sonra",["önce","yarın"]], ["Bu sabah erken kalktım, ___ akşam erken yatacağım.","bu",["dün","geçen"]] ],
+    ["Ben resim yaparken kardeşim de ___ şarkı söylüyordu.","o sırada",["yarın","gelecek yıl"]], ["___ ayakkabılarımızı giyeriz, sonra dışarı çıkarız.","İlk önce",["En sonunda","Dün"]], ["Film bitti, ___ ışıklar yandı.","sonra",["önce","yarın"]], ["Bu sabah erken kalktım, ___ akşam erken yatacağım.","bu",["dün","geçen"]],
+  ["Bugün pazartesi. ___ salı olacak.","Yarın",["Dün","Geçen hafta"]],
+  ["___ yağmur yağmıştı; bugün ise güneş var.","Dün",["Yarın","Gelecek hafta"]],
+  ["Tohumu ektik, suladık, ___ çiçek açtı.","en sonunda",["ilk önce","yarın"]],
+  ["Annem yemek yaparken ben de ___ sofrayı kurdum.","o sırada",["yarın","gelecek yıl"]],
+  ["___ ellerimizi ıslatırız, sonra sabunlarız.","İlk önce",["En sonunda","Dün"]],
+  ["Şimdi ikinci sınıftayım. ___ yıl üçüncü sınıfa geçeceğim.","Gelecek",["Geçen","Önceki"]],
+  ["___ yıl birinci sınıftaydım; şimdi ikinci sınıftayım.","Geçen",["Gelecek","Önümüzdeki"]],
+  ["Bugün okula gittim. ___ de gideceğim.","Yarın",["Dün","Geçen gün"]],
+  ["Sıraya girdik. En öndeydim, otobüse ___ ben bindim.","ilk önce",["en son","yarın"]],
+  ["Ders bitti, ___ teneffüse çıktık.","sonra",["önce","yarın"]],
+  ["Şu an kitap okuyorum. Ödevimi ___ bitirmiştim.","az önce",["birazdan","yarın"]],
+  ["Şu an hazırlanıyoruz. ___ yola çıkacağız.","Birazdan",["Az önce","Dün"]],
+  ["Kahvaltımızı ___ ederiz; akşam yemeğini akşam yeriz.","sabah",["gece","akşam"]] ],
   [ ["Şemsiyemi aldım ___ yağmur yağıyordu.","çünkü",["ama","bu yüzden","sonra"]], ["Çok yorulmuştum, ___ erkenden uyudum.","bu yüzden",["çünkü","ama","yarın"]], ["Parka gitmek istedik ___ hava çok yağmurluydu.","ama",["çünkü","bu yüzden","sonra"]],
-    ["Ellerimizi yıkadık, ___ yemeğe oturduk.","sonra",["çünkü","ama","önce"]], ["Ödevimi bitirmeden ___ oyuna başlamam.","önce",["sonra","çünkü","ama"]], ["Karnım acıkmıştı, ___ bir elma yedim.","bu yüzden",["ama","çünkü","yarın"]], ["Montumu giydim ___ hava soğuktu.","çünkü",["ama","bu yüzden","sonra"]] ] ];
+    ["Ellerimizi yıkadık, ___ yemeğe oturduk.","sonra",["çünkü","ama","önce"]], ["Ödevimi bitirmeden ___ oyuna başlamam.","önce",["sonra","çünkü","ama"]], ["Karnım acıkmıştı, ___ bir elma yedim.","bu yüzden",["ama","çünkü","yarın"]], ["Montumu giydim ___ hava soğuktu.","çünkü",["ama","bu yüzden","sonra"]],
+  ["Su içtim ___ çok susamıştım.","çünkü",["ama","bu yüzden","sonra"]],
+  ["Otobüsü kaçırdım, ___ okula geç kaldım.","bu yüzden",["çünkü","ama","önce"]],
+  ["Çok çalıştım ___ sınavdan düşük not aldım.","ama",["çünkü","bu yüzden","önce"]],
+  ["Kitabı bitirdim, ___ arkadaşıma verdim.","sonra",["çünkü","ama","önce"]],
+  ["Yola çıkmadan ___ hava durumuna baktık.","önce",["sonra","çünkü","ama"]],
+  ["Ayağım burkuldu, ___ maçta oynayamadım.","bu yüzden",["ama","çünkü","önce"]],
+  ["Erken yattım ___ sabah erken kalkacaktım.","çünkü",["ama","bu yüzden","sonra"]],
+  ["Pastadan yemek istedim ___ dişim ağrıyordu.","ama",["çünkü","bu yüzden","önce"]],
+  ["Bahçeyi suladık ___ çiçekler susamıştı.","çünkü",["ama","bu yüzden","sonra"]],
+  ["Yağmur dindi, ___ parka çıktık.","sonra",["çünkü","ama","önce"]],
+  ["Kardeşim uyuyordu, ___ sessizce yürüdüm.","bu yüzden",["ama","çünkü","önce"]],
+  ["Hava güneşliydi ___ şemsiyemi yanıma aldım.","ama",["çünkü","bu yüzden","önce"]],
+  ["Uyumadan ___ kitabımı okurum.","önce",["sonra","çünkü","ama"]] ] ];
 function szConjTrials(){ const t = yzT(), N = YZ_N(), K = [2, 3, 4][t], pool = shuffleArray(SZ_CONJ[t].slice()), out = [];
   for(let i = 0; i < pool.length && out.length < N; i++){ const [s, a, d] = pool[i], show = s.replace("___", `<span style="display:inline-block;min-width:64px;border-bottom:3px solid #1F3A5C;margin:0 4px">&nbsp;</span>`);
     out.push(qzMake(skTxt(show, 19), [a].concat(d.slice(0, K - 1)).map(x => `<b style="font-size:18px">${x}</b>`), 0, { prompt:"Boşluğa <b>hangi sözcük</b> gelir?", say: s.replace("___", ", boşluk, "), replay:true, raw:true, text:true, szAns: a })); }
@@ -284,13 +361,33 @@ function szConjTrials(){ const t = yzT(), N = YZ_N(), K = [2, 3, 4][t], pool = s
 const SZ_WHEN_PRE = [ ["Okula gitmeden önce ne yaparız?", ["r2","r3","r4"], ["r6","r7","r8","r9","r10","r11","r12"]], ["Okuldan eve döndükten sonra ne yaparız?", ["r9","r10","r11","r12"], ["r1","r2","r3","r4","r5"]],
   ["Yatmadan hemen önce ne yaparız?", ["r11"], ["r1","r2","r3","r4","r5","r6","r7","r8"]], ["Sabah uyandıktan sonra ne yaparız?", ["r2","r3","r4"], ["r9","r10","r11","r12"]],
   ["Servisle okula varınca ne yaparız?", ["r6","r7","r8"], ["r1","r2","r3","r4","r9","r10","r11","r12"]], ["Günün en sonunda ne yaparız?", ["r12"], ["r1","r2","r3","r4","r5","r6","r7","r8"]],
-  ["Kahvaltı ettikten sonra okula neyle gideriz?", ["r5"], ["r9","r10","r11","r12","r6"]] ];
+  ["Kahvaltı ettikten sonra okula neyle gideriz?", ["r5"], ["r9","r10","r11","r12","r6"]],
+  ["Kahvaltı etmeden önce ne yaparız?",["r1","r2","r3"],["r6","r7","r8","r9","r10","r11","r12"]],
+  ["Akşam yemeğinden sonra ne yaparız?",["r10","r11","r12"],["r1","r3","r4","r5","r6","r7","r8"]],
+  ["Gece olunca ne yaparız?",["r12"],["r1","r3","r4","r5","r6","r7","r8"]],
+  ["Öğle olunca okulda ne yaparız?",["r7"],["r1","r2","r3","r4","r9","r10","r11","r12"]],
+  ["Günün en başında ne yaparız?",["r1"],["r5","r6","r7","r8","r9","r10","r11","r12"]],
+  ["Banyo yaptıktan sonra ne yaparız?",["r11","r12"],["r1","r3","r4","r5","r6","r7","r8"]],
+  ["Giyindikten sonra ne yaparız?",["r4","r5"],["r1","r9","r10","r11","r12"]] ];
 const SZ_WHEN_POST = [ ["Ne zaman şemsiye açarız?","Yağmur yağınca",["Güneş açınca","Uyurken","Yemek yerken"]], ["Ne zaman ellerimizi yıkarız?","Yemekten önce",["Uyurken","Yüzerken","Koşarken"]],
   ["Ne zaman \"İyi geceler\" deriz?","Yatmadan önce",["Sabah kalkınca","Okula girerken","Öğle yemeğinde"]], ["Ne zaman \"Günaydın\" deriz?","Sabah",["Gece","Akşam","Öğleden sonra"]],
   ["Ne zaman kalın mont giyeriz?","Hava soğukken",["Hava sıcakken","Denize girerken","Uyurken"]], ["Ne zaman emniyet kemerimizi takarız?","Arabaya binince",["Yemek yerken","Uyurken","Parkta koşarken"]],
   ["Ne zaman karşıdan karşıya geçeriz?","Yayalara yeşil ışık yanınca",["Kırmızı ışık yanınca","Araba gelirken","Gözümüz kapalıyken"]], ["Ne zaman denize gireriz?","Yazın",["Kışın","Kar yağarken","Gece yarısı"]],
   ["Ne zaman kardan adam yaparız?","Kışın kar yağınca",["Yazın","Yaprak dökülünce","Güneş yakarken"]], ["Ne zaman pijama giyeriz?","Yatmadan önce",["Okula giderken","Parka çıkarken","Misafirliğe giderken"]],
-  ["Ne zaman ödevimizi yaparız?","Okuldan geldikten sonra",["Uyurken","Banyo yaparken","Okula giderken"]], ["Ne zaman pastanın üzerindeki mumları üfleriz?","Doğum gününde",["Diş fırçalarken","Uyurken","Servise binerken"]] ];
+  ["Ne zaman ödevimizi yaparız?","Okuldan geldikten sonra",["Uyurken","Banyo yaparken","Okula giderken"]], ["Ne zaman pastanın üzerindeki mumları üfleriz?","Doğum gününde",["Diş fırçalarken","Uyurken","Servise binerken"]],
+  ["Ne zaman dişlerimizi fırçalarız?","Yemekten sonra",["Yüzerken","Ders dinlerken","Koşarken"]],
+  ["Ne zaman güneş gözlüğü takarız?","Güneş parlarken",["Gece","Yağmur yağarken","Uyurken"]],
+  ["Ne zaman ışıkları yakarız?","Hava kararınca",["Öğle vakti","Güneş doğunca","Evden çıkarken"]],
+  ["Ne zaman \"Afiyet olsun\" deriz?","Yemek yenirken",["Uyurken","Yolda yürürken","Biri hapşırınca"]],
+  ["Ne zaman \"Geçmiş olsun\" deriz?","Biri hasta olunca",["Biri yarışma kazanınca","Sabah kalkınca","Yemekten önce"]],
+  ["Ne zaman kask takarız?","Bisiklete binerken",["Yemek yerken","Kitap okurken","Uyurken"]],
+  ["Ne zaman okula gideriz?","Hafta içi sabahları",["Gece yarısı","Yaz tatilinde","Bayram günü"]],
+  ["Ne zaman çiçekler açar?","İlkbaharda",["Kar yağarken","Kışın","Yapraklar dökülürken"]],
+  ["Ne zaman yapraklar sararıp dökülür?","Sonbaharda",["Yazın","İlkbaharda","Çiçekler açarken"]],
+  ["Ne zaman bot ve eldiven giyeriz?","Kar yağdığında",["Denize girerken","Hava çok sıcakken","Uyurken"]],
+  ["Ne zaman kapıyı çalarız?","Bir eve girmeden önce",["Evden çıktıktan sonra","Uyurken","Yemek yerken"]],
+  ["Ne zaman \"Teşekkür ederim\" deriz?","Biri bize yardım edince",["Birinin ayağına basınca","Yatmaya giderken","Sabah uyanınca"]] ];
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 a): yazılı soru havuzu her düzeyde bir oturumun en az iki katıdır ve okul sonrası en az 20, okul öncesi en az 12 kayıt tutar — çocuk çalışmayı arka arkaya açtığında aynı soruları görmez. Ne Zaman Yaparız? okul sonrası 12 → 24, okul öncesi 7 → 14; Bağlacı Seç 8/7/7 → 20/20/20. Yeni kayıt eklenirken var olan kayıtlar silinmez; ölçüm: soru_havuzu.py */
 function szWhenTrials(){ const t = yzT(), N = YZ_N(), out = [];
   if(isPre()){ const K = [2, 3, 3][t], qc = mkCycle(SZ_WHEN_PRE.map((_, i) => i)), sig = new Set();
     for(let g = 0; g < 200 && out.length < N; g++){ const [q, R, D] = SZ_WHEN_PRE[qc()], r = randomItem(R), dis = shuffleArray(D.filter(k => !(r === "r1" && k === "r3") && !(r === "r3" && k === "r1"))).slice(0, K - 1), key = q + r; if(sig.has(key)) continue; sig.add(key);

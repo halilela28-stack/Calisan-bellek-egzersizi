@@ -280,7 +280,10 @@ function ppVsTrials(){ const t = yzT(), c = PP_VS[isPre() ? "pre" : "post"], n =
 
 /* --- Çantayı Hazırla: gidilecek yere göre hazır olan çantayı seç. Çeldirici çantalarda bir eşya eksik ya da başka bir yere ait. Kolay (okul öncesi) iki eşya; Zor'da yanlış eşya aynı türden (ör. başka renk bot yerine güneş gözlüğü) --- */
 const PP_BAG = [ { n:"Kampa gidiyoruz", need:["flashlight","thermos","rope"] }, { n:"Yağmurlu havada okula gidiyoruz", need:["umbrella_blue","boots_yellow","notebook"] },
-  { n:"Karda oynamaya çıkıyoruz", need:["beanie_red","boots_red","jacket"] }, { n:"Plaja gidiyoruz", need:["ball_beach","cap_beige","glasses"] }, { n:"Resim kursuna gidiyoruz", need:["paper","paint","paintbrush"] } ];
+  { n:"Karda oynamaya çıkıyoruz", need:["beanie_red","boots_red","jacket"] }, { n:"Plaja gidiyoruz", need:["ball_beach","cap_beige","glasses"] }, { n:"Resim kursuna gidiyoruz", need:["paper","paint","paintbrush"] },
+  /* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Çantayı Hazırla 5 → 11 durum; yeni durumlar uygulamadaki var olan resimlerle. Önce 6 – 10 soruluk oturumda aynı durum iki üç kez geliyordu. Durumların eşyaları birbirinin yerine geçmez (iki yiyecek durumu ya da iki spor durumu aynı havuzda olmaz) */
+  { n:"Tamir yapacağız", need:["hammer","nail","screwdriver"] }, { n:"Futbol maçına gidiyoruz", need:["ball_soccer","sneakers","tshirt"] }, { n:"Bahçede çiçek dikeceğiz", need:["seed","shovel","wateringcan"] },
+  { n:"Mektup göndereceğiz", need:["letter","envelope","pencil"] }, { n:"Kek malzemelerini alıyoruz", need:["flour","egg","milk"] }, { n:"Temizlik yapacağız", need:["broom","dustpan","bucket"] } ];
 const PP_BG = { pre:{ m:[2, 3, 3], k:[2, 3, 3] }, post:{ m:[3, 3, 3], k:[3, 3, 4] } };
 function ppBagTrials(){ const t = yzT(), c = PP_BG[isPre() ? "pre" : "post"], m = c.m[t], K = c.k[t], N = YZ_N(), out = [], sig = new Set(), ac = mkCycle(PP_BAG.map((_, i) => i));
   for(let g = 0; g < 300 && out.length < N; g++){ const A = PP_BAG[ac()], need = A.need.slice(0, m), others = PP_BAG.filter(x => x !== A).flatMap(x => x.need), key = A.n + g % 3; if(sig.has(key) && g < 100) continue; sig.add(key);
@@ -343,7 +346,19 @@ const PP_STRAT = [
   ["Yarın için okul çantanı hazırlayacaksın.", "Ders programına bakarak koyarım.", "Ne bulursam koyarım.", "Sabah aceleyle koyarım."],
   ["Bloklardan yüksek bir kule yapacaksın.", "Büyük blokları alta koyarım.", "Küçük blokları alta koyarım.", "Blokları rastgele üst üste koyarım."],
   ["Bir kelimenin nasıl yazıldığından emin değilsin.", "Sözlüğe bakar ya da sorarım.", "Aklıma geldiği gibi yazarım.", "O kelimeyi hiç yazmam."],
-  ["Sınava bir hafta var.", "Her gün biraz çalışırım.", "Son akşam hepsini çalışırım.", "Hiç çalışmam, nasılsa hatırlarım."] ];
+  ["Sınava bir hafta var.", "Her gün biraz çalışırım.", "Son akşam hepsini çalışırım.", "Hiç çalışmam, nasılsa hatırlarım."],
+  ["Kalabalık bir parkta ailenle gezeceksin.","Kaybolursam nerede buluşacağımızı önceden konuşurum.","Nasılsa kaybolmam diye hiç konuşmam.","Tek başıma uzaklaşırım."],
+  ["Kütüphaneden aldığın kitabı geri vereceğin günü unutmak istemiyorsun.","Takvime not alırım.","Aklıma gelirse veririm.","Kitabı çantamın dibine koyarım."],
+  ["Uzun bir şiir ezberleyeceksin.","Her gün birkaç dize ezberlerim.","Hepsini bir kez okuyup bırakırım.","Yalnız son dizeyi ezberlerim."],
+  ["Suluboyayla resim yapacaksın, renklerin karışmasını istemiyorsun.","Her renkten sonra fırçamı yıkarım.","Bütün renkleri aynı anda sürerim.","Fırçayı hiç yıkamadan boyarım."],
+  ["Yarın sabah erken kalkman gerekiyor.","Akşamdan saati kurar, erken yatarım.","Geç saate kadar oyun oynarım.","Kendiliğinden uyanırım diye beklerim."],
+  ["Bir hikâye yazacaksın.","Önce başını, ortasını ve sonunu düşünürüm.","Aklıma ne gelirse yazarım.","Yalnız başlığını yazıp bırakırım."],
+  ["Harçlığınla bir oyuncak almak istiyorsun ama paran yetmiyor.","Her hafta biraz biriktiririm.","Bütün paramı şekere harcarım.","Oyuncağı almaktan hemen vazgeçerim."],
+  ["Tatile gideceksin, bavulunu hazırlayacaksın.","Gerekenleri yazıp tek tek işaretlerim.","Elime geçeni bavula atarım.","Bavulu yola çıkarken hazırlarım."],
+  ["Okuduğun yazıda anlamadığın bir yer var.","O bölümü yavaşça yeniden okurum.","Anlamadan devam ederim.","Kitabı kapatırım."],
+  ["Sınıfta grup çalışması yapacaksınız.","İşleri aramızda paylaşırız.","Her işi tek başıma yaparım.","Kimin ne yapacağını hiç konuşmayız."],
+  ["Bisikletinle uzun bir yola çıkacaksın.","Önce lastiklere ve frenlere bakarım.","Hiç bakmadan yola çıkarım.","Yolda bozulursa düşünürüm."],
+  ["Hem ödevin var hem de odanı toplayacaksın.","Önce birini bitirir, sonra ötekine geçerim.","İkisini de yarım bırakırım.","Bir ondan bir bundan yaparım, hiçbiri bitmez."] ];
 function ppStratTrials(){ const t = yzT(), K = [2, 3, 3][t], N = Math.min(YZ_N(), PP_STRAT.length), out = [];
   shuffleArray(PP_STRAT.slice()).slice(0, N).forEach(([s, ok, b1, b2]) => { const q = `${s} <b>En iyi yol hangisi?</b>`;
     out.push(qzMake("", [ok, b1, b2].slice(0, K), 0, { text:true, prompt: q, say: s + " En iyi yol hangisi?", replay:true, ppAns: ok })); });
@@ -404,10 +419,28 @@ const ppJugBtn = (kind, i) => () => { const st = mtState; if(!st || st.kind !== 
    Hedef Koy (gerçekçi hedefi seç / hedefe kaç kaldı), Ne Kadar Emindin? (OÖ yok; önce soruyu cevapla, sonra ne kadar emin olduğunu seç — eminken yanılmak ayrıca gösterilir), Adımları İşaretle (bir işin adımları; anlatılanda atlanan adımı bul).
    Yazılı seçenekler numaralı ve sesle okunur (Sosyal Biliş'teki gibi) */
 const PP_USE_PRE = [["Yerdeki tozu toplaman gerek.","süpürge"], ["Kâğıdı ikiye ayırman gerek.","makas"], ["Çiçekleri sulayacaksın, musluk uzakta.","kova"], ["Saçın karmakarışık oldu.","tarak"], ["Oda karanlık, kitap okuyacaksın.","lamba"],
-  ["Okula geç kalmamak için zamanı bilmen gerek.","saat"], ["Uykun geldi, başını koyacak bir şey arıyorsun.","yastık"], ["Sıcak ıhlamur içeceksin.","fincan"]];
+  ["Okula geç kalmamak için zamanı bilmen gerek.","saat"], ["Uykun geldi, başını koyacak bir şey arıyorsun.","yastık"], ["Sıcak ıhlamur içeceksin.","fincan"],
+  ["Rüzgârlı havada ipinden tutup bir şey uçurmak istiyorsun.","uçurtma"],
+  ["Arkadaşlarınla maç yapacaksın.","top"],
+  ["Ritim tutup müzik yapmak istiyorsun.","davul"],
+  ["Parçaları birleştirip bir resim tamamlamak istiyorsun.","yapboz"],
+  ["Tavşanını beslemek istiyorsun.","havuç"] ];
 const PP_USE_POST = [["Kova","Ters çevirip üstüne basarak yükseğe uzanmak","Saçını taramak","Saati öğrenmek"], ["Yastık","Kaleyi kurarken kale direği yapmak","Kâğıt kesmek","Su taşımak"], ["Makas","Paketin bandını kesmek","Odayı aydınlatmak","Yere uzanmak"],
   ["Tarak","Plastilin üstüne çizgili desen yapmak","Çorba içmek","Saat kurmak"], ["Fincan","Kurabiye hamurunu daire biçiminde kesmek","Toz almak","Kâğıdı ikiye ayırmak"], ["Süpürge","Yüksekte kalan topu düşürmek","Yazı yazmak","Suyu ısıtmak"],
-  ["Saat","Yarışta ne kadar sürdüğünü ölçmek","Çiçek sulamak","Tırnak kesmek"], ["Lamba","Gölge oyunu oynamak","Masayı silmek","Kitap okumak için sayfa çevirmek"]];
+  ["Saat","Yarışta ne kadar sürdüğünü ölçmek","Çiçek sulamak","Tırnak kesmek"], ["Lamba","Gölge oyunu oynamak","Masayı silmek","Kitap okumak için sayfa çevirmek"],
+  ["Şemsiye","Güneşte gölge yapmak","Çorba karıştırmak","Kapı kilitlemek"],
+  ["Gazete","Boya yaparken masayı örtmek","Su içmek","Saç kurutmak"],
+  ["Kaşık","Fidan dikmek için toprağı kazmak","Kâğıt kesmek","Düğme dikmek"],
+  ["Çorap","El kuklası yapmak","Çivi çakmak","Su taşımak"],
+  ["Karton kutu","Oyuncak ev yapmak","Çay demlemek","Camı silmek"],
+  ["Battaniye","Sandalyelerle çadır kurmak","Çorba içmek","Resim asmak"],
+  ["Cetvel","Koltuğun altına kaçan topu çekmek","Bardak yıkamak","Diş fırçalamak"],
+  ["Kitap","Kâğıdın altına koyup yazı altlığı yapmak","Çiçek sulamak","Saç taramak"],
+  ["Ataş","Kitapta kaldığın sayfayı işaretlemek","Çorba içmek","Yer süpürmek"],
+  ["Havlu","Kumsalda üstüne oturmak","Yazı yazmak","Tırnak kesmek"],
+  ["Kavanoz","İçine kalemleri koymak","Kâğıt kesmek","Saç kurutmak"],
+  ["Sandalye","Arkasına ceket asmak","Su içmek","Mektup yazmak"] ];
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Ne Yaparsın? (yazılı) 11 → 24, Hedef Koy 6 → 20, Elinde Ne Var? okul sonrası 8 → 20 ve okul öncesi 8 → 13 (var olan resimlerle), Adımları İşaretle 8 → 20 (okul öncesi 5 → 13). Havuz her düzeyde oturumun en az iki katı; okul sonrası en az 20, okul öncesi en az 12 kayıt. Yeni kayıt eklenirken var olanlar silinmez; ölçüm: soru_havuzu.py */
 function ppUseTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [];
   if(pre){ const pool = PP_USE_PRE.filter(([, n]) => btObjSrc(n)), K = [2, 3, 4][t]; shuffleArray(pool.slice()).slice(0, N).forEach(([q, n]) => { const dis = shuffleArray(pool.filter(x => x[1] !== n)).slice(0, K - 1).map(x => x[1]);
       out.push(qzMake(soStory(q), [n].concat(dis).map(x => `<img src="${btObjSrc(x)}" alt="" style="width:100%;height:100%;object-fit:contain">`), 0, { raw:true, prompt:"Hangisi <b>işine yarar</b>?", say: q + " Hangisi işine yarar?", replay:true, ppAns: n })); }); return out; }
@@ -419,7 +452,18 @@ const PP_TWO = [["Top ağaçta kaldı.", ["Bir büyükten yardım iste", "Uzun b
   ["Kalemin ucu kırıldı.", ["Kalemtıraşla aç", "Arkadaşından kalem iste"], ["Kalemi at", "Ödevi bırak"]], ["Yağmur başladı, şemsiyen yok.", ["Bir saçağın altına gir", "Montunun kapüşonunu tak"], ["Yağmurda koş", "Su birikintisine gir"]],
   ["Arkadaşın düştü, ağlıyor.", ["Elinden tutup kaldır", "Öğretmene haber ver"], ["Ona gül", "Görmezden gel"]], ["Ödevini evde unuttun.", ["Öğretmenine söyle", "Yarın getireceğini söyle"], ["Başkasınınkini al", "Yalan söyle"]],
   ["Oyuncağın bozuldu.", ["Bir büyükle tamir et", "Başka bir oyuncakla oyna"], ["Oyuncağı fırlat", "Kardeşini suçla"]], ["Bulmacanın bir parçası kayıp.", ["Masanın altına bak", "Kutuyu yeniden ara"], ["Bulmacayı çöpe at", "Parçayı kes ve yapıştır"]],
-  ["Kardeşinle aynı oyuncağı istiyorsunuz.", ["Sırayla oynayın", "Birlikte oynayın"], ["Oyuncağı saklayın", "Kardeşini it"]], ["Su şişen boşaldı, susadın.", ["Musluktan doldur", "Bir büyükten su iste"], ["Susuz bekle", "Başkasının şişesinden habersiz iç"]]];
+  ["Kardeşinle aynı oyuncağı istiyorsunuz.", ["Sırayla oynayın", "Birlikte oynayın"], ["Oyuncağı saklayın", "Kardeşini it"]], ["Su şişen boşaldı, susadın.", ["Musluktan doldur", "Bir büyükten su iste"], ["Susuz bekle", "Başkasının şişesinden habersiz iç"]],
+  ["Ayakkabının bağcığı çözüldü.",["Durup bağla","Bir büyükten yardım iste"],["Bağcığa basa basa koş","Ayakkabını çıkarıp at"]],
+  ["Okul servisini kaçırdın.",["Annene ya da babana haber ver","Eve dönüp bir büyüğü bekle"],["Tek başına yola çık","Tanımadığın bir arabaya bin"]],
+  ["Defterine su döküldü.",["Peçeteyle kurula","Sayfaları açıp kurumaya bırak"],["Defteri çöpe at","Islak sayfaya yazmaya devam et"]],
+  ["Sınıfta sorulan soruyu anlamadın.",["Parmak kaldırıp yeniden sor","Dersten sonra öğretmenine sor"],["Rastgele bir cevap söyle","Arkadaşının cevabını kopyala"]],
+  ["Montunun düğmesi koptu.",["Düğmeyi cebine koy, evde diktir","Montunun fermuarını kapat"],["Düğmeyi yere at","Montu bir daha giyme"]],
+  ["Parkta salıncak dolu.",["Sıranı bekle","O sırada kaydıraktan kay"],["Salıncaktaki çocuğu it","Ağlayıp bağır"]],
+  ["Elin kâğıtla hafifçe kesildi.",["Elini suyla yıka","Bir büyükten yara bandı iste"],["Kesiğe toprak sür","Kimseye söylemeden sakla"]],
+  ["Evde elektrik kesildi.",["Bir büyükle el feneri yak","Bir büyüğün yanına git"],["Kibritle tek başına oyna","Karanlıkta koş"]],
+  ["Kitabının bir sayfası yırtıldı.",["Bantla yapıştır","Bir büyükten yardım iste"],["Sayfayı koparıp at","Kitabı sakla, kimseye söyleme"]],
+  ["Arkadaşınla aynı sandalyeye oturmak istiyorsunuz.",["Başka bir sandalye getir","Sırayla oturun"],["Arkadaşını sandalyeden it","Sandalyeyi devir"]] ];
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 a): yazılı soru havuzu her düzeyde bir oturumun en az iki katıdır ve okul sonrası en az 20, okul öncesi en az 12 kayıt tutar — çocuk çalışmayı arka arkaya açtığında aynı soruları görmez. İki Çözüm 10 → 20, Strateji Seç 12 → 24. Yeni kayıt eklenirken var olan kayıtlar silinmez; ölçüm: soru_havuzu.py */
 function ppTwoTrials(){ const N = YZ_N(); return shuffleArray(PP_TWO.slice()).slice(0, N).map(([q, good, bad]) => { const cards = shuffleArray(good.map(g => ({ g, ok: true })).concat(bad.map(b => ({ g: b, ok: false })))); return { q, cards }; }); }
 function ppTwoRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), pre = isPre(), cw = Math.floor(Math.min((isLs ? W * .58 : W) - 20, 420 * tabletScale()));
   const cards = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:${cw}px;margin:0 auto">${tr.cards.map((c, i) => { const sel = st.got.includes(i), bad = st.bad === i, show = st.phase === "fb" && c.ok;
@@ -432,7 +476,21 @@ function ppTwoTap(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !==
 /* Hedef Koy */
 const PP_GOAL = [["Ayşe dün 3 sayfa okudu.","bugün için hangisi iyi bir hedef?",["4 sayfa okumak","30 sayfa okumak","Hiç okumamak"]], ["Can bugün 5 top sektirebiliyor.","bu hafta için hangisi iyi bir hedef?",["8 top sektirmek","100 top sektirmek","Top oynamamak"]],
   ["Ece dün odasının yarısını topladı.","bugün için hangisi iyi bir hedef?",["Odanın hepsini toplamak","Bütün evi boyamak","Hiç toplamamak"]], ["Mert 2 dakikada 1 kule yapıyor.","10 dakika için hangisi iyi bir hedef?",["4 kule yapmak","50 kule yapmak","Hiç kule yapmamak"]],
-  ["Zeynep yüzmeyi yeni öğreniyor.","bu yaz için hangisi iyi bir hedef?",["Havuzun bir ucundan öbürüne yüzmek","Denizi yüzerek geçmek","Suya hiç girmemek"]], ["Ali her gün 2 yeni kelime öğreniyor.","bir hafta için hangisi iyi bir hedef?",["14 yeni kelime öğrenmek","1000 kelime öğrenmek","Hiç kelime öğrenmemek"]]];
+  ["Zeynep yüzmeyi yeni öğreniyor.","bu yaz için hangisi iyi bir hedef?",["Havuzun bir ucundan öbürüne yüzmek","Denizi yüzerek geçmek","Suya hiç girmemek"]], ["Ali her gün 2 yeni kelime öğreniyor.","bir hafta için hangisi iyi bir hedef?",["14 yeni kelime öğrenmek","1000 kelime öğrenmek","Hiç kelime öğrenmemek"]],
+  ["Elif dün 10 dakika resim yaptı.","bugün için hangisi iyi bir hedef?",["15 dakika resim yapmak","Bütün gün resim yapmak","Hiç resim yapmamak"]],
+  ["Kaan ipte 6 kez atlayabiliyor.","bu hafta için hangisi iyi bir hedef?",["10 kez atlamak","500 kez atlamak","İp atlamayı bırakmak"]],
+  ["Burak dün 4 matematik sorusu çözdü.","bugün için hangisi iyi bir hedef?",["6 soru çözmek","200 soru çözmek","Hiç soru çözmemek"]],
+  ["Selin 20 parçalı yapboz yapabiliyor.","bu ay için hangisi iyi bir hedef?",["30 parçalı yapboz yapmak","5000 parçalı yapboz yapmak","Yapbozu bırakmak"]],
+  ["Emre bisiklete yeni başladı.","bu ay için hangisi iyi bir hedef?",["Destek tekerleği olmadan sürmek","Bisikletle dağa tırmanmak","Bisiklete hiç binmemek"]],
+  ["Ece haftada 1 kitap bitiriyor.","bu ay için hangisi iyi bir hedef?",["5 kitap bitirmek","100 kitap bitirmek","Hiç kitap okumamak"]],
+  ["Mert her hafta 5 lira biriktiriyor.","bir ay için hangisi iyi bir hedef?",["20 lira biriktirmek","1000 lira biriktirmek","Hiç para biriktirmemek"]],
+  ["Zeynep flütle 1 şarkı çalabiliyor.","bu ay için hangisi iyi bir hedef?",["1 şarkı daha öğrenmek","50 şarkı öğrenmek","Flütü hiç çalmamak"]],
+  ["Can yatağını bazı sabahlar topluyor.","bu hafta için hangisi iyi bir hedef?",["Her sabah yatağını toplamak","Bütün evi tek başına temizlemek","Yatağını hiç toplamamak"]],
+  ["Ayşe 10'a kadar sayabiliyor.","bu hafta için hangisi iyi bir hedef?",["20'ye kadar saymak","Bir milyona kadar saymak","Saymayı bırakmak"]],
+  ["Ali koşuda 1 tur atınca yoruluyor.","bu ay için hangisi iyi bir hedef?",["2 tur koşmak","100 tur koşmak","Hiç koşmamak"]],
+  ["Deniz çiçeğini sulamayı unutuyor.","bu hafta için hangisi iyi bir hedef?",["Sulama gününü takvime yazmak","Çiçeği günde 20 kez sulamak","Çiçeği hiç sulamamak"]],
+  ["Nil her gün 5 dakika kitap okuyor.","bu hafta için hangisi iyi bir hedef?",["Her gün 10 dakika okumak","Her gün 10 saat okumak","Hiç okumamak"]],
+  ["Yiğit 10 şuttan 3'ünü gol yapıyor.","bu ay için hangisi iyi bir hedef?",["10 şuttan 5'ini gol yapmak","1000 şutun hepsini gol yapmak","Hiç şut çekmemek"]] ];
 function ppGoalTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], star = (on) => `<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${on ? "#F5B700" : "#fff"}" stroke="#B37A00" stroke-width="1.5"/></svg>`;
   const nCount = pre ? [2, 2, 3][t] : [1, 2, 2][t], nText = N - nCount;
   for(let i = 0; i < nCount; i++){ const goal = pre ? [3, 4, 5][t] : [5, 6, 8][t] + Math.floor(Math.random() * 3), have = 1 + Math.floor(Math.random() * (goal - 1)), left = goal - have;
@@ -463,7 +521,19 @@ const PP_ROUT = [["dişlerini fırçalarken", [["Macunu fırçaya sür","macunu 
   ["yatmaya hazırlanırken", [["Pijamanı giy","pijamasını giydi"],["Dişlerini fırçala","dişlerini fırçaladı"],["Kitap oku","kitap okudu"],["Işığı kapat","ışığı kapattı"]]],
   ["kek yaparken", [["Malzemeleri hazırla","malzemeleri hazırladı"],["Hepsini karıştır","hepsini karıştırdı"],["Kalıba dök","kalıba döktü"],["Fırına koy","fırına koydu"],["Pişince çıkar","pişince çıkardı"]]],
   ["çiçek dikerken", [["Saksıya toprak koy","saksıya toprak koydu"],["Tohumu göm","tohumu gömdü"],["Üstünü toprakla ört","üstünü toprakla örttü"],["Suyunu ver","suyunu verdi"],["Güneşli yere koy","güneşli yere koydu"]]],
-  ["mektup gönderirken", [["Mektubu yaz","mektubu yazdı"],["Zarfa koy","zarfa koydu"],["Zarfı kapat","zarfı kapattı"],["Pul yapıştır","pul yapıştırdı"],["Postaya ver","postaya verdi"]]]];
+  ["mektup gönderirken", [["Mektubu yaz","mektubu yazdı"],["Zarfa koy","zarfa koydu"],["Zarfı kapat","zarfı kapattı"],["Pul yapıştır","pul yapıştırdı"],["Postaya ver","postaya verdi"]]],
+  ["dışarı çıkarken",[["Montunu giy","montunu giydi"],["Ayakkabını giy","ayakkabısını giydi"],["Kapıyı aç","kapıyı açtı"],["Kapıyı arkandan kapat","kapıyı arkasından kapattı"]]],
+  ["banyo yaparken",[["Suyu aç","suyu açtı"],["Saçını şampuanla","saçını şampuanladı"],["Köpükleri durula","köpükleri duruladı"],["Havluyla kurulan","havluyla kurulandı"]]],
+  ["resim yaparken",[["Kâğıdı masaya koy","kâğıdı masaya koydu"],["Resmi çiz","resmi çizdi"],["Resmi boya","resmi boyadı"],["Boyaları topla","boyaları topladı"]]],
+  ["karşıdan karşıya geçerken",[["Kaldırımda dur","kaldırımda durdu"],["Sola ve sağa bak","sola ve sağa baktı"],["Yeşil ışığı bekle","yeşil ışığı bekledi"],["Yaya geçidinden geç","yaya geçidinden geçti"]]],
+  ["yatağını toplarken",[["Yorganı ser","yorganı serdi"],["Yorganı düzelt","yorganı düzeltti"],["Yastığı yerine koy","yastığı yerine koydu"],["Pijamanı katla","pijamasını katladı"]]],
+  ["sofrayı kurarken",[["Örtüyü ser","örtüyü serdi"],["Tabakları diz","tabakları dizdi"],["Çatal ve kaşıkları koy","çatal ve kaşıkları koydu"],["Bardakları getir","bardakları getirdi"]]],
+  ["kitap okurken",[["Kitabı seç","kitabı seçti"],["Koltuğa otur","koltuğa oturdu"],["Kitabı oku","kitabı okudu"],["Rafına geri koy","rafına geri koydu"]]],
+  ["markette alışveriş yaparken",[["Sepeti al","sepeti aldı"],["Ürünleri sepete koy","ürünleri sepete koydu"],["Kasada öde","kasada ödedi"],["Poşetleri taşı","poşetleri taşıdı"]]],
+  ["çamaşır yıkarken",[["Çamaşırları makineye koy","çamaşırları makineye koydu"],["Deterjanı ekle","deterjanı ekledi"],["Makineyi çalıştır","makineyi çalıştırdı"],["Çamaşırları as","çamaşırları astı"],["Kuruyunca katla","kuruyunca katladı"]]],
+  ["limonata yaparken",[["Limonları yıka","limonları yıkadı"],["Limonları sık","limonları sıktı"],["Su ve şeker ekle","su ve şeker ekledi"],["Karıştır","karıştırdı"],["Bardaklara dök","bardaklara döktü"]]],
+  ["bisiklete binerken",[["Kaskını tak","kaskını taktı"],["Bisiklete otur","bisiklete oturdu"],["Pedalı çevir","pedalı çevirdi"],["Durunca fren yap","durunca fren yaptı"],["Bisikleti park et","bisikleti park etti"]]],
+  ["kütüphaneden kitap alırken",[["Rafları gez","rafları gezdi"],["Bir kitap seç","bir kitap seçti"],["Görevliye götür","görevliye götürdü"],["Kartını göster","kartını gösterdi"],["Kitabı çantana koy","kitabı çantasına koydu"]]] ];
 const PP_NAMES = ["Ali","Ece","Can","Zeynep","Mert","Elif"];
 function ppStepsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], pool = PP_ROUT.filter(r => pre ? r[1].length === 4 : true);
   shuffleArray(pool.slice()).slice(0, N).forEach(([ctx, st]) => { const steps = st.map(x => x[0]), skip = 1 + Math.floor(Math.random() * (st.length - 1)), who = randomItem(PP_NAMES), told = st.filter((_, i) => i !== skip);
@@ -519,7 +589,20 @@ const PP_ND_TXT = [ ["Topun yola kaçtı.", "Bir büyüğe söylerim", ["Hemen y
   ["Çorban çok sıcak.", "Biraz bekleyip üflerim", ["Hemen bir kaşık içerim","Tabağı itip dökerim"]], ["Kardeşin ağlıyor.", "Ona ne olduğunu sorarım", ["Ben de ağlarım","Sesimi açıp şarkı söylerim"]],
   ["Bisikletinin lastiği patladı.", "Bir büyükle tamir ederim", ["Patlak lastikle sürerim","Bisikleti atarım"]], ["Dondurman yere düştü.", "Yerdekini çöpe atarım", ["Yerden alıp yerim","Arkadaşımınkini alırım"]],
   ["Parkta anneni göremiyorsun.", "Olduğum yerde durup bir görevliye söylerim", ["Tek başıma eve yürürüm","Tanımadığım birinin arabasına binerim"]], ["Kardeşin kuleni yıktı.", "Kızmadan yeniden kurarım", ["Onun oyuncağını kırarım","Bağırıp ağlarım"]],
-  ["Oyuncakların her yere dağıldı, yemek vakti.", "Oyuncakları toplarım", ["Üstlerine basarak geçerim","Kardeşime toplatırım"]], ["Eldivenlerinden biri kayboldu.", "Geldiğim yerlere bakarım", ["Öbür eldiveni de atarım","Elim üşüse de aramam"]] ];
+  ["Oyuncakların her yere dağıldı, yemek vakti.", "Oyuncakları toplarım", ["Üstlerine basarak geçerim","Kardeşime toplatırım"]], ["Eldivenlerinden biri kayboldu.", "Geldiğim yerlere bakarım", ["Öbür eldiveni de atarım","Elim üşüse de aramam"]],
+  ["Ayakkabın çamura battı, eve gireceksin.","Eve girmeden ayakkabımı silerim",["Çamurlu ayakkabıyla halıya basarım","Ayakkabıyı sokağa atarım"]],
+  ["Bardağın yere düşüp kırıldı.","Dokunmadan bir büyüğe haber veririm",["Kırıkları elimle toplarım","Üstünden yalınayak geçerim"]],
+  ["Sınıfta kalemin bitti.","Arkadaşımdan izin isteyip kalem alırım",["Sormadan birinin kalemini alırım","Yazmayı bırakıp otururum"]],
+  ["Çok susadın, şişen boş.","Bir büyükten su isterim",["Yerdeki sudan içerim","Susuz kalıp ağlarım"]],
+  ["Oyun oynarken dizin kanadı.","Bir büyüğe gösteririm",["Yarayı toprakla kapatırım","Kimseye söylemem"]],
+  ["Yatma vakti geldi ama oyunun bitmedi.","Oyunu yarına bırakırım",["Sabaha kadar oynarım","Bağırıp kapıyı çarparım"]],
+  ["Arkadaşın oyuncağını paylaşmak istemiyor.","Başka bir oyuncakla oynarım",["Oyuncağı elinden çekip alırım","Onu iterim"]],
+  ["Markette kayboldun.","Kasadaki görevliye söylerim",["Marketten dışarı çıkarım","Tanımadığım biriyle giderim"]],
+  ["Kapı çaldı, büyükler başka odada.","Kapıyı açmadan bir büyüğe haber veririm",["Kapıyı hemen açarım","Kim olduğunu sormadan içeri alırım"]],
+  ["Suyu masaya döktün.","Bezle silerim",["Öyle bırakıp giderim","Üstüne kitap koyarım"]],
+  ["Ödevinde bir soruyu anlamadın.","Öğretmenime ya da bir büyüğe sorarım",["Soruyu karalayıp geçerim","Defteri kapatıp bırakırım"]],
+  ["Otobüste oturacak yer yok.","Bir yere sıkıca tutunurum",["Koridorda koşarım","Birini yerinden kaldırırım"]],
+  ["Yemek yedin, dişlerin kirlendi.","Dişlerimi fırçalarım",["Üstüne şeker yerim","Ağzımı hiç çalkalamam"]] ];
 function ppNdTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], K = pre ? [2, 3, 3][t] : [3, 3, 4][t], Kt = pre && t === 0 ? 2 : 3, P = shuffleArray(PP_ND_PIC.filter(p => ppSrc(p.s) && ppSrc(p.c)));
   const pic = (k, w) => `<div style="width:${w};margin:0 auto;border:3px solid #E07B2A;border-radius:14px;overflow:hidden;background:#fff"><img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;display:block"></div>`;
   const img = (k) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none">`, W1 = "min(62vw, calc(var(--zaIH,100vh) * 0.24), 240px)";

@@ -397,7 +397,12 @@ return [ { q:"Saçımızı neyle tararız?", src: HOUSE_IMAGES.comb }, { q:"Kâ�
 { q:"Karanlıkta odayı neyle aydınlatırız?", src: HOUSE_IMAGES.lamp }, { q:"Uyurken başımızı neye koyarız?", src: HOUSE_IMAGES.pillow }, { q:"Suyu neyle taşırız?", src: HOUSE_IMAGES.bucket },
 { q:"Yeri neyle süpürürüz?", src: HOUSE_IMAGES.broom }, { q:"Çayı neyle içeriz?", src: HOUSE_IMAGES.cup }, { q:"Kapıyı neyle açarız?", src: PAIR_IMAGES.key },
 { q:"Yağmurda ıslanmamak için neyi açarız?", src: PAIR_IMAGES.umbrella }, { q:"Dişlerimizi neyle fırçalarız?", src: PAIR_IMAGES.toothbrush }, { q:"Çiviyi neyle çakarız?", src: PAIR_IMAGES.hammer },
-{ q:"Kalemimizi neyle açarız?", src: PAIR_IMAGES.sharpener }, { q:"Çiçekleri neyle sularız?", src: PAIR_IMAGES.wateringcan }, { q:"Telefonu neyle şarj ederiz?", src: PAIR_IMAGES.charger } ];
+{ q:"Kalemimizi neyle açarız?", src: PAIR_IMAGES.sharpener }, { q:"Çiçekleri neyle sularız?", src: PAIR_IMAGES.wateringcan }, { q:"Telefonu neyle şarj ederiz?", src: PAIR_IMAGES.charger },
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Ne İşe Yarar? 15 → 25 soru; yeni sorular uygulamadaki var olan resimlerle (yeni resim gerekmedi). Aynı işi gören iki nesne aynı havuzda bulunmaz (ayakkabı–çorap–terlik, boya–fırça, kâse–fincan alınmadı) */
+{ q:"Çorbayı neyle içeriz?", src: PAIR_IMAGES.spoon }, { q:"Vidayı neyle sıkarız?", src: PAIR_IMAGES.screwdriver }, { q:"Mektubu neyin içine koyarız?", src: PAIR_IMAGES.envelope },
+{ q:"Yazıyı neyle yazarız?", src: PAIR_IMAGES.pencil }, { q:"Kumsalda kumu neyle kazarız?", src: PAIR_IMAGES.shovel }, { q:"Boyayı duvara neyle süreriz?", src: PAIR_IMAGES.paintbrush },
+{ q:"Süpürdüğümüz çöpleri neyin içine alırız?", src: PAIR_IMAGES.dustpan }, { q:"Meyve suyunu neyle çekerek içeriz?", src: PAIR_IMAGES.straw }, { q:"Ödevimizi neyin içine yazarız?", src: PAIR_IMAGES.notebook },
+{ q:"Uzaktaki biriyle neyle konuşuruz?", src: PAIR_IMAGES.phone } ].filter(x => x.src);
 }
 const QZ_ARROW_ROT = { up:0, "up-right":45, right:90, "down-right":135, down:180, "down-left":225, left:270, "up-left":315 };
 const qzArrow = (d, col) => arrowSVG("up", col).replace("rotate(0deg)", `rotate(${QZ_ARROW_ROT[d]}deg)`);
@@ -906,25 +911,54 @@ const FERR_SH = [{ s:"circle", n:"daire" }, { s:"triangle", n:"üçgen" }, { s:"
 const FERR_DIR = [{ d:"u", n:"yukarı" }, { d:"d", n:"aşağı" }, { d:"l", n:"sola" }, { d:"r", n:"sağa" }];
 /* Hatayı Bul: sayfada her soru farklı türden; kurallar kısa (hız çalışması) */
 const ferrRate = () => isPre() ? 0.68 : 0.76;   /* Hatayı Bul kural seslendirme hızı */
-function ferrTrials(){ const tt = Math.min(currentCombo().t, 2), pre = isPre(); const types = pre ? ["color", "shape", "arrow"] : ["num1", "num2", "numDown", "color", "shape", "pattern", "arrow"]; const K = pre ? 3 : 4, E = pre ? [1, 1, 2][tt] : [1, 2, 3][tt];
-  return shuffleArray(types).slice(0, K).map(ty => Object.assign(ferrMake(ty, tt, pre, E), { ty })); }
-function ferrMake(ty, tt, pre, E){ const gridN = pre ? [4, 6, 6][tt] : [6, 8, 9][tt], seqN = [6, 8, 10][tt];
+/* KURAL (Hatayı Bul çeşitliliği, 2026-12-12 b; kullanıcı bildirimi — "seçenek varyasyonları çok sığ, hiç çeşitli değil"):
+   1) Kural aileleri çoğaldı. Okul öncesi 6 aile (renk · şekil · yön · büyüklük · nokta sayısı · resimli sınıf), okul sonrası 11 aile (sayı dizisi · sayı özelliği · renk · şekil · yön · büyüklük · nokta sayısı · örüntü · resimli sınıf · sesli harf).
+      Bir sayfadaki sorular ayrı ailelerdendir; okul sonrasında en çok iki sayı sorusu gelir.
+   2) Seçenekler tek tip değildir: kuralla ilgisi olmayan özellik değişir ("Hepsi mavi olmalı"da şekiller karışık, "Hepsi yıldız olmalı"da renkler karışık, okların renkleri karışık). Yalnız okul öncesi Başlangıç'ta öğeler tek tiptir (kolay başlangıç).
+   3) Resimli sınıf kurallarında (hayvan · meyve · taşıt · yiyecek · giyecek) uygulamanın gerçek resimleri gelir; aynı resim iki kez gelmez. Meyve kuralında sebze çeldirici yalnız okul sonrası Zor'da.
+   Değişmeyenler: kurallar kısa (hız çalışması), her soruda en az bir hata, hatalılar azınlıkta, sayı dizisinde aynı sayı iki kez görünmez */
+function ferrFamilies(pre, tt){ return pre ? [["color"], ["shape"], ["arrow"], ["size"], ["count"], ["cat"]]
+  : [["num1", "num2", "numDown"].concat(tt >= 1 ? ["num5", "num10"] : []), tt >= 1 ? ["gt", "even", "odd"] : ["gt"], ["color"], ["shape"], ["arrow"], ["size"], ["count"], ["pattern"], ["cat"]].concat(tt >= 2 ? [["vowel"]] : []); }
+function ferrTrials(){ const tt = Math.min(currentCombo().t, 2), pre = isPre(); const K = pre ? 3 : 4, E = pre ? [1, 1, 2][tt] : [1, 2, 3][tt];
+  let fam = shuffleArray(ferrFamilies(pre, tt)); if(!pre){ /* en çok iki sayı sorusu; en az bir resimli / görsel soru zaten kalır */ const sayi = (f) => /^(num|gt|even|odd)/.test(f[0]); let ns = 0; fam = fam.filter(f => !sayi(f) || ++ns <= 2); }
+  return fam.slice(0, K).map(f => { const ty = randomItem(f); return Object.assign(ferrMake(ty, tt, pre, E), { ty }); }); }
+function ferrMake(ty, tt, pre, E){ const gridN = pre ? [4, 6, 6][tt] : [6, 8, 9][tt], seqN = [6, 8, 10][tt], mix = !(pre && tt === 0);
   const pickBad = (N, seq) => { const bad = new Set(); let g = 0; while(bad.size < E && g++ < 500){ const i = seq ? 1 + Math.floor(Math.random() * (N - 1)) : Math.floor(Math.random() * N); if(seq && (bad.has(i - 1) || bad.has(i + 1))) continue; bad.add(i); } return bad; };
   const num = (v) => ({ html:`<b style="font-size:26px">${v}</b>` });
-  if(ty === "num1" || ty === "num2" || ty === "numDown"){ const N = seqN, step = ty === "num2" ? 2 : 1; const arr = Array.from({length:N}, (_, i) => ty === "numDown" ? N - i : (ty === "num2" ? 2 : 1) + step * i); const set = new Set(arr), bad = pickBad(N, true);
-    const wrongOf = (v) => { const c = (ty === "num2" ? [v + 1, v - 1, v + 3] : [v + 2, v - 2, v + 3, v + 4, N + 1, N + 2, N + 3, N + 4, N + 5]).filter(x => x >= 0 && !set.has(x)); return c.length ? randomItem(c) : v + N; };   /* hatalı sayı dizideki başka bir sayıyla aynı olmaz */
+  const COLS = pre ? FERR_COL : FERR_COL.concat([{ c:ACC.mor, n:"mor" }, { c:ACC.turuncu, n:"turuncu" }]);   /* kuralla ilgisiz renkler: okul sonrasında altı renk */
+  const dizi = (N, havuz) => { /* karışık özellik: yan yana aynısı gelmesin diye havuz dönerek dağıtılır */ let L = []; while(L.length < N) L = L.concat(shuffleArray(havuz)); return L.slice(0, N); };
+  if(ty === "num1" || ty === "num2" || ty === "numDown" || ty === "num5" || ty === "num10"){ const N = seqN, step = ty === "num2" ? 2 : ty === "num5" ? 5 : ty === "num10" ? 10 : 1; const arr = Array.from({length:N}, (_, i) => ty === "numDown" ? N - i : step * (i + 1)); const set = new Set(arr), bad = pickBad(N, true);
+    const wrongOf = (v) => { const c = (step > 1 ? [v + 1, v - 1, v + 3, v - 3] : [v + 2, v - 2, v + 3, v + 4, N + 1, N + 2, N + 3, N + 4, N + 5]).filter(x => x >= 0 && !set.has(x)); return c.length ? randomItem(c) : v + N; };   /* hatalı sayı dizideki başka bir sayıyla aynı olmaz */
     const used = new Set(); const items = arr.map((v, i) => { if(!bad.has(i)) return num(v); let w, g = 0; do{ w = wrongOf(v); g++; } while(g < 20 && used.has(w)); used.add(w); return Object.assign(num(w), { bad:true }); });
     if(new Set(items.map(x => x.html)).size < items.length) return ferrMake(ty, tt, pre, E);   /* güvence: aynı sayı iki kez görünmez */
-    return { rule: ty === "num2" ? "Sayılar ikişer artmalı." : ty === "numDown" ? "Sayılar birer azalmalı." : "Sayılar birer artmalı.", items }; }
+    return { rule: ty === "num2" ? "Sayılar ikişer artmalı." : ty === "num5" ? "Sayılar beşer artmalı." : ty === "num10" ? "Sayılar onar artmalı." : ty === "numDown" ? "Sayılar birer azalmalı." : "Sayılar birer artmalı.", items }; }
+  if(ty === "gt" || ty === "even" || ty === "odd"){ const N = gridN, bad = pickBad(N, false), ar = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i); let rule, iyi, kotu;
+    if(ty === "gt"){ const v = randomItem(tt === 0 ? ["b5", "k10"] : ["b5", "k10", "b10", "k20"]); if(v === "b5"){ rule = "Hepsi beşten büyük olmalı."; iyi = ar(6, 20); kotu = ar(1, 4); } else if(v === "k10"){ rule = "Hepsi ondan küçük olmalı."; iyi = ar(1, 9); kotu = ar(11, 20); } else if(v === "b10"){ rule = "Hepsi ondan büyük olmalı."; iyi = ar(11, 40); kotu = ar(1, 9); } else { rule = "Hepsi yirmiden küçük olmalı."; iyi = ar(1, 19); kotu = ar(21, 40); } }
+    else { const ust = tt === 2 ? 50 : 20, cift = ar(1, ust).filter(x => x % 2 === 0), tek = ar(1, ust).filter(x => x % 2 === 1); rule = ty === "even" ? "Hepsi çift sayı olmalı." : "Hepsi tek sayı olmalı."; iyi = ty === "even" ? cift : tek; kotu = ty === "even" ? tek : cift; }   /* sınırdaki sayı (5, 10, 20) hiç gelmez: tartışmalı cevap olmaz */
+    const g = shuffleArray(iyi), k = shuffleArray(kotu); return { rule, items: Array.from({length:N}, (_, i) => bad.has(i) ? Object.assign(num(k.pop()), { bad:true }) : num(g.pop())) }; }
+  if(ty === "vowel"){ const N = gridN, bad = pickBad(N, false), g = shuffleArray(["A", "E", "I", "İ", "O", "Ö", "U", "Ü"]), k = shuffleArray(["B", "D", "K", "L", "M", "N", "R", "S", "T", "Y", "Z"]);
+    return { rule:"Hepsi sesli harf olmalı.", items: Array.from({length:N}, (_, i) => bad.has(i) ? Object.assign(num(k.pop()), { bad:true }) : num(g.pop())) }; }
   if(ty === "pattern"){ const [a, b] = shuffleArray(FERR_SH).slice(0, 2), [ca, cb] = shuffleArray(FERR_COL).slice(0, 2), N = seqN, bad = pickBad(N, true);
     const items = Array.from({length:N}, (_, i) => { const want = i % 2 === 0 ? [a.s, ca.c] : [b.s, cb.c], wrong = i % 2 === 0 ? [b.s, cb.c] : [a.s, ca.c]; const sh = bad.has(i) ? wrong : want; return { html: shapeSVG(sh[0], sh[1]), bad: bad.has(i) }; });
     return { rule:"Bir o, bir bu gelmeli.", items, row:true }; }
-  if(ty === "arrow"){ const tgt = randomItem(FERR_DIR), others = FERR_DIR.filter(x => x !== tgt), col = randomItem(FERR_COL.filter(x => x.n !== "kırmızı")).c,   /* kırmızı ok kullanılmaz (Dur İşareti'nde "basma" anlamında) */ N = gridN, bad = pickBad(N, false); const svg = (d) => stopArrowSVG(d, col, 64).replace('width="64" height="64"', 'width="100%" height="100%"');
-    return { rule:`Hepsi ${tgt.n} bakmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: svg(randomItem(others).d), bad:true } : { html: svg(tgt.d) }) }; }
-  if(ty === "shape"){ const tgt = randomItem(FERR_SH), others = FERR_SH.filter(x => x !== tgt), col = randomItem(FERR_COL).c, N = gridN, bad = pickBad(N, false);
-    return { rule:`Hepsi ${tgt.n} olmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: shapeSVG(randomItem(others).s, col), bad:true } : { html: shapeSVG(tgt.s, col) }) }; }
-  const tgt = randomItem(FERR_COL), others = FERR_COL.filter(x => x !== tgt), sh = randomItem(FERR_SH).s, N = gridN, bad = pickBad(N, false);
-  return { rule:`Hepsi ${tgt.n} olmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: shapeSVG(sh, randomItem(others).c), bad:true } : { html: shapeSVG(sh, tgt.c) }) }; }
+  if(ty === "arrow"){ const tgt = randomItem(FERR_DIR), others = FERR_DIR.filter(x => x !== tgt), okR = COLS.filter(x => x.n !== "kırmızı"),   /* kırmızı ok kullanılmaz (Dur İşareti'nde "basma" anlamında) */ N = gridN, bad = pickBad(N, false), cs = mix ? dizi(N, okR) : Array(N).fill(randomItem(okR)); const svg = (d, col) => stopArrowSVG(d, col, 64).replace('width="64" height="64"', 'width="100%" height="100%"');
+    return { rule:`Hepsi ${tgt.n} bakmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: svg(randomItem(others).d, cs[i].c), bad:true } : { html: svg(tgt.d, cs[i].c) }) }; }
+  if(ty === "shape"){ const tgt = randomItem(FERR_SH), others = FERR_SH.filter(x => x !== tgt), N = gridN, bad = pickBad(N, false), cs = mix ? dizi(N, COLS) : Array(N).fill(randomItem(COLS));
+    return { rule:`Hepsi ${tgt.n} olmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: shapeSVG(randomItem(others).s, cs[i].c), bad:true } : { html: shapeSVG(tgt.s, cs[i].c) }) }; }
+  if(ty === "size"){ const buyuk = Math.random() < 0.5, N = gridN, bad = pickBad(N, false), ss = mix ? dizi(N, FERR_SH) : Array(N).fill(randomItem(FERR_SH)), cs = mix ? dizi(N, COLS) : Array(N).fill(randomItem(COLS));
+    const kutu = (i, b) => `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"><div style="width:${b ? 100 : 46}%;height:${b ? 100 : 46}%;display:flex">${shapeSVG(ss[i].s, cs[i].c).replace("<svg ", '<svg width="100%" height="100%" ')}</div></div>`;
+    return { rule: buyuk ? "Hepsi büyük olmalı." : "Hepsi küçük olmalı.", items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: kutu(i, !buyuk), bad:true } : { html: kutu(i, buyuk) }) }; }
+  if(ty === "count"){ const k = randomItem(pre ? (tt === 0 ? [2, 3] : [2, 3, 4]) : (tt === 0 ? [3, 4] : [3, 4, 5, 6])), N = gridN, bad = pickBad(N, false), cs = mix ? dizi(N, COLS) : Array(N).fill(randomItem(COLS)), AD = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi"];
+    const nokta = (n, col) => { const yer = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, n); return `<svg viewBox="0 0 100 100" width="100%" height="100%">${yer.map(q => `<circle cx="${20 + (q % 3) * 30}" cy="${20 + Math.floor(q / 3) * 30}" r="11" fill="${col}"/>`).join("")}</svg>`; };   /* noktalar 3 × 3 ızgarada rastgele yerlerde: sayı dizilişten okunmaz, sayılır */
+    return { rule:`Hepsinde ${AD[k]} nokta olmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: nokta(k + (k <= 2 || Math.random() < 0.5 ? 1 : -1), cs[i].c), bad:true } : { html: nokta(k, cs[i].c) }) }; }
+  if(ty === "cat"){ let R = null; try{ R = qsRules(); }catch(e){} if(!R) return ferrMake("shape", tt, pre, E); const tem = (L) => [...new Set((L || []).filter(Boolean))], hayvan = tem(R.animal.a.pool), esya = tem(R.animal.b.pool), tasit = tem(R.tasit.a.pool), meyve = tem(R.meyve.a.pool), sebze = tem(R.meyve.b.pool), giysi = tem(R.giyilir.a.pool), yiyecek = tem(R.yenir.a.pool);
+    const S = [ { n:"hayvan", iyi: hayvan, kotu: esya.concat(tasit, meyve) }, { n:"meyve", iyi: meyve, kotu: (!pre && tt === 2) ? sebze : esya.concat(tasit, hayvan) }, { n:"taşıt", iyi: tasit, kotu: hayvan.concat(esya, meyve) }, { n:"yiyecek", iyi: yiyecek, kotu: esya.concat(tasit, hayvan) } ].concat(tt >= 1 ? [{ n:"giyecek", iyi: giysi, kotu: hayvan.concat(tasit, meyve) }] : []);
+    const N = gridN, bad = pickBad(N, false), uy = S.filter(x => x.iyi.length >= N - bad.size && tem(x.kotu).filter(q => !x.iyi.includes(q)).length >= bad.size);
+    if(uy.length){ const c = randomItem(uy), g = shuffleArray(c.iyi), k = shuffleArray(tem(c.kotu).filter(q => !c.iyi.includes(q))), im = (src) => `<img src="${src}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none">`;
+      return { rule:`Hepsi ${c.n} olmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: im(k.pop()), bad:true } : { html: im(g.pop()) }) }; }
+    return ferrMake("shape", tt, pre, E); }   /* resimler yoksa (paket inmedi) şekil sorusu */
+  const tgt = randomItem(FERR_COL), others = FERR_COL.filter(x => x !== tgt), N = gridN, bad = pickBad(N, false), ss = mix ? dizi(N, FERR_SH) : Array(N).fill(randomItem(FERR_SH));
+  return { rule:`Hepsi ${tgt.n} olmalı.`, items: Array.from({length:N}, (_, i) => bad.has(i) ? { html: shapeSVG(ss[i].s, randomItem(others).c), bad:true } : { html: shapeSVG(ss[i].s, tgt.c) }) }; }
 function cupsTrials(){ const t = currentCombo().t, n = isPre() ? 3 : [3, 4, 5][t], swaps = (isPre() ? [2, 3, 4] : [3, 5, 7])[t], ms = zaPace("cups");
 return Array.from({length: isPre() ? 3 : 4}, () => { const ball = Math.floor(Math.random() * n); let seq, g = 0;
 do{ seq = []; for(let k = 0; k < swaps; k++){ let a, b, h = 0; do{ a = Math.floor(Math.random() * n); do{ b = Math.floor(Math.random() * n); } while(b === a); h++; } while(h < 30 && seq.length && [a, b].sort().join() === seq[seq.length - 1].slice().sort().join()); seq.push([a, b]); } g++; } while(g < 60 && !seq.some(p => p.includes(cupsBallAt(ball, seq, seq.indexOf(p)))));
@@ -1030,7 +1064,10 @@ const ABSURD = { pre:[ ["Kedi miyavlar.", true], ["Balık ağaca çıktı.", fal
 ["İnek havladı.", false], ["Elmayı yedim.", true], ["Güneş gece doğar.", false], ["Dondurma sıcak bir yiyecektir.", false], ["Dişlerimizi diş fırçasıyla fırçalarız.", true],
 ["Araba gökyüzünde yüzdü.", false], ["Kışın kar yağar.", true],
 ["Köpek havlar.", true], ["Balık suda yüzer.", true], ["Elbiselerimizi dolaba koyarız.", true], ["Yemekten önce ellerimizi yıkarız.", true],
-["Kedi uçtu.", false], ["Çorbayı çatalla içtim.", false], ["Kar sıcaktır.", false], ["Şapkamı ayağıma taktım.", false] ],
+["Kedi uçtu.", false], ["Çorbayı çatalla içtim.", false], ["Kar sıcaktır.", false], ["Şapkamı ayağıma taktım.", false],
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): okul öncesi Saçma mı? 20 → 28 cümle (doğru ve saçma yarıları 14'er; Zor'da oturum 14 soru) */
+["Tavuk yumurtlar.", true], ["Geceleri gökyüzünde yıldızlar görünür.", true], ["Çorabımızı ayağımıza giyeriz.", true], ["Uçak gökyüzünde uçar.", true],
+["Fil ağaca kondu.", false], ["Tavşan denizin dibinde yaşar.", false], ["Suyu makasla içtim.", false], ["Yatağımı buzdolabına koydum.", false] ],
 post:[ ["Kerem karanlıkta kitap okumak için perdeleri sıkıca kapattı.", false], ["Mert su içmek için boş bardağı ağzına götürdü.", false], ["Ece sıcak çaya, soğusun diye kaynar su ekledi.", false],
 ["Islanmamak için yağmurluğunu giydi.", true], ["Daha iyi görmek için gözlüğünü çıkardı.", false], ["Erken uyanmak için alarm kurdu.", true],
 ["Ali, kardeşinden büyük; kardeşi de Ali'den büyük.", false], ["Susadığı için bir bardak su içti.", true], ["Buzlar erisin diye dondurucuya koydu.", false],
@@ -1046,14 +1083,36 @@ const ABSURD_POST = [
 ["Elif ekmeği fırında pişirdi.", true], ["Elif ekmeği buzdolabında pişirdi.", false],
 ["Can yüzmeyi havuzda öğrendi.", true], ["Can yüzmeyi çölde öğrendi.", false],
 ["Defne saçını tarakla taradı.", true], ["Defne saçını makasla taradı.", false],
-["Dede bahçeye çiçek dikti.", true], ["Dede elma ağacından armut topladı.", false] ],
+["Dede bahçeye çiçek dikti.", true], ["Dede elma ağacından armut topladı.", false],
+  ["Selin suyu bardaktan içti.",true],
+  ["Selin suyu çataldan içti.",false],
+  ["Burak topa ayağıyla vurdu.",true],
+  ["Burak topa kulağıyla vurdu.",false],
+  ["Ece elmayı ısırarak yedi.",true],
+  ["Ece elmayı burnuyla yedi.",false],
+  ["Emre resmi boya kalemiyle çizdi.",true],
+  ["Emre resmi kaşıkla çizdi.",false],
+  ["Kuş gökyüzünde uçtu.",true],
+  ["Balık gökyüzünde uçtu.",false],
+  ["Nine çayı bardağa doldurdu.",true],
+  ["Nine çayı çoraba doldurdu.",false] ],
 [ /* Orta: amaç–eylem uyumsuzluğu, çıkarım gerekir */
 ["Islanmamak için yağmurluğunu giydi.", true], ["Erken uyanmak için alarm kurdu.", true], ["Susadığı için bir bardak su içti.", true], ["Karanlıkta yolunu bulmak için el fenerini yaktı.", true], ["Çiçekleri solmasın diye suladı.", true],
 ["Üşüdüğü için pencereyi kapattı.", true], ["Daha iyi duymak için sesi biraz açtı.", true], ["Dişleri çürümesin diye her akşam fırçaladı.", true], ["Düşerse başı zarar görmesin diye bisiklette kask taktı.", true], ["Geç kalmamak için erken yola çıktı.", true],
 ["Kerem karanlıkta kitap okumak için perdeleri sıkıca kapattı.", false], ["Mert su içmek için boş bardağı ağzına götürdü.", false], ["Ece sıcak çaya, soğusun diye kaynar su ekledi.", false], ["Daha iyi görmek için gözlüğünü çıkardı.", false], ["Ali, kardeşinden büyük; kardeşi de Ali'den büyük.", false],
 ["Buzlar erisin diye dondurucuya koydu.", false], ["Pazartesiden sonra pazar gelir.", false], ["Zeynep üşüdüğü için pencereyi sonuna kadar açtı.", false], ["Can sessizlik istediği için müziği sonuna kadar açtı.", false], ["Deniz uykusu gelsin diye akşam kahve içti.", false] ,
 ["Ellerini kurulamak için havluyu aldı.", true], ["Oyuncakları kırılmasın diye kutuya yerleştirdi.", true], ["Kaybolmamak için haritaya baktı.", true], ["Güneşten korunmak için şapkasını taktı.", true], ["Kardeşi uyusun diye sesini alçalttı.", true],
-["Ellerini kurulamak için onları musluğun altına tuttu.", false], ["Yerdeki suyu kurulamak için üstüne biraz daha su döktü.", false], ["Çabuk kurusun diye çamaşırları kovaya koydu.", false], ["Sesi daha iyi duymak için kulaklarını kapattı.", false], ["Karnı doysun diye boş tabağa baktı.", false]],
+["Ellerini kurulamak için onları musluğun altına tuttu.", false], ["Yerdeki suyu kurulamak için üstüne biraz daha su döktü.", false], ["Çabuk kurusun diye çamaşırları kovaya koydu.", false], ["Sesi daha iyi duymak için kulaklarını kapattı.", false], ["Karnı doysun diye boş tabağa baktı.", false],
+  ["Terlediği için montunu çıkardı.",true],
+  ["Karnı acıktığı için sandviç yedi.",true],
+  ["Yolu kısaltmak için köprüden geçti.",true],
+  ["Unutmamak için not aldı.",true],
+  ["Elleri kirlendiği için sabunla yıkadı.",true],
+  ["Selin uyanık kalmak için gözlerini kapatıp uyudu.",false],
+  ["Burak ıslanmamak için yağmurda şemsiyesini kapattı.",false],
+  ["Emre susadığı için boş sürahiden su içti.",false],
+  ["Cumadan sonra perşembe gelir.",false],
+  ["Nil hızlanmak için bisikletinin frenine bastı.",false] ],
 [ /* Zor: iki cümle; ilki amacı, ikincisi davranışı verir */
 ["Ece serinlemek istiyordu. İnce bir tişört giyip gölgeye oturdu.", true], ["Ece serinlemek istiyordu. Kalın montunu giyip güneşin altına oturdu.", false],
 ["Kerem'in karnı çok açtı. Tabağındaki yemeğin hepsini yedi.", true], ["Kerem'in karnı çok açtı. Yemeğe hiç dokunmadan masadan kalkıp 'doydum' dedi.", false],
@@ -1069,7 +1128,25 @@ const ABSURD_POST = [
 ["Zeynep sınavda başarılı olmak istiyordu. Her akşam düzenli çalıştı.", true], ["Zeynep sınavda başarılı olmak istiyordu. Kitaplarını hiç açmadan bütün gün televizyon izledi.", false],
 ["Kerem otobüsü kaçırmak istemiyordu. Durağa erkenden gitti.", true], ["Kerem otobüsü kaçırmak istemiyordu. Otobüs gittikten sonra evden çıktı.", false],
 ["Defne kedisini mutlu etmek istiyordu. Onu sevip mamasını verdi.", true], ["Defne kedisini mutlu etmek istiyordu. Kedinin mama kabını boşaltıp sakladı.", false],
-["Mert kitabın sonunu merak ediyordu. Son sayfaları okumaya devam etti.", true], ["Mert kitabın sonunu merak ediyordu. Kitabı kapatıp bir daha hiç açmadı.", false] ] ];
+["Mert kitabın sonunu merak ediyordu. Son sayfaları okumaya devam etti.", true], ["Mert kitabın sonunu merak ediyordu. Kitabı kapatıp bir daha hiç açmadı.", false],
+  ["Burak sınava hazırlanıyordu. Kitabını açıp konuları tekrar etti.",true],
+  ["Burak sınava hazırlanıyordu. Kitabını dolaba kilitleyip 'çalıştım' dedi.",false],
+  ["Selin çiçeğini kurtarmak istiyordu. Kuruyan toprağına su verdi.",true],
+  ["Selin çiçeğini kurtarmak istiyordu. Saksıyı günlerce susuz bıraktı.",false],
+  ["Emre otobüsü kaçırmak istemiyordu. Durağa erkenden gitti.",true],
+  ["Emre otobüsü kaçırmak istemiyordu. Otobüs gittikten sonra evden çıktı.",false],
+  ["Nil para biriktirmek istiyordu. Harçlığını kumbarasına attı.",true],
+  ["Nil para biriktirmek istiyordu. Bütün harçlığını o gün harcadı.",false],
+  ["Kaan kaybolan anahtarını arıyordu. Son gittiği yerlere tek tek baktı.",true],
+  ["Kaan kaybolan anahtarını arıyordu. Gözlerini kapatıp olduğu yerde bekledi.",false],
+  ["Aylin kardeşini uyandırmak istemiyordu. Odaya parmak uçlarında girdi.",true],
+  ["Aylin kardeşini uyandırmak istemiyordu. Odaya davul çalarak girdi.",false],
+  ["Tolga üşümüştü. Kazağını giyip sobanın yanına oturdu.",true],
+  ["Tolga üşümüştü. Kazağını çıkarıp buzlu su içti.",false],
+  ["Derya yemeği soğutmak istiyordu. Tabağı pencerenin önüne koyup bekledi.",true],
+  ["Derya yemeği soğutmak istiyordu. Tencereyi yeniden ocağa koyup altını açtı.",false],
+  ["Onur mektubunun ulaşmasını istiyordu. Zarfa adresi yazıp pul yapıştırdı.",true],
+  ["Onur mektubunun ulaşmasını istiyordu. Zarfa adres yazmadan çekmecesine koydu.",false] ] ];
 function absBuild(){ const t = currentCombo().t, L = isPre() ? ABSURD.pre : ABSURD_POST[Math.min(t, 2)], N = isPre() ? [10, 12, 14][t] : [16, 20, 24][t];
 const yes = shuffleArray(L.filter(x => x[1])), no = shuffleArray(L.filter(x => !x[1])), out = [];
 for(let i = 0; i < N; i++){ const s = i % 2 ? yes[Math.floor(i / 2) % yes.length] : no[Math.floor(i / 2) % no.length];
@@ -1266,7 +1343,47 @@ const ANALOGY_TXT = [
 { t:2, a:"tohum", b:"ağaç", c:"yumurta", ans:"tavuk", lure:["kabuk","kahvaltı","yuva","sepet"] }, { t:2, a:"ressam", b:"tablo", c:"yazar", ans:"kitap", lure:["kalem","okumak","kütüphane","sayfa"] },
 { t:2, a:"susuzluk", b:"su", c:"yorgunluk", ans:"dinlenmek", lure:["koşmak","spor","esnemek","ter"] },
 { t:2, a:"sayfa", b:"kitap", c:"basamak", ans:"merdiven", lure:["yukarı","ayak","asansör","kat"] }, { t:2, a:"ılık", b:"sıcak", c:"serin", ans:"soğuk", lure:["kış","buz","rüzgâr","mont"] }, { t:2, a:"ilkbahar", b:"yaz", c:"sonbahar", ans:"kış", lure:["yağmur","yaprak","soğuk","mevsim"] },
-{ t:2, a:"ateş", b:"duman", c:"bulut", ans:"yağmur", lure:["gökyüzü","beyaz","şemsiye","rüzgâr"] }, { t:2, a:"saat", b:"zaman", c:"terazi", ans:"ağırlık", lure:["market","elma","cetvel","kefe"] } ];
+{ t:2, a:"ateş", b:"duman", c:"bulut", ans:"yağmur", lure:["gökyüzü","beyaz","şemsiye","rüzgâr"] }, { t:2, a:"saat", b:"zaman", c:"terazi", ans:"ağırlık", lure:["market","elma","cetvel","kefe"] },
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Analoji Tamamla her düzeyde 21 benzetme (Başlangıç 6 → 21, Orta 8 → 21, Zor 10 → 21); önce havuz oturum kadardı, her açılışta aynı benzetmeler geliyordu. Her düzeyin benzetmesi yine kendi düzeyinden seçilir */
+{ t:0, a:"köpek", b:"havlamak", c:"kedi", ans:"miyavlamak", lure:["süt", "tüy", "koşmak", "fare"] },
+{ t:0, a:"çorap", b:"ayak", c:"şapka", ans:"baş", lure:["güneş", "atkı", "kış", "eldiven"] },
+{ t:0, a:"inek", b:"süt", c:"tavuk", ans:"yumurta", lure:["kümes", "civciv", "kanat", "yem"] },
+{ t:0, a:"kuş", b:"uçmak", c:"balık", ans:"yüzmek", lure:["deniz", "olta", "pul", "koşmak"] },
+{ t:0, a:"gemi", b:"deniz", c:"tren", ans:"ray", lure:["bilet", "vagon", "makinist", "düdük"] },
+{ t:0, a:"bardak", b:"su", c:"tabak", ans:"yemek", lure:["kaşık", "mutfak", "masa", "çatal"] },
+{ t:0, a:"ayak", b:"yürümek", c:"kanat", ans:"uçmak", lure:["kuş", "tüy", "yüzmek", "gökyüzü"] },
+{ t:0, a:"gece", b:"uyumak", c:"sabah", ans:"uyanmak", lure:["güneş", "yatak", "rüya", "yastık"] },
+{ t:0, a:"tarak", b:"saç", c:"diş fırçası", ans:"diş", lure:["macun", "ağız", "sabun", "ayna"] },
+{ t:0, a:"öğretmen", b:"okul", c:"doktor", ans:"hastane", lure:["hasta", "ilaç", "önlük", "hemşire"] },
+{ t:0, a:"koyun", b:"yün", c:"arı", ans:"bal", lure:["çiçek", "kovan", "iğne", "kanat"] },
+{ t:0, a:"elma", b:"meyve", c:"havuç", ans:"sebze", lure:["tavşan", "turuncu", "toprak", "salata"] },
+{ t:0, a:"sıcak", b:"soğuk", c:"gece", ans:"gündüz", lure:["ay", "karanlık", "yıldız", "uyku"] },
+{ t:0, a:"su", b:"içmek", c:"ekmek", ans:"yemek", lure:["fırın", "un", "bıçak", "susamak"] },
+{ t:0, a:"yatak", b:"uyumak", c:"sandalye", ans:"oturmak", lure:["masa", "ayak", "yatmak", "tahta"] },
+{ t:1, a:"fırça", b:"ressam", c:"çekiç", ans:"marangoz", lure:["çivi", "tahta", "tamir", "testere"] },
+{ t:1, a:"çiftçi", b:"tarla", c:"balıkçı", ans:"deniz", lure:["balık", "olta", "tekne", "ağ"] },
+{ t:1, a:"kedi", b:"miyavlamak", c:"at", ans:"kişnemek", lure:["koşmak", "nal", "havlamak", "ahır"] },
+{ t:1, a:"buz", b:"soğuk", c:"ateş", ans:"sıcak", lure:["duman", "odun", "yanmak", "kırmızı"] },
+{ t:1, a:"parmak", b:"el", c:"yaprak", ans:"dal", lure:["yeşil", "kök", "sonbahar", "çiçek"] },
+{ t:1, a:"pazartesi", b:"salı", c:"cumartesi", ans:"pazar", lure:["cuma", "hafta", "tatil", "perşembe"] },
+{ t:1, a:"uçak", b:"havalimanı", c:"gemi", ans:"liman", lure:["deniz", "kaptan", "yelken", "yolcu"] },
+{ t:1, a:"bal", b:"tatlı", c:"limon", ans:"ekşi", lure:["sarı", "meyve", "acı", "su"] },
+{ t:1, a:"kuzu", b:"koyun", c:"buzağı", ans:"inek", lure:["süt", "ahır", "keçi", "çayır"] },
+{ t:1, a:"yaz", b:"sıcak", c:"kış", ans:"soğuk", lure:["kar", "mont", "mevsim", "ılık"] },
+{ t:1, a:"diş", b:"dişçi", c:"araba", ans:"tamirci", lure:["şoför", "tekerlek", "yol", "benzin"] },
+{ t:1, a:"tırtıl", b:"kelebek", c:"iribaş", ans:"kurbağa", lure:["göl", "balık", "sinek", "yeşil"] },
+{ t:1, a:"çorba", b:"kaşık", c:"su", ans:"bardak", lure:["içmek", "musluk", "deniz", "ıslak"] },
+{ t:2, a:"harf", b:"kelime", c:"kelime", ans:"cümle", lure:["yazı", "sözlük", "hece", "kitap"] },
+{ t:2, a:"saniye", b:"dakika", c:"ay", ans:"yıl", lure:["gün", "takvim", "mevsim", "hafta"] },
+{ t:2, a:"hızlı", b:"yavaş", c:"uzun", ans:"kısa", lure:["boy", "büyük", "geniş", "yüksek"] },
+{ t:2, a:"bahçıvan", b:"çiçek", c:"çoban", ans:"koyun", lure:["kaval", "dağ", "köpek", "süt"] },
+{ t:2, a:"termometre", b:"sıcaklık", c:"cetvel", ans:"uzunluk", lure:["kalem", "çizgi", "defter", "ağırlık"] },
+{ t:2, a:"kulak", b:"ses", c:"burun", ans:"koku", lure:["nefes", "yüz", "tat", "çiçek"] },
+{ t:2, a:"gözyaşı", b:"üzüntü", c:"kahkaha", ans:"sevinç", lure:["ağlamak", "ses", "şaka", "yüz"] },
+{ t:2, a:"başlangıç", b:"bitiş", c:"sabah", ans:"akşam", lure:["güneş", "öğle", "kahvaltı", "uyanmak"] },
+{ t:2, a:"kitap", b:"kütüphane", c:"tablo", ans:"müze", lure:["ressam", "boya", "çerçeve", "fırça"] },
+{ t:2, a:"kar", b:"beyaz", c:"kömür", ans:"siyah", lure:["ateş", "soba", "sert", "maden"] },
+{ t:2, a:"asker", b:"ordu", c:"oyuncu", ans:"takım", lure:["maç", "top", "hakem", "saha"] } ];
 let anlUsed = new Set();
 function anlTrials(){ const t = currentCombo().t;
 if(isPre()){ const N = [3, 4, 4][t]; anlUsed = new Set();
@@ -1295,7 +1412,20 @@ const ABS_SENT = [ ["Ali sabah okula geç kalmamak için saatini iki saat geriye
 ["Zeynep kitabını daha iyi görmek için ışığı kapattı.", "Işık kapanınca karanlıkta kitap görülmez."],
 ["Defne mektubu hemen ulaşsın diye pul yapıştırmadan postaya attı.", "Pulsuz mektup gönderilmez; daha geç ulaşır ya da hiç ulaşmaz."],
 ["Burak bisikletinin lastiği patlak olduğu için daha hızlı sürdü.", "Patlak lastikle hızlı sürülemez; önce lastik onarılmalı."],
-["Ece soğumasını istediği çorbayı ocağın üstüne koydu.", "Ocak çorbayı ısıtır; soğuması için ocaktan alınmalı."] ];
+["Ece soğumasını istediği çorbayı ocağın üstüne koydu.", "Ocak çorbayı ısıtır; soğuması için ocaktan alınmalı."],
+  ["Selin kar yağarken üşümemek için şortunu giydi.","Şort üşütür; kar yağarken kalın giyinmek gerekir."],
+  ["Emre uyanık kalmak için yatağına yatıp gözlerini kapattı.","Yatıp gözünü kapatan uyur; uyanık kalmak için bunun tersini yapmak gerekir."],
+  ["Aylin çiçekleri kurumasın diye onları hiç sulamadı.","Sulanmayan çiçek kurur; kurumaması için su gerekir."],
+  ["Kaan kumbarasındaki parayı çoğaltmak için hepsini harcadı.","Harcanan para azalır; çoğalması için biriktirmek gerekir."],
+  ["Derya gürültüden rahatsız olduğu için müziğin sesini sonuna kadar açtı.","Sesi açmak gürültüyü artırır; rahatlamak için kısmak gerekir."],
+  ["Tolga yağmurda ıslanmamak için şemsiyesini çantasında kapalı tuttu.","Kapalı şemsiye yağmurdan korumaz; açması gerekirdi."],
+  ["Nil dondurması erimesin diye onu güneşin altına bıraktı.","Güneş dondurmayı eritir; erimemesi için serin bir yerde durmalı."],
+  ["Baran dişleri çürümesin diye her gece yatmadan önce şeker yedi.","Şeker dişleri çürütür; çürümemesi için dişlerini fırçalamalıydı."],
+  ["İpek arkadaşına sürpriz yapmak için planını önce ona anlattı.","Önceden anlatılan şey sürpriz olmaz."],
+  ["Onur sınavda daha çok soru çözebilmek için sınava bir saat geç gitti.","Geç giden daha az süre bulur; daha çok soru için zamanında gitmeliydi."],
+  ["Melis kaybolmamak için tanımadığı sokaklara tek başına girdi.","Tanımadığı sokaklara giren daha kolay kaybolur."],
+  ["Yiğit ıslak saçını çabuk kurutmak için başını musluğun altına tuttu.","Musluk saçı daha çok ıslatır; kurutmak için havlu gerekir."] ];
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 a): yazılı soru havuzu her düzeyde bir oturumun en az iki katıdır ve okul sonrası en az 20, okul öncesi en az 12 kayıt tutar — çocuk çalışmayı arka arkaya açtığında aynı soruları görmez. Saçmalığı Bul (okul sonrası) 8 → 20; Başlığını Bul okul sonrası 10 → 20, okul öncesi 7 → 14 (her düzey). Yeni kayıt eklenirken var olan kayıtlar silinmez; ölçüm: soru_havuzu.py */
 function absayTrials(){ const t = currentCombo().t;
 if(isPre()){ const N = [3, 4, 5][t]; return shuffleArray(ABS_PIC.map((x, i) => ({ img: i, q: x[0], a: x[1] }))).slice(0, N); }
 const N = [4, 5, 6][t]; return shuffleArray(ABS_SENT.map(x => ({ s: x[0], q:"Bu cümlede ne mantıksız? Neden?", a: x[1] }))).slice(0, N); }
@@ -1632,19 +1762,56 @@ const mk = () => {
     const g = gapCycle[k], a = Math.floor(Math.random() * (n - g)), twins = items.filter(x => x.k === pk), rest = items.filter(x => x.k !== pk), placed = []; let ri = 0;
     for(let pos = 0; pos < n; pos++) placed.push(pos === a || pos === a + g ? twins.shift() : rest[ri++]);
     return { items: placed, pk }; }); }
-const SV_BANK = [ ["Kuşların kanadı vardır.",1],["Balıklar ağaçta yaşar.",0],["Kar soğuktur.",1],["Güneş geceleri doğar.",0],["İnekler süt verir.",1],["Taşlar yumuşaktır.",0],["Elma bir meyvedir.",1],["Arabalar uçar.",0],["Kışın hava soğuk olur.",1],["Kediler havlar.",0],["Su ıslaktır.",1],["Ateş soğuktur.",0],["Ayakkabı ayağa giyilir.",1],["Bir haftada beş gün vardır.",0],["Limon ekşidir.",1],["Filler çok küçüktür.",0],["Yağmur buluttan yağar.",1],["Buz sıcaktır.",0],["Doktorlar hastaları tedavi eder.",1],["Ağaçlar yürür.",0],["Ekmek fırında pişer.",1],["Çorba çatalla içilir.",0],["Kitaplar okunur.",1],["Tavuklar yüzer.",0] ];
+const SV_BANK = [ ["Kuşların kanadı vardır.",1],["Balıklar ağaçta yaşar.",0],["Kar soğuktur.",1],["Güneş geceleri doğar.",0],["İnekler süt verir.",1],["Taşlar yumuşaktır.",0],["Elma bir meyvedir.",1],["Arabalar uçar.",0],["Kışın hava soğuk olur.",1],["Kediler havlar.",0],["Su ıslaktır.",1],["Ateş soğuktur.",0],["Ayakkabı ayağa giyilir.",1],["Bir haftada beş gün vardır.",0],["Limon ekşidir.",1],["Filler çok küçüktür.",0],["Yağmur buluttan yağar.",1],["Buz sıcaktır.",0],["Doktorlar hastaları tedavi eder.",1],["Ağaçlar yürür.",0],["Ekmek fırında pişer.",1],["Çorba çatalla içilir.",0],["Kitaplar okunur.",1],["Tavuklar yüzer.",0],
+  ["Muz sarıdır.",1],
+  ["Balıklar suda yaşar.",1],
+  ["Arılar bal yapar.",1],
+  ["Gece hava karanlık olur.",1],
+  ["Şeker tuzludur.",0],
+  ["Köpekler miyavlar.",0],
+  ["Çimen mavidir.",0],
+  ["Uçaklar denizin dibinde gider.",0] ];
 const SV_BANK_MID = [ /* Orta: çıkarım isteyen tek cümleler */
 ["Kaplumbağalar tavşanlardan daha yavaş yürür.",1],["Pazartesiden iki gün sonra çarşamba gelir.",1],["Buz eriyince suya dönüşür.",1],["Karanlıkta görebilmek için ışığa ihtiyaç duyarız.",1],["Bir balina bir kediden daha büyüktür.",1],["Yazın günler kıştakinden daha uzundur.",1],["Islak bir havlu güneşte zamanla kurur.",1],["Bitkiler büyümek için suya ihtiyaç duyar.",1],["Bir saatte altmış dakika vardır.",1],["Dişlerimizi fırçalamazsak çürüyebilir.",1],["Ekmek undan yapılır.",1],
 ["Pazartesiden bir gün sonra cuma gelir.",0],["Kar, hava çok sıcakken yağar.",0],["Bir kedi bir filden daha ağırdır.",0],["Güneş sabah batıdan doğar.",0],["Bir saat altı dakikadan oluşur.",0],["Yarın bugünden önce gelir.",0],["Bir günde on saat vardır.",0],["Sıcak su buzdan daha soğuktur.",0],["Bir bisikletin dört tekerleği vardır.",0],["Ağır bir taş suya atılınca yüzer.",0],["Köpekler yumurtadan çıkar.",0] ,
 ["Bir yılda on iki ay vardır.",1],["Sıcak çay zamanla soğur.",1],["Kuşlar yumurtadan çıkar.",1],["Bir düzinede on iki tane vardır.",1],
-["Ağaçlar kışın hep çiçek açar.",0],["Bir haftada on gün vardır.",0],["Balıklar karada nefes alarak yaşar.",0],["Gece güneş gökyüzünde parlar.",0]];
+["Ağaçlar kışın hep çiçek açar.",0],["Bir haftada on gün vardır.",0],["Balıklar karada nefes alarak yaşar.",0],["Gece güneş gökyüzünde parlar.",0],
+  ["Bir yılda dört mevsim vardır.",1],
+  ["Örümceklerin sekiz bacağı vardır.",1],
+  ["Salıdan bir gün sonra çarşamba gelir.",1],
+  ["Bir fil bir fareden daha ağırdır.",1],
+  ["Güneş batınca hava kararır.",1],
+  ["Bir elin on parmağı vardır.",0],
+  ["Uçak bir bisikletten daha yavaş gider.",0],
+  ["Cumartesiden bir gün sonra pazartesi gelir.",0],
+  ["Bir üçgenin dört kenarı vardır.",0],
+  ["Bir dakikada on saniye vardır.",0] ];
 const SV_BANK_HARD = [ /* Zor: iki cümle; ikinci cümle ilkinin mantıklı sonucuysa Doğru, çelişiyorsa Yanlış */
 ["Ayşe şemsiyesini açtı ve çizmelerini giydi. Dışarıda yağmur yağıyor.",1],["Mert bütün gece ders çalıştı. Sabah çok yorgundu.",1],["Kedi mama kabının başında miyavlıyor. Kedi acıkmış olabilir.",1],["Ali'nin ayakkabıları çamur içinde. Ali dışarıda oynamış.",1],["Zeynep üç elma aldı, birini yedi. Elinde iki elma kaldı.",1],["Bugün pazartesi. Yarın salı olacak.",1],["Cam bardak masadan yere düştü. Bardak kırılmış olabilir.",1],["Kerem kalın mont giydi ve eldivenlerini taktı. Hava soğuk.",1],["Deniz suyu tuzludur. Denizden alınan su içilmez.",1],["Elif koşarak geldi ve nefes nefeseydi. Elif acele etmişti.",1],["Saat gece on iki. Dışarısı karanlık.",1],
 ["Ayşe şemsiyesini açtı ve çizmelerini giydi. Dışarıda güneş açmış, hava sıcak.",0],["Mert erkenden yattı ve sabaha kadar uyudu. Mert hiç uyumadı.",0],["Zeynep üç elma aldı, birini yedi. Elinde dört elma kaldı.",0],["Bugün pazartesi. Yarın cuma olacak.",0],["Ali ayakkabılarını hiç dışarı giymedi. Ayakkabıları çamur içinde.",0],["Kerem şort ve tişört giydi, terliyordu. Hava çok soğuktu.",0],["Kar yağıyor ve her yer bembeyaz. Mevsim yazın ortası.",0],["Elif sınıfa en son girdi. Elif sınıfa ilk gelen öğrenciydi.",0],["Saat öğlen on iki ve güneş tepede. Dışarısı zifiri karanlık.",0],["Deniz hiç yüzme bilmiyor. Deniz yüzme yarışını birinci bitirdi.",0],["Can'ın kaleminin mürekkebi bitti ve başka kalemi yok. Can yazısını aynı kalemle bitirdi.",0] ,
 ["Çiçeklere bir hafta su verilmedi. Çiçekler soldu.",1],["Ece yere düşüp dizini çarptı. Dizi acıyor.",1],["Fırından yeni çıkan ekmek dumanı tütüyor. Ekmek sıcak.",1],["Telefonun şarjı bitti. Telefon kapandı.",1],
-["Çiçeklere bir hafta su verilmedi. Çiçekler her zamankinden canlı.",0],["Fırından yeni çıkan ekmek dumanı tütüyor. Ekmek buz gibi.",0],["Kerem bütün gün hiçbir şey yemedi. Kerem çok tok.",0],["Mutfakta ışık yok ve perdeler kapalı. Mutfak çok aydınlık.",0]];
+["Çiçeklere bir hafta su verilmedi. Çiçekler her zamankinden canlı.",0],["Fırından yeni çıkan ekmek dumanı tütüyor. Ekmek buz gibi.",0],["Kerem bütün gün hiçbir şey yemedi. Kerem çok tok.",0],["Mutfakta ışık yok ve perdeler kapalı. Mutfak çok aydınlık.",0],
+  ["Otobüs durağa geldiğinde Can hâlâ evdeydi. Can otobüsü kaçırdı.",1],
+  ["Selin'in bardağı ağzına kadar doluydu, hepsini içti. Bardak boşaldı.",1],
+  ["Burak'ın elinde beş balon vardı, ikisi patladı. Üç balonu kaldı.",1],
+  ["Dışarıda şimşek çakıyor ve gök gürlüyor. Fırtına var.",1],
+  ["Emre kumbarasına her gün para attı. Kumbarasındaki para arttı.",1],
+  ["Bugün cumartesi. Dün cumaydı.",1],
+  ["Nil'in dondurması güneşin altında kaldı. Dondurma eridi.",1],
+  ["Gece elektrikler kesildi ve mum yoktu. Ev karanlıkta kaldı.",1],
+  ["Kaan en öndeki sırada oturuyor. Kaan'ın önünde oturan öğrenci yok.",1],
+  ["Otobüs durağa geldiğinde Can hâlâ evdeydi. Can otobüse ilk binen yolcuydu.",0],
+  ["Selin bardağındaki suyun hepsini içti. Bardak ağzına kadar dolu.",0],
+  ["Burak'ın elinde beş balon vardı, ikisi patladı. Altı balonu kaldı.",0],
+  ["Gökyüzünde tek bir bulut yok, güneş parlıyor. Sağanak yağmur yağıyor.",0],
+  ["Emre kumbarasındaki bütün parayı harcadı. Kumbarası para dolu.",0],
+  ["Bugün cumartesi. Dün pazartesiydi.",0],
+  ["Nil'in dondurması dondurucuda duruyor. Dondurma sıcaktan eridi.",0],
+  ["Kaan en arkadaki sırada oturuyor. Kaan sınıfın en önünde oturuyor.",0],
+  ["Derya'nın boyu Onur'dan uzun. Onur, Derya'dan daha uzun.",0] ];
 /* KURAL (Hızlı Cümle Doğrulama içeriği, 2026-12-02; İşlemleme Hızı denetimi): her cümlenin doğru/yanlış cevabı tek ve kesindir ("kalemi kırıldı … aynı kalemle bitirdi" kırık kalem açılıp yazılabildiği için iki türlü okunuyordu); aynı düzeyde aynı anlamı taşıyan iki cümle olmaz ("Bir haftada on gün vardır" / "Bir hafta on gündür") */
 const SV_BANKS = [SV_BANK, SV_BANK_MID, SV_BANK_HARD];
+/* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Hızlı Cümle Doğrulama 24/30/30 → 32/40/48, Saçma mı? okul sonrası 20/30/30 → 32/40/48 (doğru ve yanlış yarıları eşit; her yarı oturumdaki payının iki katı). Havuz her düzeyde oturumun en az iki katı; okul sonrası en az 20, okul öncesi en az 12 kayıt. Yeni kayıt eklenirken var olanlar silinmez; ölçüm: soru_havuzu.py */
 function svTrials(){ const t = currentCombo().t, N = [16, 20, 24][t], bank = SV_BANKS[Math.min(t, 2)]; const y = shuffleArray(bank.filter(x => x[1])), n = shuffleArray(bank.filter(x => !x[1])), out = [];
 for(let i = 0; i < N; i++){ const s = i % 2 ? y[Math.floor(i / 2) % y.length] : n[Math.floor(i / 2) % n.length]; out.push({ stim:`<div style="font-size:${t === 2 ? 18 : 21}px;font-weight:800;text-align:center;line-height:1.35">${s[0]}</div>`, raw:true, opts:[`<b style="font-size:20px">✓ Doğru</b>`, `<b style="font-size:20px">✗ Yanlış</b>`], ans: s[1] ? 0 : 1, fixed:true, text:true, prompt: t === 2 ? "<b>İki cümleyi oku:</b> ikincisi ilkine uyuyor mu?" : "<b>Oku</b> ve hızlıca karar ver" }); }
 return shuffleArray(out); }
@@ -4554,13 +4721,64 @@ function osTrials(){ const t = yzT(), lv = isPre() ? "pre" : "post", c = OS_CFG[
 
 /* --- 3. Başlığını Bul: kısa yazı okunur; okul öncesinde yazının konusu olan resim, okul sonrasında en uygun başlık seçilir. Çeldiriciler: yazıda geçen ama konu olmayan şey, fazla dar (bir ayrıntı), fazla geniş (üst kavram), ilgisiz --- */
 const BB2_PRE = [
- [["Top yuvarlaktır. Topa vurunca zıplar. Çocuklar parkta topla oynar.","top"],["Fil çok büyük bir hayvandır. Filin uzun bir hortumu var. Fil hortumuyla su içer.","fil"],["Uçurtma gökyüzünde uçar. Uçurtmanın uzun bir ipi var. Rüzgâr olunca uçurtma yükselir.","uçurtma"],["Elma kırmızıdır. Elma ağaçta yetişir. Elmayı yıkayıp yeriz.","elma"],["Tavşanın uzun kulakları var. Tavşan zıplaya zıplaya gider. Tavşan yumuşacıktır.","tavşan"],["Saat tik tak eder. Saatin kolları döner. Saate bakıp zamanı öğreniriz.","saat"],["Davula vurunca güm güm ses çıkar. Davul yuvarlaktır. Bayramda davul çalınır.","davul"]],
- [["Elif kumsala kovasını götürdü. Kovasını kumla doldurdu, sonra deniz suyuyla doldurdu. Bir yengeç kovasının yanından geçti. Akşam kovasını yıkayıp eve götürdü.","kova","yengeç"],["Can'ın ayıcığı hep yanındadır. Yemekte ayıcığını sandalyeye oturtur. Gece ayıcığını yastığının yanına koyar.","ayıcık","yastık"],["Zeynep bahçede bir kirpi gördü. Kirpinin sırtı dikenliydi. Kirpi bir elma buldu ve yavaşça yedi.","kirpi","elma"],["Mert'in treni rayların üstünde gidiyor. Tren tünelden geçiyor, düdük çalıyor. Mert trenin vagonuna oyuncak arabasını yükledi.","tren","araba"],["Ece annesiyle havuç doğradı. Havuçları çorbaya kattılar. Havuçların birkaçını da tavşana ayırdılar.","havuç","tavşan"],["Ali'nin saatinin pili bitti. Saat durdu, Ali okula geç kaldı. Babası saate yeni pil taktı ve lambayı kapatıp çıktı.","saat","lamba"],["Defne denizde bir yunus gördü. Yunus suyun üstünden zıpladı. Yanından küçük bir balık geçti ama Defne gözünü yunustan ayıramadı.","yunus","balık"]],
- [["Uzun bir boynu var. Ağaçların en yüksek yapraklarını yer. Vücudunda kahverengi lekeler var.","zürafa"],["Sabah uyanmak için onu kurarız. Çalınca zırrr diye ses çıkarır. Kolları zamanı gösterir.","saat"],["Denizde yaşar. Suyun üstünden zıplayıp dalar. İnsanlarla oynamayı sever ama balık değildir.","yunus"],["Saçımızı düzeltmek için kullanırız. Dişleri var ama ısırmaz.","tarak"],["Turuncu renklidir. Toprağın altında büyür. Tavşanlar onu çok sever.","havuç"],["Rüzgârlı günlerde onu dışarı çıkarırız. İpinden tutarız, gökyüzünde süzülür.","uçurtma"],["Yerleri temizlemek için kullanırız. Uzun bir sapı var. Tozları toplar.","süpürge"]] ];
+ [["Top yuvarlaktır. Topa vurunca zıplar. Çocuklar parkta topla oynar.","top"],["Fil çok büyük bir hayvandır. Filin uzun bir hortumu var. Fil hortumuyla su içer.","fil"],["Uçurtma gökyüzünde uçar. Uçurtmanın uzun bir ipi var. Rüzgâr olunca uçurtma yükselir.","uçurtma"],["Elma kırmızıdır. Elma ağaçta yetişir. Elmayı yıkayıp yeriz.","elma"],["Tavşanın uzun kulakları var. Tavşan zıplaya zıplaya gider. Tavşan yumuşacıktır.","tavşan"],["Saat tik tak eder. Saatin kolları döner. Saate bakıp zamanı öğreniriz.","saat"],["Davula vurunca güm güm ses çıkar. Davul yuvarlaktır. Bayramda davul çalınır.","davul"],
+  ["Muz sarıdır. Muzun kabuğunu soyarız. Muz yumuşak ve tatlıdır.","muz"],
+  ["Kedi miyav der. Kedinin yumuşak tüyleri var. Kedi süt içmeyi sever.","kedi"],
+  ["Uçak gökyüzünde uçar. Uçağın iki büyük kanadı var. Uçakla uzak yerlere gideriz.","uçak"],
+  ["Balık suda yaşar. Balığın pulları var. Balık yüzgeçleriyle yüzer.","balık"],
+  ["Lamba odayı aydınlatır. Düğmeye basınca lamba yanar. Gece olunca lambayı yakarız.","lamba"],
+  ["Arabanın dört tekerleği var. Araba yolda gider. Arabaya binip gezmeye gideriz.","araba"],
+  ["Aslan çok güçlü bir hayvandır. Aslanın gür yelesi var. Aslan kükreyince herkes duyar.","aslan"] ],
+ [["Elif kumsala kovasını götürdü. Kovasını kumla doldurdu, sonra deniz suyuyla doldurdu. Bir yengeç kovasının yanından geçti. Akşam kovasını yıkayıp eve götürdü.","kova","yengeç"],["Can'ın ayıcığı hep yanındadır. Yemekte ayıcığını sandalyeye oturtur. Gece ayıcığını yastığının yanına koyar.","ayıcık","yastık"],["Zeynep bahçede bir kirpi gördü. Kirpinin sırtı dikenliydi. Kirpi bir elma buldu ve yavaşça yedi.","kirpi","elma"],["Mert'in treni rayların üstünde gidiyor. Tren tünelden geçiyor, düdük çalıyor. Mert trenin vagonuna oyuncak arabasını yükledi.","tren","araba"],["Ece annesiyle havuç doğradı. Havuçları çorbaya kattılar. Havuçların birkaçını da tavşana ayırdılar.","havuç","tavşan"],["Ali'nin saatinin pili bitti. Saat durdu, Ali okula geç kaldı. Babası saate yeni pil taktı ve lambayı kapatıp çıktı.","saat","lamba"],["Defne denizde bir yunus gördü. Yunus suyun üstünden zıpladı. Yanından küçük bir balık geçti ama Defne gözünü yunustan ayıramadı.","yunus","balık"],
+  ["Ayşe'nin bebeği yere düştü. Bebeğin elbisesi kirlendi. Ayşe bebeğini yıkadı, saçını tarakla taradı ve yatağına yatırdı.","bebek","tarak"],
+  ["Kaan otobüse bindi. Otobüs durakta durdu, yolcular indi. Kaan pencereden bir uçak gördü ama otobüs yoluna devam etti.","otobüs","uçak"],
+  ["Sincap ağaca tırmandı. Dalda bir fındık buldu ve kovuğuna sakladı. Aşağıda bir tilki dolaşıyordu ama sincap yukarıda güvendeydi.","sincap","tilki"],
+  ["Elif'in kedisi pencerede oturuyor. Kedi sokaktaki köpeğe baktı, sonra kıvrılıp uyudu. Elif kedisinin üstünü örttü.","kedi","köpek"],
+  ["Deniz bahçeden çilek topladı. Çilekleri yıkayıp tabağa dizdi. Annesi tabağın kenarına bir muz koydu ama Deniz yalnız çileklerini yedi.","çilek","muz"],
+  ["İtfaiye sirenini çalarak geldi. İtfaiyeciler hortumla su sıktı. Yukarıdan bir helikopter geçti; itfaiye yangını söndürüp gitti.","itfaiye","helikopter"],
+  ["Maymun daldan dala atladı. Bir muz bulup soydu ve yedi. Sonra kuyruğuyla dala asılıp sallandı.","maymun","muz"] ],
+ [["Uzun bir boynu var. Ağaçların en yüksek yapraklarını yer. Vücudunda kahverengi lekeler var.","zürafa"],["Sabah uyanmak için onu kurarız. Çalınca zırrr diye ses çıkarır. Kolları zamanı gösterir.","saat"],["Denizde yaşar. Suyun üstünden zıplayıp dalar. İnsanlarla oynamayı sever ama balık değildir.","yunus"],["Saçımızı düzeltmek için kullanırız. Dişleri var ama ısırmaz.","tarak"],["Turuncu renklidir. Toprağın altında büyür. Tavşanlar onu çok sever.","havuç"],["Rüzgârlı günlerde onu dışarı çıkarırız. İpinden tutarız, gökyüzünde süzülür.","uçurtma"],["Yerleri temizlemek için kullanırız. Uzun bir sapı var. Tozları toplar.","süpürge"],
+  ["Başımızı üstüne koyarız. Yumuşacıktır. Gece yatakta onunla uyuruz.","yastık"],
+  ["Kâğıt kesmek için kullanırız. İki keskin ağzı var. Parmaklarımızı deliklerine geçiririz.","makas"],
+  ["Denizde yüzer. Çok büyüktür, içinde yolcu taşır. Bacasından duman çıkar.","gemi"],
+  ["Sırtında sert bir kabuk taşır. Çok yavaş yürür. Korkunca başını içeri çeker.","kaplumbağa"],
+  ["Sarı renklidir. Kabuğunu soyup yeriz. Uzun ve eğridir.","muz"],
+  ["Havada uçar ama kanadı yoktur. Tepesinde dönen bir pervanesi var. Pır pır ses çıkarır.","helikopter"],
+  ["Kırmızı renklidir. Sirenini çalarak gelir. Yangını söndürmek için su taşır.","itfaiye"] ] ];
 const BB2_POST = [
- [["Arılar çiçekten çiçeğe uçar ve çiçeklerin özünü toplar. Bu özden kovanda bal yaparlar. Bir kavanoz bal için binlerce arı birlikte çalışır.","Arılar Bal Yapar","Arının Kanatları","Böcekler","Uzaya Yolculuk"],["Penguenler soğuk yerlerde yaşar. Uçamazlar ama çok iyi yüzerler. Buzun üstünde yürürken iki yana sallanırlar.","Penguenler","Penguenlerin Yürüyüşü","Hayvanlar","Yaz Tatili"],["Diş fırçalamak dişlerimizi korur. Sabah ve akşam ikişer dakika fırçalamalıyız. Fırçaladıktan sonra ağzımızı çalkalarız.","Dişlerimizi Fırçalayalım","Diş Macununun Tadı","Sağlıklı Yaşam","Ormandaki Ayı"],["Kış gelince hava soğur. Kar yağar, göller donar. İnsanlar kalın montlar ve atkılar giyer.","Kış Mevsimi","Kalın Montlar","Mevsimler","Doğum Günü Partisi"],["İtfaiyeciler yangınları söndürür. Kırmızı araçlarıyla hızla gelirler. Uzun merdivenleriyle yüksek yerlere çıkarlar.","İtfaiyeciler","İtfaiye Aracının Rengi","Meslekler","Kumdan Kale"],["Kurbağalar suda ve karada yaşar. Uzun bacaklarıyla zıplarlar. Yapışkan dilleriyle sinek yakalarlar.","Kurbağalar","Kurbağanın Dili","Hayvanlar","Pasta Tarifi"],["Kütüphanede pek çok kitap vardır. Kitapları ödünç alıp eve götürebiliriz. Kütüphanede sessiz olmalıyız.","Kütüphane","Sessiz Olmak","Okul","Futbol Maçı"],["Güneş bize ışık ve sıcaklık verir. Bitkiler güneş sayesinde büyür. Güneşe doğrudan bakmamalıyız, gözümüze zarar verir.","Güneş","Gözlerimiz","Gökyüzü","Oyuncak Dükkânı"],["Ekmek undan yapılır. Hamur yoğrulur ve bir süre bekletilir. Sonra fırında pişirilir.","Ekmek Nasıl Yapılır?","Fırının Sıcaklığı","Yiyecekler","Denizdeki Gemiler"],["Bisiklete binerken kask takmalıyız. Kask başımızı korur. Yolda dikkatli olmalı, kurallara uymalıyız.","Bisiklette Güvenlik","Kaskın Rengi","Spor","Kedinin Yavruları"]],
- [["Ahtapotun sekiz kolu vardır. Tehlikede mürekkep püskürtüp kaçar. Rengini değiştirerek kayaların arasında saklanabilir.","Ahtapotun Yetenekleri","Ahtapotun Mürekkebi","Okyanus Canlıları","Uzun Bir Tren Yolculuğu"],["Geri dönüşüm, kullandığımız kâğıt, cam ve plastiğin yeniden kullanılmasıdır. Bu atıkları ayrı kutulara atarız. Böylece doğayı korumuş oluruz.","Geri Dönüşüm","Cam Şişeler","Doğa","Akşam Yemeği"],["Develer çölde yaşar. Hörgüçlerinde yağ depolarlar; bu sayede günlerce yemeden yürüyebilirler. Uzun kirpikleri gözlerini kumdan korur.","Çölün Gemisi: Deve","Devenin Kirpikleri","Çöl","Sınıf Gezisi"],["Dedem bahçesine domates fidesi dikti. Her sabah fideleri suladı, yabani otları temizledi. Yazın kıpkırmızı domatesler topladık.","Dedemin Domatesleri","Yabani Otlar","Bahçe İşleri","Kayıp Anahtar"],["Eskiden insanlar en çok mektupla haberleşirdi. Mektuplarını zarfa koyar, pul yapıştırıp postaya verirlerdi. Mektuplar günlerce yolculuk ederdi.","Eskiden Mektupla Haberleşme","Pul Yapıştırmak","Haberleşme","Kar Tatili"],["Ayşe ilk kez yüzme kursuna gitti. Önce suya girmekten korktu. Öğretmeni ona nefesini tutmayı öğretti ve Ayşe dersin sonunda kısa bir mesafe yüzdü.","Ayşe Yüzmeyi Öğreniyor","Nefes Tutmak","Spor Kursları","Mutfakta Bir Gün"],["Karıncalar yuvalarında büyük bir düzen içinde yaşar. Bazıları yiyecek taşır, bazıları yuvayı korur, bazıları da yavrulara bakar.","Karıncaların İş Bölümü","Karıncaların Yiyecekleri","Böcekler","Gökkuşağı"],["Gökkuşağı yağmurdan sonra güneş çıkınca oluşur. Güneş ışığı yağmur damlalarından geçerken renklere ayrılır. Gökyüzünde renkli bir yay görünür.","Gökkuşağı Nasıl Oluşur?","Yağmur Damlaları","Hava Olayları","Hayvanat Bahçesi"],["Sınıfımızda bir okuma köşesi kurduk. Herkes evden bir kitap getirdi. Minderler koyduk; her teneffüste orada kitap okuyoruz.","Sınıfımızın Okuma Köşesi","Renkli Minderler","Okul","Denizaltılar"],["Sincaplar sonbaharda fındık ve cevizleri toplayıp toprağa gömer. Kışın yiyecek bulamayınca sakladıklarını çıkarıp yerler.","Sincapların Kış Hazırlığı","Fındık ve Ceviz","Ormandaki Hayvanlar","Yeni Ayakkabılarım"]],
- [["Kerem her sabah okul yolunda bankta oturan yaşlı bir adam görürdü. Bir gün adamın poşeti yırtıldı, portakallar yola saçıldı. Kerem hemen portakalları topladı. O günden sonra her sabah birbirlerine el sallar oldular.","Yeni Bir Dostluk","Yola Saçılan Portakallar","Okul Yolu","Kerem'in Okul Çantası"],["Eskiden insanlar geceleri mumla aydınlanırdı. Sonra gaz lambaları kullanıldı. Elektriğin bulunmasıyla evlere ampuller girdi ve geceler aydınlandı.","Aydınlanmanın Tarihi","Mumun Alevi","İcatlar","Gece Gökyüzündeki Yıldızlar"],["Deniz kaplumbağaları yumurtalarını kumsallara bırakır. Yavrular çıkınca denize doğru yürür. Kumsallardaki ışıklar ve çöpler yavruların yolunu şaşırtabilir. Bu yüzden bazı kumsallar geceleri karanlık tutulur.","Yavru Kaplumbağaları Korumak","Kumsaldaki Çöpler","Deniz Canlıları","Yaz Tatilinde Yüzmek"],["Elif sınıf başkanı olmak istiyordu ama kalabalık önünde konuşmaktan çekiniyordu. Bir hafta boyunca aynanın karşısında konuşmasını prova etti. Seçim günü sesi titredi ama konuşmasını bitirdi ve arkadaşları onu alkışladı.","Elif Çekingenliğini Yeniyor","Aynanın Karşısında","Okul Seçimleri","Elif'in Yeni Kazağı"],["Bir orman yangınından sonra her yer kararmıştı. Birkaç ay sonra küllerin arasında yeşil filizler göründü. Yıllar içinde orman yeniden canlandı ve hayvanlar geri döndü.","Ormanın Yeniden Doğuşu","Yeşil Filizler","Doğa Olayları","İtfaiye Uçakları"],["Mahalledeki çocuklar boş arsada hep çöp görüyordu. Bir cumartesi eldiven ve torbalarla toplandılar. Çöpleri temizleyip çiçek ektiler. Şimdi arsa herkesin oyun alanı.","Arsadan Oyun Alanına","Eldiven ve Torbalar","Mahalle Hayatı","Cumartesi Kahvaltısı"],["Göçmen kuşlar her sonbahar sıcak ülkelere uçar. Binlerce kilometre yol giderken güneşi, yıldızları ve yeryüzündeki işaretleri kullanırlar. İlkbaharda yine aynı yuvalarına dönerler.","Kuşların Uzun Yolculuğu","Yıldızlar","Mevsimler","Kuş Yuvası Yapmak"],["Can'ın kardeşinin doğum günüydü ama Can'ın hediye alacak parası yoktu. Ona kendi elleriyle bir kutu oyun yapmaya karar verdi. Kardeşi hediyeyi o kadar sevdi ki her gün onunla oynadı.","En Güzel Hediye","Kutu Oyununun Kuralları","Doğum Günleri","Can'ın Bisikleti"],["Arılar olmasaydı pek çok meyve ve sebze yetişmezdi. Arılar çiçekten çiçeğe uçarken çiçek tozlarını taşır ve bitkilerin meyve vermesini sağlar. Bu yüzden arıları korumak hepimiz için önemlidir.","Arılar Neden Önemli?","Çiçek Tozları","Böceklerin Dünyası","Bal Kavanozu"],["Dünyanın en uzun nehirlerinden biri Nil'dir. Binlerce yıl önce insanlar Nil'in kıyısında tarım yaptı ve büyük şehirler kurdu. Nehrin taşkınları toprağı verimli hâle getiriyordu.","Nil ve Kıyısındaki Hayat","Nehrin Taşkınları","Nehirler","Çöldeki Develer"]] ];
+ [["Arılar çiçekten çiçeğe uçar ve çiçeklerin özünü toplar. Bu özden kovanda bal yaparlar. Bir kavanoz bal için binlerce arı birlikte çalışır.","Arılar Bal Yapar","Arının Kanatları","Böcekler","Uzaya Yolculuk"],["Penguenler soğuk yerlerde yaşar. Uçamazlar ama çok iyi yüzerler. Buzun üstünde yürürken iki yana sallanırlar.","Penguenler","Penguenlerin Yürüyüşü","Hayvanlar","Yaz Tatili"],["Diş fırçalamak dişlerimizi korur. Sabah ve akşam ikişer dakika fırçalamalıyız. Fırçaladıktan sonra ağzımızı çalkalarız.","Dişlerimizi Fırçalayalım","Diş Macununun Tadı","Sağlıklı Yaşam","Ormandaki Ayı"],["Kış gelince hava soğur. Kar yağar, göller donar. İnsanlar kalın montlar ve atkılar giyer.","Kış Mevsimi","Kalın Montlar","Mevsimler","Doğum Günü Partisi"],["İtfaiyeciler yangınları söndürür. Kırmızı araçlarıyla hızla gelirler. Uzun merdivenleriyle yüksek yerlere çıkarlar.","İtfaiyeciler","İtfaiye Aracının Rengi","Meslekler","Kumdan Kale"],["Kurbağalar suda ve karada yaşar. Uzun bacaklarıyla zıplarlar. Yapışkan dilleriyle sinek yakalarlar.","Kurbağalar","Kurbağanın Dili","Hayvanlar","Pasta Tarifi"],["Kütüphanede pek çok kitap vardır. Kitapları ödünç alıp eve götürebiliriz. Kütüphanede sessiz olmalıyız.","Kütüphane","Sessiz Olmak","Okul","Futbol Maçı"],["Güneş bize ışık ve sıcaklık verir. Bitkiler güneş sayesinde büyür. Güneşe doğrudan bakmamalıyız, gözümüze zarar verir.","Güneş","Gözlerimiz","Gökyüzü","Oyuncak Dükkânı"],["Ekmek undan yapılır. Hamur yoğrulur ve bir süre bekletilir. Sonra fırında pişirilir.","Ekmek Nasıl Yapılır?","Fırının Sıcaklığı","Yiyecekler","Denizdeki Gemiler"],["Bisiklete binerken kask takmalıyız. Kask başımızı korur. Yolda dikkatli olmalı, kurallara uymalıyız.","Bisiklette Güvenlik","Kaskın Rengi","Spor","Kedinin Yavruları"],
+  ["Kediler tüylerini diliyle temizler. Gün içinde uzun süre uyurlar. Karanlıkta bile iyi görürler.","Kediler","Kedinin Dili","Hayvanlar","Tren Yolculuğu"],
+  ["Sonbaharda yapraklar sararır ve dökülür. Hava serinler, yağmurlar başlar. Okullar açılır.","Sonbahar Mevsimi","Sararan Yapraklar","Mevsimler","Balık Tutmak"],
+  ["Postacı mektupları ve paketleri evlere getirir. Çantası hep doludur. Her gün sokak sokak dolaşır.","Postacı","Postacının Çantası","Meslekler","Karlı Dağlar"],
+  ["Süt ineklerden elde edilir. Sütten peynir, yoğurt ve tereyağı yapılır. Süt içmek kemiklerimizi güçlendirir.","Süt","Tereyağı","Yiyecekler","Uçan Balon"],
+  ["Trafik ışıklarının üç rengi vardır. Kırmızıda dururuz, yeşilde geçeriz. Sarı ışık hazırlanmamızı söyler.","Trafik Işıkları","Sarı Işık","Trafik","Çiftlikteki Atlar"],
+  ["Kaplumbağalar çok yavaş yürür. Sırtlarında sert bir kabuk taşırlar. Tehlike anında başlarını kabuklarına çekerler.","Kaplumbağalar","Sert Kabuk","Hayvanlar","Resim Defteri"],
+  ["Doktorlar hastaları muayene eder. Hastalara ilaç yazarlar. Sağlıklı kalmamız için öğütler verirler.","Doktorlar","İlaç Yazmak","Meslekler","Lunapark"],
+  ["Ağaçlar bize gölge verir. Havayı temizlerler. Kuşlar dallarına yuva yapar.","Ağaçların Faydaları","Kuş Yuvaları","Doğa","Yeni Telefon"],
+  ["Pazarda meyve ve sebze satılır. Satıcılar tezgâhlarını sabah erkenden kurar. İnsanlar filelerini doldurup eve döner.","Pazar Yeri","Sabah Erkenden Kalkmak","Alışveriş","Uzay Gemisi"],
+  ["Kelebekler renkli kanatlarıyla uçar. Çiçeklerin üstüne konarlar. Kelebek olmadan önce tırtıldırlar.","Kelebekler","Renkli Kanatlar","Böcekler","Okul Servisi"] ],
+ [["Ahtapotun sekiz kolu vardır. Tehlikede mürekkep püskürtüp kaçar. Rengini değiştirerek kayaların arasında saklanabilir.","Ahtapotun Yetenekleri","Ahtapotun Mürekkebi","Okyanus Canlıları","Uzun Bir Tren Yolculuğu"],["Geri dönüşüm, kullandığımız kâğıt, cam ve plastiğin yeniden kullanılmasıdır. Bu atıkları ayrı kutulara atarız. Böylece doğayı korumuş oluruz.","Geri Dönüşüm","Cam Şişeler","Doğa","Akşam Yemeği"],["Develer çölde yaşar. Hörgüçlerinde yağ depolarlar; bu sayede günlerce yemeden yürüyebilirler. Uzun kirpikleri gözlerini kumdan korur.","Çölün Gemisi: Deve","Devenin Kirpikleri","Çöl","Sınıf Gezisi"],["Dedem bahçesine domates fidesi dikti. Her sabah fideleri suladı, yabani otları temizledi. Yazın kıpkırmızı domatesler topladık.","Dedemin Domatesleri","Yabani Otlar","Bahçe İşleri","Kayıp Anahtar"],["Eskiden insanlar en çok mektupla haberleşirdi. Mektuplarını zarfa koyar, pul yapıştırıp postaya verirlerdi. Mektuplar günlerce yolculuk ederdi.","Eskiden Mektupla Haberleşme","Pul Yapıştırmak","Haberleşme","Kar Tatili"],["Ayşe ilk kez yüzme kursuna gitti. Önce suya girmekten korktu. Öğretmeni ona nefesini tutmayı öğretti ve Ayşe dersin sonunda kısa bir mesafe yüzdü.","Ayşe Yüzmeyi Öğreniyor","Nefes Tutmak","Spor Kursları","Mutfakta Bir Gün"],["Karıncalar yuvalarında büyük bir düzen içinde yaşar. Bazıları yiyecek taşır, bazıları yuvayı korur, bazıları da yavrulara bakar.","Karıncaların İş Bölümü","Karıncaların Yiyecekleri","Böcekler","Gökkuşağı"],["Gökkuşağı yağmurdan sonra güneş çıkınca oluşur. Güneş ışığı yağmur damlalarından geçerken renklere ayrılır. Gökyüzünde renkli bir yay görünür.","Gökkuşağı Nasıl Oluşur?","Yağmur Damlaları","Hava Olayları","Hayvanat Bahçesi"],["Sınıfımızda bir okuma köşesi kurduk. Herkes evden bir kitap getirdi. Minderler koyduk; her teneffüste orada kitap okuyoruz.","Sınıfımızın Okuma Köşesi","Renkli Minderler","Okul","Denizaltılar"],["Sincaplar sonbaharda fındık ve cevizleri toplayıp toprağa gömer. Kışın yiyecek bulamayınca sakladıklarını çıkarıp yerler.","Sincapların Kış Hazırlığı","Fındık ve Ceviz","Ormandaki Hayvanlar","Yeni Ayakkabılarım"],
+  ["Yarasalar gece uyanıp avlanır. Karanlıkta yollarını çıkardıkları seslerin yankısıyla bulurlar. Gündüzleri mağaralarda baş aşağı asılı uyurlar.","Yarasaların Yaşamı","Baş Aşağı Uyumak","Gece Hayvanları","Pazar Alışverişi"],
+  ["Su yeryüzünde sürekli dolaşır. Güneş denizleri ısıtınca su buharlaşıp bulutları oluşturur. Bulutlardaki su yağmur olarak yeniden yere düşer.","Suyun Yolculuğu","Bulutlar","Doğa Olayları","Yeni Bisikletim"],
+  ["Ninem her kış torunlarına atkı örer. Önce renkli yünleri seçer, sonra akşamları şişleriyle ilmek ilmek örer. Bu yıl atkılar kar yağmadan yetişti.","Ninemin Ördüğü Atkılar","Renkli Yünler","El İşleri","Deniz Feneri"],
+  ["Eski zamanlarda saat yoktu. İnsanlar zamanı güneşin gökyüzündeki yerine ve gölgelerin boyuna bakarak anlardı. Sonradan kum saatleri ve çarklı saatler yapıldı.","Zamanı Ölçmenin Tarihi","Kum Saati","İcatlar","Okul Kantini"],
+  ["Emre köpeği Pamuk'u her akşam yürüyüşe çıkarır. Mamasını ve suyunu hiç eksik etmez. Hastalanınca onu veterinere götürür.","Emre Köpeğine Bakıyor","Pamuk'un Maması","Evcil Hayvanlar","Kayak Tatili"],
+  ["Leylekler yuvalarını bacaların ve direklerin üstüne yapar. Her yıl aynı yuvaya dönüp onu onarırlar. Yavruları büyüyene kadar yuvadan ayrılmazlar.","Leyleklerin Yuvası","Bacalar ve Direkler","Kuşlar","Çikolatalı Kek"],
+  ["Okulumuzda bir sebze bahçesi var. Her sınıf bir sırayı ekip suluyor. Yetişen sebzelerle yıl sonunda birlikte salata yaptık.","Okulumuzun Sebze Bahçesi","Salata Yapmak","Okul","Gece Treni"],
+  ["Kutup ayılarının kalın bir yağ tabakası ve sık tüyleri vardır. Bu sayede buz gibi suda bile üşümezler. Beyaz renkleri karda görünmelerini zorlaştırır.","Kutup Ayıları Soğuktan Nasıl Korunur?","Beyaz Tüyler","Kutup Hayvanları","Balkondaki Çiçekler"],
+  ["Mert annesine sürpriz yapmak istedi. Sabah erkenden kalkıp sofrayı kurdu, çayı demledi. Annesi uyanınca çok şaşırdı ve Mert'e sarıldı.","Mert'in Kahvaltı Sürprizi","Çay Demlemek","Aile","Futbol Antrenmanı"],
+  ["Mıknatıslar demirden yapılmış eşyaları çeker. Tahtayı, camı ve plastiği çekmezler. Buzdolabı kapakları mıknatıs sayesinde sıkıca kapanır.","Mıknatıs Neleri Çeker?","Buzdolabı Kapağı","Bilim","Piknik Sepeti"] ],
+ [["Kerem her sabah okul yolunda bankta oturan yaşlı bir adam görürdü. Bir gün adamın poşeti yırtıldı, portakallar yola saçıldı. Kerem hemen portakalları topladı. O günden sonra her sabah birbirlerine el sallar oldular.","Yeni Bir Dostluk","Yola Saçılan Portakallar","Okul Yolu","Kerem'in Okul Çantası"],["Eskiden insanlar geceleri mumla aydınlanırdı. Sonra gaz lambaları kullanıldı. Elektriğin bulunmasıyla evlere ampuller girdi ve geceler aydınlandı.","Aydınlanmanın Tarihi","Mumun Alevi","İcatlar","Gece Gökyüzündeki Yıldızlar"],["Deniz kaplumbağaları yumurtalarını kumsallara bırakır. Yavrular çıkınca denize doğru yürür. Kumsallardaki ışıklar ve çöpler yavruların yolunu şaşırtabilir. Bu yüzden bazı kumsallar geceleri karanlık tutulur.","Yavru Kaplumbağaları Korumak","Kumsaldaki Çöpler","Deniz Canlıları","Yaz Tatilinde Yüzmek"],["Elif sınıf başkanı olmak istiyordu ama kalabalık önünde konuşmaktan çekiniyordu. Bir hafta boyunca aynanın karşısında konuşmasını prova etti. Seçim günü sesi titredi ama konuşmasını bitirdi ve arkadaşları onu alkışladı.","Elif Çekingenliğini Yeniyor","Aynanın Karşısında","Okul Seçimleri","Elif'in Yeni Kazağı"],["Bir orman yangınından sonra her yer kararmıştı. Birkaç ay sonra küllerin arasında yeşil filizler göründü. Yıllar içinde orman yeniden canlandı ve hayvanlar geri döndü.","Ormanın Yeniden Doğuşu","Yeşil Filizler","Doğa Olayları","İtfaiye Uçakları"],["Mahalledeki çocuklar boş arsada hep çöp görüyordu. Bir cumartesi eldiven ve torbalarla toplandılar. Çöpleri temizleyip çiçek ektiler. Şimdi arsa herkesin oyun alanı.","Arsadan Oyun Alanına","Eldiven ve Torbalar","Mahalle Hayatı","Cumartesi Kahvaltısı"],["Göçmen kuşlar her sonbahar sıcak ülkelere uçar. Binlerce kilometre yol giderken güneşi, yıldızları ve yeryüzündeki işaretleri kullanırlar. İlkbaharda yine aynı yuvalarına dönerler.","Kuşların Uzun Yolculuğu","Yıldızlar","Mevsimler","Kuş Yuvası Yapmak"],["Can'ın kardeşinin doğum günüydü ama Can'ın hediye alacak parası yoktu. Ona kendi elleriyle bir kutu oyun yapmaya karar verdi. Kardeşi hediyeyi o kadar sevdi ki her gün onunla oynadı.","En Güzel Hediye","Kutu Oyununun Kuralları","Doğum Günleri","Can'ın Bisikleti"],["Arılar olmasaydı pek çok meyve ve sebze yetişmezdi. Arılar çiçekten çiçeğe uçarken çiçek tozlarını taşır ve bitkilerin meyve vermesini sağlar. Bu yüzden arıları korumak hepimiz için önemlidir.","Arılar Neden Önemli?","Çiçek Tozları","Böceklerin Dünyası","Bal Kavanozu"],["Dünyanın en uzun nehirlerinden biri Nil'dir. Binlerce yıl önce insanlar Nil'in kıyısında tarım yaptı ve büyük şehirler kurdu. Nehrin taşkınları toprağı verimli hâle getiriyordu.","Nil ve Kıyısındaki Hayat","Nehrin Taşkınları","Nehirler","Çöldeki Develer"],
+  ["Zeynep resim yarışmasına katıldı ama derece alamadı. Önce çok üzüldü, resim yapmayı bırakmayı düşündü. Öğretmeni ona eski ve yeni resimlerini yan yana gösterdi. Zeynep ne kadar ilerlediğini görünce fırçasını yeniden eline aldı.","Vazgeçmemek","Eski Resimler","Sanat","Zeynep'in Kalem Kutusu"],
+  ["Eskiden haberler bir yerden bir yere ulaklarla ve güvercinlerle taşınırdı. Sonra telgraf ve telefon bulundu. Bugün bir mesaj saniyeler içinde dünyanın öbür ucuna ulaşıyor.","Haberleşmenin Hızlanması","Posta Güvercinleri","Teknoloji","Telefon Kılıfı"],
+  ["Bir köyün çeşmesi yıllardır kuruydu. Köylüler dağdaki kaynağı bulup hep birlikte kanal kazdılar. Günler süren çalışmanın sonunda çeşmeden yeniden su aktı. O gün köy meydanında şenlik yapıldı.","El Birliğiyle Gelen Su","Meydandaki Şenlik","Köy Hayatı","Dağ Yürüyüşü"],
+  ["Bukalemunlar bulundukları yere göre renk değiştirir. Yaprakların arasında yeşil, dalların üstünde kahverengi görünürler. Böylece düşmanları onları kolayca fark edemez.","Renk Değiştirerek Korunmak","Kahverengi Dallar","Sürüngenler","Yaprak Koleksiyonu"],
+  ["Ali yeni okulunda kimseyi tanımıyordu. İlk gün teneffüste tek başına oturdu. Ertesi gün bir çocuk ona topunu uzatıp oyuna çağırdı. Hafta bitmeden Ali'nin üç arkadaşı olmuştu.","Yeni Okulda İlk Arkadaşlar","Teneffüste Top","Okul Hayatı","Ali'nin Yeni Ayakkabıları"],
+  ["Kışın bazı hayvanlar yiyecek bulamaz. Ayılar, kirpiler ve yarasalar korunaklı bir yerde aylarca uyur. Bu uykuda kalpleri yavaşlar, çok az enerji harcarlar. İlkbahar gelince uyanıp yeniden beslenirler.","Kış Uykusu","Yavaşlayan Kalp","Hayvanların Yaşamı","Kış Sporları"],
+  ["Defne harçlığını biriktirmeye karar verdi. Her hafta bir kısmını kumbarasına attı, canı çekse de harcamadı. Aylar sonra kumbarasını açtığında istediği kitap setini alacak kadar parası vardı.","Biriktirmenin Ödülü","Kumbara","Para","Defne'nin Doğum Günü"],
+  ["Denizlere atılan plastikler yıllarca yok olmaz. Balıklar ve deniz kuşları onları yiyecek sanıp yutar. Bu yüzden birçok canlı zarar görür. Plastik kullanımını azaltmak denizleri korumanın ilk adımıdır.","Plastik Denizlere Zarar Veriyor","Deniz Kuşları","Çevre","Deniz Kenarında Piknik"],
+  ["Emir satranç turnuvasının ilk maçını kaybetti. Rakibinin hamlelerini defterine yazıp akşam tek tek inceledi. Sonraki maçlarda aynı hataları yapmadı ve turnuvayı üçüncü bitirdi.","Hatalardan Öğrenmek","Emir'in Defteri","Zekâ Oyunları","Satranç Tahtasının Rengi"],
+  ["Kardelen çiçeği kış bitmeden karın altından başını çıkarır. Soğuğa dayanıklıdır, donmuş toprağı delerek büyür. İnsanlar onu baharın ilk habercisi sayar.","Baharın Habercisi Kardelen","Donmuş Toprak","Çiçekler","Kardan Adam"] ] ];
 const BB2_K = { pre:[2, 3, 3], post:[3, 3, 4] };
 const BB2_ANIM = { fil:"elephant", tavşan:"rabbit", kedi:"cat", köpek:"dog", inek:"cow" };
 function bb2Pics(){ const C = qzCats(), out = []; Object.entries(C).forEach(([cat, c]) => c.items.forEach(x => out.push({ n: x.n, src: x.src, cat }))); Object.entries(BB2_ANIM).forEach(([n, k]) => { const src = TA_ANIMALS[k] && TA_ANIMALS[k](); if(src) out.push({ n, src, cat:"farm" }); }); const seen = new Set(); return out.filter(x => x.src && !seen.has(x.n) && seen.add(x.n)); }

@@ -1995,8 +1995,9 @@ html.game-mode #timerResetBtn.timer-btn.reset{display:inline-block !important}
   html:not(.game-mode) body #mainApp #instructionBox{grid-row:3;align-self:end;margin:5px 0 0 !important;border:0 !important;border-radius:14px 14px 0 0 !important;background:#E3F1FF !important;color:#14385F !important;font-size:12.5px !important;line-height:1.3 !important;padding:5px 12px 5px 44px !important;min-height:36px;box-sizing:border-box;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;box-shadow:none !important}
   html:not(.game-mode) body #mainApp #instructionBox *,html:not(.game-mode) body #mainApp #instructionBox .ib-lbl{color:#14385F !important}
   html:not(.game-mode) body #mainApp #instructionBox .example{display:none}
-  html:not(.game-mode) body #mainApp #instructionBox .instr-spk{left:6px;top:50%;margin-top:-15px;width:30px;height:30px;background:#fff;color:#1F3A5C !important}
-  html:not(.game-mode) body #mainApp #instructionBox .instr-spk *{color:#1F3A5C !important}
+  html:not(.game-mode) body #mainApp #instructionBox .instr-spk{left:6px;top:50%;margin-top:-15px;width:30px;height:30px;background:#fff}
+  html:not(.game-mode) body #mainApp #instructionBox .instr-spk:not(.playing),html:not(.game-mode) body #mainApp #instructionBox .instr-spk:not(.playing) *{color:#1F3A5C !important}
+  html:not(.game-mode) body #mainApp #instructionBox .instr-spk.playing,html:not(.game-mode) body #mainApp #instructionBox .instr-spk.playing *{color:#fff !important}   /* KURAL (basılı hoparlör her yerde aynı, 2026-12-12 b; kullanıcı bildirimi — yatayda basılı hoparlörün karesi koyu kalıyor, seçilmiyordu): yönerge okunurken hoparlör bütün tahtalarda (dikey · yatay · etkinlik · oyun · test) lacivert zemin üstünde BEYAZ "durdur" karesiyle görünür */
   html:not(.game-mode) body #mainApp #sdmtKey{grid-row:4;margin:4px 0 0}
   html:not(.game-mode) body #mainApp #board{grid-row:5 / 12;align-self:stretch;margin:0 !important;min-height:0;border-top:0 !important;border-radius:0 0 14px 14px !important;overflow-y:auto}
   html:not(.game-mode) body #mainApp #board[data-hold]{min-height:0 !important}
