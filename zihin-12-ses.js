@@ -158,11 +158,12 @@ function phOddTrials(){ const t = yzT(), pre = isPre(), n = !pre && t === 2 ? 4 
   return out; }
 
 /* --- Kaç Kez Duydun?: kelimeler arka arkaya okunur; resimdeki kelimeyi kaç kez duydun? Kolay 4 kelime, Orta 6, Zor 8 ve araya kafiyeli bir kelime (top – kop gibi değil, gerçek: buz – muz) karışır --- */
-function phCountTrials(){ const t = yzT(), pre = isPre(), L = [4, 6, 8][t], K = pre ? [3, 3, 4][t] : [3, 4, 4][t], B = phBank(), out = [], sig = new Set();
+function phCountTrials(){ const t = yzT(), pre = isPre(), L = [5, 7, 8][t], K = pre ? [3, 3, 4][t] : [3, 4, 4][t], B = phBank(), out = [], sig = new Set(), nc = mkCycle(Array.from({length: K}, (_, i) => i + 1));   /* 2026-12-14 d: kelime 1'den seçenek sayısına kadar her sayıda eşit sıklıkta duyulur; dizi bir kelime uzadı (aynı kelime art arda gelmesin) */
   for(let g = 0; g < 300 && out.length < PH_N(); g++){ const x = randomItem(B.filter(y => phSyl(y.w).length <= 2)); if(sig.has(x.w) && g < 150) continue; sig.add(x.w);
-    const n = 1 + Math.floor(Math.random() * (t === 0 ? 2 : 3)), rhy = B.filter(y => y.w !== x.w && phRk(y.w) === phRk(x.w)), fill = shuffleArray(B.filter(y => y.w !== x.w && phRk(y.w) !== phRk(x.w))).slice(0, L - n).map(y => y.w);
+    const n = nc(), rhy = B.filter(y => y.w !== x.w && phRk(y.w) === phRk(x.w)), fill = shuffleArray(B.filter(y => y.w !== x.w && phRk(y.w) !== phRk(x.w))).slice(0, L - n).map(y => y.w);
     if(t === 2 && rhy.length) fill[0] = randomItem(rhy).w; let seq = shuffleArray(Array(n).fill(x.w).concat(fill)); for(let z = 0; z < 20 && seq.some((w, i) => i && w === x.w && seq[i - 1] === x.w); z++) seq = shuffleArray(seq);
-    const opts = [n].concat(shuffleArray([n - 1, n + 1, n + 2].filter(v => v >= 0))).slice(0, K);
+    /* KURAL (sayı seçeneklerinde doğru cevap her sırada olabilir, 2026-12-14 d; tahminle geçme denetimi): seçenekler 1'den seçenek sayısına kadardır, kelime her sayıda eşit sıklıkta duyulur; doğru sayı en küçük, ortada ya da en büyük olabilir — önce hep n − 1, n + 1, n + 2 vardı ve kelime en çok 3 kez geçiyordu; doğru cevap hiç en büyük sayı olmuyordu (%3), çocuk en büyüğü eleyebiliyordu */
+    const opts = Array.from({length: K}, (_, i) => i + 1).sort((a, b) => (a === n ? -1 : b === n ? 1 : 0));   /* seçenekler 1 … K; doğru sayı her sırada olabilir */
     out.push(phQ(`<div style="width:min(30vw, 104px);margin:0 auto">${phPic(x)}</div>`, opts.map(v => phBig(v)), 0, { raw:true, text:true, prompt:`<b>${x.w}</b> kelimesini <b>kaç kez</b> duydun?`, sayParts:[`${x.w} kelimesini say.`].concat(seq), gap: 380, replay:true, phAns: n })); }
   return out; }
 

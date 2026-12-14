@@ -11,7 +11,7 @@ const ppSrc = (k) => { try{ for(const o of PP_PACKS()) if(o && o[k]) return o[k]
 const ppPic = (k) => skImg(ppSrc(k));
 const ppImgTag = (k, sz, extra) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:${sz};height:${sz};object-fit:contain;display:block;margin:auto;${extra || ""}">`;
 const PP_FIT = "min(62vw, 230px, max(calc(var(--zaIH,100vh) - 500px), calc(100vw - var(--zaIH,100vh))))";
-const PP_COL = ["#E5484D","#2F6FDE","#F5B700","#2E9E4F"], PP_CN = ["kırmızı","mavi","sarı","yeşil"];
+/* KURAL (renk körlüğünde ayırt edilen renkler, 2026-12-14 e; renk körlüğü denetimi): rengiyle ayırt edilmesi gereken görevlerde (kapı, küme, ok, iz, parça renkleri) kırmızı, yeşil ve mor uygulamanın ana paletindeki (ACC) tonlardır — önceki açık kırmızı (#E5484D) ile yeşil (#2E9E4F) yeşil-kırmızı renk körlüğünde (döteranopi, erkek çocukların yaklaşık %5'i) neredeyse aynı görünüyordu (benzetimde ΔE 4,5); mavi ile mor da karışıyordu. Doğru / yanlış geri bildirim renkleri değişmedi (✓ / ✗ işaretiyle birlikte). Ölçüm: renk_paleti.py */ const PP_COL = ["#AD0003","#2F6FDE","#F5B700","#0C6E4E"], PP_CN = ["kırmızı","mavi","sarı","yeşil"];
 
 /* ===================== PROBLEM ÇÖZME ===================== */
 /* --- Hangi Kapının Arkasında? (Yirmi Soru'dan uyarlama: soru sorarak eleme yerine ipuçlarıyla eleme). Renkli kapıların arkasında hayvanlar saklı; ipuçları hem okunur hem resimle gösterilir.
@@ -301,17 +301,19 @@ const ppSaat = (h) => { const t = Math.floor(h), y = h - t >= 0.5; return `saat 
 const ppSure = (d) => d === 0.5 ? "yarım saat" : d % 1 ? `${Math.floor(d)} buçuk saat` : `${d} saat`;
 const PP_JOB = [ { n:"ödev", d:"ödeve", g:"ödevin" }, { n:"oda toplama", d:"oda toplamaya", g:"oda toplaman" }, { n:"kitap okuma", d:"kitap okumaya", g:"kitap okuman" }, { n:"resim yapma", d:"resim yapmaya", g:"resim yapman" }, { n:"piyano çalışma", d:"piyano çalışmaya", g:"piyano çalışman" } ];
 const ppLoc = (h) => { const t = Math.floor(h); return h - t >= 0.5 ? `saat ${t} buçukta` : `saat ${t}'${({1:"de",2:"de",3:"te",4:"te",5:"te",6:"da",7:"de",8:"de",9:"da",10:"da",11:"de",12:"de"})[t]}`; };
-function ppDayTrials(){ const t = yzT(), N = YZ_N(), out = [], sig = new Set(), K = [3, 4, 4][t];
+function ppDayTrials(){ const t = yzT(), N = YZ_N(), out = [], sig = new Set(), K = [3, 4, 4][t], kalanC = mkCycle([1, 1.5, 2, 2.5]); let kalanIstek = kalanC();   /* 2026-12-14 d (her seçenek doğru olabilir kuralı): "ne kadar zamanın kalır?" sorusunda kalan süre 1, 1,5, 2 ve 2,5 saat eşit sıklıkta gelir (yarım saat de yanlış seçenek olabilsin diye en az 1 saat) — önce "yarım saat" %62 doğruydu */
   for(let g = 0; g < 300 && out.length < N; g++){ let q, ans, dis = [], key; const j = randomItem(PP_JOB);
     if(t === 0){ const s = 1 + Math.floor(Math.random() * 6) + (Math.random() < 0.3 ? 0.5 : 0), d = randomItem([0.5, 1, 1, 1.5, 2]); key = "a" + s + d + j.n;
       q = `${szCap(j.d)} <b>${ppLoc(s)}</b> başladın. ${szCap(j.g)} <b>${ppSure(d)}</b> sürüyor. <b>Saat kaçta</b> biter?`; ans = s + d; dis = [s + d + 0.5, s + d - 0.5, s + d + 1, s]; }
     else if(t === 1){ const e = 3 + Math.floor(Math.random() * 5), d = randomItem([0.5, 1, 1.5, 2]); key = "b" + e + d + j.n;
       q = `<b>${szCap(ppLoc(e))}</b> parka gideceksin. ${szCap(j.g)} <b>${ppSure(d)}</b> sürüyor. ${szCap(j.d)} <b>en geç</b> saat kaçta başlamalısın?`; ans = e - d; dis = [e, e - d + 0.5, e - d - 0.5, e + d]; }
-    else { const s = 2 + Math.floor(Math.random() * 3), e = s + 2 + Math.floor(Math.random() * 2), j2 = randomItem(PP_JOB.filter(x => x !== j)), d1 = randomItem([0.5, 1, 1.5]), d2 = randomItem([0.5, 1]); if(d1 + d2 >= e - s) continue; key = "c" + s + e + d1 + d2 + j.n;
+    else { const s = 2 + Math.floor(Math.random() * 3), e = s + 2 + Math.floor(Math.random() * 3), j2 = randomItem(PP_JOB.filter(x => x !== j)), d1 = randomItem([0.5, 1, 1.5]), d2 = randomItem([0.5, 1]); if(d1 + d2 >= e - s) continue; if(e - s - d1 - d2 !== kalanIstek && g < 250) continue; key = "c" + s + e + d1 + d2 + j.n;
       q = `<b>${szCap(ppLoc(s))}</b> başlıyorsun; <b>${ppLoc(e)}</b> misafir gelecek. ${szCap(j.g)} ${ppSure(d1)}, ${j2.g} ${ppSure(d2)} sürüyor. İkisini bitirince <b>ne kadar zamanın kalır</b>?`; ans = e - s - d1 - d2; dis = [ans + 0.5, ans - 0.5, ans + 1, e - s]; }
-    if(sig.has(key)) continue; sig.add(key); dis = [...new Set(dis.filter(v => v > 0 && v !== ans))].slice(0, K - 1); if(dis.length < K - 1) continue;
+    /* KURAL (sayı seçeneklerinde doğru cevap her sırada olabilir, 2026-12-14 d; tahminle geçme denetimi): yarım saat aralıklı seçeneklerde doğru saat bazen en küçük, bazen en büyük, bazen ortada olur — önce seçenekler hep "yarım saat önce, yarım saat sonra, bir saat sonra" idi; doğru cevap hep ikinci en küçüktü. Tuzak seçenek (başlama saati, parka gitme saati, toplam süre) yarı yarıya korunur */
+    if(sig.has(key)) continue; sig.add(key); { const tuzak = dis[dis.length - 1], alt = Math.floor(Math.random() * K), w = []; for(let i = 1; w.length < alt && i < 4; i++){ if(ans - 0.5 * i > 0) w.push(ans - 0.5 * i); } for(let i = 1; w.length < K - 1; i++) w.push(ans + 0.5 * i); if(tuzak > 0 && tuzak !== ans && !w.includes(tuzak) && Math.random() < 0.5){ const yan = w.filter(v => (v > ans) === (tuzak > ans)); if(yan.length){ const uz = yan.reduce((a, v) => Math.abs(v - ans) > Math.abs(a - ans) ? v : a, yan[0]); w[w.indexOf(uz)] = tuzak; } }   /* tuzak aynı yandaki en uzak seçeneğin yerine geçer: doğru cevabın sırası değişmez */ dis = w; }
+    if(dis.length < K - 1) continue;
     const fmt = t === 2 ? ppSure : ppSaat;
-    out.push(qzMake("", [ans].concat(dis).map(fmt), 0, { text:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay:true, ppAns: ans })); }
+    out.push(qzMake("", [ans].concat(dis).map(fmt), 0, { text:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay:true, ppAns: ans })); if(t === 2) kalanIstek = kalanC(); }
   return out; }
 
 /* --- Süre Kontrolü (Üç İş Bir Süre'den uyarlama: süreyi paylaştırmak yerine işlerin süreye sığıp sığmadığını önceden denetlemek). Süre ve işler kare şeritlerle gösterilir (okul öncesi de okuyabilir).
@@ -335,15 +337,15 @@ function ppTimeTrials(){ const t = yzT(), N = YZ_N(), pre = isPre(), out = [], s
 
 /* --- Strateji Seç (okul öncesinde yok): bir durumda en iyi yol hangisi? Düzenli arama, işi parçalara bölme, liste yapma, denetleme, yanlıştan ders alma gibi stratejiler --- */
 const PP_STRAT = [
-  ["Odada topunu kaybettin. Nasıl ararsın?", "Odayı köşe köşe, sırayla ararım.", "Rastgele oradan oraya bakarım.", "Hemen başka oyuncak alırım."],
+  ["Odada topunu kaybettin. Nasıl ararsın?", "Odayı köşe köşe, sırayla ararım.", "Rastgele oradan oraya bakar, sonra vazgeçerim.", "Hemen gidip yeni bir oyuncak isterim."],
   ["Çok uzun bir ödevin var.", "Parçalara ayırıp sırayla yaparım.", "Hepsini son dakikaya bırakırım.", "Bir oradan bir buradan atlayarak yaparım."],
-  ["Bir yapboz kuracaksın.", "Önce kenar parçalarını bulurum.", "Parçaları rastgele zorlarım.", "Kutudaki resme hiç bakmam."],
+  ["Bir yapboz kuracaksın.", "Önce kenar parçalarını bulurum.", "Parçaları rastgele zorlarım.", "Kutudaki resme hiç bakmadan birleştiririm."],
   ["Markete gideceksin, alacağın çok şey var.", "Bir liste yazarım.", "Aklımda tutarım, unutursam da olur.", "Gördüğüm her şeyi alırım."],
   ["Matematik sorusunun cevabını buldun.", "Bir kez daha kontrol ederim.", "Hemen sonraki soruya geçerim.", "Cevabı silip baştan yazarım."],
   ["Odan çok dağınık, toplayacaksın.", "Önce kitapları, sonra oyuncakları toplarım.", "Bir şeyi alıp başka yere bırakırım.", "Her şeyi dolaba tıkarım."],
   ["Oyunda hep aynı yerde kaybediyorsun.", "Neyi yanlış yaptığımı düşünüp başka yol denerim.", "Aynı şeyi aynen tekrar ederim.", "Oyunu hemen bırakırım."],
-  ["Yeni bir oyunun kurallarını bilmiyorsun.", "Önce kuralları okur ya da sorarım.", "Kuralları bilmeden oynarım.", "Başkası oynarken hiç bakmam."],
-  ["Yarın için okul çantanı hazırlayacaksın.", "Ders programına bakarak koyarım.", "Ne bulursam koyarım.", "Sabah aceleyle koyarım."],
+  ["Yeni bir oyunun kurallarını bilmiyorsun.", "Önce kuralları okur ya da sorarım.", "Kuralları hiç bilmeden hemen oynamaya başlarım.", "Başkası oynarken nasıl oynadığına hiç bakmam."],
+  ["Yarın için okul çantanı hazırlayacaksın.", "Ders programına bakarak koyarım.", "Çantama elime ne geçerse onu koyarım.", "Sabah okula giderken aceleyle koyarım."],
   ["Bloklardan yüksek bir kule yapacaksın.", "Büyük blokları alta koyarım.", "Küçük blokları alta koyarım.", "Blokları rastgele üst üste koyarım."],
   ["Bir kelimenin nasıl yazıldığından emin değilsin.", "Sözlüğe bakar ya da sorarım.", "Aklıma geldiği gibi yazarım.", "O kelimeyi hiç yazmam."],
   ["Sınava bir hafta var.", "Her gün biraz çalışırım.", "Son akşam hepsini çalışırım.", "Hiç çalışmam, nasılsa hatırlarım."],
@@ -355,9 +357,9 @@ const PP_STRAT = [
   ["Bir hikâye yazacaksın.","Önce başını, ortasını ve sonunu düşünürüm.","Aklıma ne gelirse yazarım.","Yalnız başlığını yazıp bırakırım."],
   ["Harçlığınla bir oyuncak almak istiyorsun ama paran yetmiyor.","Her hafta biraz biriktiririm.","Bütün paramı şekere harcarım.","Oyuncağı almaktan hemen vazgeçerim."],
   ["Tatile gideceksin, bavulunu hazırlayacaksın.","Gerekenleri yazıp tek tek işaretlerim.","Elime geçeni bavula atarım.","Bavulu yola çıkarken hazırlarım."],
-  ["Okuduğun yazıda anlamadığın bir yer var.","O bölümü yavaşça yeniden okurum.","Anlamadan devam ederim.","Kitabı kapatırım."],
+  ["Okuduğun yazıda anlamadığın bir yer var.","O bölümü yavaşça yeniden okurum.","Anlamasam da hiç durmadan devam ederim.","Kitabı kapatıp başka bir şey yaparım."],
   ["Sınıfta grup çalışması yapacaksınız.","İşleri aramızda paylaşırız.","Her işi tek başıma yaparım.","Kimin ne yapacağını hiç konuşmayız."],
-  ["Bisikletinle uzun bir yola çıkacaksın.","Önce lastiklere ve frenlere bakarım.","Hiç bakmadan yola çıkarım.","Yolda bozulursa düşünürüm."],
+  ["Bisikletinle uzun bir yola çıkacaksın.","Önce lastiklere ve frenlere bakarım.","Hiç bakmadan yola çıkarım.","Yolda bozulursa ne yapacağımı o zaman düşünürüm."],
   ["Hem ödevin var hem de odanı toplayacaksın.","Önce birini bitirir, sonra ötekine geçerim.","İkisini de yarım bırakırım.","Bir ondan bir bundan yaparım, hiçbiri bitmez."] ];
 function ppStratTrials(){ const t = yzT(), K = [2, 3, 3][t], N = Math.min(YZ_N(), PP_STRAT.length), out = [];
   shuffleArray(PP_STRAT.slice()).slice(0, N).forEach(([s, ok, b1, b2]) => { const q = `${s} <b>En iyi yol hangisi?</b>`;
@@ -425,21 +427,27 @@ const PP_USE_PRE = [["Yerdeki tozu toplaman gerek.","süpürge"], ["Kâğıdı i
   ["Ritim tutup müzik yapmak istiyorsun.","davul"],
   ["Parçaları birleştirip bir resim tamamlamak istiyorsun.","yapboz"],
   ["Tavşanını beslemek istiyorsun.","havuç"] ];
-const PP_USE_POST = [["Kova","Ters çevirip üstüne basarak yükseğe uzanmak","Saçını taramak","Saati öğrenmek"], ["Yastık","Kaleyi kurarken kale direği yapmak","Kâğıt kesmek","Su taşımak"], ["Makas","Paketin bandını kesmek","Odayı aydınlatmak","Yere uzanmak"],
-  ["Tarak","Plastilin üstüne çizgili desen yapmak","Çorba içmek","Saat kurmak"], ["Fincan","Kurabiye hamurunu daire biçiminde kesmek","Toz almak","Kâğıdı ikiye ayırmak"], ["Süpürge","Yüksekte kalan topu düşürmek","Yazı yazmak","Suyu ısıtmak"],
-  ["Saat","Yarışta ne kadar sürdüğünü ölçmek","Çiçek sulamak","Tırnak kesmek"], ["Lamba","Gölge oyunu oynamak","Masayı silmek","Kitap okumak için sayfa çevirmek"],
-  ["Şemsiye","Güneşte gölge yapmak","Çorba karıştırmak","Kapı kilitlemek"],
-  ["Gazete","Boya yaparken masayı örtmek","Su içmek","Saç kurutmak"],
-  ["Kaşık","Fidan dikmek için toprağı kazmak","Kâğıt kesmek","Düğme dikmek"],
-  ["Çorap","El kuklası yapmak","Çivi çakmak","Su taşımak"],
-  ["Karton kutu","Oyuncak ev yapmak","Çay demlemek","Camı silmek"],
-  ["Battaniye","Sandalyelerle çadır kurmak","Çorba içmek","Resim asmak"],
-  ["Cetvel","Koltuğun altına kaçan topu çekmek","Bardak yıkamak","Diş fırçalamak"],
-  ["Kitap","Kâğıdın altına koyup yazı altlığı yapmak","Çiçek sulamak","Saç taramak"],
-  ["Ataş","Kitapta kaldığın sayfayı işaretlemek","Çorba içmek","Yer süpürmek"],
-  ["Havlu","Kumsalda üstüne oturmak","Yazı yazmak","Tırnak kesmek"],
+const PP_USE_POST = [["Kova","Ters çevirip üstüne basarak yükseğe uzanmak","Saçını taramak, sonra da güzelce örgüsünü yapmak","Saatin kaç olduğunu öğrenmek"],
+  ["Yastık","Kaleyi kurarken kale direği yapmak","Kâğıdı makas gibi düzgünce ikiye kesmek","Musluktan bahçeye içinde su taşımak"],
+  ["Makas","Paketin bandını kesmek","Karanlık odayı aydınlatmak","Uzanıp dinlenmek"],
+  ["Tarak","Plastilin üstüne çizgili desen yapmak","Sıcak çorbayı kaşık gibi kullanıp içmek","Durmuş saati kurup yeniden çalıştırmak"],
+  ["Fincan","Hamurdan yuvarlak kurabiye kesmek","Masanın tozunu silip almak","Kâğıdı ortasından düzgünce ikiye ayırmak"],
+  ["Süpürge","Yüksekte kalan topu düşürmek","Deftere yazı yazmak","Çaydanlıktaki suyu kaynayana kadar ısıtmak"],
+  ["Saat","Yarışta ne kadar sürdüğünü ölçmek","Saksıdaki bütün çiçekleri tek tek sulamak","Uzayan tırnakları kısacık kesmek"],
+  ["Lamba","Duvarda gölge oyunu oynamak","Kirlenen masayı bezle silmek","Kitap okurken sayfaları çevirmek"],
+  ["Şemsiye","Güneşte gölge yapmak","Tencerede çorba karıştırmak","Kapıyı sıkıca kilitlemek"],
+  ["Gazete","Boya yaparken masayı örtmek","Susayınca içine su koyup içmek","Saçı taramak"],
+  ["Kaşık","Fidan dikmek için toprağı kazmak","Kâğıttan büyük bir yıldız kesip çıkarmak","Kopan düğmeyi gömleğe geri dikmek"],
+  ["Çorap","El kuklası yapmak","Duvara çivi çakmak","Musluktan bahçeye su taşımak"],
+  ["Karton kutu","Oyuncaklar için ev yapmak","Misafirlere çay demlemek","Camı silmek"],
+  ["Battaniye","Sandalyelerle çadır kurmak","Sıcak çorba içmek","Duvara çivi çakıp resim asmak"],
+  ["Cetvel","Koltuğun altına kaçan topu çekmek","Kirli bardakları köpüklü suyla yıkamak","Yemekten sonra dişlerini fırçalamak"],
+  ["Kitap","Kâğıdın altına koyup yazı altlığı yapmak","Saksıdaki çiçeklere su vermek","Sabah dağınık saçları güzelce taramak"],
+  ["Ataş","Kitapta kaldığın sayfayı işaretlemek","Sıcak çorba içmek","Odanın yerini süpürmek"],
+  ["Havlu","Kumsalda üstüne oturmak","Mektup yazmak","Tırnak kesmek"],
   ["Kavanoz","İçine kalemleri koymak","Kâğıt kesmek","Saç kurutmak"],
-  ["Sandalye","Arkasına ceket asmak","Su içmek","Mektup yazmak"] ];
+  ["Sandalye","Arkasına ceket asmak","Susayınca su içmek","Mektup yazmak"] ];
+/* KURAL (yazı boyu ipucu vermez, 2026-12-14 d; tahminle geçme denetimi): yazılı seçenekli sorularda doğru seçenek hep en uzun (ya da en kısa) yazı olmaz — çocuk okumadan en uzun seçeneği seçerek geçemez. Elinde Ne Var?'da doğru kullanım cümleydi, yanlışlar iki kelimeydi (doğru seçenek %96 en uzundu); yanlışlar da cümle oldu, boylar karıştı. Ölçüm: tahmin.py (doğru seçeneğin en uzun / en kısa olma oranı beklenenin yakınında) */
 /* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Ne Yaparsın? (yazılı) 11 → 24, Hedef Koy 6 → 20, Elinde Ne Var? okul sonrası 8 → 20 ve okul öncesi 8 → 13 (var olan resimlerle), Adımları İşaretle 8 → 20 (okul öncesi 5 → 13). Havuz her düzeyde oturumun en az iki katı; okul sonrası en az 20, okul öncesi en az 12 kayıt. Yeni kayıt eklenirken var olanlar silinmez; ölçüm: soru_havuzu.py */
 function ppUseTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [];
   if(pre){ const pool = PP_USE_PRE.filter(([, n]) => btObjSrc(n)), K = [2, 3, 4][t]; shuffleArray(pool.slice()).slice(0, N).forEach(([q, n]) => { const dis = shuffleArray(pool.filter(x => x[1] !== n)).slice(0, K - 1).map(x => x[1]);

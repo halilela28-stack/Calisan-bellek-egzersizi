@@ -28,7 +28,7 @@ const _soBag = {};
 function soSlot(n){ if(!(_soBag[n] && _soBag[n].length)) _soBag[n] = shuffleArray(Array.from({length: n}, (_, i) => i)); return _soBag[n].pop(); }
 function soQz(stim, opts, extra){ const q = qzMake(stim, opts, 0, extra), p = soSlot(q.opts.length), a = q.ans; [q.opts[a], q.opts[p]] = [q.opts[p], q.opts[a]]; q.ans = p; return q; }   /* cevap opts[0] verilir, yeri torbadan */
 function soTextQ(stim, story, opts, ans, extra){ const ord = shuffleArray(opts.map((_, i) => i)), j0 = ord.indexOf(ans), p0 = soSlot(opts.length); [ord[j0], ord[p0]] = [ord[p0], ord[j0]]; const shown = ord.map(i => opts[i]), a = ord.indexOf(ans);
-  return Object.assign({ stim, raw:true, text:true, opts: shown.map((o, i) => `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%"><b style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#7E3FA8;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px">${i + 1}</b><span style="font-size:15px;font-weight:700;line-height:1.25">${o}</span></div>`), ans: a,
+  return Object.assign({ stim, raw:true, text:true, opts: shown.map((o, i) => `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%"><b style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#7E3FA8;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px">${i + 1}</b><span style="font-size:${Math.max(...String(o).replace(/<[^>]+>/g, "").split(/\s+/).map(w => w.length)) >= 12 ? 12.5 : 15}px;font-weight:700;line-height:1.25;min-width:0;flex:1 1 auto;overflow-wrap:anywhere">${o}</span></div>`), ans: a,   /* KURAL (uzun kelime kartı taşmaz, 2026-12-14 d; sığma denetimi): 12 harf ve daha uzun kelimesi olan seçenekte yazı biraz küçülür, yine sığmazsa kelime kartın içinde bölünür — küçük telefonda Kolay'da (iki kart yan yana) "oynamıyorsun.", "kazanabilirsin." kartın kenarından taşıyordu */
     sayParts: [story].concat(shown.map((o, i) => `${SO_ORD[i]}: ${o.replace(/<[^>]+>/g, "")}`)), gap: 380, replay:true }, extra || {}); }
 const soStory = (txt, pics) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;max-width:360px;margin:0 auto">${pics ? `<div style="display:flex;gap:6px;justify-content:center">${pics}</div>` : ""}<div style="font-size:15px;font-weight:700;color:#1C2B39;line-height:1.35;text-align:center;background:#F7F1FB;border-radius:12px;padding:8px 12px">${txt}</div></div>`;
 
@@ -221,21 +221,22 @@ function so2ndTrials(){ const t = yzT(), out = [];
 
 /* ===================== SOSYAL ÇIKARIM ===================== */
 /* --- Uygun Cevap (Dinle ve Cevapla'dan uyarlama: soruyu cevaplamak yerine duruma uygun karşılığı seçmek). Durum ve söylenen söz okunur; en uygun cevap hangisi? --- */
-const SO_REPLY = [ ["Arkadaşın düştü ve dizini acıttı.", "İyi misin? Kalkmana yardım edeyim.", "Ha ha, düştün!", "Topu bana at."], ["Öğretmen “Günaydın çocuklar!” dedi.", "Günaydın öğretmenim!", "Bugün ne yiyeceğiz?", "Ben yoruldum."],
-  ["Arkadaşın “Resmimi beğendin mi?” diye sordu.", "Çok güzel olmuş, renkleri sevdim.", "Benimki daha güzel.", "Bilmem, başka şey konuşalım."], ["Annen “Sofraya gel, yemek hazır” dedi.", "Tamam anne, geliyorum.", "Ben yemek istemiyorum, git.", "Televizyon çok güzel."],
-  ["Bir arkadaşın “Doğum günüme gelir misin?” dedi.", "Çok isterim, teşekkür ederim!", "Pasta var mı yoksa gelmem.", "Ne zaman olduğu umurumda değil."], ["Kardeşin oyuncağını kırdığı için ağlıyor.", "Üzülme, birlikte yapıştırmayı deneyelim.", "Sen kırdın, sen ağla.", "Benim oyuncağım daha güzel."],
-  ["Komşu teyze sana kurabiye ikram etti.", "Teşekkür ederim, çok lezzetli.", "Bir tane daha ver.", "Ben kurabiye sevmem, al bunu."], ["Arkadaşın “Oyunu kaybettim” diyerek üzüldü.", "Bir dahaki sefere kazanabilirsin.", "Çünkü sen hiç iyi oynamıyorsun.", "Ben kazandım, yaşasın!"],
-  ["Yeni gelen bir çocuk “Merhaba, adım Deniz” dedi.", "Merhaba Deniz, hoş geldin! Tanıştığımıza sevindim.", "Seni tanımıyorum.", "Git başka yerde otur."], ["Öğretmen “Bu soruyu kim bilir?” diye sordu ve sen biliyorsun.", "Parmak kaldırıp sıramı beklerim.", "Hemen bağırarak söylerim.", "Arkadaşımın kulağına söylerim."],
+/* KURAL (yazı boyu ipucu vermez, 2026-12-14 d; tahminle geçme denetimi): Uygun Cevap, Yardım Et ve Kırıcı Söz'de doğru seçenek hep en uzun cümle olmaz — Uygun Cevap'ta doğru cevap %82 en uzundu; yanlış cevaplar da cümle oldu, boylar karıştı (doğru en uzun / en kısa olma oranı üçte bire yakın) */
+const SO_REPLY = [ ["Arkadaşın düştü ve dizini acıttı.", "İyi misin? Kalkmana yardım edeyim.", "Ha ha, düştün! Hiç dikkat etmiyorsun ki.", "Topu bana at da oyuna devam edelim."], ["Öğretmen “Günaydın çocuklar!” dedi.", "Günaydın öğretmenim!", "Bugün öğle yemeğinde ne yiyeceğiz?", "Ben çok yoruldum, uyumak istiyorum."],
+  ["Arkadaşın “Resmimi beğendin mi?” diye sordu.", "Çok güzel olmuş, renkleri sevdim.", "Benimki daha güzel.", "Bilmem, başka şey konuşalım."], ["Annen “Sofraya gel, yemek hazır” dedi.", "Tamam anne, geliyorum.", "Yemek istemiyorum.", "Televizyon çok güzel."],
+  ["Bir arkadaşın “Doğum günüme gelir misin?” dedi.", "Çok isterim, teşekkür ederim!", "Pasta var mı yoksa gelmem.", "Ne zaman, umurumda değil."], ["Kardeşin oyuncağını kırdığı için ağlıyor.", "Üzülme, birlikte yapıştırmayı deneyelim.", "Sen kırdın, sen ağla.", "Benim oyuncağım daha güzel."],
+  ["Komşu teyze sana kurabiye ikram etti.", "Teşekkür ederim, çok lezzetli.", "Bir tane daha ver, bu az geldi.", "Ben kurabiye sevmem, al bunu."], ["Arkadaşın “Oyunu kaybettim” diyerek üzüldü.", "Bir dahaki sefere kazanabilirsin.", "Çünkü sen hiç iyi oynamıyorsun.", "Ben kazandım, yaşasın!"],
+  ["Yeni gelen bir çocuk “Merhaba, adım Deniz” dedi.", "Merhaba Deniz, hoş geldin! Tanıştığımıza sevindim.", "Seni tanımıyorum, benimle konuşma, başka yere otur.", "Git başka yerde otur."], ["Öğretmen “Bu soruyu kim bilir?” diye sordu ve sen biliyorsun.", "Parmak kaldırıp sıramı beklerim.", "Hemen ayağa kalkıp bağırarak söylerim.", "Arkadaşımın kulağına söylerim."],
   ["Arkadaşın “Kalemimi kaybettim” dedi.","İstersen benimkini kullanabilirsin.","Dikkat etseydin kaybetmezdin.","Bugün hava çok güzel."],
-  ["Ninen “Nasılsın yavrum?” diye sordu.","İyiyim nineciğim, sen nasılsın?","Sana ne.","Televizyonda çizgi film var."],
-  ["Arkadaşın yeni ayakkabılarını gösterdi.","Çok güzelmiş, güle güle giy.","Benimkiler daha pahalı.","Karnım acıktı."],
-  ["Öğretmen “Ödevini neden yapmadın?” diye sordu.","Özür dilerim, yarın getireceğim.","Canım istemedi.","Teneffüs ne zaman?"],
-  ["Kardeşin “Benimle oynar mısın?” dedi.","Olur, hangi oyunu oynayalım?","Git başımdan.","Ayakkabım nerede?"],
-  ["Arkadaşın “Dedem hastanede” dedi.","Çok geçmiş olsun, umarım çabuk iyileşir.","Benim dedem hiç hasta olmaz.","Bugün yemekte ne var?"],
-  ["Baban “Bana yardım eder misin?” dedi.","Tabii baba, ne yapmamı istersin?","Hep ben mi yapacağım?","Topum nerede?"],
-  ["Bir arkadaşın “Bu oyunu bilmiyorum” dedi.","İstersen sana öğretebilirim.","Bunu bilmeyen mi var?","Benim kırmızı bir kalemim var."],
-  ["Bakkal amca “İyi günler” dedi.","Size de iyi günler.","Bana ne.","Benim ayakkabım yeni."],
-  ["Arkadaşın “Yarışmayı kazandım!” dedi.","Tebrik ederim, çok sevindim!","Şansın varmış, o kadar.","Benim de kedim var."] ];
+  ["Ninen “Nasılsın yavrum?” diye sordu.", "İyiyim nineciğim, sen nasılsın?", "Sana ne, sorma bana böyle şeyler.", "Televizyonda şimdi çizgi film var."],
+  ["Arkadaşın yeni ayakkabılarını gösterdi.", "Çok güzelmiş, güle güle giy.", "Benimkiler seninkilerden daha pahalı.", "Karnım acıktı."],
+  ["Öğretmen “Ödevini neden yapmadın?” diye sordu.", "Özür dilerim, yarın getireceğim.", "Canım istemedi, bundan sonra da yapmam.", "Teneffüs ne zaman?"],
+  ["Kardeşin “Benimle oynar mısın?” dedi.", "Olur, hangi oyunu oynayalım?", "Git başımdan, beni rahat bırak.", "Ayakkabımı gördün mü, nerede?"],
+  ["Arkadaşın “Dedem hastanede” dedi.", "Çok geçmiş olsun, çabuk iyileşsin.", "Benim dedem hiç hasta olmaz.", "Bugün okulda öğle yemeğinde ne var?"],
+  ["Baban “Bana yardım eder misin?” dedi.", "Tabii baba, ne yapmamı istersin?", "Hep ben mi yapacağım? Başkası yapsın.", "Topumu gördün mü, odada mı kaldı?"],
+  ["Bir arkadaşın “Bu oyunu bilmiyorum” dedi.", "İstersen sana öğretebilirim.", "Bunu bilmeyen mi var? Çok kolay.", "Benim kırmızı bir kalemim var."],
+  ["Bakkal amca “İyi günler” dedi.", "Size de iyi günler.", "Bana ne, ben selam vermem.", "Benim ayakkabım yeni."],
+  ["Arkadaşın “Yarışmayı kazandım!” dedi.", "Tebrik ederim, çok sevindim!", "Şansın varmış, o kadar.", "Benim de kedim var."] ];
 function soReplyTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_REPLY.slice()).slice(0, SO_N()).forEach(([sit, ok, b1, b2]) => out.push(soTextQ(soStory(sit), sit + " En uygun cevap hangisi?", [ok, b1, b2].slice(0, K), 0, { prompt:"En <b>uygun cevap</b> hangisi?", soAns: ok })));
   return out; }
@@ -310,29 +311,29 @@ function soTurnTrials(){ const t = yzT(), pre = isPre(), out = [];
   return out; }
 
 /* --- Nasıl Yardım Edersin?: birinin sorunu anlatılır; en iyi yardım hangisi? (Sorun resimleri gelince resimli olacak) --- */
-const SO_HELP = [ ["Nine ağır poşetleri taşımakta zorlanıyor.", "Poşetlerden birini taşırım.", "Hızlıca yanından geçerim.", "Poşetlerin içine bakarım."], ["Arkadaşının kalemi kırıldı, ödev yazacak.", "Kendi kalemimi ödünç veririm.", "Kırık kaleme gülerim.", "Ödevi onun yerine yazarım."],
-  ["Kardeşin ayakkabısını bağlayamıyor.", "Nasıl bağlandığını gösteririm.", "Ayakkabısını saklarım.", "Bağlamadan koşmasını söylerim."], ["Arkadaşın yeni geldiği okulda yalnız oturuyor.", "Yanına gidip oyuna çağırırım.", "Onu görmezden gelirim.", "Başkalarına onu anlatırım."],
+const SO_HELP = [ ["Nine ağır poşetleri taşımakta zorlanıyor.", "Poşetlerden birini taşırım.", "Hızlıca yanından geçip giderim.", "Poşetlerin içinde ne var diye bakarım."], ["Arkadaşının kalemi kırıldı, ödev yazacak.", "Kendi kalemimi ödünç veririm.", "Kırık kaleme gülerim.", "Ödevi onun yerine yazarım."],
+  ["Kardeşin ayakkabısını bağlayamıyor.", "Nasıl bağlandığını gösteririm.", "Ayakkabısını saklarım.", "Bağlamadan koşmasını söylerim."], ["Arkadaşın yeni geldiği okulda yalnız oturuyor.", "Yanına gidip oyuna çağırırım.", "Onu görmezden gelip oynamaya devam ederim.", "Başkalarına onu fısıldayarak anlatırım."],
   ["Annen sofrayı kuruyor.", "Tabakları dağıtırım.", "Yemeğin ne zaman biteceğini sorarım.", "Odama gidip oyun oynarım."], ["Arkadaşın suyunu masaya döktü.", "Peçeteyle silmesine yardım ederim.", "Herkese döktüğünü söylerim.", "Kalkıp giderim."],
   ["Küçük bir çocuk parkta annesini kaybetmiş, ağlıyor.", "Bir büyüğe haber veririm.", "Onu kendi başına bırakırım.", "Onu evime götürürüm."], ["Arkadaşın matematik sorusunu anlamadı.", "Nasıl çözdüğümü anlatırım.", "Cevabı söylemem, saklarım.", "Ona bilmiyorsun derim."],
   ["Öğretmen kucak dolusu kitapla kapıya geldi.","Kapıyı açarım.","Geçmesini beklerim, bir şey yapmam.","Kitapları sayarım."],
   ["Arkadaşının ayakkabı bağcığı çözülmüş, fark etmedi.","Bağcığının çözüldüğünü söylerim.","Düşmesini beklerim.","Arkasından gülerim."],
   ["Deden gözlüğünü bulamıyor.","Onunla birlikte ararım.","Kendi bulsun diye bakmam.","Gözlüğünü saklarım."],
   ["Kardeşin yüksek raftaki kitaba uzanamıyor.","Kitabı ona uzatırım.","Boyunun kısa olduğunu söylerim.","Kitabı kendime alırım."],
-  ["Arkadaşın beslenmesini evde unutmuş.","Beslenmemi onunla paylaşırım.","Hepsini onun önünde yerim.","Unuttuğunu herkese söylerim."],
+  ["Arkadaşın beslenmesini evde unutmuş.","Beslenmemi onunla paylaşırım.","Hepsini onun önünde tek başıma yerim.","Unuttuğunu bütün sınıfa yüksek sesle söylerim."],
   ["Komşunun kedisi ağaçta kalmış, inemiyor.","Bir büyüğe haber veririm.","Ağaca taş atarım.","Yoluma devam ederim."],
   ["Annen çamaşırları asıyor.","Mandalları uzatırım.","Çamaşırları yere atarım.","Dışarı oyuna çıkarım."],
   ["Arkadaşın boya kalemlerini yere dökmüş.","Toplamasına yardım ederim.","Kalemlerin üstünden atlarım.","Kalemlerden birini alırım."],
   ["Yolda birinin cüzdanı düştü, fark etmedi.","Seslenip cüzdanını veririm.","Cüzdanı cebime koyarım.","Görmemiş gibi yaparım."],
   ["Arkadaşın ödev sayfasını bulamıyor.","Hangi sayfa olduğunu gösteririm.","Bulamadığı için gülerim.","Kendi ödevime bakarım."],
   ["Baban market poşetlerini arabadan indiriyor.","Hafif poşetleri ben taşırım.","Poşetleri karıştırırım.","İçeri girip televizyonu açarım."],
-  ["Sınıf arkadaşın koltuk değnekleriyle merdivenden iniyor.","Çantasını taşımayı teklif ederim.","Önüne geçip hızla inerim.","Durup onu izlerim."] ];
+  ["Sınıf arkadaşın koltuk değnekleriyle merdivenden iniyor.","Çantasını taşımayı teklif ederim.","Önüne geçip hızla inerim.","Durup merdivende onu izlerim, karışmam."] ];
 function soHelpTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_HELP.slice()).slice(0, SO_N()).forEach(([s, ok, b1, b2]) => out.push(soTextQ(soStory(s), s + " En iyi nasıl yardım edersin?", [ok, b1, b2].slice(0, K), 0, { prompt:"En iyi <b>nasıl yardım edersin</b>?", soAns: ok })));
   return out; }
 
 /* --- Kırıcı Söz (okul öncesinde yok): durumda söylenebilecek sözlerden hangisi karşıdakini kırar? Zor'da kırıcı söz "şaka" kılığındadır --- */
-const SO_HURT = [ ["Arkadaşın yeni gözlük taktı.", "Gözlükle çok komik görünüyorsun!", "Gözlüğün sana yakışmış.", "Artık daha iyi görüyor musun?"], ["Arkadaşın resim yarışmasında kazanamadı.", "Zaten resmin hiç güzel değildi.", "Bir dahaki sefere yine dene.", "Resminin renkleri çok güzeldi."],
-  ["Kardeşin şarkı söylüyor.", "Sesin kulağımı acıtıyor, sus!", "Bu şarkıyı nereden öğrendin?", "Birlikte söyleyelim mi?"], ["Arkadaşın koşuda geride kaldı.", "Kaplumbağa bile senden hızlı!", "Yorulmuş olmalısın, dinlen.", "Yarın birlikte çalışalım mı?"],
+const SO_HURT = [ ["Arkadaşın yeni gözlük taktı.", "Gözlükle çok komik görünüyorsun!", "Gözlüğün sana yakışmış.", "Artık tahtayı daha iyi görüyor musun?"], ["Arkadaşın resim yarışmasında kazanamadı.", "Zaten resmin hiç güzel değildi.", "Bir dahaki sefere yine dene.", "Resminin renkleri çok güzeldi."],
+  ["Kardeşin şarkı söylüyor.", "Sesin kulağımı acıtıyor, sus!", "Bu şarkıyı nereden öğrendin?", "Birlikte söyleyelim mi?"], ["Arkadaşın koşuda geride kaldı.", "Kaplumbağa bile senden hızlı!", "Yorulmuş olmalısın, biraz dinlen istersen.", "Yarın okulda birlikte çalışalım mı?"],
   ["Arkadaşın sana kendi yaptığı kurabiyeyi verdi.", "Bu ne biçim kurabiye, çok kötü!", "Teşekkür ederim, eline sağlık.", "Tarifini bana da öğretir misin?"], ["Yeni gelen çocuk Türkçeyi yeni öğreniyor.", "Doğru konuşamıyorsun bile!", "İstersen sana yardım ederim.", "Hangi dilleri biliyorsun?"],
   ["Arkadaşın saçını kısacık kestirmiş.","Saçın çok kötü olmuş!","Yeni saçın sana yakışmış.","Saçını nerede kestirdin?"],
   ["Arkadaşın okurken bir kelimede takıldı.","Okumayı bile bilmiyorsun!","Acele etme, bekliyoruz.","Bu kelime gerçekten zor."],
@@ -340,14 +341,14 @@ const SO_HURT = [ ["Arkadaşın yeni gözlük taktı.", "Gözlükle çok komik g
   ["Arkadaşın topu kaçırdı ve takımınız gol yedi.","Senin yüzünden kaybettik!","Olur böyle şeyler, devam edelim.","Bir dahaki sefere tutarsın."],
   ["Arkadaşın yemeğini yavaş yiyor.","Kaplumbağa gibi yiyorsun, bıktım!","Acele etme, seni bekliyorum.","Yemeğin güzel mi?"],
   ["Yeni gelen çocuk oyunun kurallarını bilmiyor.","Sen bu oyunu bozarsın, çekil!","Gel, sana kuralları anlatayım.","İlk turda bizi izleyebilirsin."],
-  ["Arkadaşın eski bir çanta taşıyor.","Çantan çok eski, hiç yakışmıyor!","Çantanın rengi güzelmiş.","Çantanda kaç göz var?"],
+  ["Arkadaşın eski bir çanta taşıyor.","Çantan çok eski, hiç yakışmıyor!","Çantanın rengi çok güzelmiş, nereden aldın?","Çantanda kaç göz var?"],
   ["Arkadaşın tahtada soruyu yanlış çözdü.","Bunu bilmeyen mi olur?","Bu soru beni de zorladı.","Birlikte yeniden bakalım mı?"],
   ["Kardeşin karanlıktan korktuğunu söyledi.","Bebek gibisin, korkak!","Ben de bazen korkuyorum.","İstersen ışığı açık bırakalım."],
   ["Arkadaşın dişlerine tel taktırmış.","Ağzın demir dolu, çok çirkin!","Tel takmak acıtıyor mu?","Dişlerin çok güzel olacak."],
   ["Arkadaşın ip atlarken ipe takıldı.","Sen bunu hiç beceremiyorsun!","Bir daha dene, olacak.","İstersen ipi ben çevireyim."],
-  ["Arkadaşının boyu sınıftakilerden kısa.","Sen çok kısasın, top oynayamazsın!","Gel, bizim takımda oyna.","Sen çok hızlı koşuyorsun."],
+  ["Arkadaşının boyu sınıftakilerden kısa.","Sen çok kısasın, top oynayamazsın!","Gel, bizim takımda oyna.","Sen çok hızlı koşuyorsun, kaleye geç."],
   ["Arkadaşın evden getirdiği yemeği yiyor.","Yemeğin iğrenç kokuyor!","Yemeğin güzel görünüyor.","Afiyet olsun."],
-  ["Arkadaşın sunum yaparken heyecanlandı, sesi titredi.","Sesin titriyordu, çok komiktin!","Sunumun güzeldi.","Ben de olsam heyecanlanırdım."] ];
+  ["Arkadaşın sunum yaparken heyecanlandı, sesi titredi.","Sesin titriyordu, çok komiktin!","Sunumun güzeldi.","Ben de olsam çok heyecanlanırdım, normal bu."] ];
 function soHurtTrials(){ const t = yzT(), K = [2, 3, 3][t], out = [];
   shuffleArray(SO_HURT.slice()).slice(0, SO_N()).forEach(([s, bad, k1, k2]) => out.push(soTextQ(soStory(s), s + " Hangi söz onu kırar?", [bad, k1, k2].slice(0, K), 0, { prompt:"Hangi söz onu <b>kırar</b>?", soAns: bad })));
   return out; }

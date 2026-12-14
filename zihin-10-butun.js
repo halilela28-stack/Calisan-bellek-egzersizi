@@ -20,7 +20,7 @@ function btTopTrials(){ const t = yzT(), c = BT_TOP[isPre() ? "pre" : "post"], K
   return out; }
 
 /* --- Ayna Görüntüsü: renkli karelerden desen ve yanında dikey ayna çizgisi; aynadaki görüntüyü seç. Çeldiriciler: desenin aynısı, baş aşağı hâli, ters dönmüşü (180°) --- */
-const BT_COLS = ["#E5484D","#2F6FDE","#F5B700","#2E9E4F"];
+/* KURAL (renk körlüğünde ayırt edilen renkler, 2026-12-14 e; renk körlüğü denetimi): rengiyle ayırt edilmesi gereken görevlerde (kapı, küme, ok, iz, parça renkleri) kırmızı, yeşil ve mor uygulamanın ana paletindeki (ACC) tonlardır — önceki açık kırmızı (#E5484D) ile yeşil (#2E9E4F) yeşil-kırmızı renk körlüğünde (döteranopi, erkek çocukların yaklaşık %5'i) neredeyse aynı görünüyordu (benzetimde ΔE 4,5); mavi ile mor da karışıyordu. Doğru / yanlış geri bildirim renkleri değişmedi (✓ / ✗ işaretiyle birlikte). Ölçüm: renk_paleti.py */ const BT_COLS = ["#AD0003","#2F6FDE","#F5B700","#0C6E4E"];
 const BT_MIR = { pre:{ n:[3, 3, 3], f:[3, 4, 5], k:[2, 3, 3] }, post:{ n:[3, 4, 4], f:[4, 6, 8], k:[3, 4, 4] } };
 function btGridSvg(n, cells, sz){ const s = 100 / n; let r = `<rect x="0" y="0" width="100" height="100" fill="#fff" stroke="#1F3A5C" stroke-width="2.5"/>`;
   cells.forEach((col, i) => { if(col < 0) return; r += `<rect x="${(i % n) * s + 1.5}" y="${Math.floor(i / n) * s + 1.5}" width="${s - 3}" height="${s - 3}" rx="3" fill="${BT_COLS[col]}"/>`; });
@@ -98,14 +98,14 @@ const BT_SHN = { daire:"yuvarlak", kare:"kare", ucgen:"üçgen", yildiz:"yıldı
 const btShape = (s, c, sz, outline) => `<svg viewBox="0 0 100 100" style="width:${sz};height:${sz};display:block;margin:auto"><path d="${BT_SH[s]}" fill="${outline ? "none" : BT_COLS[c]}" stroke="${outline ? "#1F3A5C" : "rgba(0,0,0,.35)"}" stroke-width="${outline ? 7 : 3}" stroke-linejoin="round"/></svg>`;
 function btSetsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [], sig = new Set(), SH = Object.keys(BT_SH);
   const kinds = t === 0 ? ["orta"] : t === 1 ? ["orta","sol","sag"] : ["nere"];
-  const kc = mkCycle(kinds);
+  const kc = mkCycle(kinds), rc = mkCycle([0, 1, 2, 3]);   /* KURAL (her seçenek eşit sıklıkta doğru, 2026-12-14 d; tahminle geçme denetimi): "Bu şekil nereye gider?" sorusunda şekil önce bölgeye göre seçilir — rastgele şekilde "Hiçbir halkaya" %57 doğru oluyordu, çocuk hep onu seçerek geçebiliyordu */
   for(let g = 0; g < 300 && out.length < N; g++){ const col = Math.floor(Math.random() * 4), sh = randomItem(SH), kind = kc(), A = (s, c) => ({ s, c }), all = []; SH.forEach(s => [0, 1, 2, 3].forEach(c => all.push(A(s, c))));
     const region = (o) => (o.c === col ? 1 : 0) + (o.s === sh ? 2 : 0);   /* 1 sol (renk), 2 sağ (şekil), 3 orta, 0 dışarı */
     const lbl = (side) => pre ? (side === "l" ? `<span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:${BT_COLS[col]};border:2px solid #fff;box-shadow:0 0 0 2px ${BT_COLS[col]}"></span>` : `<span style="display:inline-block;width:28px;height:28px">${btShape(sh, 0, "28px", true)}</span>`)
       : `<b style="font-size:15px">${side === "l" ? BT_CN[col] : BT_SHN[sh]}</b>`;
     const venn = `<div style="position:relative;width:250px;height:150px;margin:0 auto"><svg viewBox="0 0 250 150" width="250" height="150" style="position:absolute;left:0;top:0"><circle cx="92" cy="85" r="60" fill="${BT_COLS[col]}22" stroke="${BT_COLS[col]}" stroke-width="4"/><circle cx="158" cy="85" r="60" fill="#1F3A5C14" stroke="#1F3A5C" stroke-width="4"/></svg><div style="position:absolute;left:44px;top:0">${lbl("l")}</div><div style="position:absolute;right:44px;top:0">${lbl("r")}</div></div>`;
     let q, right, dis, opts, ans = 0, textOpts = false;
-    if(kind === "nere"){ const o = randomItem(all), reg = region(o), NM = ["Hiçbir halkaya", "Yalnız sol halkaya", "Yalnız sağ halkaya", "İki halkanın ortasına"];
+    if(kind === "nere"){ const istek = rc(), o = randomItem(all.filter(x => region(x) === istek)), reg = region(o), NM = ["Hiçbir halkaya", "Yalnız sol halkaya", "Yalnız sağ halkaya", "İki halkanın ortasına"];
       q = `Bu şekil <b>nereye</b> gider?`; const key = kind + o.s + o.c + col + sh; if(sig.has(key)) continue; sig.add(key);
       opts = NM.map(x => `<b style="font-size:16px">${x}</b>`); ans = reg; textOpts = true;
       out.push(qzMake(`<div style="display:flex;align-items:center;justify-content:center;gap:14px">${venn}<div style="width:70px;height:70px;border:3px solid var(--line);border-radius:12px;background:#fff;padding:6px;box-sizing:border-box">${btShape(o.s, o.c, "100%")}</div></div>`, opts, ans, { raw:true, text:true, fixed:true, prompt: q, say:"Bu şekil nereye gider?", btAns: reg })); continue; }
@@ -292,7 +292,7 @@ const BT_SPIC = {
 function btSpicPart(p, col){ const [sh, x, y, a, b] = p, S = 'stroke="#1F3A5C" stroke-width="2" stroke-linejoin="round"';
   if(sh === "dik") return `<rect x="${x - a}" y="${y - b}" width="${2 * a}" height="${2 * b}" fill="${col}" ${S}/>`; if(sh === "kare") return `<rect x="${x - a}" y="${y - a}" width="${2 * a}" height="${2 * a}" fill="${col}" ${S}/>`;
   if(sh === "daire") return `<circle cx="${x}" cy="${y}" r="${a}" fill="${col}" ${S}/>`; return b === "ters" ? `<path d="M${x - a} ${y - a}H${x + a}L${x} ${y + a}Z" fill="${col}" ${S}/>` : `<path d="M${x} ${y - a}L${x + a} ${y + a * .8}H${x - a}Z" fill="${col}" ${S}/>`; }
-const BT_SPIC_COL = ["#F5B700","#E5484D","#2E6FD8","#1E9E5A","#8E4EC6","#F2780C"];
+/* KURAL (renk körlüğünde ayırt edilen renkler, 2026-12-14 e; renk körlüğü denetimi): rengiyle ayırt edilmesi gereken görevlerde (kapı, küme, ok, iz, parça renkleri) kırmızı, yeşil ve mor uygulamanın ana paletindeki (ACC) tonlardır — önceki açık kırmızı (#E5484D) ile yeşil (#2E9E4F) yeşil-kırmızı renk körlüğünde (döteranopi, erkek çocukların yaklaşık %5'i) neredeyse aynı görünüyordu (benzetimde ΔE 4,5); mavi ile mor da karışıyordu. Doğru / yanlış geri bildirim renkleri değişmedi (✓ / ✗ işaretiyle birlikte). Ölçüm: renk_paleti.py */ const BT_SPIC_COL = ["#F5B700","#AD0003","#2E6FD8","#0C6E4E","#4B1F7A","#F2780C"];
 const btSpicPic = (parts, w) => `<svg viewBox="0 0 100 100" width="${w}" height="${w}" style="display:block;margin:auto">${parts.map((p, i) => btSpicPart(p, BT_SPIC_COL[i % 6])).join("")}</svg>`;
 const btSpicSet = (parts, w) => { const k = parts.length, cols = Math.min(k, 3), cw = 100 / cols, rows = Math.ceil(k / cols), rh = 100 / rows;   /* parçalar ayrı ayrı, büyüklük oranları korunarak */
   return `<svg viewBox="0 0 100 100" width="${w}" height="${w}" style="display:block;margin:auto">${parts.map((p, i) => { const c = i % cols, r = Math.floor(i / cols), sc = Math.min(cw, rh) / 62; return `<g transform="translate(${elF(c * cw + cw / 2)} ${elF(r * rh + rh / 2)}) scale(${elF(sc)}) translate(${-p[1]} ${-p[2]})">${btSpicPart(p, BT_SPIC_COL[i % 6])}</g>`; }).join("")}</svg>`; };
@@ -308,7 +308,7 @@ function btSpicTrials(){ const t = yzT(), pre = isPre(), K = pre ? [3, 3, 4][t] 
       out.push(qzMake(`<div style="width:min(44vw, calc(var(--zaIH,100vh) * 0.24), 170px);margin:0 auto">${btSpicSet(parts, "100%")}</div>`, [k].concat(others).map(x => btSpicPic(BT_SPIC[x], "92%")), 0, { raw:true, prompt:"Bu şekillerle <b>hangi resim</b> yapılır?", say:"Bu şekillerle hangi resim yapılır?", replay: pre, btAns: "r" + k })); } });
   return shuffleArray(out); }
 /* Haritada Kesişim (okul öncesinde yok) */
-const BT_STR_H = [["Kırmızı Sokak ile","#E5484D"], ["Mavi Sokak ile","#2E6FD8"], ["Yeşil Sokak ile","#1E9E5A"], ["Sarı Sokak ile","#F5B700"]];
+const BT_STR_H = [["Kırmızı Sokak ile","#AD0003"], ["Mavi Sokak ile","#2E6FD8"], ["Yeşil Sokak ile","#0C6E4E"], ["Sarı Sokak ile","#F5B700"]];   /* 2026-12-14 e: renk körlüğünde ayırt edilen renkler kuralı (sokak renkleri) */
 const BT_STR_V = [["Yıldız Caddesi'nin","star"], ["Kalp Caddesi'nin","heart"], ["Ay Caddesi'nin","moon"], ["Ev Caddesi'nin","house"]];
 function btMapTrials(){ const t = yzT(), n = [3, 4, 4][t], N = YZ_N(), out = [], seen = new Set(), H = shuffleArray(BT_STR_H.slice()).slice(0, n), V = shuffleArray(BT_STR_V.slice()).slice(0, n);
   for(let g = 0; g < 300 && out.length < N; g++){ const r = Math.floor(Math.random() * n), c = Math.floor(Math.random() * n); let ans = r * n + c, say = `${H[r][0]} ${V[c][0]} kesiştiği köşe`;

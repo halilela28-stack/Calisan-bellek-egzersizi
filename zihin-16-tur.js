@@ -4,7 +4,7 @@
    İşlemleme hızı Sembol Kodlama (WISC Kodlama tarzı) · Göz takip Dolanık Yollar (DTVP iz takibi) · Yürütücü işlev Boyut–Renk Kartları (DCCS) · Çalışan bellek Geriye Rakam Dizisi · Sözel bellek Kelime Öğrenme (RAVLT tarzı, kısa)
    · Görsel bellek Desen Tanıma (Benton tarzı) · Sözel organizasyon Anlam İlişkisi (Piramitler ve Palmiyeler tarzı) · Sözel kavrama Dilbilgisi Anlama (TROG tarzı) · Görsel organizasyon Şekil Sabitliği (DTVP)
    · Algısal akıl yürütme Renkli Matrisler (Raven tarzı) · Ardıl işlemleme Kelime Dizisi (CAS tarzı; alan tura ilk kez girdi). Her oyun bir maddeyi gösterir ve sonucu answer(doğru mu) ile bildirir; basamak kuralı zihin-4'teki ortak kuraldır */
-const TR_COLS = { kırmızı:"#E5484D", mavi:"#2E6FD8", yeşil:"#1E9E5A", sarı:"#F5B700", mor:"#8E4EC6", turuncu:"#F2780C" };
+/* KURAL (renk körlüğünde ayırt edilen renkler, 2026-12-14 e; renk körlüğü denetimi): rengiyle ayırt edilmesi gereken görevlerde (kapı, küme, ok, iz, parça renkleri) kırmızı, yeşil ve mor uygulamanın ana paletindeki (ACC) tonlardır — önceki açık kırmızı (#E5484D) ile yeşil (#2E9E4F) yeşil-kırmızı renk körlüğünde (döteranopi, erkek çocukların yaklaşık %5'i) neredeyse aynı görünüyordu (benzetimde ΔE 4,5); mavi ile mor da karışıyordu. Doğru / yanlış geri bildirim renkleri değişmedi (✓ / ✗ işaretiyle birlikte). Ölçüm: renk_paleti.py */ const TR_COLS = { kırmızı:"#AD0003", mavi:"#2E6FD8", yeşil:"#0C6E4E", sarı:"#F5B700", mor:"#4B1F7A", turuncu:"#F2780C" };
 const TR_SH = { daire:"circle", kare:"square", üçgen:"triangle", yıldız:"star", kalp:"heart", altıgen:"hexagon" };
 const trTs = () => { try{ return tabletScale(); }catch(e){ return 1; } };
 const trSay = (t) => { try{ speakText(t); }catch(e){} };

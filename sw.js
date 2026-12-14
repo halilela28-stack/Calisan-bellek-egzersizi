@@ -5,7 +5,7 @@
    - Betikler (zihin-*.js) ve resim dosyaları: önce önbellek; yoksa ağdan alınıp saklanır; aynı dosyanın eski sürümleri silinir.
    - Diğer aynı kaynaklı istekler: önbellekten ver, arkada yenile.
    Sürüm değişince (SW_VERSION) eski önbellekler temizlenir. */
-const SW_VERSION = "2026.12.14-c";
+const SW_VERSION = "2026.12.14-e";
 const CACHE = "za-" + SW_VERSION;
 const CACHE_IMG = "za-img";   /* KURAL: resim paketleri sürüm değişince silinmez; yalnızca içeriği değişen paket (adresindeki özet değişir) yeniden indirilir */
 const CORE = ["./zihin-atolyesi.html", "./zihin-0-ortak.js", "./zihin-1-tahtalar.js", "./zihin-2-calismalar.js", "./zihin-3-akis.js", "./zihin-4-bellek.js", "./zihin-5-oyun-ici.js", "./zihin-6-ekran.js", "./zihin-7-adalar.js", "./zihin-8-aile.js", "./zihin-9-zaman.js", "./zihin-10-butun.js", "./zihin-11-plan.js", "./zihin-12-ses.js", "./zihin-13-sayi.js", "./zihin-14-sosyal.js", "./zihin-15-el.js", "./zihin-16-tur.js", "./zihin-17-odul.js", "./zihin-stil.css", "./manifest.json"];
@@ -17,7 +17,7 @@ self.addEventListener("install", (ev) => {
   ev.waitUntil((async () => {
     const c = await caches.open(CACHE);
     /* KURAL (güncelleme, 2026-11-04): çekirdek dosyalar her seferinde değişen bir ek ile istenir — GitHub Pages'in önbelleği atlanır, eski HTML/betik önbelleğe girmez */
-    await Promise.all(CORE.map(async u => { try{ const res = await fetch(u + (u.includes("?") ? "&" : "?") + "_sw=" + Date.now(), { cache: "no-store" }); if(res && res.ok) await c.put(u, res); }catch(e){} }));
+    await Promise.all(CORE.map(async u => { try{ const res = await fetch(u + (u.includes("?") ? "&" : "?") + "_sw=" + Date.now(), { cache: "no-store" }); if(res && res.ok){ if(/\.(js|css)$/.test(u)) await c.put(u + "?v=" + SW_VERSION, res.clone()); await c.put(u, res); } }catch(e){} }));   /* 2026-12-14 d: betikler sayfanın istediği "?v=sürüm" adresiyle de kaydedilir (internetsiz açılış kuralı) */
     await self.skipWaiting();
   })());
 });
@@ -69,7 +69,8 @@ async function cacheFirst(req, url, ev){
   const cache = await caches.open(/zihin-gorsel-/.test(url.pathname) ? CACHE_IMG : CACHE);
   const hit = await cache.match(req);
   if(hit) return hit;
-  const res = await fetch(req);
+  /* KURAL (internetsiz açılış, 2026-12-14 d; güncelleme denetimi): ağ yoksa dosyanın önbellekteki sorgusuz / başka sorgulu kopyası verilir — önceden kurulumda sorgusuz kaydedilen çekirdek dosyalar "?v=sürüm" ile istenince bulunamıyor, güncellemeden hemen sonra internetsiz açılışta "Uygulama açılamadı" çıkıyordu */
+  let res; try{ res = await fetch(req); }catch(e){ const yedek = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true })); if(yedek) return yedek; throw e; }
   if(res && res.ok){ const kayit = cache.put(req, res.clone()).then(() => pruneOld(cache, url)).catch(() => {}); try{ if(ev) ev.waitUntil(kayit); }catch(e){} }
   return res;
 }

@@ -35,7 +35,7 @@ function elShape(sh, cx, cy, r){ const P = (n, rr, a0) => Array.from({length: n}
   if(sh === "cloud") return elArc(cx - r * .45, cy + r * .1, r * .45, r * .45, 90, 260, 10).concat(elArc(cx, cy - r * .2, r * .52, r * .52, 200, 340, 12), elArc(cx + r * .48, cy + r * .1, r * .45, r * .45, 280, 450, 10));
   return P(64, r, 0); }
 const EL_SH_TR = { circle:"daire", square:"kare", triangle:"üçgen", star:"yıldız", diamond:"baklava", hexagon:"altıgen", heart:"kalp", house:"ev", fish:"balık", moon:"ay", cloud:"bulut" };
-const EL_COLS = ["#E5484D", "#2E6FD8", "#F5B700", "#1E9E5A", "#8E4EC6", "#F2780C", "#E5487B", "#12A4A9"];
+/* KURAL (renk körlüğünde ayırt edilen renkler, 2026-12-14 e; renk körlüğü denetimi): rengiyle ayırt edilmesi gereken görevlerde (kapı, küme, ok, iz, parça renkleri) kırmızı, yeşil ve mor uygulamanın ana paletindeki (ACC) tonlardır — önceki açık kırmızı (#E5484D) ile yeşil (#2E9E4F) yeşil-kırmızı renk körlüğünde (döteranopi, erkek çocukların yaklaşık %5'i) neredeyse aynı görünüyordu (benzetimde ΔE 4,5); mavi ile mor da karışıyordu. Doğru / yanlış geri bildirim renkleri değişmedi (✓ / ✗ işaretiyle birlikte). Ölçüm: renk_paleti.py */ const EL_COLS = ["#AD0003", "#2E6FD8", "#F5B700", "#0C6E4E", "#4B1F7A", "#F2780C", "#E5487B", "#12A4A9"];
 
 /* --- parmak olayları: SVG koordinatına çevrilir; tahta yeniden çizilince yeniden bağlanır --- */
 function elPt(svg, e){ const m = svg.getScreenCTM && svg.getScreenCTM(); if(!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return [q.x, q.y]; }
@@ -454,8 +454,8 @@ function elTwoRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots
   if(st.phase === "input") elBind("elArea", elTwoH);
   return { info, body: dots + elSvg("elArea", side, g) }; }
 const elTwoH = { down(p, e){ const st = mtState; if(!st || st.kind !== "eltwo" || !elOk(st)) return; const tr = st.trials[st.ti]; if(!tr.T.some(c => elD(p, c) <= tr.r + 3)){ mtErr(); return; } st.ptr.set(e.pointerId, p); elTwoLoop(st); },
-  move(p, e){ const st = mtState; if(!st || st.kind !== "eltwo" || !st.ptr.has(e.pointerId)) return; st.ptr.set(e.pointerId, p); },
-  up(p, e){ const st = mtState; if(!st || st.kind !== "eltwo") return; st.ptr.delete(e.pointerId); } };
+  move(p, e){ const st = mtState; if(!st || st.kind !== "eltwo" || !st.ptr || !st.ptr.has(e.pointerId)) return; st.ptr.set(e.pointerId, p); },
+  up(p, e){ const st = mtState; if(!st || st.kind !== "eltwo" || !st.ptr) return; st.ptr.delete(e.pointerId); } };   /* KURAL (Başlat'tan önce dokunma hata vermez, 2026-12-14 d; rastgele dokunma denetimi): parmak listesi (ptr) oyun başlayınca kurulur; Başlat'a basmadan tahtaya dokunup kaldırınca "ptr tanımsız" hatası çıkıyordu */
 function elTwoLoop(st){ if(st.loop) return; st.loop = true; const tr = st.trials[st.ti], my = st.ti, C = 2 * Math.PI * (tr.r + 3); let last = performance.now();
   const frame = (now) => { if(mtState !== st || st.ti !== my || st.phase !== "input" || !timerRunning){ st.loop = false; return; } const dt = Math.max(0, Math.min(.1, (now - last) / 1000)) / (window.__wmSpeed || 1); last = now; const P = [...st.ptr.values()];
     const held = tr.T.map(c => P.some(p => elD(p, c) <= tr.r + 4)); held.forEach((h, i) => { const e = document.getElementById("elTw" + i); if(e) e.setAttribute("stroke-width", h ? "2.4" : ".8"); });

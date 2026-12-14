@@ -1,5 +1,26 @@
 /* Zihin Atölyesi — zihin-0-ortak.js (0/8): yükleme sırasında (çalışma tanımları ve veri listeleri kurulurken) çağrılan yardımcı fonksiyonlar. Tek dosyada fonksiyon kaldırması (hoisting) sayesinde her yerden görünüyorlardı; dosyalar bölününce ilk sıraya alındılar. */
 
+/* KURAL (bozuk kayıt uygulamayı durdurmaz, 2026-12-14 d; güncelleme ve kayıt denetimi): uygulama açılırken, hiçbir kod kayıtları okumadan önce, cihazdaki kayıtlar
+   denetlenir. Yarım yazılmış (açılamayan) JSON, "null" / "undefined" yazısı ve beklenen türde olmayan kayıt (nesne yerine sayı, liste yerine nesne) silinir — silinen kayıt
+   hiç yokmuş gibi davranılır, öteki kayıtlar korunur; kaç kaydın onarıldığı za_kayit_onarim'a yazılır. Önceden "Bugün" sayfası, Zihin Adaları haritası, Dolabım ve oturum
+   kaydı bozuk tek bir kayıt yüzünden hata veriyordu (wm_daily_v1, wm_gamex_v1, wm_pending_writes_v1). Yeni bir kayıt anahtarı eklenince türü ZA_KAYIT_TUR'a yazılır.
+   Ölçüm: kayit_dayanim.py (her anahtar dört bozuk değerle) */
+const ZA_KAYIT_TUR = { "wm_ages_v1":"o", "wm_cat_cheer_v1":"o", "wm_cat_levels_v1":"o", "wm_cat_pending_v1":"o", "wm_cat_streak_v1":"o", "wm_devhw_v1":"o", "wm_game_v1":"o", "wm_gamex_v1":"o", "wm_game_route_v1":"o",
+  "wm_place_v2":"o", "za_place_part_v1":"o", "wm_place_seen_v1":"o", "wm_player_levels_v1":"o", "wm_prefs_v1":"o", "wm_unlock_seen_v1":"o", "wm_voice_v1":"o", "za_ag_recent_v1":"o", "za_ag_tier_v1":"o",
+  "za_bilim_v1":"o", "za_extier_v1":"o", "za_test_cmp_v1":"o", "za_tests_v1":"o", "za_test_son_v1":"o", "za-variant-v1":"o", "wm_last_by":"o", "wm_who_last":"o", "za_streak":"o", "wm_daily_v1":"o",
+  "wm_family_links_v1":"o", "wm_week_target_v1":"o", "wm_last_v1":"o", "za_sp_kart_v2":"o", "wm_attempts_v1":"a", "wm_pending_writes_v1":"a", "wm_game_limit_v1":"n" };
+const ZA_KAYIT_ON = [["wm_devsync_", "o"], ["wm_delay_", "o"]];
+function zaKayitOnar(){ let n = 0; try{ const L = window.localStorage; if(!L) return 0; const keys = []; for(let i = 0; i < L.length; i++) keys.push(L.key(i));
+  keys.forEach(k => { try{ if(!k || !/^(wm_|za_|za-)/.test(k)) return; const v = L.getItem(k); if(v == null) return; const tur = ZA_KAYIT_TUR[k] || ((ZA_KAYIT_ON.find(([p]) => k.startsWith(p)) || [])[1]);
+    let sil = v === "null" || v === "undefined" || v === "NaN";
+    if(!sil && tur === "n") sil = v.trim() === "" || !isFinite(Number(v));
+    else if(!sil && (tur === "o" || tur === "a" || /^\s*[\[{]/.test(v))){ let j; try{ j = JSON.parse(v); }catch(e){ sil = true; }
+      if(!sil && tur === "o") sil = !j || typeof j !== "object" || Array.isArray(j);
+      if(!sil && tur === "a") sil = !Array.isArray(j); }
+    if(sil){ L.removeItem(k); n++; } }catch(e){} });
+  if(n){ try{ const o = JSON.parse(L.getItem("za_kayit_onarim") || "{}"); L.setItem("za_kayit_onarim", JSON.stringify({ son: Date.now(), toplam: ((o && o.toplam) || 0) + n })); }catch(e){} } }catch(e){} return n; }
+zaKayitOnar();
+
 function makeRandomSaccade(){
 let last = -1, pos = {x:0.5, y:0.5}, prevIdx = -1;
 return function(elapsedMs){
