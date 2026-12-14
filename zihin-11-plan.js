@@ -525,14 +525,15 @@ const PP_ROUT = [["dişlerini fırçalarken", [["Macunu fırçaya sür","macunu 
   ["dışarı çıkarken",[["Montunu giy","montunu giydi"],["Ayakkabını giy","ayakkabısını giydi"],["Kapıyı aç","kapıyı açtı"],["Kapıyı arkandan kapat","kapıyı arkasından kapattı"]]],
   ["banyo yaparken",[["Suyu aç","suyu açtı"],["Saçını şampuanla","saçını şampuanladı"],["Köpükleri durula","köpükleri duruladı"],["Havluyla kurulan","havluyla kurulandı"]]],
   ["resim yaparken",[["Kâğıdı masaya koy","kâğıdı masaya koydu"],["Resmi çiz","resmi çizdi"],["Resmi boya","resmi boyadı"],["Boyaları topla","boyaları topladı"]]],
-  ["karşıdan karşıya geçerken",[["Kaldırımda dur","kaldırımda durdu"],["Sola ve sağa bak","sola ve sağa baktı"],["Yeşil ışığı bekle","yeşil ışığı bekledi"],["Yaya geçidinden geç","yaya geçidinden geçti"]]],
+  /* KURAL (adımlar gerçek sırasıyla, 2026-12-14 b; mantık denetimi): karşıdan karşıya geçerken önce yeşil ışık beklenir, sonra sola ve sağa bakılır (önceki sırada bakış ışıktan önceydi); bisiklette "durmak için fren yap" (önce "durunca fren yap" yazıyordu) */
+  ["karşıdan karşıya geçerken",[["Kaldırımda dur","kaldırımda durdu"],["Yeşil ışığı bekle","yeşil ışığı bekledi"],["Sola ve sağa bak","sola ve sağa baktı"],["Yaya geçidinden geç","yaya geçidinden geçti"]]],
   ["yatağını toplarken",[["Yorganı ser","yorganı serdi"],["Yorganı düzelt","yorganı düzeltti"],["Yastığı yerine koy","yastığı yerine koydu"],["Pijamanı katla","pijamasını katladı"]]],
   ["sofrayı kurarken",[["Örtüyü ser","örtüyü serdi"],["Tabakları diz","tabakları dizdi"],["Çatal ve kaşıkları koy","çatal ve kaşıkları koydu"],["Bardakları getir","bardakları getirdi"]]],
   ["kitap okurken",[["Kitabı seç","kitabı seçti"],["Koltuğa otur","koltuğa oturdu"],["Kitabı oku","kitabı okudu"],["Rafına geri koy","rafına geri koydu"]]],
   ["markette alışveriş yaparken",[["Sepeti al","sepeti aldı"],["Ürünleri sepete koy","ürünleri sepete koydu"],["Kasada öde","kasada ödedi"],["Poşetleri taşı","poşetleri taşıdı"]]],
   ["çamaşır yıkarken",[["Çamaşırları makineye koy","çamaşırları makineye koydu"],["Deterjanı ekle","deterjanı ekledi"],["Makineyi çalıştır","makineyi çalıştırdı"],["Çamaşırları as","çamaşırları astı"],["Kuruyunca katla","kuruyunca katladı"]]],
   ["limonata yaparken",[["Limonları yıka","limonları yıkadı"],["Limonları sık","limonları sıktı"],["Su ve şeker ekle","su ve şeker ekledi"],["Karıştır","karıştırdı"],["Bardaklara dök","bardaklara döktü"]]],
-  ["bisiklete binerken",[["Kaskını tak","kaskını taktı"],["Bisiklete otur","bisiklete oturdu"],["Pedalı çevir","pedalı çevirdi"],["Durunca fren yap","durunca fren yaptı"],["Bisikleti park et","bisikleti park etti"]]],
+  ["bisiklete binerken",[["Kaskını tak","kaskını taktı"],["Bisiklete otur","bisiklete oturdu"],["Pedalı çevir","pedalı çevirdi"],["Durmak için fren yap","durmak için fren yaptı"],["Bisikleti park et","bisikleti park etti"]]],
   ["kütüphaneden kitap alırken",[["Rafları gez","rafları gezdi"],["Bir kitap seç","bir kitap seçti"],["Görevliye götür","görevliye götürdü"],["Kartını göster","kartını gösterdi"],["Kitabı çantana koy","kitabı çantasına koydu"]]] ];
 const PP_NAMES = ["Ali","Ece","Can","Zeynep","Mert","Elif"];
 function ppStepsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], pool = PP_ROUT.filter(r => pre ? r[1].length === 4 : true);

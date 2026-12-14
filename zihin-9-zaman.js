@@ -163,10 +163,10 @@ const SZ_PART_ORD = [["Sabahtan sonra hangi bölüm gelir?","öğle"],["Öğlede
   ["Akşamdan iki bölüm önce hangisi vardır?","sabah"],
   ["Öğleden iki bölüm önce hangisi vardır?","gece"],
   ["Sabahtan iki bölüm önce hangisi vardır?","akşam"],
-  ["Sabah ile akşam arasında hangisi var?","öğle"],
-  ["Öğle ile gece arasında hangisi var?","akşam"],
-  ["Akşam ile sabah arasında hangisi var?","gece"],
-  ["Gece ile öğle arasında hangisi var?","sabah"] ];   /* KURAL (Günün Bölümleri Zor soru sayısı, 2026-12-03; Sıra ve Zaman denetimi): okul sonrası Zor'da sıra sorusu 11 çeşit — önceden 7 çeşit olduğundan Zor turu 7 soruda kalıyor, Orta'dan (8) kısa oluyordu; "iki bölüm sonra / önce" soruları eklendi */
+  ["Sabahtan sonra, akşamdan önce hangisi gelir?","öğle"],
+  ["Öğleden sonra, geceden önce hangisi gelir?","akşam"],
+  ["Akşamdan sonra, sabahtan önce hangisi gelir?","gece"],
+  ["Geceden sonra, öğleden önce hangisi gelir?","sabah"] ];   /* KURAL (Günün Bölümleri yönü açık, 2026-12-14 b; mantık denetimi): günün bölümleri döngüdür — "akşam ile sabah arasında" öbür yönden öğle de olur; ara soru yönüyle sorulur ("akşamdan sonra, sabahtan önce") */   /* KURAL (Günün Bölümleri Zor soru sayısı, 2026-12-03; Sıra ve Zaman denetimi): okul sonrası Zor'da sıra sorusu 11 çeşit — önceden 7 çeşit olduğundan Zor turu 7 soruda kalıyor, Orta'dan (8) kısa oluyordu; "iki bölüm sonra / önce" soruları eklendi */
 function szPartOptsPre(right, k){ const twin = right === "sabah" ? "akşam" : right === "akşam" ? "sabah" : null, pool = SZ_PART.filter(p => p !== right && p !== twin); let o = shuffleArray(pool); if(!twin) o = o.filter(p => p !== (Math.random() < 0.5 ? "sabah" : "akşam")); return [right].concat(o.slice(0, k - 1)); }
 function szPartTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], sig = new Set(), pc = mkCycle(SZ_PART);
   if(pre){ const k = [2, 3, 3][t];
@@ -283,9 +283,10 @@ function szClockTrials(){ const t = yzT(), N = YZ_N(), out = [], sig = new Set()
 
 /* ===================== YÖNERGE VE ANLATI ===================== */
 /* --- Tarif Sırası (Cümleyi Diz mantığından uyarlama): okul sonrası bir tarifin adımlarını sırayla diz; okul öncesi Zihni'nin gününü resimlerle sırayla diz --- */
-const SZ_RECIPE = [ ["Limonata", ["Limonları sık","Suyu ekle","Şekeri koy","Karıştır","Bardaklara dök"]], ["Peynirli sandviç", ["Ekmeği aç","Peyniri koy","Domatesi ekle","Ekmeği kapat","Afiyetle ye"]],
-  ["Meyve salatası", ["Meyveleri yıka","Kabuklarını soy","Küçük doğra","Kaseye koy","Karıştır"]], ["Kek", ["Yumurtaları kır","Şekeri ekle","Unu karıştır","Kalıba dök","Fırına koy"]],
-  ["Ayran", ["Yoğurdu kaba koy","Suyu ekle","Tuzu ekle","Çırp","Bardağa dök"]], ["Ihlamur", ["Suyu kaynat","Ihlamuru at","Demlenmesini bekle","Süz","Fincana koy"]],
+/* KURAL (tarif adımları tek sırada, 2026-12-14 b; mantık denetimi): tarifte yeri değişebilen iki adım olmaz (su / şeker, peynir / domates, su / tuz) — tam sıralamada çocuk doğru bir sırayı kurup yanlış sayılıyordu; her adım öncekine bağlıdır */
+const SZ_RECIPE = [ ["Limonata", ["Limonları yıka","Limonları sık","Su ve şekeri ekle","Karıştır","Bardaklara dök"]], ["Peynirli sandviç", ["Ekmeği al","Ekmeği ortadan aç","Peyniri koy","Ekmeği kapat","Afiyetle ye"]],
+  ["Meyve salatası", ["Meyveleri yıka","Kabuklarını soy","Küçük doğra","Kaseye koy","Karıştır"]], ["Kek", ["Yumurtaları kır","Şekerle çırp","Unu karıştır","Kalıba dök","Fırına koy"]],
+  ["Ayran", ["Yoğurdu kaba koy","Su ve tuzu ekle","Çırp","Bardağa dök","Afiyetle iç"]], ["Ihlamur", ["Suyu kaynat","Ihlamuru at","Demlenmesini bekle","Süz","Fincana koy"]],
   ["Menemen",["Biberleri doğra","Tavada kavur","Domatesi ekle","Yumurtayı kır","Sofraya getir"]],
   ["Makarna",["Suyu kaynat","Makarnayı at","Haşlanınca süz","Sosu ekle","Tabağa koy"]],
   ["Çay",["Çaydanlığa su koy","Suyu kaynat","Çayı demle","Bardağa doldur","Şekerini karıştır"]],
@@ -293,7 +294,7 @@ const SZ_RECIPE = [ ["Limonata", ["Limonları sık","Suyu ekle","Şekeri koy","K
   ["Salata",["Sebzeleri yıka","Küçük doğra","Kaseye koy","Limon sık","Karıştır"]],
   ["Tost",["Ekmeği aç","Kaşarı koy","Ekmeği kapat","Makineye koy","Kızarınca çıkar"]],
   ["Portakal suyu",["Portakalı yıka","İkiye kes","Suyunu sık","Bardağa dök","Afiyetle iç"]],
-  ["Sütlaç",["Pirinci haşla","Sütü ekle","Şekeri koy","Kaselere dök","Soğumasını bekle"]],
+  ["Sütlaç",["Pirinci yıka","Pirinci haşla","Sütü ve şekeri ekle","Kaselere dök","Soğumasını bekle"]],
   ["Patlamış mısır",["Tencereye yağ koy","Mısırı ekle","Kapağı kapat","Patlamasını bekle","Kaseye boşalt"]],
   ["Kurabiye",["Hamuru yoğur","Küçük toplar yap","Tepsiye diz","Fırında pişir","Soğuyunca ye"]],
   ["Mercimek çorbası",["Mercimeği yıka","Tencereye koy","Suyu ekle","Pişince ez","Kaseye doldur"]],
@@ -368,7 +369,7 @@ const SZ_WHEN_PRE = [ ["Okula gitmeden önce ne yaparız?", ["r2","r3","r4"], ["
   ["Gece olunca ne yaparız?",["r12"],["r1","r3","r4","r5","r6","r7","r8"]],
   ["Öğle olunca okulda ne yaparız?",["r7"],["r1","r2","r3","r4","r9","r10","r11","r12"]],
   ["Günün en başında ne yaparız?",["r1"],["r5","r6","r7","r8","r9","r10","r11","r12"]],
-  ["Banyo yaptıktan sonra ne yaparız?",["r11","r12"],["r1","r3","r4","r5","r6","r7","r8"]],
+  ["Banyo yaptıktan sonra ne yaparız?",["r11","r12"],["r1","r4","r5","r6","r7","r8"]]   /* 2026-12-14 b: "giyiniyor" çıkarıldı — banyodan sonra da giyinilir (mantık denetimi) */,
   ["Giyindikten sonra ne yaparız?",["r4","r5"],["r1","r9","r10","r11","r12"]] ];
 const SZ_WHEN_POST = [ ["Ne zaman şemsiye açarız?","Yağmur yağınca",["Güneş açınca","Uyurken","Yemek yerken"]], ["Ne zaman ellerimizi yıkarız?","Yemekten önce",["Uyurken","Yüzerken","Koşarken"]],
   ["Ne zaman \"İyi geceler\" deriz?","Yatmadan önce",["Sabah kalkınca","Okula girerken","Öğle yemeğinde"]], ["Ne zaman \"Günaydın\" deriz?","Sabah",["Gece","Akşam","Öğleden sonra"]],
