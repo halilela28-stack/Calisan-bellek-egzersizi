@@ -418,6 +418,8 @@ vehicle:{ n:"taşıt",          items: Object.keys(VEHICLE_NAMES).map(k => ({ k:
 };
 }
 const QZ_CLOSE = { meyve:"sebze", sebze:"meyve", wild:"sea", sea:"wild" };
+/* KURAL (Hangisi Benziyor oyuncak – taşıt, 2026-12-14 b; mantık denetimi): oyuncaklarda oyuncak araba ve oyuncak tren var — taşıt sorusunda oyuncak, oyuncak sorusunda taşıt çeldirici olmaz ("tren, uçak → ?" sorusunda oyuncak tren de taşıt gibi görünüyordu) */
+const QZ_KARISIR = { vehicle:"toy", toy:"vehicle" };
 const qzPic = (src, sc) => `<img src="${src}" alt="" style="width:${Math.round((sc || 1) * 100)}%;height:${Math.round((sc || 1) * 100)}%;object-fit:contain">`;
 const qzTrials = (post, pre) => isPre() ? pre : post;
 /* KURAL (dizi ve yapım oyunlarında soru sayısı düzeyle artar · benzer oyunlar, 2026-12-05; kullanıcı kararı — "tamam uygula"): Simetriyi Tamamla, Çizgiyi Hatırla, Deseni Kopyala, Yolu Hatırla, Ses Dizisi Belleği, Hangi Yöne Bakıyordu?, Resim Sırası, Sırayı Hatırla, Duyduğun Sırayla Dokun, Boyut Sırasıyla Dokun, Say ve Hatırla, Zihni Nerede?, Harf-Sayı Sıralama (dokunmalı): soru sayısı Başlangıç'taki sayıdan başlar, her düzeyde bir artar (önce her düzeyde aynıydı). Deseni Kopyala 6 Aralık kararıyla ("evet artsın") kurala girdi: okul öncesi 3 – 4 – 5, okul sonrası 5 – 6 – 7 (önceki 3 / 5 sabit sayının yerine) */
@@ -456,7 +458,7 @@ const QZ_OPP_FACE = { happy:"sad", sad:"happy" };
 const QZ = {
 "odd-cat": () => { const C = qzCats(), t = currentCombo().t, N = qzOpts([4, 5, 5][t], [3, 4, 4][t]);
 return Array.from({length: qzTrials(QZ_N_BY_TIER[Math.max(0, Math.min(2, t))], 4)}, () => {   /* Parça–Bütün ve Gruba Uymayanı Bul soru sayısı kuralı: okul sonrası 6 – 8 – 10 */ const keys = Object.keys(C).filter(k => C[k].items.length >= N - 1); const a = randomItem(keys);
-const b = t === 2 && QZ_CLOSE[a] ? QZ_CLOSE[a] : randomItem(keys.filter(k => k !== a && QZ_CLOSE[a] !== k));
+const b = t === 2 && QZ_CLOSE[a] ? QZ_CLOSE[a] : randomItem(keys.filter(k => k !== a && QZ_CLOSE[a] !== k && QZ_KARISIR[a] !== k));   /* 2026-12-14 b: oyuncak – taşıt birbirine karışmaz (oyuncak araba / tren) */
 const same = shuffleArray(C[a].items).slice(0, N - 1), odd = randomItem(C[b].items);
 const opts = same.map(x => qzPic(x.src)).concat([qzPic(odd.src)]);
 return qzMake("", opts, opts.length - 1, { prompt:"<b>Gruba uymayan</b> hangisi?", after:`${cap(odd.n)} bir ${C[a].n} değil.` }); }); },
@@ -480,7 +482,7 @@ return { stim: qzPic(x.src), opts, ans: s - 1, prompt:"Kaç hece? <b>El çırpar
 const usedS = new Set();   /* KURAL (Hangisi Benziyor örnek tekrarsız, 2026-12-03): aynı örnek resim sayfada iki kez sorulmaz */
 return Array.from({length: isPre() ? 4 : QZ_N_BY_TIER[Math.max(0, Math.min(2, t))]}, () => { const keys = Object.keys(C); const a = randomItem(keys.filter(k => C[k].items.length >= 3));   /* dört çalışmada soru sayısı 6 – 8 – 10 kuralı */
 let ex = shuffleArray(C[a].items), gS = 0; while(gS++ < 20 && usedS.has(ex[0].src)) ex = shuffleArray(C[a].items); usedS.add(ex[0].src); const shown = ex.slice(0, t === 0 ? 2 : 1), ans = ex[t === 0 ? 2 : 1];
-const others = shuffleArray(keys.filter(k => k !== a && (t === 2 && !isPre() ? true : QZ_CLOSE[a] !== k))).slice(0, N - 1).map(k => randomItem(C[k].items));
+const others = shuffleArray(keys.filter(k => k !== a && QZ_KARISIR[a] !== k && (t === 2 && !isPre() ? true : QZ_CLOSE[a] !== k))).slice(0, N - 1).map(k => randomItem(C[k].items));
 if(t === 2 && !isPre() && QZ_CLOSE[a] && !others.some(o => C[QZ_CLOSE[a]].items.includes(o))) others[0] = randomItem(C[QZ_CLOSE[a]].items);
 const opts = [qzPic(ans.src)].concat(others.map(o => qzPic(o.src)));
 /* KURAL (Hangisi Benziyor düzeni, 2026-11-20; kullanıcı kararı): üstteki örnek resim(ler) dokunulan seçeneklerden ayırt edilir — açık renkli bir zemin üstünde, düz (gölgesiz) çerçeveli kartlarda durur; resim kartın kenarına taşmaz, kenar çizgisi kesik görünmez (önceden resim kartın kenar çizgisini örtüyor, kart üstten ve alttan kesik görünüyordu). Örnek kart 104 px'tir (önceden 92). Yönerge düzeye uyar: Başlangıç'ta üstte iki resim ("birbirine benzeyen resimler"), Orta ve Zor'da tek resim ("bir resim") vardır. Beş seçenek, beş resimli seçenek büyük kuralına göre 2 + 2 + 1 dizilir */
@@ -1732,22 +1734,23 @@ const OPP_PRE = () => [
 { w:"ıslak", pic: CI.islak, opp: CI.kuru, same: CI.islak }, { w:"kuru", pic: CI.kuru, opp: CI.islak, same: CI.kuru },
 { w:"temiz", pic: CI.temiz, opp: CI.kirli, same: CI.temiz }, { w:"kirli", pic: CI.kirli, opp: CI.temiz, same: CI.kirli },
 { w:"sert", pic: CI.sert, opp: CI.yumusak, same: CI.sert, g:"tas" }, { w:"yumuşak", pic: CI.yumusak, opp: CI.sert, same: CI.yumusak, g:"tas" },
-{ w:"gece", pic: DN_IMAGES.moon, opp: DN_IMAGES.sun, same: DN_IMAGES.moon },
-{ w:"sıcak", pic: HOTCOLD_IMAGES.fire, opp: randomItem([HOTCOLD_IMAGES.snowman, HOTCOLD_IMAGES.ice, HOTCOLD_IMAGES.icecream]), same: randomItem([HOTCOLD_IMAGES.soup, HOTCOLD_IMAGES.iron, HOTCOLD_IMAGES.sun]) },
-{ w:"soğuk", pic: HOTCOLD_IMAGES.ice, opp: randomItem([HOTCOLD_IMAGES.fire, HOTCOLD_IMAGES.soup, HOTCOLD_IMAGES.sun]), same: randomItem([HOTCOLD_IMAGES.snowman, HOTCOLD_IMAGES.icecream]) },   /* penguen soğuk sayılmaz (2026-12-02 kullanıcı kararı) */
-{ w:"gündüz", pic: DN_IMAGES.sun, opp: DN_IMAGES.moon, same: DN_IMAGES.sun },
+{ w:"gece", pic: DN_IMAGES.moon, opp: DN_IMAGES.sun, same: DN_IMAGES.moon, g:"gunes" },
+{ w:"sıcak", g:"gunes", pic: HOTCOLD_IMAGES.fire, opp: randomItem([HOTCOLD_IMAGES.snowman, HOTCOLD_IMAGES.ice, HOTCOLD_IMAGES.icecream]), same: randomItem([HOTCOLD_IMAGES.soup, HOTCOLD_IMAGES.iron, HOTCOLD_IMAGES.sun]) },
+{ w:"soğuk", g:"gunes", pic: HOTCOLD_IMAGES.ice, opp: randomItem([HOTCOLD_IMAGES.fire, HOTCOLD_IMAGES.soup, HOTCOLD_IMAGES.sun]), same: randomItem([HOTCOLD_IMAGES.snowman, HOTCOLD_IMAGES.icecream]) },   /* penguen soğuk sayılmaz (2026-12-02 kullanıcı kararı) */
+{ w:"gündüz", pic: DN_IMAGES.sun, opp: DN_IMAGES.moon, same: DN_IMAGES.sun, g:"gunes" },   /* KURAL (Zıttını Seç güneş resimleri, 2026-12-14 b; mantık denetimi): gece – gündüz ve sıcak – soğuk sorularında iki ayrı güneş resmi var; "gece" sorusunda sıcak takımının güneşi çeldirici olunca ikinci doğru cevap oluyordu — bu dört soru birbirine çeldirici vermez, eksik seçenek de yalnız uygun sorulardan eklenir */
 { w:"mutlu", pic: NI(3).happy, opp: NI(3).sad, same: NI(3).happy },
 { w:"yavru", pic: ANIM_YB_IMAGES[5], opp: ANIM_YB_IMAGES[4], same: ANIM_YB_IMAGES[1] } ];
 const OPP_POST = [["büyük","küçük","iri"],["hızlı","yavaş","çabuk"],["sıcak","soğuk","ılık"],["zengin","fakir","varlıklı"],["cesur","korkak","yürekli"],["erken","geç","sabah"],["kolay","zor","basit"],["genç","yaşlı","yeni"],["açık","kapalı","geniş"],["dolu","boş","kalabalık"],["uzun","kısa","yüksek"],["ağır","hafif","büyük"],["temiz","kirli","parlak"],["sert","yumuşak","katı"],["gece","gündüz","akşam"],["ıslak","kuru","nemli"],["tatlı","acı","şekerli"],["kalın","ince","geniş"],["aydınlık","karanlık","parlak"],["yukarı","aşağı","üst"],["eski","yeni","kullanılmış"],["mutlu","üzgün","neşeli"],["pahalı","ucuz","değerli"],["sessiz","gürültülü","sakin"],["derin","sığ","uzun"],["tok","aç","doymuş"],["ileri","geri","ön"],["doğru","yanlış","gerçek"],["güçlü","zayıf","kuvvetli"]];
 /* KURAL (Zıttını Seç ikinci doğru yok, 2026-12-03): tabloda zıt olmayan ama anlamca zıt sayılabilecek kelimeler (gece – aydınlık, gündüz – karanlık) aynı soruda seçenek olmaz; "aydınlık" sorusunda "gece" de doğru sayılabiliyordu */
-const OPP_YAKIN = { gece:["aydınlık"], aydınlık:["gece"], gündüz:["karanlık"], karanlık:["gündüz"] };
+const OPP_YAKIN = { gece:["aydınlık"], aydınlık:["gece"], gündüz:["karanlık"], karanlık:["gündüz"], "açık":["karanlık"] };   /* 2026-12-14 b: "açık" sorusunda "karanlık" da zıt sayılabilir (açık oda – karanlık oda); dördüncü seçenekte de bu tablo geçerli (mantık denetimi) */
 function oppTrials2(){ const t = currentCombo().t;
 if(isPre()){ const P = OPP_PRE(), N = [3, 4, 5][t];
-return shuffleArray(P).slice(0, N).map(x => { const other = randomItem(P.filter(y => y.w !== x.w && y.opp !== x.opp && y.opp !== x.same && y.opp !== x.pic && !(x.g && y.g === x.g))).opp;
-return qzMake(`<div style="width:110px;height:110px;margin:0 auto">${qzPic(x.pic)}</div>`, [x.opp, x.same, other].map(src => qzPic(src)), 0, { prompt:`<b>${x.w}</b> · zıttı hangisi?`, raw:true, fixed:true, cell:96, say:`${cap(x.w)}. Bunun zıttı hangisi?`, replay:true }); }); }
+return shuffleArray(P).slice(0, N).map(x => { const uy = (y) => y.w !== x.w && y.opp !== x.opp && y.opp !== x.same && y.opp !== x.pic && !(x.g && y.g === x.g), oy = randomItem(P.filter(uy)), other = oy.opp;
+/* KURAL (Zıttını Seç tek benzer resim, 2026-12-14 b; mantık denetimi): aynı takımdan (iki güneş, taşlar) yalnız bir resim çeldirici olur — "sert" sorusunda gündüz güneşi ile sıcak güneşi yan yana çıkıyordu; eksik seçenek her sorudan tek resimle eklenir */ const gs = new Set(oy.g ? [oy.g] : []), dolgu = shuffleArray(P.filter(y => uy(y) && y !== oy)).filter(y => !y.g || (!gs.has(y.g) && gs.add(y.g))).map(y => randomItem([y.opp, y.same]));
+return qzMake(`<div style="width:110px;height:110px;margin:0 auto">${qzPic(x.pic)}</div>`, [x.opp, x.same, other].map(src => qzPic(src)), 0, { prompt:`<b>${x.w}</b> · zıttı hangisi?`, raw:true, fixed:true, cell:96, say:`${cap(x.w)}. Bunun zıttı hangisi?`, replay:true, fill: dolgu.filter(src => src && src !== x.opp && src !== x.pic && src !== x.same && src !== other).map(src => qzPic(src)) }); }); }
 const N = [3, 4, 4][t];
 return shuffleArray(OPP_POST).slice(0, QZ_N_BY_TIER[Math.min(t, 2)]).map(([w, opp, near]) => {   /* Zıttını Seç ve Eş Anlamlısını Bul soru sayısı kuralı: 6 – 8 – 10 */ const un = randomItem(OPP_POST.filter(x => x[0] !== w && x[0] !== opp && x[0] !== near && x[1] !== near && !(OPP_YAKIN[w] || []).includes(x[0])))[0];
-const base = [opp, near, un]; const extra = t >= 1 ? randomItem(OPP_POST.filter(x => x[0] !== w && x[0] !== un && !base.includes(x[1]) && x[1] !== w))[1] : null; const opts = base.concat(extra ? [extra] : []).slice(0, N); /* dördüncü seçenek üçüyle çakışmasın */
+const base = [opp, near, un]; const extra = t >= 1 ? randomItem(OPP_POST.filter(x => x[0] !== w && x[0] !== un && !base.includes(x[1]) && x[1] !== w && !(OPP_YAKIN[w] || []).includes(x[1])))[1] : null; const opts = base.concat(extra ? [extra] : []).slice(0, N); /* dördüncü seçenek üçüyle çakışmasın */
 return qzMake(`<div style="font-size:30px;font-weight:900;color:var(--teal-dark);text-align:center">${w}</div>`, opts.map(x => `<b style="font-size:19px">${x}</b>`), 0, { prompt:"<b>Zıt anlamlısı</b> hangisi?", raw:true, fixed:true, text:true }); }); }
 function patTrials2(){ const t = currentCombo().t, pre = isPre(), N = qzN68(4), out = [];
 for(let q = 0; q < N; q++){ const [s1, s2, s3] = shuffleArray(AA_SH), [c1, c2, c3] = shuffleArray(AA_COL); let seq, muts;
@@ -2102,7 +2105,9 @@ const LA_PA_TEXT = [ ["Çocuğun önünde bir elma vardı.","Çocuk elmayı ıs�
 function laTrials(){ const t = currentCombo().t, pre = isPre(), stories = PA_IMAGES.pre.map((im, i) => ({ im, tx: LA_PA_TEXT[i] })).concat(STORY_SEQ_IMAGES.map((im, i) => ({ im, tx: STORY_SEQ_TEXT[i] })));
 return shuffleArray(stories).slice(0, pre ? 4 : 5).map(S => { const n = S.im.length, types = ["first","last"].concat(t >= 1 ? ["after"] : []).concat(t === 2 ? ["before"] : []); const ty = randomItem(types);
 let k, q; if(ty === "first"){ k = 0; q = "En önce ne oldu?"; } else if(ty === "last"){ k = n - 1; q = "En son ne oldu?"; } else if(ty === "after"){ const j = Math.floor(Math.random() * (n - 1)); k = j + 1; q = `“${S.tx[j].replace(/\.$/, "")}.” Sonra ne oldu?`; } else { const j = 1 + Math.floor(Math.random() * (n - 1)); k = j - 1; q = `“${S.tx[j].replace(/\.$/, "")}.” Ondan önce ne olmuştu?`; }
-const idx = shuffleArray([...Array(n).keys()]).slice(0, pre ? Math.min(3, n) : n); if(!idx.includes(k)) idx[0] = k; const ord = shuffleArray(idx);
+/* KURAL (sonra / önce sorusunda tek doğru, 2026-12-14 b; mantık denetimi): "… Sonra ne oldu?" sorusunda o olaydan sonraki ÖTEKİ kareler, "… Ondan önce ne olmuştu?" sorusunda daha önceki ÖTEKİ kareler seçenek olmaz — onlar da sonra / önce olmuştu; çocuk doğru düşünüp yanlış sayılıyordu (tohum ekti → sonra: suladı da filiz çıktı da) */
+const uygun = (i) => ty === "after" ? !(i > k) : ty === "before" ? !(i < k) : true;
+const idx = shuffleArray([...Array(n).keys()].filter(i => i === k || uygun(i))).slice(0, pre ? Math.min(3, n) : n); if(!idx.includes(k)) idx[0] = k; const ord = shuffleArray(idx);
 const img = (src) => `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain">`;
 return { stim:"", opts: ord.map(i => img(S.im[i])), ans: ord.indexOf(k), say: S.tx.join(" ") + " " + q, prompt:`<b>${q}</b>`, replay:true, fixed:true, cell:110 }; }); }
 const RHYME_DONE = { pre:[ { t:0, q:"“Minik kedi süt içer, bıyığından süt …”", a:"düşer" }, { t:0, q:"“Yağmur yağar şıp şıp şıp, kurbağalar zıp zıp …”", a:"zıp" }, { t:0, q:"“Ay doğdu, gece oldu; gökyüzü yıldızla …”", a:"doldu" },
@@ -5000,7 +5005,9 @@ function arKgTrials(){ const t = yzT(), c = AR_KG_CFG[isPre() ? "pre" : "post"],
     else if(ask === "önce"){ const i = 1 + Math.floor(Math.random() * (n - 1)); right = seq[i - 1]; q = `${arCap(seq[i].abl)} önce kim geldi?`; }
     else { const i = 1 + Math.floor(Math.random() * (n - 2)); right = seq[i]; q = `${AR_KG_ORD[i]} kim geldi?`; }
     const key = seq.map(x => x.n).join() + q; if(sig.has(key)) continue; sig.add(key);
-    const ri = seq.indexOf(right), dis = shuffleArray(seq.filter(x => x !== right)).sort((x, y) => Math.abs(seq.indexOf(x) - ri) - Math.abs(seq.indexOf(y) - ri)).slice(0, c.k[t] - 1);
+    /* KURAL (sonra / önce sorusunda tek doğru, 2026-12-14 b; mantık denetimi): "Aslandan sonra kim geldi?" sorusunda aslandan sonra gelen ÖTEKİ hayvanlar, "… önce kim geldi?" sorusunda daha önce gelen ötekiler seçenek olmaz; yetmezse gelmeyen bir hayvan eklenir */
+    const ri = seq.indexOf(right), uyg = (x) => { const j = seq.indexOf(x); return ask === "sonra" ? j < ri : ask === "önce" ? j > ri : true; };
+    const dis = shuffleArray(seq.filter(x => x !== right && uyg(x))).sort((x, y) => Math.abs(seq.indexOf(x) - ri) - Math.abs(seq.indexOf(y) - ri)).concat(shuffleArray(A.filter(x => !seq.includes(x)))).slice(0, c.k[t] - 1);
     const frames = seq.map(x => `<div style="padding:6px 0">${arKgDoor(x.src)}</div>`);
     out.push(qzMake("", [right].concat(dis).map(x => arOpt(x.src, x.n)), 0, { prompt:`<b>${q}</b>`, say: q, replay:true, raw:true, fixed:true, cell:100, frames, blank:`<div style="padding:6px 0">${arKgDoor("")}</div>`, frameMs: c.ms[t], kgSeq: seq.map(x => x.n), kgAns: right.n })); }
   return out; }

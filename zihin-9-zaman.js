@@ -119,7 +119,8 @@ function szOsaTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], si
   const rc = mkCycle(["once","sonra","ayni"]), opts = ["Önce olur", "Sonra olur", "Aynı anda olur"];
   for(let g = 0; g < 300 && out.length < N; g++){ const r = rc(); let a, b;
     if(r === "ayni"){ const p = randomItem(SAME), f = Math.random() < 0.5; a = f ? p[0] : p[1]; b = f ? p[1] : p[0]; }
-    else { const p = randomItem(t >= 1 ? SEQ.concat([["r1","r12"], ["r4","r5"], ["r9","r11"]]) : SEQ); a = r === "once" ? p[0] : p[1]; b = r === "once" ? p[1] : p[0]; }
+    /* KURAL (önce – sonra çifti tek yönlü, 2026-12-14 b; mantık denetimi): "uyanıyor – uyuyor" çifti çıkarıldı — uyku uyanmadan önce de gelir (gece uyur, sabah uyanır); "uyanıyor – kahvaltı ediyor" geldi */
+    else { const p = randomItem(t >= 1 ? SEQ.concat([["r1","r4"], ["r4","r5"], ["r9","r11"]]) : SEQ); a = r === "once" ? p[0] : p[1]; b = r === "once" ? p[1] : p[0]; }
     const key = r + (r === "ayni" ? [a, b].sort().join() : a + b); if(sig.has(key) && g < 200) continue; sig.add(key);   /* Sıra ve Zaman turda aynı soru yok kuralı */
     const card = (k, n) => `<div class="wm-card" style="flex:0 1 130px;aspect-ratio:1/1;min-width:0;padding:3px;box-sizing:border-box;position:relative">${szPic(k)}<span style="position:absolute;left:6px;top:6px;min-width:24px;height:24px;border-radius:12px;background:#1F3A5C;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center">${n}</span></div>`;
     const stim = `<div style="display:flex;gap:10px;justify-content:center;max-width:300px;margin:0 auto">${card(a, 1)}${card(b, 2)}</div>`;
