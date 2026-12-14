@@ -1236,6 +1236,8 @@ navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 /* hızlı açılış kuralı: kayıtlı kopyayla hızlı açıldıktan sonra arkada yeni sürüm indiyse küçük bir düğme çıkar; dokununca uygulama yeni sürümle yeniden açılır (çalışma sürerken çıkmaz, çalışma bitince çıkar) */
 /* KURAL (internetsiz açılış, 2026-12-14 d; güncelleme denetimi): uygulama açıldıktan sonra sayfanın yüklediği bütün kod, stil ve resim dosyaları cihaz önbelleğine kaydedilir (eksik olanlar); aynı dosyanın eski sürümleri silinir. Önceden ilk açılışta ve her güncellemeden sonraki ilk açılışta dosyalar önbelleğe girmiyor, internet kesilince uygulama açılmıyordu. Ölçüm: guncelleme.py */
+/* sayfa parmakla büyütülmez kuralı (2026-12-14 f): tarayıcı yine de büyütmüşse (görünür alan ölçeği 1'den büyük) ekranın altında kısa bir uyarı çıkar; küçültülünce kalkar */
+(function(){ try{ const vv = window.visualViewport; if(!vv) return; let t = 0; const bak = () => { clearTimeout(t); t = setTimeout(() => { try{ let el = document.getElementById("zaZoomUyari"); const buyuk = vv.width < document.documentElement.clientWidth * 0.93;   /* görünür alan sayfadan dar: parmakla büyütülmüş (tablet yatay düzenindeki ölçek sayılmaz) */ if(!buyuk){ if(el) el.remove(); return; } if(!el){ el = document.createElement("div"); el.id = "zaZoomUyari"; el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:99990;background:#0F588B;color:#fff;border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.2);pointer-events:none;white-space:nowrap"; el.textContent = "Ekran büyütülmüş · iki parmakla küçültün"; document.body.appendChild(el); } el.style.zoom = String(Math.min(1, vv.width / document.documentElement.clientWidth)); }catch(e){} }, 700); }; vv.addEventListener("resize", bak); bak(); }catch(e){} })();
 async function zaOnbellekTamamla(){ try{ if(!window.caches || !navigator.serviceWorker) return; const ver = window.ZA_HTML_VERSION || APP_VERSION;
   const urls = [...document.querySelectorAll("script[src], link[rel=stylesheet][href]")].map(e => e.src || e.href).filter(u => { try{ const x = new URL(u, location.href); return x.origin === location.origin && /\/zihin-[\w-]+\.(js|css)$/.test(x.pathname); }catch(e){ return false; } });
   for(const u of urls){ try{ const x = new URL(u, location.href), c = await caches.open(/zihin-gorsel-/.test(x.pathname) ? "za-img" : "za-" + ver); if(await c.match(u)) continue; const r = await fetch(u); if(!r || !r.ok) continue; await c.put(u, r.clone());
@@ -1837,7 +1839,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.14-e";
+const APP_VERSION = "2026.12.14-f";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
