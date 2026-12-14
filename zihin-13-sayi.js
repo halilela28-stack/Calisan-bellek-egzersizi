@@ -10,7 +10,9 @@ const nmBig = (v) => `<span style="font-size:24px;font-weight:900;line-height:1.
 /* KURAL (adımlı sayı seçenekleri, 2026-11-30): Sayı Doğrusunda Nerede? ve İkişer, Beşer Say'da çeldiriciler adım kadar uzaktır (85 – 90 – 95); genel sayısal dengeleyici bunları ardışık sayılara (87 – 88 – 89) çevirmesin diye seçenekte görünmeyen bir işaret vardır */
 const nmBigS = (v) => `<span style="font-size:24px;font-weight:900;line-height:1.1">${v}<i style="display:none">·</i></span>`;
 const nmLvl = () => { const t = yzT(), pre = isPre(); return { t, pre, max: pre ? [5, 7, 10][t] : [10, 20, 20][t] }; };
-const NM_N = () => Math.max(6, YZ_N());
+/* KURAL (okul öncesi soru sayısı 4/5/6, 2026-12-13 e; sayı denetimi): Sayı ve Nicelik soru sayısı uygulamanın ortak ölçeğindedir — okul sonrası 6/8/10, okul öncesi 4/5/6 (okul sonrasının yaklaşık 3/5'i, düzeyle artar).
+   Önceki "en az 6" tabanı yalnız okul öncesini etkiliyordu: okul öncesinde üç düzey de 6 soruydu (Başlangıç okul sonrası Başlangıç'la aynı, düzeyle artmıyordu). */
+const NM_N = () => YZ_N();
 /* KURAL (Sayı cevap yeri torbası, 2026-12-03; alan denetimi): sırası kendiliğinden anlamlı olmayan sayı seçeneklerinde (Hangisi Büyük?) doğru cevabın yeri seçenek sayısına göre
    karıştırılmış torbadan çekilir: bir turda aynı yerde en çok iki kez art arda gelir. Genel sayısal dengeleyici (qzBalanceNum) Hangisi Büyük?'e uygulanmaz: seçenekleri ardışık
    sayılara çevirip cevabı ortaya koyunca işaretli cevap en büyük olmaktan çıkıyordu (9 – 10 – 11'de 9 doğru sayılıyordu) */

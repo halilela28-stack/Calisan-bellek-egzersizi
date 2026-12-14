@@ -3,7 +3,7 @@
    Hiçbir sayfası başka alanla ortak değildir. Hedef 24 sayfa. Alan yeterli sayfaya (en az 15, her bölümde en az 3) ulaşana kadar gizlidir (BT_HIDDEN): Bilişsel Etkinlik'te, Tüm Oyunlar'da ve adalarda görünmez.
    Resimler zihin-gorsel-8.js (BT_IMAGES). */
 const BT_CAT = "eszamanli", BT_HIDDEN = false;   /* 2026-11-30 i sürümü: 15 sayfa (her bölümde en az 3) — alan açıldı; 2026-12-01 b: 17 sayfa (Parçalardan Ne Olur?, Kroki Eşle); 2026-12-01 e: 22 sayfa */
-const btSrc = (k) => { try{ return (typeof BT_IMAGES !== "undefined" && BT_IMAGES && BT_IMAGES[k]) || ""; }catch(e){ return ""; } };
+const btSrc = (k) => { try{ return (typeof BT_IMAGES !== "undefined" && BT_IMAGES && BT_IMAGES[k]) || (typeof ODA_IMG !== "undefined" && ODA_IMG && ODA_IMG[k]) || ""; }catch(e){ return ""; } };   /* 2026-12-13 e: Kroki Eşle'nin yeni odaları 14. pakette (ODA_IMG) */
 const btPic = (k) => skImg(btSrc(k));
 
 /* ===================== UZAMSAL İLİŞKİLER ===================== */
@@ -164,12 +164,39 @@ function btPartsTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t]
 /* KURAL (Kroki Eşle, 2026-12-01): Uzamsal İlişkiler bölümünde; üç oda resmi; ön duvar açık (kesik çizgi) — kroki resme bakan yerden çizilir. Kolay: doğru ve ters kroki; Zor: benzer odalar (kapı, sepet) ayırt edilir */
 const BT_ROOMS = { oda_1: { win:["L",14,40], desk:[3,18,17,28], chair:[25,32], ward:[27,3,22,11], bed:[70,3,26,44,"t"], rug:[30,46,38,26], bask:[10,68] },
   oda_2: { win:["L",14,40], desk:[3,18,17,28], chair:[25,32], ward:[30,3,24,11], bed:[70,3,26,44,"t"], rug:[30,46,38,26], door:["R",54,74] },
-  oda_3: { ward:[3,4,12,34], bed:[30,3,40,20,"r"], win:["R",8,34], desk:[81,26,16,28], chair:[74,40], rug:[30,48,40,26], bask:[10,68] } };
+  oda_3: { ward:[3,4,12,34], bed:[30,3,40,20,"r"], win:["R",8,34], desk:[81,26,16,28], chair:[74,40], rug:[30,48,40,26], bask:[10,68] },
+  /* 2026-12-13 e: kullanıcının gönderdiği 8 oda (ODA_IMG) — krokiler resimdeki yerleşime göre (sol / sağ resme bakana göre; üst = arka duvar) */
+  oda_4: { bed:[3,6,22,46,"t"], win:["T",36,62], desk:[36,3,28,13], chair:[50,22], ward:[84,4,13,30], rug:[32,44,38,24], bask:[90,70] },
+  oda_5: { bed:[38,3,24,40,"t"], ward:[66,3,24,11], desk:[3,24,16,30], chair:[25,40], win:["R",14,46], rug:[32,52,38,20], bask:[90,70] },
+  oda_6: { door:["L",46,72], desk:[5,3,26,13], chair:[18,22], win:["T",38,62], bed:[40,3,40,20,"r"], ward:[85,22,12,36], rug:[26,40,40,24], bask:[80,70] },
+  oda_7: { ward:[4,3,22,11], win:["T",36,62], bed:[30,3,36,20,"l"], desk:[81,14,16,26], chair:[74,26], door:["R",54,76], bask:[10,68], rug:[38,40,38,26] },
+  oda_8: { ward:[5,3,22,11], desk:[56,3,26,13], chair:[68,22], win:["R",14,44], bed:[3,36,22,42,"t"], rug:[32,40,36,26], bask:[88,70] },
+  oda_9: { bed:[3,3,40,20,"l"], win:["T",44,66], ward:[85,3,12,30], door:["R",48,74], desk:[3,38,16,28], chair:[26,52], rug:[30,36,38,26] },
+  oda_10: { ward:[3,10,12,36], win:["T",36,62], desk:[36,3,28,13], chair:[50,22], bed:[74,34,23,44,"t"], bask:[10,70], rug:[28,42,40,26] },
+  oda_11: { win:["L",6,34], desk:[3,8,16,26], chair:[26,20], bed:[42,3,40,20,"r"], ward:[85,30,12,40], rug:[34,42,40,26] } };
+/* KURAL (Kroki Eşle 11 oda, 2026-12-13 e; kullanıcının gönderdiği 8 oda): odalar 3 → 11; oturumdaki odalar her açılışta 11 odadan rastgele seçilir, oturumda bir oda iki kez çıkmaz.
+   Zor'da çeldiricilerden biri en çok benzeyen başka odanın krokisidir (yatak, dolap, masa, pencere, kapı yerlerinden ölçülür). Ters soruda iki resim aynı takımdandır (eski üç oda ya da yeni sekiz oda; renkleri farklı, renkten bulunmasın)
+   ve birbirine çok benzeyen odalar (1–2, 6–11) aynı soruda çıkmaz. Kare yakın resimli odalar biraz dar çizilir, tahta boyu değişmez. */
+const BT_ROOM_TAKIM = (k) => ["oda_1","oda_2","oda_3"].includes(k) ? "a" : "b", BT_ROOM_IKIZ = [["oda_1","oda_2"], ["oda_6","oda_11"]];
+const BT_ROOM_AR = { oda_6:1.12, oda_7:1.12, oda_8:1.12, oda_9:1.13, oda_10:1.12, oda_11:1.12 };
+function btRoomFark(a, b){ const c = (r) => r ? [r[0] + (r[2] || 0) / 2, r[1] + (r[3] || 0) / 2] : null, d = (p, q) => p && q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 60;
+  const w = (x) => x ? x[0] + Math.round((x[1] + x[2]) / 20) : "-";
+  return d(c(a.bed), c(b.bed)) * 1.5 + d(c(a.ward), c(b.ward)) + d(c(a.desk), c(b.desk)) + (w(a.win) === w(b.win) ? 0 : 25) + ((a.door ? a.door[0] : "-") === (b.door ? b.door[0] : "-") ? 0 : 15); }
+const btRoomIkiz = (a, b) => BT_ROOM_IKIZ.some(p => p.includes(a) && p.includes(b));
 function btRoomMirror(r){ const o = JSON.parse(JSON.stringify(r)), mx = (a) => { a[0] = 100 - a[0] - a[2]; }; ["desk","ward","bed","rug"].forEach(k => { if(o[k]) mx(o[k]); });
-  if(o.bed) o.bed[4] = ({ r:"l", l:"r" })[o.bed[4]] || o.bed[4]; ["chair","bask"].forEach(k => { if(o[k]) o[k][0] = 100 - o[k][0]; }); ["win","door"].forEach(k => { if(o[k]) o[k][0] = ({ L:"R", R:"L" })[o[k][0]] || o[k][0]; }); return o; }
-function btRoomWin(r){ const o = JSON.parse(JSON.stringify(r)); o.win = o.win[0] === "L" ? ["T",56,80] : ["T",20,44]; return o; }
-function btRoomSwap(r){ const o = JSON.parse(JSON.stringify(r)), a = o.desk, b = o.ward, ca = [a[0] + a[2] / 2, a[1] + a[3] / 2], cb = [b[0] + b[2] / 2, b[1] + b[3] / 2];
-  o.desk = [cb[0] - a[2] / 2, cb[1] - a[3] / 2 + 6, a[2], a[3]]; o.ward = [ca[0] - b[3] / 2, ca[1] - b[2] / 2, b[3], b[2]]; o.chair = [o.desk[0] + o.desk[2] / 2, o.desk[1] + o.desk[3] + 5]; return o; }
+  if(o.bed) o.bed[4] = ({ r:"l", l:"r" })[o.bed[4]] || o.bed[4]; ["chair","bask"].forEach(k => { if(o[k]) o[k][0] = 100 - o[k][0]; }); ["win","door"].forEach(k => { if(o[k]) o[k] = o[k][0] === "T" ? ["T", 100 - o[k][2], 100 - o[k][1]] : [({ L:"R", R:"L" })[o[k][0]], o[k][1], o[k][2]]; }); return o; }   /* 2026-12-13 e: üst duvardaki pencere de aynalanır */
+/* KURAL (Kroki çeldiricileri odanın içinde, 2026-12-13 e; mantık denetimi): ayna krokisinde üst duvardaki pencere de aynalanır; pencere çeldiricisinde pencere başka duvara geçer (üst duvardaki pencere yan duvara — yalnız kaydırılan pencere seçilemiyordu);
+   takas çeldiricisinde masa ile dolap yer değiştirirken her biri yeni yerinin duvarına yaslanır, odanın dışına taşmaz, öteki eşyalarla üst üste binmez; uygun yer yoksa takas çeldiricisi kullanılmaz */
+function btRoomWin(r){ const o = JSON.parse(JSON.stringify(r)), w = o.win; if(w[0] === "T") o.win = [o.door && o.door[0] === "L" ? "R" : "L", 14, 40]; else o.win = w[0] === "L" ? ["T",56,80] : ["T",20,44]; return o; }
+function btRoomSwap(r){ const o = JSON.parse(JSON.stringify(r)); if(!o.desk || !o.ward) return null;
+  const mer = (x) => [x[0] + x[2] / 2, x[1] + x[3] / 2], ca = mer(o.desk), cb = mer(o.ward), kl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const yasla = (x, c) => { const uz = Math.max(x[2], x[3]), ks = Math.min(x[2], x[3]), dv = c[0] < 22 ? "L" : c[0] > 78 ? "R" : "T";
+    return dv === "T" ? { dv, r: [kl(c[0] - uz / 2, 3, 97 - uz), 3, uz, ks] } : { dv, r: [dv === "L" ? 3 : 97 - ks, kl(c[1] - uz / 2, 3, 78 - uz), ks, uz] }; };
+  const d = yasla(o.desk, cb), w = yasla(o.ward, ca); o.desk = d.r; o.ward = w.r;
+  o.chair = d.dv === "T" ? [d.r[0] + d.r[2] / 2, d.r[1] + d.r[3] + 5] : d.dv === "L" ? [d.r[0] + d.r[2] + 5, d.r[1] + d.r[3] / 2] : [d.r[0] - 5, d.r[1] + d.r[3] / 2];
+  const kut = (x) => ({ x: x[0], y: x[1], w: x[2], h: x[3] }), ic = (c, n) => ({ x: c[0] - n, y: c[1] - n, w: 2 * n, h: 2 * n }), ust = (p, q) => p.x < q.x + q.w - 0.5 && q.x < p.x + p.w - 0.5 && p.y < q.y + q.h - 0.5 && q.y < p.y + p.h - 0.5;
+  const P = [kut(o.desk), kut(o.ward), ic(o.chair, 4)], Q = [o.bed && kut(o.bed), o.rug && kut(o.rug), o.bask && ic(o.bask, 5.5)].filter(Boolean);
+  if(ust(P[0], P[1]) || ust(P[1], P[2]) || P.some(p => Q.some(q => ust(p, q)) || p.x < 2 || p.y < 2 || p.x + p.w > 98 || p.y + p.h > 79)) return null; return o; }
 function btKroki(r, sz){ const S = 'stroke="#1F3A5C" stroke-width="1.2"', R = (a, f, x) => `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="1.5" fill="${f}" ${S}${x || ""}/>`; let g = `<rect x="0" y="0" width="100" height="80" fill="#FFFDF7"/>`;
   if(r.rug) g += R(r.rug, "#5B86D8") + `<text x="${r.rug[0] + r.rug[2] / 2}" y="${r.rug[1] + r.rug[3] / 2 + 3}" text-anchor="middle" font-size="9" fill="#fff">★</text>`;
   if(r.ward) g += R(r.ward, "#F2EEE6") + (r.ward[2] >= r.ward[3] ? `<path d="M${r.ward[0] + r.ward[2] / 2} ${r.ward[1]}V${r.ward[1] + r.ward[3]}" ${S}/>` : `<path d="M${r.ward[0]} ${r.ward[1] + r.ward[3] / 2}H${r.ward[0] + r.ward[2]}" ${S}/>`);
@@ -182,12 +209,14 @@ function btKroki(r, sz){ const S = 'stroke="#1F3A5C" stroke-width="1.2"', R = (a
   if(r.door){ const d = r.door, x = d[0] === "R" ? 98 : 2, s = d[0] === "R" ? -1 : 1, L = d[2] - d[1]; g += `<path d="M${x} ${d[1]}V${d[2]}" stroke="#FFFDF7" stroke-width="4"/><path d="M${x} ${d[2]}L${x + s * L} ${d[2]}A${L} ${L} 0 0 ${s > 0 ? 0 : 1} ${x} ${d[1]}" fill="none" stroke="#8D6E63" stroke-width="1.4"/>`; }
   return `<svg viewBox="-1 -1 102 82" style="width:${sz || "100%"};height:auto;display:block;margin:auto">${g}</svg>`; }
 function btKrokiTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 2, 3][t] : [2, 3, 3][t], rooms = Object.keys(BT_ROOMS).filter(k => btSrc(k)); if(rooms.length < 3) return [];
-  const nRev = pre ? [0, 0, 1][t] : [0, 2, 3][t], out = [], photo = (k) => `<div style="width:min(50vw, calc(var(--zaIH,100vh) * 0.36), 200px);margin:0 auto;border:3px solid #1F3A5C;border-radius:12px;overflow:hidden;background:#fff"><img src="${btSrc(k)}" alt="" style="width:100%;display:block"></div>`;
-  shuffleArray(rooms.slice()).forEach(k => { const R0 = BT_ROOMS[k], sim = k === "oda_1" ? BT_ROOMS.oda_2 : k === "oda_2" ? BT_ROOMS.oda_1 : null;
-    const pool = [btRoomMirror(R0)].concat(t >= 1 ? [btRoomWin(R0)] : [], t === 2 ? [btRoomSwap(R0)].concat(sim ? [sim] : []) : []), dis = [pool[0]].concat(shuffleArray(pool.slice(1))).slice(0, K - 1);
+  const nRev = pre ? [0, 0, 1][t] : [0, 2, 3][t], out = [], photo = (k) => { const f = Math.min(1, (BT_ROOM_AR[k] || 1.5) * 1.15 / 1.5); return `<div style="width:min(${50 * f}vw, calc(var(--zaIH,100vh) * ${(0.36 * f).toFixed(3)}), ${Math.round(200 * f)}px);margin:0 auto;border:3px solid #1F3A5C;border-radius:12px;overflow:hidden;background:#fff"><img src="${btSrc(k)}" alt="" style="width:100%;display:block"></div>`; };
+  /* oturumun üç odası 11 odadan rastgele; ters sorular da başka odalardan seçilir (oda yinelenmez, yetmezse yinelenir) */
+  const sira = shuffleArray(rooms.slice()), ileri = sira.slice(0, 3), kalan = sira.slice(3).concat(ileri);
+  ileri.forEach(k => { const R0 = BT_ROOMS[k], sim = rooms.filter(x => x !== k).map(x => [x, btRoomFark(R0, BT_ROOMS[x])]).sort((p, q) => p[1] - q[1])[0];
+    const pool = [btRoomMirror(R0)].concat(t >= 1 ? [btRoomWin(R0)] : [], t === 2 ? [btRoomSwap(R0)].filter(Boolean).concat(sim ? [BT_ROOMS[sim[0]]] : []) : []), dis = [pool[0]].concat(shuffleArray(pool.slice(1))).slice(0, K - 1);
     out.push(qzMake(photo(k), [R0].concat(dis).map(r => btKroki(r, "96%")), 0, { raw:true, prompt:"Odaya yukarıdan bakılmış. <b>Hangi kroki</b> bu odanın?", say:"Odaya yukarıdan bakılmış. Hangi kroki bu odanın?", replay: pre, btAns: "f" + k })); });
-  /* ters soruda iki oda resmi: birbirine çok benzeyen 1. ve 2. oda aynı soruda çıkmaz (kapı ve sepet küçük resimde seçilemez) */
-  shuffleArray(rooms.slice()).slice(0, nRev).forEach(k => { const other = k === "oda_3" ? randomItem(rooms.filter(x => x !== k)) : "oda_3";
+  /* ters soruda iki oda resmi aynı takımdan (renk ipucu olmasın); birbirine çok benzeyen odalar aynı soruda çıkmaz (kapı, sepet, pencere küçük resimde seçilemez) */
+  kalan.slice(0, nRev).forEach(k => { const es = rooms.filter(x => x !== k && BT_ROOM_TAKIM(x) === BT_ROOM_TAKIM(k) && !btRoomIkiz(x, k)), other = randomItem(es.length ? es : rooms.filter(x => x !== k));
     out.push(qzMake(`<div style="width:min(44vw, 170px);margin:0 auto">${btKroki(BT_ROOMS[k])}</div>`, [k, other].map(x => `<img src="${btSrc(x)}" alt="" style="width:100%;height:100%;object-fit:contain">`), 0, { raw:true, prompt:"Bu kroki <b>hangi odanın</b>?", say:"Bu kroki hangi odanın?", replay: pre, btAns: "r" + k })); });
   return out; }
 

@@ -17,7 +17,9 @@ const SO_CLOSE = { "korkmuş":"endişeli", "endişeli":"korkmuş", "üzgün":"ha
 const SO_AMB = [["korkmuş","şaşkın"],["endişeli","korkmuş"]], soAmb = (a, b) => SO_AMB.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 const SO_KIDS = [ { k:"boy_ali", n:"Ali", g:"Ali'nin", d:"Ali'ye" }, { k:"boy_ayse", n:"Ayşe", g:"Ayşe'nin", d:"Ayşe'ye" }, { k:"boy_can", n:"Can", g:"Can'ın", d:"Can'a" }, { k:"boy_elif", n:"Elif", g:"Elif'in", d:"Elif'e" }, { k:"boy_mert", n:"Mert", g:"Mert'in", d:"Mert'e" } ];
 const SO_ORD = ["Birinci","İkinci","Üçüncü","Dördüncü"];
-const SO_N = () => Math.max(6, YZ_N());
+/* KURAL (okul öncesi soru sayısı 4/5/6, 2026-12-13 e; sayı denetimi): Sosyal Biliş soru sayısı uygulamanın ortak ölçeğindedir — okul sonrası 6/8/10, okul öncesi 4/5/6 (okul sonrasının yaklaşık 3/5'i, düzeyle artar).
+   Önceki "en az 6" tabanı yalnız okul öncesini etkiliyordu: okul öncesinde üç düzey de 6 soruydu (Başlangıç okul sonrası Başlangıç'la aynı, düzeyle artmıyordu). */
+const SO_N = () => YZ_N();
 /* yazılı seçenekli soru: seçenekler karıştırılır, numaralanır ve gösterildiği sırayla okunur */
 /* KURAL (Sosyal cevap yeri torbası, 2026-12-03; alan denetimi): numaralı, sesle okunan yazılı seçeneklerde ve sırası sabit tutulan resimli seçeneklerde (Yüzdeki Duygu, Beden Dili)
    genel düzenleyici çalışmaz; doğru cevabın yeri her soruda ayrı rastgele seçildiği için aynı yerde üç–dört kez art arda geliyordu. Yer artık seçenek sayısına göre karıştırılmış torbadan

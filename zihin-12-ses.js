@@ -26,7 +26,9 @@ function phSlot(n){ if(!(_phBag[n] && _phBag[n].length)) _phBag[n] = shuffleArra
 function phQ(stim, opts, ans, extra, fixed){ if(fixed) return Object.assign({ stim, opts, ans }, extra || {}); const ord = shuffleArray(opts.map((_, i) => i)), j0 = ord.indexOf(ans), p0 = phSlot(opts.length); [ord[j0], ord[p0]] = [ord[p0], ord[j0]]; return Object.assign({ stim, opts: ord.map(i => opts[i]), ans: ord.indexOf(ans), _ord: ord }, extra || {}); }
 const phEar = () => `<svg viewBox="0 0 100 100" style="width:min(30vw, 110px);height:auto;display:block;margin:auto"><circle cx="50" cy="50" r="46" fill="#FFF1F7"/><path d="M38 70C30 62 30 50 33 42C37 30 52 24 62 32C72 40 68 52 60 58C55 62 56 70 50 76C46 80 40 78 38 70Z" fill="none" stroke="#C2185B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 46C50 40 58 42 56 48" fill="none" stroke="#C2185B" stroke-width="5" stroke-linecap="round"/><path d="M76 34Q84 50 76 66M84 26Q96 50 84 74" fill="none" stroke="#F06292" stroke-width="4" stroke-linecap="round"/></svg>`;
 const phBig = (t) => `<span style="font-size:22px;font-weight:900;line-height:1.15">${t}</span>`;
-const PH_N = () => Math.max(6, YZ_N());
+/* KURAL (okul öncesi soru sayısı 4/5/6, 2026-12-13 e; sayı denetimi): Fonolojik İşlemleme soru sayısı uygulamanın ortak ölçeğindedir — okul sonrası 6/8/10, okul öncesi 4/5/6 (okul sonrasının yaklaşık 3/5'i, düzeyle artar).
+   Önceki "en az 6" tabanı yalnız okul öncesini etkiliyordu: okul öncesinde üç düzey de 6 soruydu (Başlangıç okul sonrası Başlangıç'la aynı, düzeyle artmıyordu). */
+const PH_N = () => YZ_N();
 
 /* ===== ses (ton, gürültü) ===== */
 /* KURAL (Fonolojik İşlemleme sesleri, 2026-11-30): tonlar (Uzun mu Kısa mı?, İnce mi Kalın mı?) uyaran sesi yolundan (stimTone) çalar, ses efektleri kapalı olsa da çalar; Gürültüde Dinle'de kelime okunurken arkada süzülmüş hışırtı çalar.
