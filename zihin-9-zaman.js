@@ -10,7 +10,6 @@ const szPic = (k) => skImg(szSrc(k));
 const szCap = (s) => s ? s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1) : s;
 const szToy = (k) => { try{ return (typeof TOY_IMAGES !== "undefined" && TOY_IMAGES && TOY_IMAGES[k]) || ""; }catch(e){ return ""; } };
 const szLblPic = (src, lbl) => `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%"><div style="flex:1 1 auto;min-height:0;width:100%">${skImg(src)}</div><b style="font-size:14px;line-height:1.1">${lbl}</b></div>`;
-function szTrial(stim, opts, ans, extra){ return Object.assign({ stim, opts, ans }, extra || {}); }   /* seçenek sırası anlamlı olan sorular (karıştırılmaz) */
 
 /* Günlük akış resimleri: aynı çocuk, gün boyu. g = kesin sıra grubu — yalnız farklı gruptaki resimler sıralanır (aynı gruptakilerin sırası aileden aileye değişir: diş, giyinme, kahvaltı) */
 const SZ_R = [

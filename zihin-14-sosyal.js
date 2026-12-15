@@ -154,7 +154,7 @@ const SO_BOXES = [ { out:"EF:kurabiye", ok:"kurabiye", in:"pencil", inn:"kalem" 
   { out:"banana", ok:"muz", in:"spoon", inn:"kaşık" }, { out:"orange", ok:"portakal", in:"sock", inn:"çorap" }, { out:"strawberry", ok:"çilek", in:"slipper", inn:"terlik" }, { out:"milk", ok:"süt", in:"paintbrush", inn:"fırça" },
   { out:"cheese", ok:"peynir", in:"sharpener", inn:"kalemtıraş" }, { out:"bread", ok:"ekmek", in:"scissors", inn:"makas" }, { out:"grapes", ok:"üzüm", in:"hammer", inn:"çekiç" }, { out:"tea", ok:"çay", in:"bracelet", inn:"bilezik" },
   { out:"potato", ok:"patates", in:"magnet", inn:"mıknatıs" }, { out:"onion", ok:"soğan", in:"flashlight", inn:"el feneri" }, { out:"flour", ok:"un", in:"rope", inn:"ip" } ];
-function soBoxTrials(){ const t = yzT(), pre = isPre(), out = [], bc = mkCycle(SO_BOXES.map((_, i) => i));
+function soBoxTrials(){ const t = yzT(), out = [], bc = mkCycle(SO_BOXES.map((_, i) => i));
   for(let g = 0; g < 60 && out.length < SO_N(); g++){ const B = SO_BOXES[bc()], kid = randomItem(SO_KIDS), mode = t === 0 ? "real" : t === 1 ? "other" : (g % 2 ? "self" : "other"); if(!soSrc(B.out) || !soSrc(B.in)) continue;
     const box = (lab, open) => `<div style="position:relative;width:70px;height:62px;flex:0 0 auto"><div style="position:absolute;left:4px;right:4px;bottom:0;height:44px;background:#F3D9A6;border:2.5px solid #8D6E63;border-radius:6px"></div>${open ? `<div style="position:absolute;left:0;right:22px;top:2px;height:12px;background:#E8C98A;border:2.5px solid #8D6E63;border-radius:4px;transform:rotate(-18deg)"></div>` : `<div style="position:absolute;left:0;right:0;top:12px;height:12px;background:#E8C98A;border:2.5px solid #8D6E63;border-radius:4px"></div>`}<div style="position:absolute;left:20px;bottom:8px;width:30px;height:30px">${soImg(lab, "30px")}</div></div>`;
     const panels = `<div style="display:flex;gap:10px;align-items:flex-end;justify-content:center">${box(B.out, false)}<b style="font-size:20px">→</b>${box(B.in, true)}</div>`;
@@ -445,7 +445,6 @@ Object.assign(SZ_ICONS, {
 /* KURAL (Yüz Değişti mi?, 2026-12-01 h): yüz kısa süre görünür, kaybolur, yeniden görünür: aynı mı, değişti mi? Kolay'da uzak yüzler (hiç gülmüyor ↔ çok seviniyor), Orta'da biraz gülümseyen de, Zor'da yakın yüzler ve kısa süre.
    Yanlışta iki yüz yan yana gösterilir */
 const soYuz = (k) => { try{ return (typeof SO_IMAGES !== "undefined" && SO_IMAGES && SO_IMAGES[k]) || ""; }catch(e){ return ""; } };
-const SO_YZ = ["yuz_notr", "yuz_az", "yuz_cok"];   /* mutlu takımı; kızgın, üzgün, korkmuş, şaşırmış yüzler SO_INT_SET ve SO_CHG_PAIRS içinde */
 const soYuzImg = (k) => `<img src="${soYuz(k)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none">`;
 /* 2026-12-01 i: kızgın ve üzgün takımları geldi — Duygu Şiddeti üç duyguyla, Yüz Değişti mi? daha çok yüzle */
 const SO_INT_SET = { mutlu: { f:["yuz_notr","yuz_az","yuz_cok"], q:["Hangisi <b>hiç gülmüyor</b>?","Hangisi <b>biraz</b> gülümsüyor?","Hangisi <b>en çok</b> seviniyor?"],
@@ -454,7 +453,6 @@ const SO_INT_SET = { mutlu: { f:["yuz_notr","yuz_az","yuz_cok"], q:["Hangisi <b>
     st:[[1, "Can'ın kalemini arkadaşı sormadan aldı; biraz kızdı."], [2, "Can'ın yaptığı kuleyi biri bile bile yıktı; çok çok kızdı."], [0, "Can sırada sakin sakin bekliyor."]] },
   uzgun: { f:["yuz_notr","yuz_uz_az","yuz_uz_cok"], q:["Hangisi <b>hiç üzgün değil</b>?","Hangisi <b>biraz</b> üzgün?","Hangisi <b>en çok</b> üzgün?"],
     st:[[1, "Deniz'in dondurması biraz eridi; biraz üzüldü."], [2, "Deniz'in sevdiği oyuncağı kırıldı; çok üzüldü, ağlıyor."], [0, "Deniz pencereden dışarı bakıyor; ne üzgün ne sevinçli."]] } };
-const SO_INT_ST = SO_INT_SET.mutlu.st;
 function soIntTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = []; const sets = (pre ? [["mutlu"], ["mutlu","kizgin"], ["mutlu","kizgin","uzgun"]][t] : ["mutlu","kizgin","uzgun"]).filter(k => SO_INT_SET[k].f.every(soYuz)); if(!sets.length) return out;
   const two = pre && t === 0, pool = two ? [0, 2] : [0, 1, 2], St = shuffleArray([].concat(...sets.map(k => SO_INT_SET[k].st.filter(([v]) => pool.includes(v)).map(x => [k].concat(x)))));
   for(let i = 0; i < N; i++){ const k = sets[i % sets.length], S = SO_INT_SET[k], opts = shuffleArray(pool.slice());

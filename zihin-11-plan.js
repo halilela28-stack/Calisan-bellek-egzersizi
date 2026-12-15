@@ -10,7 +10,6 @@ const PP_PACKS = () => [typeof PP_IMAGES !== "undefined" ? PP_IMAGES : null, typ
 const ppSrc = (k) => { try{ for(const o of PP_PACKS()) if(o && o[k]) return o[k]; }catch(e){} return ""; };
 const ppPic = (k) => skImg(ppSrc(k));
 const ppImgTag = (k, sz, extra) => `<img src="${ppSrc(k)}" alt="" draggable="false" style="width:${sz};height:${sz};object-fit:contain;display:block;margin:auto;${extra || ""}">`;
-const PP_FIT = "min(62vw, 230px, max(calc(var(--zaIH,100vh) - 500px), calc(100vw - var(--zaIH,100vh))))";
 /* KURAL (renk körlüğünde ayırt edilen renkler, 2026-12-14 e; renk körlüğü denetimi): rengiyle ayırt edilmesi gereken görevlerde (kapı, küme, ok, iz, parça renkleri) kırmızı, yeşil ve mor uygulamanın ana paletindeki (ACC) tonlardır — önceki açık kırmızı (#E5484D) ile yeşil (#2E9E4F) yeşil-kırmızı renk körlüğünde (döteranopi, erkek çocukların yaklaşık %5'i) neredeyse aynı görünüyordu (benzetimde ΔE 4,5); mavi ile mor da karışıyordu. Doğru / yanlış geri bildirim renkleri değişmedi (✓ / ✗ işaretiyle birlikte). Ölçüm: renk_paleti.py */ const PP_COL = ["#AD0003","#2F6FDE","#F5B700","#0C6E4E"], PP_CN = ["kırmızı","mavi","sarı","yeşil"];
 
 /* ===================== PROBLEM ÇÖZME ===================== */
@@ -76,7 +75,7 @@ function ppRoadTrials(){ const t = yzT(), c = PP_RD[isPre() ? "pre" : "post"], K
       /* kapalı sokak: iyi yolda olmayan, öteki yolların hepsinde olan bir sokak; yoksa her biri için ortak bir kapalı sokak aranır */
       const bad = []; let blk = null; for(const o of others){ const cands = ppEdges(o).filter(e => !ge.has(e)); const b = blk && cands.includes(blk) ? blk : (bad.length === 0 ? randomItem(cands) : null); if(b && (!blk || b === blk)){ blk = b; bad.push(o); } if(bad.length === K - 1) break; }
       if(bad.length < K - 1) continue; pick = [good].concat(bad); block = blk; }
-    else { const lens = P.map(p => p.length); const shortP = P.filter(p => p.length === W + H + 1), longP = P.filter(p => p.length > W + H + 1); if(!shortP.length || !longP.length) continue;
+    else {  const shortP = P.filter(p => p.length === W + H + 1), longP = P.filter(p => p.length > W + H + 1); if(!shortP.length || !longP.length) continue;
       const good = shortP[0], lng = longP.find(p => ppEdges(p).some(e => !ppEdges(good).includes(e))); if(!lng) continue;
       const ge = new Set(ppEdges(good).concat(ppEdges(lng))), bad = shortP.slice(1).find(p => ppEdges(p).some(e => !ge.has(e))); if(!bad) continue;
       block = randomItem(ppEdges(bad).filter(e => !ge.has(e))); pick = [good, lng, bad]; }
@@ -266,7 +265,7 @@ function ppVsTrials(){ const t = yzT(), c = PP_VS[isPre() ? "pre" : "post"], n =
   const visits = (p, hs) => hs.map(h => p.filter(x => x === h).length);
   for(let g = 0; g < 600 && out.length < N; g++){ const [s, ...hs] = shuffleArray(I).slice(0, H + 1);
     const routes = ppPerms(H).map(o => o.map(i => hs[i])).map(o => ({ o, p: route(s, o, hs) })).filter(x => x.p).sort((a, b) => a.p.length - b.p.length); if(!routes.length) continue;
-    const best = routes[0]; if(sh && !(routes.length > 1 && routes[routes.length - 1].p.length > best.p.length + 1)) continue; if(!sh && routes.length > 1 && routes[1].p.length === best.p.length && false) continue;
+    const best = routes[0]; if(sh && !(routes.length > 1 && routes[routes.length - 1].p.length > best.p.length + 1)) continue;
     const cand = [];
     { const o = best.o.slice(0, H - 1), p = route(s, o, hs.filter(h => o.includes(h))); if(p && !p.includes(best.o[H - 1])) cand.push(p); }                     /* son evi atlar */
     { const o = best.o.slice(0, 1).concat(best.o.slice(2)), p = route(s, o, hs.filter(h => o.includes(h))); if(p && !p.includes(best.o[1])) cand.push(p); }         /* ortadaki evi atlar */

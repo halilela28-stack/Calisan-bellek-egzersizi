@@ -79,7 +79,6 @@ const board = document.getElementById("board");
 board.classList.remove("rc-board-off"); board.classList.remove("pos-blank");   /* Rakam Dizisi kapanınca kuralı: yeni çizimde tahta geri gelir; Konum Hatırlama göstererek kuralı: boş daireler de silinir */
 try{ board.classList.toggle("ds-res", dsIs()); board.classList.toggle("ds-live", !!(dsIs() && dsRun && timerRunning && document.getElementById("dsBar"))); }catch(e){}   /* yatayda çubuğun yeri ayrılır kuralı: yer, tahta dizilmeden önce ayrılır */
 clearAudTimers();
-{ const k = document.getElementById("recallKey"); if(k && !recallListen()) k.remove(); }
 removeRecallChecklist(); try{ hideCaption(); }catch(e){}
 if(!(currentExercise().id === "time-est" && mtState && mtState.kind === "time" && mtState.phase !== "idle" && mtState.phase !== "done")) document.documentElement.classList.remove("hide-clock");
 renderSdmtKey();
@@ -1621,7 +1620,6 @@ document.getElementById("bsMascot").innerHTML = mascotSVG("happy");
 const em = document.querySelector('.mode-card[data-mode="cocuk"] .mode-emoji');
 if(em){ em.innerHTML = mascotSVG("happy"); em.classList.add("has-mascot"); }
 applyCalm();
-try{ renderPlaceSettings(); }catch(e){}
 try{ renderAcctSettings(); }catch(e){}
 { const eb = document.getElementById("expertDevBtn"); if(eb){ const upd = () => { const r = homeRole() || (isExpertDevice() ? "uzman" : null); eb.textContent = r === "uzman" ? "Uzman" : r === "aile" ? "Aile" : "İkisi de"; eb.classList.toggle("on", !!r); }; upd(); eb.onclick = () => { const r = homeRole() || (isExpertDevice() ? "uzman" : null); const next = r === "aile" ? "uzman" : r === "uzman" ? null : "aile"; if(next) setHomeRole(next); else { try{ localStorage.removeItem(HOME_ROLE_KEY); localStorage.setItem(EXPERT_DEV_KEY, "0"); }catch(e){} } upd(); }; } }
 const ct = document.getElementById("captionToggle");
@@ -1675,9 +1673,6 @@ function setFamTarget(catId){ const st = famStoreGet(TARGET_KEY); st[famProfile(
 function isGameEligible(ex){ return !!(ex && (ex.isTouch || ex.isSort || ex.isTrail || ex.isPlan || ex.isSearch)); }
 function buildTodayPlan(round, exclude){ round = round || 1; exclude = exclude || []; const target = famTarget(); const rnd = seededRand(todayKey() + famProfile() + famLvl() + target + (round > 1 ? "|" + round : ""));
 const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
-const eyeAll = (CATEGORIES.find(c => c.id === "goz-takip") || {exerciseIds:[]}).exerciseIds.filter(id => { const ex = exerciseById(id); return ex && exLvlOk(id) && !(ex.minTier > 0); });
-const eyePref = eyeAll.filter(id => /saccade/.test(id));
-const warm = pick(eyePref.length && rnd() < 0.6 ? eyePref : eyeAll);
 const mains = famExIds(target).slice();
 const prog = typeof familyProgram === "function" ? familyProgram() : null;
 const hwIds = prog && Array.isArray(prog.hw) ? prog.hw.filter(id => !!exerciseById(id)) : [];
@@ -1839,7 +1834,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.14-f";
+const APP_VERSION = "2026.12.15-b";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -1996,13 +1991,11 @@ if(appMode !== "uzman"){ box.style.display = "none"; return; }
 watchExpertLinks();
 const n = expertLinks.length, linked = expertLinks.filter(l => l.familyUid).length;
 const cur = (currentPlayerName || "").trim(), has = !!cur && cur !== "Misafir" && cur !== "Oyuncu";
-const P = has ? placeGet(cur) : null, L = (() => { try{ return lastGet(); }catch(e){ return null; } })(), canResume = !!(has && L && L.mode === "uzman" && L.player === cur);
+const P = has ? placeGet(cur) : null;
 const sumTxt = P ? (() => { const v = Object.values(P.dom), post = v.filter(x => x >= 3).length; return post === v.length ? "Değerlendirme: Okul Sonrası" : post === 0 ? "Değerlendirme: Okul Öncesi" : `Değerlendirme: ${post} alan Okul Sonrası`; })() : "Değerlendirme turu henüz yapılmadı";
-const go = !has ? "Seç" : !P ? "Değerlendir" : canResume ? "Devam" : "Başla";
 const ic = (path, col) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-const T = "#0A5284", K = "#A9632A";
+const T = "#0A5284";
 const I = { users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c2 .7 3.2 2.4 3.6 5.2"/>', hw:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>', grow:'<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/>', week:'<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>', compass:'<circle cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>' };
-const goTxt = !has ? "Dokun: kişi seç" : canResume ? "Dokun: kaldığı yerden devam" : P ? "Dokun: gelişmesi gereken alanla başla" : "Dokun: ilk alandan başla";
 box.innerHTML = `<h2 class="home-title">Uzman Etkinlik Sayfası</h2>
 ${""/* KURAL: Uzman sayfasında "… ile seans" kartı yok */}
 ${reportsBtnHtml("exReportsBtn")}
@@ -2021,10 +2014,6 @@ try{ requestAnimationFrame(() => fitHomeTitles(box)); fitHomeTitles(box); }catch
 document.getElementById("exHomeBtn").onclick = () => showExpert("list");
 document.getElementById("exGrowBtn").onclick = needPerson(showGrowth);
 document.getElementById("exWeekBtn").onclick = needPerson(showWeek);
-if(document.getElementById("exTodayCard")) document.getElementById("exTodayCard").onclick = needPerson(() => {
-  if(canResume) return resumeLast(L);
-  if(P){ const d = PLACE_DOMS.slice().sort((a, b) => (P.dom[a.k] ?? 9) - (P.dom[b.k] ?? 9))[0]; const ci = CATEGORIES.findIndex(c => d.cats.includes(c.id) && !c.hidden); if(ci >= 0) return selectCategory(ci); }
-  const first = CATEGORIES.findIndex(c => !c.hidden && c.id === "islemleme-hizi"); selectCategory(first >= 0 ? first : 0); });
 const pb = document.getElementById("exPlaceBtn"); if(pb) pb.onclick = async () => { if(P && !await zaConfirm(cur + " için değerlendirme turu yeniden yapılsın mı? Yeni sonuçlar eskisinin yerine geçer.")) return; placeStart(cur); };
 }
 const expertView = { mode:"list", code:null };
@@ -2077,7 +2066,6 @@ function renderExpertHw(){ const w = document.getElementById("expertWrap");
   w.querySelectorAll("[data-code]").forEach(b => b.onclick = () => showExpert("client", b.dataset.code)); }
 function renderExpertNew(){
 const w = document.getElementById("expertWrap");
-const opts = (typeof playersList !== "undefined" ? playersList : []);
 w.innerHTML = `<div><h2 class="fam-h">Danışan ekle</h2><div class="fam-sub">Aileye verilecek bağlantı kodu oluşturulur</div></div>
 ${fbOk() ? "" : needCloudHtml()}
 <div class="fam-card" style="display:flex;flex-direction:column;gap:14px">
@@ -2123,7 +2111,6 @@ let gamesOpen = null, exTab = "ozet", diffOpen = false;
 const draw = () => {
 readingLevel = l.level || "post";
 const exs = mainsOf(p.target);
-const b = weekBars(l);
 const st = exStat(l), nm0 = (l.childName || "").trim(), DN = ["Pt","Sa","Ça","Pe","Cu","Ct","Pz"], wk = weekKey(), prog = l.program && Array.isArray(l.program.days) ? l.program.days : [], done = l.weekKey === wk ? (l.weekDays || []) : [];
 const diff = (() => { try{ return CATEGORIES.filter(c => !c.hidden).map(c => [c, catLevelInfo(c.id, l.childName)]).filter(([c, i]) => i.by !== "genel" && i.lvl !== (l.level || "post")); }catch(e){ return []; } })();
 const lastTx = (() => { if(!l.lastActivityAt) return ""; const d0 = new Date(); d0.setHours(0,0,0,0); const d1 = new Date(l.lastActivityAt); d1.setHours(0,0,0,0); const k = Math.round((d0 - d1) / 864e5); return k <= 0 ? "bugün" : k === 1 ? "dün" : k < 7 ? k + " gün önce" : new Date(l.lastActivityAt).toLocaleDateString("tr-TR", { day:"numeric", month:"long" }); })();
@@ -2143,7 +2130,7 @@ ${l.familyUid ? `<div class="fam-card"><div style="font-weight:900;font-size:16p
 <div class="fam-card"><div style="font-weight:900;font-size:16px">Son sonuçlar</div><div id="exResults"><div class="fam-sub" style="font-weight:600;margin-top:6px">Yükleniyor…</div></div></div>` : ""}
 </div>
 <div class="ex-panel"${tab("odev")}>
-${(() => { const W = hwWeakPages(l.childName); try{ window.__hwDrawn = { code, sig: W.list.map(x => x.id).join(",") + "|" + W.total }; }catch(e){} const lv = readingLevel;
+${(() => { const W = hwWeakPages(l.childName); try{ window.__hwDrawn = { code, sig: W.list.map(x => x.id).join(",") + "|" + W.total }; }catch(e){} 
 return `<div class="fam-card" style="display:flex;flex-direction:column;gap:10px"><div style="font-weight:900;font-size:16px">Ödevlendirme</div>
 <div class="fam-sub" style="font-weight:600">Bu cihazda <b>${escHTML(l.childName || "danışan")}</b> adıyla yaptığınız son 45 günlük oturumlara göre zorlandığı sayfalar (son 3 denemenin yarısından fazlasında 2+ hata ya da son denemede 3+ hata).</div>
 ${p.hw.length ? `<div><div style="font-weight:800;margin-bottom:6px">Verilen ödevler</div><div class="fam-chips">${p.hw.map(id => { const cf = expertCfgFor(l.childName, [id])[id]; return `<button type="button" class="fam-chip on" data-hwx="${id}">${icI("pin", 15, "#0A5284")} ${famLabel(id)}${cf ? ` <small>(${escHTML(cfgLabel(id, cf))})</small>` : ""} ✕</button>`; }).join("")}</div><div class="fam-sub" style="font-weight:600;margin-top:4px">Ödevler, sizin bu çocukla en son çalıştığınız aşama ve düzeyde açılır.</div></div>` : ""}

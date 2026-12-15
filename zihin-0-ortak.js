@@ -119,13 +119,9 @@ const FRUITS = ["apple","banana","grapes","strawberry","orange"];
 
 const VEGETABLES = ["carrot","tomato","cucumber","pepper","broccoli"];
 
-const GLYPH_STYLES = ["rotate","wave","depth","wide","tall","outline"];
 
-const PRE_GLYPH_STYLES = ["rotate","wide","tall","outline"];
 
-let peTriggers = [{shape:"triangle", color:"#0072B2"}];
 
-const RHYME_TIPS = "Kelimenin başını değiştir, sonunu koru; uydurma kelime de olur.";
 
 /* KURAL (Tepki hızı tablosu, 2026-11-15): süre/hız isteyen bütün çalışmaların zamanları bu tek tablodan gelir. Her satır milisaniye (ya da saniye) cinsinden SÜREdir: küçük sayı = daha hızlı.
    1) Okul öncesi her düzeyde okul sonrasından daha yavaştır (pre[d] > post[d]).

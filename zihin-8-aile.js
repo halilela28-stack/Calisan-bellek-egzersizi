@@ -95,7 +95,6 @@ function showTests(focus){ ZA_LIFE.leave(); window.__tsRes = false; try{ hideGam
   const cards = ZA_TESTS.map(t => { const r = last(t.id), M = zaTestMeta(t); return `<article class="ts-card" data-tcol="${t.id}"><div class="ts-art">${ZA_ART["t_" + t.id]}</div><div class="ts-in"><h2>${t.name}</h2><p>${t.desc}</p><span class="ts-last${r ? " on" : ""}">${r ? `Son: ${zaFmtDate(r.t)} · ${r.score} puan` : "Henüz yapılmadı"}</span><span class="ts-meta">${M.n} oyun · <span>ortalama ${M.dk} dk</span></span><button type="button" class="ts-go" data-tgo="${t.id}">Başla</button></div></article>`; }).join("");
   /* KURAL (Sonuçlarım ayrı kart, 2026-12-07; kullanıcı kararı — "Sonuçları için ayrı bir buton oluştur, aşağıya doğru sıralanmasın, Sayı testinin yanında yer alsın"): Testler sayfasında sonuç listesi kartların altına dizilmez; test kartlarının sonunda, son testin yanındaki boş yerde "Sonuçlarım" kartı durur (sonuç sayısı ve son tarih); Aç'a basınca sonuçlar ayrı sayfada listelenir; bir sonuçtan geri dönünce bu listeye dönülür; ana sayfadaki "Sonuçlarım ›" da doğrudan bu listeyi açar */
   const sonR = list.reduce((m, r) => (!m || r.t > m.t) ? r : m, null), resCard = `<article class="ts-card ts-rescard" data-tcol="sonuc"><div class="ts-art">${ZA_ART.t_sonuc}</div><div class="ts-in"><h2>Sonuçlarım</h2><p>Bütün test sonuçların, tarihleri ve puanlarıyla</p><span class="ts-last${sonR ? " on" : ""}">${sonR ? `Son: ${zaFmtDate(sonR.t)}` : "Henüz sonuç yok"}</span><span class="ts-meta">${list.length} sonuç</span><button type="button" class="ts-go" id="tsResBtn">Aç</button></div></article>`;
-  const hist = list.slice().reverse().slice(0, 12).map(r => { const T = ZA_TESTS.find(x => x.id === r.kind); return `<button type="button" class="ts-hrow" data-thist="${r.t}"><span>${T ? T.short : r.kind}</span><span>${zaFmtDate(r.t)} · ${r.fmt === 2 ? `${r.n} oyun` : `${r.min} dk`}</span><b>${r.score}</b></button>`; }).join("");
   el.innerHTML = `<div class="ts-wrap"><div class="ag-top"><button type="button" class="ag-home ts-home" id="tsHome" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg></button><div class="ag-tt"><small>${escHTML(n)} · ${(readingLevel === "pre") ? "Okul Öncesi" : "Okul Sonrası"}</small><b>Testler</b></div><button type="button" class="ts-info" id="tsInfo" aria-expanded="false" aria-controls="tsInfoBox" aria-label="Nasıl puanlanır?">!</button>
 </div>
 <div class="ts-infobox" id="tsInfoBox" hidden><b>Nasıl puanlanır?</b> Her testte sabit sayıda oyun vardır; oyunlar her seferinde değişir ama hep aynı düzende, kolaydan zora gelir. Süre sınırı yoktur; erken bitiren erken bitirir. İki ölçek vardır: <b>Doğruluk</b> (doğru – yanlış sayısı) ve <b>Hız</b> (süre). Genel puan 0 – 100: doğruluk %60, hız %40. Yarıda bırakılan oyun 0 sayılır. Türkiye karşılaştırması isteğe bağlıdır; ad ve kişisel bilgi paylaşılmaz.</div>
@@ -285,12 +284,6 @@ long:"uzun", short:"kısa",
 inside:"içinde", outside:"dışında",
 filled:"dolu", empty:"boş",
 above:"üstünde", below:"altında"
-};
-const OPPOSITE_OF = {
-long:"kısa", short:"uzun",
-inside:"dışında", outside:"içinde",
-filled:"boş", empty:"dolu",
-above:"altında", below:"üstünde"
 };
 const OPPOSITE_STATES = {
 length:["long","short"], position:["inside","outside"], fill:["filled","empty"], vertical:["above","below"]
@@ -550,7 +543,7 @@ if(locked){ const nt = document.createElement("small"); nt.className = "cat-leve
 return row;
 }
 /* Ana sayfa başlıklarını sığdır: metin kesilmez, kartın dışına taşmaz; gerekirse yazı boyu adım adım küçülür (en az 12px) */
-function fitHomeTitles(box){ try{ if(!box) return; const fit = (el, min, oneLine) => { if(!el) return; el.style.fontSize = ""; let fs = parseFloat(getComputedStyle(el).fontSize) || 16; const words = () => { if(oneLine) return el.scrollWidth > el.clientWidth + 1; const r = document.createRange(); let worst = 0; el.childNodes.forEach(n => { if(n.nodeType === 3){ n.textContent.split(/\s+/).forEach(() => {}); } }); return el.scrollWidth > el.clientWidth + 1; }; let g = 0; while(words() && fs > min && g++ < 20){ fs -= 0.5; el.style.fontSize = fs + "px"; } };
+function fitHomeTitles(box){ try{ if(!box) return; const fit = (el, min, oneLine) => { if(!el) return; el.style.fontSize = ""; let fs = parseFloat(getComputedStyle(el).fontSize) || 16; const words = () => el.scrollWidth > el.clientWidth + 1; let g = 0; while(words() && fs > min && g++ < 20){ fs -= 0.5; el.style.fontSize = fs + "px"; } };
   box.querySelectorAll(".fh-today .fh-t1").forEach(el => fit(el, 14, true));
   box.querySelectorAll(".fh-grid .fh-week .t1").forEach(el => { el.style.fontSize = ""; let fs = parseFloat(getComputedStyle(el).fontSize) || 14.5; const longest = (el.textContent || "").split(/\s+/).sort((a, b) => b.length - a.length)[0] || ""; const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-weight:900;font-family:inherit"; el.appendChild(probe); probe.textContent = longest; let g = 0; while(probe.getBoundingClientRect().width > el.clientWidth + 0.5 && fs > 12 && g++ < 20){ fs -= 0.5; el.style.fontSize = fs + "px"; probe.style.fontSize = fs + "px"; } probe.remove(); }); }catch(e){} }
 /* Etkinlik Raporları düğmesi: büyük yeşil kartla aynı boy ve stil */
@@ -989,7 +982,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.14-f" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.15-b" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1193,7 +1186,7 @@ document.getElementById("pinSetBtn").onclick = () => expertGate(() => { const sh
 document.getElementById("pinSave").onclick = async () => { const a = document.getElementById("pinA").value, b = document.getElementById("pinB").value; if(!/^\d{4,6}$/.test(a)) return document.getElementById("pinE").textContent = "PIN 4–6 haneli bir sayı olmalı."; if(a !== b) return document.getElementById("pinE").textContent = "İki PIN aynı değil.";
 localStorage.setItem(PIN_KEY, await pinHash(a)); sessionStorage.setItem("wm_pin_ok", "1"); sh.style.display = "none"; showLevelFlash("PIN kaydedildi ✓", "levelup"); renderPinSettings(); }; });
 const off = document.getElementById("pinOffBtn"); if(off) off.onclick = () => expertGate(() => { localStorage.removeItem(PIN_KEY); showLevelFlash("PIN kaldırıldı", "levelup"); renderPinSettings(); }); }
-function wipeDeviceData(){ const keep = []; for(let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if(k && k.startsWith("wm_")) localStorage.removeItem(k); } try{ sessionStorage.clear(); }catch(e){} }
+function wipeDeviceData(){  for(let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if(k && k.startsWith("wm_")) localStorage.removeItem(k); } try{ sessionStorage.clear(); }catch(e){} }
 
 // ===== HESAP (e-posta) VE BULUT SENKRONU =====
 const SYNC_KEYS = ["wm_game_v1","wm_gamex_v1","wm_game_route_v1","wm_game_limit_v1","wm_place_v1","wm_ages_v1","wm_player_levels_v1","wm_last_v1","wm_last_by","wm_who_last","wm_unlock_seen_v1","wm_mola_v1","wm_daily_v1","wm_week_target_v1","wm_family_links_v1","wm_place_v2","wm_place_seen_v1","wm_cat_levels_v1","wm_cat_streak_v1","wm_cat_pending_v1","wm_devhw_v1"] /* KURAL (eşitleme): kişiye ait her kalıcı veri (değerlendirme sonucu, alan düzeyleri, ödev motoru) hesap eşitlemesine dahildir */;
@@ -1295,10 +1288,8 @@ try{ loadSessions().forEach(r => { const n = (r.player || "").trim(); if(n && (!
 return [...set].sort((a, b) => (T[b] || 0) - (T[a] || 0) || a.localeCompare(b, "tr")); }
 function whoTouch(n){ if(!n || n === "__guest__") return; try{ const T = JSON.parse(localStorage.getItem("wm_who_last") || "{}"); T[n] = Date.now(); localStorage.setItem("wm_who_last", JSON.stringify(T)); }catch(e){} }
 function whoStars(n){ const d = (gameStoreAll()[n] || {})[getPlayerLevel(n) || "post"] || {}; return Object.values(d).reduce((s, r) => s + ((r && r.stars) ? r.stars.filter(Boolean).length : 0), 0); }
-function whoHue(n){ let h = 0; for(const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 function whoSelGet(){ try{ const v = localStorage.getItem("wm_who_sel"); if(v !== null) return v; }catch(e){} const L = lastGet(); return L ? L.player : ""; }
 function whoSelSet(v){ try{ localStorage.setItem("wm_who_sel", v); }catch(e){} }
-function whoAvatar(n){ const keep = currentPlayerName, keepL = readingLevel; try{ currentPlayerName = n || ""; const lv = n ? getPlayerLevel(n) : null; if(lv) readingLevel = lv; return zihniSVG("happy"); }catch(e){ return ""; } finally { currentPlayerName = keep; readingLevel = keepL; } }
 function whoSelect(n){ whoSelSet(n); whoTouch(n); showWho(); }
 let whoListOpen = false;
 /* KURAL (dokunma tanısı, 2026-12-04; yatay ana sayfada çalışmayan düğmeler telefonda yeniden üretilemediği için): son altı dokunuş (nereye indi, nerede kalktı, kaç ms sürdü, hangi öğeye geldi, tıklama üretildi mi / kurtarıldı mı)
@@ -1333,7 +1324,7 @@ function showWho(openList){ ZA_LIFE.leave();  viaWho = true; try{ const ov = doc
 try{ hideGameScreens(); exitGameMode(); hideFamScreens(); hideLinkScreens(); }catch(e){}
 if(typeof openList === "boolean") whoListOpen = openList;
 let el = document.getElementById("whoScreen"); if(!el){ el = document.createElement("div"); el.id = "whoScreen"; document.body.appendChild(el); }
-const names = whoNames(), sel = whoSelGet(), guest = sel === "__guest__", cur = guest ? "" : (names.includes(sel) ? sel : ""), view = getEtkinlikView(), L = cur ? lastFor(cur) : null;
+const names = whoNames(), sel = whoSelGet(), guest = sel === "__guest__", cur = guest ? "" : (names.includes(sel) ? sel : ""), L = cur ? lastFor(cur) : null;
 const hcRole = homeRole(), hcAile = hcRole === "aile", hcUz = hcRole === "uzman";
 const hcStats = (() => { if(!cur) return null; const keep = currentPlayerName, keepL = readingLevel; try{ currentPlayerName = cur; readingLevel = getPlayerLevel(cur) || "post"; const g = gxGet(); let dl = null; try{ if(typeof dlSay === "function") dl = dlSay(); }catch(e){} return { st: whoStars(cur), li: g.light || 0, wk: (gxWeekDays(g) || []).length, dl }; }catch(e){ return null; } finally{ currentPlayerName = keep; readingLevel = keepL; } })();
 const hcI = (k) => `<span class="hc-art" aria-hidden="true">${ZA_ART[k]}</span>`;
@@ -1434,9 +1425,6 @@ if(b.dataset.wna){ const v = Number(b.dataset.wna); ageSet(n, v); b.dataset.wnl 
 if(!playersList.includes(n)){ if(firestoreReady && window.__fb){ const { db, collection, addDoc } = window.__fb; addDoc(collection(db, "players"), withUid({ name: n, createdAt: Date.now() })).catch(e => console.error(e)); playersList.push(n); } else { playersList.push(n); try{ queuePendingWrite("players", { name: n, createdAt: Date.now() }); }catch(e){} } try{ renderPlayerOptions(); }catch(e){} }
 rememberPlayerLevel(n, b.dataset.wnl); whoNew = null; sh.style.display = "none"; whoListOpen = false; if(typeof after === "function"){ try{ renderPlayerOptions(); }catch(e){} after(n); setTimeout(() => { try{ if(!placeGet(n)) placeOffer(n); }catch(e){} }, 600); return; } whoSelect(n);
 readingLevel = b.dataset.wnl; try{ applyLevelDefaultThresholds(readingLevel); }catch(e){} setTimeout(() => { try{ if(!placeGet(n)) placeStart(n); }catch(e){} }, 250); }); }
-function whoPick(n){ const lv = getPlayerLevel(n); if(!lv) return whoLevel(n, () => whoPick(n));
-const sh = whoSheet(`<div style="width:70px;height:70px;margin:0 auto">${zihniSVG("happy")}</div><div class="mola-h">${escHTML(n)}</div><div class="mola-s">Ne yapalım?</div><div class="mola-list"><button type="button" data-wgo="cocuk"><span>🏝️</span>Zihin Adaları<small>tek başına oyna</small></button><button type="button" data-wgo="aile"><span>👩‍👧</span>Birlikte çalışalım<small>yetişkinle etkinlik</small></button></div>`);
-sh.querySelectorAll("[data-wgo]").forEach(b => b.onclick = () => { sh.style.display = "none"; whoEnter(n, b.dataset.wgo); }); }
 function whoEnter(n, mode){ whoTouch(n); const lv = getPlayerLevel(n) || "post"; document.getElementById("whoScreen").style.display = "none"; viaWho = true;
 readingLevel = lv; try{ applyLevelDefaultThresholds(lv); }catch(e){}
 if(mode === "cocuk"){ appMode = "cocuk"; currentPlayerName = n; showIslandMap(); }
@@ -1649,7 +1637,7 @@ btn.addEventListener("click", ()=> setOn(box.style.display !== "block"));
 
 function openSettings(){
 renderPersonDataList();
-try{ renderAcctSettings(); }catch(e){ console.error(e); } try{ renderPlaceSettings(); }catch(e){} try{ renderPinSettings(); }catch(e){}
+try{ renderAcctSettings(); }catch(e){ console.error(e); } try{ renderPinSettings(); }catch(e){}
 try{ const a = acct(); if(a && !a.isAnon && a.verified === false && a.refresh) a.refresh().then(() => { if(a.verified) try{ renderAcctSettings(); }catch(e){} }).catch(() => {}); }catch(e){}
 document.getElementById("settingsScreen").style.display = "block";
 }
@@ -1922,7 +1910,7 @@ const HW_HIST_ST = { done:["Tamamlandı ✓","#E3F6EA","#1B7A3D"], expired:["Yap
 function hwHistRows(plan, now){ return ((plan && plan.history) || []).filter(h => HW_HIST_ST[h.status] && (now - (h.doneAt || h.at)) < 30 * 864e5).sort((a, b) => (b.doneAt || b.at) - (a.doneAt || a.at)); }
 function hwHistoryTable(plan, player, now, catName, dShort){ const rows = hwHistRows(plan, now); if(!rows.length) return "";
   const kindIc = (k) => k === "explore" ? "search" : k === "strong" ? "star" : "sprout";
-  const errOf = (h) => { if(h.status !== "done") return ""; try{ const A = devAttempts(Object.assign({}, h), player, (h.doneAt || h.at) + 1); const nm = (player || "").trim().toLocaleLowerCase("tr"); const ex = exerciseById(h.id); const labels = ex ? [ex.label].concat(ex.oldLabels || []) : []; const last = perfRecords().filter(r => (r.player || "").trim().toLocaleLowerCase("tr") === nm && (r.exId === h.id || labels.includes(r.exerciseLabel)) && r.t >= h.at && r.t <= (h.doneAt || h.at) + 1).sort((a, b) => b.t - a.t)[0]; return last ? `${last.errors || 0} hata` : ""; }catch(e){ return ""; } };
+  const errOf = (h) => { if(h.status !== "done") return ""; try{  const nm = (player || "").trim().toLocaleLowerCase("tr"); const ex = exerciseById(h.id); const labels = ex ? [ex.label].concat(ex.oldLabels || []) : []; const last = perfRecords().filter(r => (r.player || "").trim().toLocaleLowerCase("tr") === nm && (r.exId === h.id || labels.includes(r.exerciseLabel)) && r.t >= h.at && r.t <= (h.doneAt || h.at) + 1).sort((a, b) => b.t - a.t)[0]; return last ? `${last.errors || 0} hata` : ""; }catch(e){ return ""; } };
   const tr = (h) => { const st = HW_HIST_ST[h.status], e = errOf(h); return `<tr><td style="padding:9px 6px;vertical-align:top"><div style="display:flex;align-items:flex-start;gap:5px;font-weight:800;line-height:1.25">${icI(kindIc(h.kind), 14, "#1B7A3D")}<span>${escHTML(famLabel(h.id))}</span></div><div style="font-size:12px;font-weight:600;color:#5B6B7A;margin-top:2px">${escHTML(dShort(h.doneAt || h.at))} · ${escHTML(catName(h.id))}</div></td><td style="padding:9px 4px 9px 6px;text-align:right;vertical-align:top;white-space:nowrap"><span style="display:inline-block;padding:4px 8px;border-radius:999px;font-weight:900;font-size:12px;background:${st[1]};color:${st[2]}">${st[0]}</span>${e ? `<div style="font-size:12px;font-weight:700;color:#5B6B7A;margin-top:3px">${e}</div>` : ""}</td></tr>`; };
   const head = `<thead><tr style="text-align:left;font-size:12px;color:#5B6B7A"><th style="padding:6px;font-weight:800">Ödev</th><th style="padding:6px 4px 6px 6px;font-weight:800;text-align:right">Sonuç</th></tr></thead>`;
   const table = (rs) => `<table style="width:100%;border-collapse:collapse;font-size:14px">${head}<tbody>${rs.map(tr).join("")}</tbody></table>`;
@@ -2019,7 +2007,7 @@ function zaPageFit(el){ try{ if(!el || el.__zfBusy) return; el.__zfBusy = true; 
 (function zaRotSync(){ try{
   const H = document.documentElement, mq = window.matchMedia ? matchMedia("(orientation: landscape)") : null;
   if(navigator.webdriver && !/[?&]rot=1/.test(location.search)) return;   /* denetim tarayıcısında ekran ölçüleri anında değişir; ?rot=1 ile denenir */
-  let t = 0, t2 = 0, on = false, t0 = 0;
+  let t = 0, on = false, t0 = 0;
   const end = () => { on = false; H.classList.remove("za-rot"); };
   const start = () => { if(!on){ on = true; t0 = Date.now(); H.classList.add("za-rot"); } window.__zaRotOn = Date.now(); clearTimeout(t); t = setTimeout(end, Math.max(0, Math.min(350, 1000 - (Date.now() - t0)))); };
   if(mq){ if(mq.addEventListener) mq.addEventListener("change", start); else if(mq.addListener) mq.addListener(start); }

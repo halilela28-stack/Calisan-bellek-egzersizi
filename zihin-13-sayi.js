@@ -26,7 +26,6 @@ function nmDots(n, opt){ const o = opt || {}, r = o.r || Math.max(4, Math.min(9,
 /* düzenli (zar gibi) dizilim: 5'li sıralar */
 function nmRows(n, col, sz){ const per = 5, rows = Math.ceil(n / per), r = 7; let s = ""; for(let i = 0; i < n; i++){ const x = 12 + (i % per) * 19, y = 12 + Math.floor(i / per) * 19; s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col || NM_COL[0]}"/>`; }
   return `<svg viewBox="0 0 100 ${rows * 19 + 5}" style="width:${sz || "100%"};height:auto;display:block;margin:auto">${s}</svg>`; }
-const nmObjSrc = (k) => (typeof ppSrc === "function" ? ppSrc(k) : "");
 function nmObjs(n, k, cell){ const c = cell || 30; return `<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:${5 * (c + 3)}px;margin:0 auto">${Array.from({length: n}, () => `<span style="width:${c}px;height:${c}px;display:inline-block">${typeof ppImgTag === "function" ? ppImgTag(k, c + "px") : ""}</span>`).join("")}</div>`; }
 function nmFrame(n, sz, col){ const k = n > 10 ? 2 : 1; let s = ""; for(let f = 0; f < k; f++){ const oy = f * 46; s += `<rect x="2" y="${2 + oy}" width="96" height="40" rx="4" fill="#fff" stroke="#1F3A5C" stroke-width="2"/>`; for(let i = 1; i < 5; i++) s += `<path d="M${2 + i * 19.2} ${2 + oy}V${42 + oy}" stroke="#1F3A5C" stroke-width="1.4"/>`; s += `<path d="M2 ${22 + oy}H98" stroke="#1F3A5C" stroke-width="1.4"/>`;
     for(let i = 0; i < 10; i++){ const idx = f * 10 + i; if(idx >= n) break; s += `<circle cx="${11.6 + (i % 5) * 19.2}" cy="${12 + Math.floor(i / 5) * 20 + oy}" r="7" fill="${col || NM_COL[0]}"/>`; } }
@@ -57,7 +56,7 @@ function nmPicBox(n, g){ const cell = 94 / g, sz = cell * 0.88, cells = shuffleA
   const tur = cells.map(() => NM_OBJ[Math.floor(Math.random() * NM_OBJ.length)]); if(n > 1 && tur.every(x => x === tur[0])) tur[n - 1] = NM_OBJ[(NM_OBJ.indexOf(tur[0]) + 1) % NM_OBJ.length];   /* bir kutuda resimler hep aynı tür olmaz */
   return `<div class="nm-pbox" data-n="${n}" style="position:relative;width:100%;height:100%;background:#fff;border:2px solid #C9D3DD;border-radius:10%;box-sizing:border-box">${cells.map((c, j) => { const x = 3 + (c % g) * cell + Math.random() * (cell - sz), y = 3 + Math.floor(c / g) * cell + Math.random() * (cell - sz); return `<span style="position:absolute;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${sz.toFixed(1)}%;height:${sz.toFixed(1)}%">${ppImgTag(tur[j], "100%")}</span>`; }).join("")}</div>`; }
 function nmMoreTrials(){ const { t, pre } = nmLvl(), ratio = [0.5, 0.67, 0.75][t], k = t === 2 && !pre ? 3 : 2, out = [];
-  for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const big = nmRng(pre ? 6 : 10, pre ? 12 : (k === 3 ? 16 : 20)), small = Math.max(1, Math.round(big * ratio)); if(small === big) continue; const others = k === 3 ? [small, Math.max(1, Math.round(small * 0.85))] : [small];
+  for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ const big = nmRng(pre ? 6 : 10, pre ? 12 : (k === 3 ? 16 : 20)), small = Math.max(1, Math.round(big * ratio)); if(small === big) continue; const others = k === 3 ? [small, Math.max(1, Math.round(small * 0.85))] : [small];
     if(new Set(others).size < others.length || others.includes(big)) continue; const r = big > 16 ? 5 : big > 9 ? 4 : 3;
     const boxes = [big].concat(others).map(n => nmPicBox(n, r)); if(boxes.some(b => !b)) continue;
     out.push(qzMake("", boxes, 0, { bosOk: true, prompt:"Hangisinde <b>daha çok</b> resim var?", say:"Hangisinde daha çok resim var?", nmAns: big })); }
@@ -77,14 +76,14 @@ function nmLineSvg(max, val, step, lab){ const X = (v) => 8 + 84 * v / max; let 
   if(val != null) s += `<path d="M${X(val)} 21L${X(val) - 4} 12H${X(val) + 4}Z" fill="#E5484D"/>`;
   return `<svg viewBox="0 0 100 52" style="width:min(88vw, 340px);height:auto;display:block;margin:auto">${s}</svg>`; }
 function nmLineTrials(){ const { t, pre } = nmLvl(), cfg = pre ? [[10, 1, 5], [10, 1, 5], [20, 1, 10]][t] : [[10, 1, 5], [20, 1, 10], [100, 10, 50]][t], [max, step, lab] = cfg, K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
-  for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ let v; do v = max === 100 ? nmRng(1, 9) * 10 + (Math.random() < 0.4 ? 5 : 0) : nmRng(1, max - 1); while(v % lab === 0);
+  for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ let v; do v = max === 100 ? nmRng(1, 9) * 10 + (Math.random() < 0.4 ? 5 : 0) : nmRng(1, max - 1); while(v % lab === 0);
     const d = max === 100 ? [v - 5, v + 5, v - 10, v + 10] : [v - 1, v + 1, v - 2, v + 2]; const dis = [...new Set(d.filter(x => x > 0 && x < max && x !== v))].slice(0, K - 1);
     const step2 = max === 100 ? 5 : step; out.push(qzMake(nmLineSvg(max, v, step2, lab), [v].concat(dis).sort((a, b) => a - b).map(nmBigS), [v].concat(dis).sort((a, b) => a - b).indexOf(v), { raw:true, text:true, prompt:"Ok <b>hangi sayıyı</b> gösteriyor?", say:"Ok hangi sayıyı gösteriyor?", nmAns: v })); }
   return out; }
 
 /* --- Hangisi Büyük?: rakamlar yan yana; en büyüğü seç. Okul öncesi tek basamak; okul sonrası Orta 10–20, Zor iki basamaklı ve onlukları aynı ya da basamakları yer değiştirmiş (46 – 64) --- */
 function nmBigTrials(){ const { t, pre } = nmLvl(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t], out = [], gor = new Set();   /* KURAL (üretici çeşitliliği, 2026-12-13 c): bir oturumda aynı sayı takımı iki kez sorulmaz (okul öncesi Başlangıç'ta 1 – 5 arasından ikili: 10 takım, 6 soru — önce aynı ikili yineleniyordu) */
-  for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ let nums;
+  for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ let nums;
     if(pre){ const top = [5, 9, 9][t]; nums = shuffleArray(Array.from({length: top}, (_, i) => i + 1)).slice(0, K); }
     else if(t === 0) nums = shuffleArray(Array.from({length: 9}, (_, i) => i + 1)).slice(0, K);
     else if(t === 1) nums = shuffleArray(Array.from({length: 11}, (_, i) => i + 10)).slice(0, K);
@@ -164,7 +163,7 @@ function nmPlaceTrials(){ const t = yzT(), K = [3, 4, 4][t], out = [];
 /* ===================== ZİHİNDEN İŞLEM VE PROBLEM ===================== */
 /* --- Toplama Kartları (Zihinden Hesap'tan uyarlama: sözlü işlem yerine nokta kartlarıyla toplama). Okul öncesi: iki nokta kartı (toplam 5 / 7 / 10); okul sonrası: Kolay kart, Orta rakam (20'ye kadar), Zor üç sayı --- */
 function nmAddTrials(){ const { t, pre } = nmLvl(), tot = pre ? [5, 7, 10][t] : [10, 20, 20][t], K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
-  for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const three = !pre && t === 2, parts = three ? [nmRng(1, 7), nmRng(1, 7), nmRng(1, 6)] : (() => { const a = nmRng(1, tot - 1); return [a, nmRng(1, tot - a)]; })(), s = parts.reduce((x, y) => x + y, 0);
+  for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ const three = !pre && t === 2, parts = three ? [nmRng(1, 7), nmRng(1, 7), nmRng(1, 6)] : (() => { const a = nmRng(1, tot - 1); return [a, nmRng(1, tot - a)]; })(), s = parts.reduce((x, y) => x + y, 0);
     const dis = [...new Set([s + 1, s - 1, s + 2, s - 2, s + 10].filter(v => v > 0 && v !== s))].slice(0, K - 1), dots = pre || t === 0;
     const card = (n, i) => dots ? `<div style="width:min(26vw, 92px);padding:4px;border:3px solid #9FB3C8;border-radius:12px;background:#fff">${nmDots(n, { col: NM_COL[i], frame:false })}</div>` : `<span style="font-size:40px;font-weight:900;color:#1F3A5C">${n}</span>`;
     const stim = `<div style="display:flex;align-items:center;gap:8px;justify-content:center">${parts.map(card).join(`<b style="font-size:30px;color:#1F3A5C">+</b>`)}</div>`;
@@ -218,7 +217,7 @@ function nmMissTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t]
 
 /* --- Blokla Ölç: kalem (çubuk) blok sırasının yanında; kaç blok uzunluğunda? Kolay bloklar çubuğun altında dizili; Orta tek blok örnek verilir; Zor okul sonrası iki çubuğun farkı --- */
 function nmMeasureTrials(){ const { t, pre } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
-  for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const L = nmRng(2, pre ? 7 : 9), u = 22, diff = !pre && t === 2, L2 = diff ? nmRng(1, L - 1) : 0, ans = diff ? L - L2 : L;
+  for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ const L = nmRng(2, pre ? 7 : 9), u = 22, diff = !pre && t === 2, L2 = diff ? nmRng(1, L - 1) : 0, ans = diff ? L - L2 : L;
     const bar = (len, y, col) => `<rect x="10" y="${y}" width="${len * u}" height="12" rx="6" fill="${col}" stroke="#1F3A5C" stroke-width="1.5"/>`;
     let s = bar(L, 6, "#F28C28"); if(diff) s += bar(L2, 26, "#2E9E4F");
     const by = diff ? 46 : 26; if(t === 0 || pre && t < 2) for(let i = 0; i < L; i++) s += `<rect x="${10 + i * u}" y="${by}" width="${u - 2}" height="${u - 2}" rx="3" fill="#9FD8E6" stroke="#1F3A5C" stroke-width="1.4"/>`;
@@ -233,7 +232,7 @@ function nmMeasureTrials(){ const { t, pre } = nmLvl(), K = pre ? [3, 3, 4][t] :
 const nmCoin = (v) => v >= 10 ? `<svg viewBox="0 0 60 32" style="width:84px;height:45px"><rect x="1" y="1" width="58" height="30" rx="4" fill="${v === 10 ? "#F5B7C5" : "#B5E3C1"}" stroke="#1F3A5C" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="#1F3A5C" stroke-width="1"/><text x="40" y="21" text-anchor="middle" font-size="13" font-weight="900" fill="#1F3A5C">${v} ₺</text></svg>`
   : `<svg viewBox="0 0 34 34" style="width:${v === 5 ? 50 : 42}px;height:${v === 5 ? 50 : 42}px"><circle cx="17" cy="17" r="15.5" fill="${v === 5 ? "#E6C35C" : "#D9D2B8"}" stroke="#1F3A5C" stroke-width="1.6"/><circle cx="17" cy="17" r="11" fill="none" stroke="rgba(31,58,92,.4)" stroke-width="1"/><text x="17" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#1F3A5C">${v}₺</text></svg>`;
 function nmMoneyTrials(){ const t = yzT(), K = [3, 4, 4][t], out = [], set = [[1, 5], [1, 5, 10], [1, 5, 10, 20]][t];
-  for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const cnt = nmRng(2, t === 0 ? 4 : 5), coins = Array.from({length: cnt}, () => randomItem(set)).sort((a, b) => b - a), s = coins.reduce((x, y) => x + y, 0);
+  for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ const cnt = nmRng(2, t === 0 ? 4 : 5), coins = Array.from({length: cnt}, () => randomItem(set)).sort((a, b) => b - a), s = coins.reduce((x, y) => x + y, 0);
     const dis = [...new Set([s + 1, s - 1, s + 5, s - 5, cnt].filter(v => v > 0 && v !== s))].slice(0, K - 1);
     out.push(qzMake(`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:320px;margin:0 auto">${coins.map(nmCoin).join("")}</div>`, [s].concat(dis).map(v => nmBig(v + " ₺")), 0, { raw:true, text:true, prompt:"<b>Toplam</b> kaç lira?", say:"Toplam kaç lira?", nmAns: s })); }
   return out; }

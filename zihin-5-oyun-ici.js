@@ -438,7 +438,7 @@ mtLater(() => { st.showIdx = -1; st.phase = st.kind === "picsay" ? "judge" : "in
 }
 /* KURAL (Harf-Sayı ses uyumu, 2026-11-17): Harf-Sayı Sıralama (dokunmalı)'da her kart ekrana geldiği anda yalnız kendi harfi/sayısı okunur; sıradaki kart, okuma bitince (en az okul öncesi 1,3 sn, okul sonrası 1,1 sn sonra; ses gelmezse en geç 2,6 sn içinde) gelir. Önceden bütün dizi tek seferde okunuyor, kartlar sesten bağımsız akıyordu — ses ile kart birbirini tutmuyordu */
 function lnsSayEnd(t, done){ let bitti = false; const son = () => { if(bitti) return; bitti = true; try{ done(); }catch(e){} };
-try{ const ma = document.getElementById("mainApp"); if(!ma || getComputedStyle(ma).display === "none" || !("speechSynthesis" in window) || !ttsUsable() || (typeof speechMuted === "function" && speechMuted())){ if(captionOn() || !ttsUsable()) showCaption(t); son(); return; }
+try{ const ma = document.getElementById("mainApp"); if(!ma || getComputedStyle(ma).display === "none" || !("speechSynthesis" in window) || !ttsUsable()){ if(captionOn() || !ttsUsable()) showCaption(t); son(); return; }
 if(captionOn()) showCaption(t); try{ zaSpeakMark(); }catch(e){} const u = new SpeechSynthesisUtterance(ttsPrep(t).join(" ")); u.lang = "tr-TR"; u.rate = 0.85 * voiceRateMul(); u.pitch = voicePitch(1.0); _trVoice = _trVoice || pickTurkishVoice(); if(_trVoice) u.voice = _trVoice; u.onend = son; u.onerror = son; _ttsSpeak(u); }catch(e){ son(); } }
 function lnsPlay(st, items, step){ let k = 0;
 const adim = () => { if(mtState !== st || st.phase !== "show") return; if(k >= items.length){ mtLater(() => { if(st.phase !== "show") return; st.showIdx = -1; st.phase = "input"; st.keys = shuffleArray(items.map((x, i) => i)); renderMtBoard(); }, 450); return; }
@@ -498,7 +498,6 @@ else if(st.phase === "done"){ info = "Bitti!"; body = dots; }
 else if(st.phase === "recall" || (st.phase === "fb" && st.options && st.ii >= set.items.length)){
 info = `<b>Gördüğün resimlere sırayla dokun</b> · ${st.pos}/${set.items.length}`;
 const d = wmGridDims(st.options.length, W, H, 96);
-const order = set.items.map(x => x.b);
 body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.options.map((b, i) => {
 const mk = st.marks[i] || "";
 const num = "";
@@ -605,7 +604,6 @@ info = isL ? "<b>Dinle ve izle…</b>" : st.audio ? "<b>Dinle…</b>" : "<b>İyi
 const sz = Math.min(isLs ? H - 30 : 180, W * 0.55);
 body = dots + (st.audio ? SPEAKER_HTML(true) : `<div class="wm-card" style="width:${sz}px;height:${sz}px;">${st.showIdx >= 0 ? face(items[st.showIdx]) : ""}</div>`);
 } else {
-const tgt = seqTarget();
 info = isL ? (st.sorted ? "Önce sayılar <b>küçükten büyüğe</b>, sonra harfler <b>alfabe sırasıyla</b>" : "Önce <b>sayılara</b>, sonra <b>harflere</b> dokun (duyduğun sırayla)") : st.kind === "picseq" ? (st.nums ? AR_ND_INFO : "Resimlere <b>duyduğun sırayla</b> dokun") : "Önce <b>hayvanlara</b>, sonra <b>meyvelere</b> dokun (gördüğün sırayla)";
 const d = wmGridDims(items.length, W, isLs ? H - 45 : H, isL ? 84 : 100);
 body = dots + `<div class="wm-info">${st.pos}/${items.length}</div><div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.keys.map(i => {
@@ -650,7 +648,6 @@ else if(st.phase === "done"){ info = "Bitti!"; body = dots; }
 else if(st.phase === "recall" || (st.phase === "fb" && st.options && st.ii >= set.items.length)){
 info = `<b>Gördüğün resimlere sırayla dokun</b> · ${st.pos}/${set.items.length}`;
 const d = wmGridDims(st.options.length, W, H, 96);
-const order = set.items.map(x => x.b);
 body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.options.map((b, i) => {
 const mk = st.marks[i] || "";
 const num = "";
@@ -757,7 +754,6 @@ info = isL ? "<b>Dinle ve izle…</b>" : st.audio ? "<b>Dinle…</b>" : "<b>İyi
 const sz = Math.min(isLs ? H - 30 : 180, W * 0.55);
 body = dots + (st.audio ? SPEAKER_HTML(true) : `<div class="wm-card" style="width:${sz}px;height:${sz}px;">${st.showIdx >= 0 ? face(items[st.showIdx]) : ""}</div>`);
 } else {
-const tgt = seqTarget();
 info = isL ? (st.sorted ? "Önce sayılar <b>küçükten büyüğe</b>, sonra harfler <b>alfabe sırasıyla</b>" : "Önce <b>sayılara</b>, sonra <b>harflere</b> dokun (duyduğun sırayla)") : st.kind === "picseq" ? (st.nums ? AR_ND_INFO : "Resimlere <b>duyduğun sırayla</b> dokun") : "Önce <b>hayvanlara</b>, sonra <b>meyvelere</b> dokun (gördüğün sırayla)";
 const d = wmGridDims(items.length, W, isLs ? H - 45 : H, isL ? 84 : 100);
 body = dots + `<div class="wm-info">${st.pos}/${items.length}</div><div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.keys.map(i => {
@@ -1382,15 +1378,9 @@ return {
 })();
 /* "Önce Planla" ayrı çalışma olmaktan çıktı: Üç Bardak – Üç Pul ve Boncukları Yer Değiştir'e 2. aşama olarak eklendi */
 [["plan-tol", "Üç Bardak"], ["plan-beads", "Boncuklar"]].forEach(([id, first]) => { const ex = EXERCISES.find(e => e.id === id); if(!ex || ex.stages.some(st => st.think)) return; const base = ex.stages[0]; base.label = "Aşama 1 · " + first; ex.stages.push(Object.assign({}, base, { label: "Aşama 2 · Önce Planla", think: true, instruction: () => `${base.instruction()} <br><b>Bu aşamada</b> her problemin başında ekran birkaç saniye kilitlidir; çocuk önce zihninde planlar. İsterseniz kaç hamlede çözeceğini önce söylesin.` })); });
-EXERCISES.forEach(ex => {
-return;   /* KURAL: strateji aşamaları kaldırıldı — yönlendirmeyi uzman yapar (STRATEGIES yalnızca oyun modundaki ipucu metni olarak kalır) */
-const sp = STRATEGIES[ex.id]; if(!sp || !ex.stages || ex.stages.some(st => st.strategyOf != null)) return;
-const [of, name, tip] = sp, base = ex.stages[Math.min(of, ex.stages.length - 1)];
-const lab = /^Aşama \d/.test(base.label) || ex.stages.length > 1 ? `Aşama ${ex.stages.length + 1} · Strateji · ${name}` : `Strateji · ${name}`;
-ex.stages = ex.stages.concat([Object.assign({}, base, { label: lab, strategyOf: Math.min(of, ex.stages.length - 1), stratName: name, strategy: tip })]);
-});
+/* KURAL: strateji aşamaları kaldırıldı — yönlendirmeyi uzman yapar (STRATEGIES yalnızca oyun modundaki ipucu metni olarak kalır) */
 
-function sortShort(){ const rest = sortState.rules.slice(1).map((r, i) => sortRuleText(i + 1)).join(", "); return `${Q(`Ekranda tek bir kart ve örnek kartlar var. Tek kartı ${sortRuleText(0)} göre uyan örnek karta dokunarak eşleştir. Bir süre sonra kural değişecek; uyarı çıkınca yeni kurala göre eşleştir.`)}`; }
+function sortShort(){  return `${Q(`Ekranda tek bir kart ve örnek kartlar var. Tek kartı ${sortRuleText(0)} göre uyan örnek karta dokunarak eşleştir. Bir süre sonra kural değişecek; uyarı çıkınca yeni kurala göre eşleştir.`)}`; }
 
 /* KURAL (Simetri yatayda yönerge tek satır, 2026-12-03): Simetriyi Tamamla çalışırken telefonda yatay ekranda üstteki yönerge kutusu tek satıra daralır (sonu "…"); kutuya dokununca tamamı açılır, yeniden dokununca kapanır. Kazanılan yer tahtaya gider — 8 × 8 ızgarada kareler küçük telefonda 27 px yerine en az 30 px (kullanıcı kararı: "Daralt") */
 function zaInsOne(){ try{ const h = document.documentElement, on = ((currentExercise() || {}).id === "symmetry"); if(h.classList.contains("ins-one") !== on){ h.classList.toggle("ins-one", on); h.classList.remove("ins-open"); } ["instructionBox", "lsInstructionBox"].forEach(id => { const ib = document.getElementById(id); if(ib && !ib._insOne){ ib._insOne = true; ib.addEventListener("click", (ev) => { if(!h.classList.contains("ins-one") || !landscapeMQ.matches || (ev.target.closest && ev.target.closest("button"))) return; h.classList.toggle("ins-open"); try{ window.__zaRelayout = true; window.dispatchEvent(new Event("resize")); }finally{ window.__zaRelayout = false; } }); } }); }catch(e){} }
@@ -1399,8 +1389,6 @@ zaInsOne();
 const box = document.getElementById("instructionBox");
 const lsBox = document.getElementById("lsInstructionBox");
 const stage = currentExercise().stages[currentStageIndex];
-const sample = currentGrid[0] || (currentExercise().randomItem ? currentExercise().randomItem() : {});
-const exampleText = stage.example(sample);
 try{ const bdK = document.getElementById("board"); if(bdK){ const onK = typeof currentExercise().oralKey === "function"; if(bdK.classList.contains("oral-keys") !== onK) bdK.classList.toggle("oral-keys", onK); try{ oralAnsFit(); }catch(e){} } }catch(e){}   /* örnek cevap kelimenin altında yazar kuralı: sözlü çalışma tahtası işaretlenir */
 const shortFn = (INSTR_SHORT[currentExercise().id] || [])[stIx()];
 let ins;
@@ -1409,8 +1397,7 @@ ins = yonergeYaz();
 /* KURAL (sırayla değişen yönergede tahta boyu oynamaz, 2026-12-11 f — tam denetim bulgusu): Kural Değişimi'nde yönerge her karıştırmada "ön" / "arka" kuralı arasında değişir; iki metin dar ekranda farklı satır sayısına sığınca (5 ve 4 satır) tahta karıştırmada büyüyüp küçülüyordu. Öteki kuralın metni de ölçülür, yönerge kutusu uzun olanın boyunda tutulur; tahta boyu durumdan bağımsız kalır */
 let insOteki = "";
 try{ if(currentExercise().id === "task-switch" && typeof switchSide !== "undefined"){ const eski = switchSide; switchSide = eski === "back" ? "front" : "back"; try{ insOteki = yonergeYaz(); }finally{ switchSide = eski; } } }catch(e){ insOteki = ""; }
-if(stage.strategyOf != null) ins = `<span class="strat-tip">💡 <b>Strateji · ${stage.stratName}:</b> ${Q(stage.strategy)}</span>${ins}`;
-else { const sm = /Strateji · (.+)$/.exec(stage.label || ""); if(sm && /^💡/.test(ins)) ins = `<span class="strat-tip">💡 <b>Strateji · ${sm[1]}</b></span>` + ins.replace(/^💡\s*/, ""); }
+{ const sm = /Strateji · (.+)$/.exec(stage.label || ""); if(sm && /^💡/.test(ins)) ins = `<span class="strat-tip">💡 <b>Strateji · ${sm[1]}</b></span>` + ins.replace(/^💡\s*/, ""); }
 const yazim = (t) => `${t}`.replace(/ (<\/[a-z]+>) +/g, "$1 ").replace(/ +(<[a-z][^>]*>) +/g, " $1").replace(/(\S) {2,}/g, "$1 ").replace(/(<[^>]*>)|([0-9A-Za-zÇĞİÖŞÜçğıöşü])'(?=[A-Za-zÇĞİÖŞÜçğıöşü])/g, (m, etiket, h) => etiket ? etiket : h + "’").replace(/(<\/[a-z]+>|<img[^>]*>|[^\s\x00-\x7F“”‘’«»ÇĞİÖŞÜçğıöşü])'(?=[a-zçğıöşü]{1,5}(?![a-zçğıöşü']))/g, "$1’");   /* KURAL (kesme işareti simgeden sonra da ’, 2026-12-11 f — tam denetim bulgusu): "▶'a basın", "✓'ye, ✗'e dokun" gibi simgeden sonra gelen ekler düz işaretle kalıyordu (11 etkinlik); simgeden ya da simge resminden hemen sonra gelen kısa ek de ’ ile yazılır. Tek tırnakla yazılan sözler ('arka' de) değişmez */
 const html = yazim(ins);   /* KURAL (yazım): yönergede çift boşluk olmaz; kesme işareti ’ (Zihni’nin) */ /* KURAL (kesme işareti rakamdan sonra da ’, 2026-12-11 d — tam tarama bulgusu): kural yalnız harf’harf arasını çeviriyordu; rakamdan sonra gelen ekler (1’den, 25’e, 5’leri) düz işaretle kalıyordu. Artık harf ya da rakamdan sonra, harften önce gelen her düz kesme işareti ’ olur; etiketlerin içine (HTML öznitelikleri) dokunulmaz. Sesli okuma metni değişmez */ /* KURAL: yönergede "Örneğin" satırı ve yeşil cümlenin anlamını bozan açıklama yazıları gösterilmez */
 box.innerHTML = html;

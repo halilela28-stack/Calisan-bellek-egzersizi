@@ -90,7 +90,7 @@ document.getElementById("islandSub").textContent = `${(currentPlayerName || "").
 document.getElementById("islandTotal").textContent = gameTotalStars();
 document.getElementById("islandScreen").style.display = "flex";
 const map = document.getElementById("islandMap");
-const H = 172, W = 100;
+const H = 172;
 /* KURAL (Zihin Adaları yatay · A1, 2026-11-27; kullanıcının seçtiği taslak): yatay telefonda harita yana akar — adalar soldan sağa noktalı yolda iki sıra hâlinde dizilir ve harita parmakla yana kayar; solda dikey sekme rayı (Harita, Rota, Dolap, Çıkış), üstte kişi düğmesi ile yıldız · ışık · gün · dk hapları, altta ortada Bugünün Rotası düğmesi durur. Açılan adanın etkinlik adacıkları adanın sağına dizilir, sonraki adalar sağa kayar; açıkken altta rota düğmesi ile "Sıradaki" düğmesi yan yanadır. Dikey düzen değişmez; ekran dönünce harita yeniden çizilir */
 const LSM = islYatay(); const scY = document.getElementById("islandScreen"); scY.classList.toggle("isl-yatay", LSM); const wrapY = scY.querySelector(".isl-wrap");
 const YH = LSM ? Math.max(196, (wrapY && wrapY.clientHeight) || 230) : 0, YSX = 176, YA = 12, YB = Math.max(40, Math.min(58, YH - 150));
@@ -183,8 +183,8 @@ function islToggle(id){ const isl = GAME_ISLANDS.find(x => x.id === id); if(!isl
   else { const b1 = q(); if(b1){ const d = b1.getBoundingClientRect().top - y0; islScrollFix(scr, () => { scr.scrollTop += d; }); } } }
 function islName(ex){ if(!ex) return ""; let l = String(ex.label || "").replace(/\s*\((dokunmalı|dokunarak)\)\s*$/i, ""); const i = l.indexOf(": "); if(i >= 0){ const a = l.slice(0, i), b = l.slice(i + 2); l = (b.length <= 7 || /^(dokun|dokunarak|seç|bul)$/i.test(b)) ? a : b; } return l; }   /* KURAL: adacık adı ayırt edici kalır ("Sıcak–Soğuk: Dokun" → "Sıcak–Soğuk", "Simge Arama: Harf Arama" → "Harf Arama") */
 function islTab(t){ if(t === "harita"){ window.islOpenId = null; showIslandMap(); return; } if(t === "rota"){ const n = gxRouteNext(); if(n){ sfx("go"); window.gxReturnTo = "map"; startGameStop(n.id, n.isl); } else { const r = document.getElementById("islTop"); if(r) r.scrollIntoView({ behavior: "smooth" }); showLevelFlashGame("Bugünün rotası tamam!"); } return; } if(t === "dolap"){ sfx("pop"); gxOpenCloset(); return; } if(t === "odul"){ sfx("pop"); odulAc(); return; } if(t === "cikis"){ const b = document.getElementById("islandBackBtn"); if(b) b.click(); } }
-function islRenderV2(){ const sc = document.getElementById("islandScreen"); if(!sc) return; sc.classList.add("isl-v2"); const wrap = sc.querySelector(".isl-wrap"); let top = document.getElementById("islTop"); if(!top){ top = document.createElement("div"); top.id = "islTop"; sc.insertBefore(top, sc.firstChild); } const csS = getComputedStyle(sc), pl = parseFloat(csS.paddingLeft) || 0, pr = parseFloat(csS.paddingRight) || 0, pt = parseFloat(csS.paddingTop) || 0, pb = parseFloat(csS.paddingBottom) || 0; top.style.margin = `${-pt}px ${-pr}px 12px ${-pl}px`; top.style.top = `${-pt}px`;   /* yapışkan çubuk ekranın dolgusunu da örter: tam üstte ve tam genişlikte */ sc.style.setProperty("--islTopH", top.offsetHeight + "px"); if(!sc.__islMini){ sc.__islMini = true; const tgt = islScroller() === sc ? sc : window; const onS = () => { const y = islScroller().scrollTop; const t = document.getElementById("islTop"); if(t) t.classList.toggle("mini", y > 70); }; tgt.addEventListener("scroll", onS, { passive: true }); }   /* KURAL: harita kaydırılınca üst çubuktaki sayaç satırı gizlenir, yalnız rota şeridi kalır; en üste dönünce geri gelir */ try{ const mp = document.getElementById("islandMap"); if(mp) mp.classList.toggle("lag-open", !!window.islOpenId); }catch(e){}
-  const nm = (currentPlayerName || "").trim(), lvl = readingLevel === "pre" ? "Okul Öncesi" : "Okul Sonrası", g = gxGet(), days = gxWeekDays(g), dn = Math.min(days.length, WEEK_GOAL), L = gxLimitMin(), leftMin = L ? Math.max(0, Math.ceil((gxAllowedSec() - gxUsedSec()) / 60)) : null;
+function islRenderV2(){ const sc = document.getElementById("islandScreen"); if(!sc) return; sc.classList.add("isl-v2");  let top = document.getElementById("islTop"); if(!top){ top = document.createElement("div"); top.id = "islTop"; sc.insertBefore(top, sc.firstChild); } const csS = getComputedStyle(sc), pl = parseFloat(csS.paddingLeft) || 0, pr = parseFloat(csS.paddingRight) || 0, pt = parseFloat(csS.paddingTop) || 0, pb = parseFloat(csS.paddingBottom) || 0; top.style.margin = `${-pt}px ${-pr}px 12px ${-pl}px`; top.style.top = `${-pt}px`;   /* yapışkan çubuk ekranın dolgusunu da örter: tam üstte ve tam genişlikte */ sc.style.setProperty("--islTopH", top.offsetHeight + "px"); if(!sc.__islMini){ sc.__islMini = true; const tgt = islScroller() === sc ? sc : window; const onS = () => { const y = islScroller().scrollTop; const t = document.getElementById("islTop"); if(t) t.classList.toggle("mini", y > 70); }; tgt.addEventListener("scroll", onS, { passive: true }); }   /* KURAL: harita kaydırılınca üst çubuktaki sayaç satırı gizlenir, yalnız rota şeridi kalır; en üste dönünce geri gelir */ try{ const mp = document.getElementById("islandMap"); if(mp) mp.classList.toggle("lag-open", !!window.islOpenId); }catch(e){}
+  const nm = (currentPlayerName || "").trim(), lvl = readingLevel === "pre" ? "Okul Öncesi" : "Okul Sonrası", g = gxGet(), days = gxWeekDays(g), dn = Math.min(days.length, WEEK_GOAL);
   const av = nm ? (() => { try{ return avatarHTML(nm, 38); }catch(e){ return `<span class="it-av">${escHTML(nm[0])}</span>`; } })() : `<span class="it-av none">?</span>`;
   const r = nm ? gxRoute() : null, nx = nm ? gxRouteNext() : null, all = r && r.done.every(Boolean);
   const routeBtn = !nm ? "" : `<button type="button" class="it-route${all ? " ok" : ""}" ${nx ? `data-play="${nx.id}" data-isl="${nx.isl}"` : 'data-isltab="harita"'}><span class="it-rt"><span class="it-rt1"><span>BUGÜNÜN ROTASI · ${r.done.filter(Boolean).length}/${r.steps.length}</span><span class="it-steps">${r.steps.map((st, i) => `<i class="${r.done[i] ? "d" : nx && nx.id === st.id ? "n" : ""}">${i + 1}</i>`).join("")}</span></span><span class="it-rt2">${all ? "Rota tamam!" : escHTML((nx && nx.role ? rtRoleLabel(nx.role) + ": " : "") + (nx ? gameChildLabel(exerciseById(nx.id)) : ""))}</span></span><span class="it-play">${all ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M8 5v14l11-7z"/></svg>'}</span></button>`;
@@ -302,26 +302,6 @@ document.addEventListener("pointerup", (ev) => { try{ const el = zaTapEl(ev), ta
 function gameSfx(kind){ if(typeof gameMode !== "undefined" && gameMode){ sfx(kind); if(kind === "wrong") zihniAgain(); } }
 /* KURAL: oyun modunda yanlış cevaptan sonra köşede 1,1 sn "Olsun, bir daha!" diyen Zihni çıkar (en çok 3 sn'de bir; dokunmayı engellemez; Sade görünümde ve hareketi azalt ayarında yalnız belirip kaybolur) */
 let _zAgainT = 0; function zihniAgain(){ try{ const now = Date.now(); if(now - _zAgainT < 3000) return; _zAgainT = now; let el = document.getElementById("zAgain"); if(!el){ el = document.createElement("div"); el.id = "zAgain"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); } el.innerHTML = `<span class="za-z">${zihniSVG("again")}</span><span class="za-t">Olsun, bir daha!</span>`; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1100); }catch(e){} }
-const SPEECH_MUTE_KEY = "wm_speech_mute_v1";
-try{ if(!localStorage.getItem("wm_speech_mute_migr_v1")){ localStorage.removeItem(SPEECH_MUTE_KEY); localStorage.setItem("wm_speech_mute_migr_v1", "1"); } }catch(e){} /* hoparlör artık "dinle/durdur": eski "sesi kapat" durumu içerik seslerini sessizce kapatmasın diye bir kez temizlenir */
-function speechMuted(){ try{ return localStorage.getItem(SPEECH_MUTE_KEY) === "1"; }catch(e){ return false; } }
-const SPK_ON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-const SPK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
-function renderSpeakBtn(){
-const b = document.getElementById("gameSpeakBtn"); if(!b) return;
-const m = speechMuted();
-b.innerHTML = m ? SPK_OFF : SPK_ON;
-b.setAttribute("aria-label", m ? "Konuşmayı aç" : "Konuşmayı kapat");
-b.setAttribute("aria-pressed", m ? "true" : "false");
-b.classList.toggle("muted", m);
-}
-function toggleSpeechMute(){
-const m = !speechMuted();
-try{ localStorage.setItem(SPEECH_MUTE_KEY, m ? "1" : "0"); }catch(e){}
-renderSpeakBtn();
-if(m){ try{ window.__zaCancelN = (window.__zaCancelN || 0) + 1; speechSynthesis.cancel(); }catch(e){} }
-else speakText(childInstructionText());
-}
 
 let _trVoice = null;
 /* KURAL (okuma sesi): uygulama cihazdaki en doğal Türkçe sesi kendiliğinden seçer; Ayarlar > Okuma sesi'nden ses ve hız elle seçilebilir, seçim saklanır; seçilen ses cihazda yoksa en iyisine döner */
@@ -482,8 +462,8 @@ if(bekle > 0){ const g0 = window.__zaSpGen || 0; setTimeout(() => { if((window._
 function speakText(t, opts){
 try{
 if(!t) return;
-/* KURAL (altyazı, 2026-11-06): ses kapatılınca siyah altyazı balonu çıkmaz; yönerge okunurken de çıkmaz (yönerge zaten ekranda yazılı). Altyazı yalnız Ayarlar'daki altyazı açıksa ya da cihazda Türkçe ses yokken (yönerge dışındaki konuşmalarda) görünür */ if(!(opts && opts.instr) && !speechMuted() && (captionOn() || !("speechSynthesis" in window) || !ttsUsable())) showCaption(t);   // altyazı: ayar açıkken, ses kapalıyken ya da Türkçe ses yokken
-if(!("speechSynthesis" in window) || speechMuted()) return;
+/* KURAL (altyazı, 2026-11-06): siyah altyazı balonu yönerge okunurken çıkmaz (eski "sesi kapat" durumu hiçbir yerden açılamıyordu, 2026-12-15'te silindi) (yönerge zaten ekranda yazılı). Altyazı yalnız Ayarlar'daki altyazı açıksa ya da cihazda Türkçe ses yokken (yönerge dışındaki konuşmalarda) görünür */ if(!(opts && opts.instr) && (captionOn() || !("speechSynthesis" in window) || !ttsUsable())) showCaption(t);   // altyazı: ayar açıkken, ses kapalıyken ya da Türkçe ses yokken
+if(!("speechSynthesis" in window)) return;
 if(!_ttsUnlocked) _ttsMissed = { t, opts, at: Date.now(), g: window.__zaSpGen || 0 };
 const isInstr = !!(opts && opts.instr); let instrG = 0; if(isInstr){ instrG = window.__zaInstrG = (window.__zaInstrG || 0) + 1; window.__zaInstrActive = true; clearTimeout(window.__zaInstrT); window.__zaInstrT = setTimeout(() => { if(window.__zaInstrG === instrG) zaInstrDone(); }, Math.min(30000, 1500 + String(t).length * 75)); } else if(window.__zaInstrActive){ window.__zaInstrActive = false; } /* yönerge okunurken başka bir konuşma başlarsa yönerge bitmiş sayılır */
 try{ zaSpeakMark(); }catch(e){} const chunks = ttsPrep(t); _trVoice = _trVoice || pickTurkishVoice(); let d0 = 0;
@@ -498,9 +478,9 @@ chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c);
 let _ttsUnlocked = false, _ttsMissed = null;
 function ttsUnlock(){ if(_ttsUnlocked || !("speechSynthesis" in window)) return; _ttsUnlocked = true;
 try{ speechSynthesis.getVoices(); const m = _ttsMissed; _ttsMissed = null;
-{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "tr-TR"; speechSynthesis.speak(u); } if(m && Date.now() - m.at < 6000 && !speechMuted()){ const g0 = m.g || 0; setTimeout(() => { if(g0 !== (window.__zaSpGen || 0)) return; speakText(m.t, m.opts); }, 60); } /* kaçırılan konuşma, dokunuş bir çıkış düğmesine değilse okunur (çıkış konuşma sırasını değiştirir) */ }catch(e){} }
+{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "tr-TR"; speechSynthesis.speak(u); } if(m && Date.now() - m.at < 6000){ const g0 = m.g || 0; setTimeout(() => { if(g0 !== (window.__zaSpGen || 0)) return; speakText(m.t, m.opts); }, 60); } /* kaçırılan konuşma, dokunuş bir çıkış düğmesine değilse okunur (çıkış konuşma sırasını değiştirir) */ }catch(e){} }
 /* KURAL (yönerge sürekliliği, 2026-11-09): ilk dokunuşta kaçırılan yönergenin yeniden okunması, dokunuş düzey/kişi/aşama/çalışma seçicilerine ya da açık bir menüye yapıldıysa atlanır — sayfa içi ayar değişikliği yönergeyi baştan başlatmaz */
-["touchend","pointerup","click","keydown"].forEach(ev => document.addEventListener(ev, (e) => { try{ const t = e.target && e.target.closest ? e.target.closest("#tierRow, #playerRow, #stageRow, #exerciseRow, #exHead, .exh-pop, .exh-bd, #whoSheet") : null; if(t && e.type !== "keydown"){ const m = _ttsMissed; _ttsMissed = null; ttsUnlock(); _ttsMissed = null; return; } }catch(err){} ttsUnlock(); }, { capture: true, passive: true }));
+["touchend","pointerup","click","keydown"].forEach(ev => document.addEventListener(ev, (e) => { try{ const t = e.target && e.target.closest ? e.target.closest("#tierRow, #playerRow, #stageRow, #exerciseRow, #exHead, .exh-pop, .exh-bd, #whoSheet") : null; if(t && e.type !== "keydown"){  _ttsMissed = null; ttsUnlock(); _ttsMissed = null; return; } }catch(err){} ttsUnlock(); }, { capture: true, passive: true }));
 const GAME_LINES = {
 start:   ["Hadi başlayalım!", "Hazır mısın?", "Haydi bakalım!", "Yeni bir macera!"],
 go:      ["Başla!", "Hadi!", "Şimdi!"],
@@ -558,7 +538,6 @@ window.scrollTo(0, 0);
 try{ setTimeout(zaGamePreFit, 0); setTimeout(zaGamePreFit, 120); setTimeout(zaGamePreFit, 450); }catch(e){}   /* oyunlarda tahta başlamadan önce de ekrana sığar kuralı */
 gameStop.pred = null;
 try{ gmLevelRender(); }catch(e){}
-const inRoute = (() => { try{ const rr2 = gxRoute(); const k = rr2.steps.findIndex(x => x.id === exId); return k >= 0 && !rr2.done[k]; }catch(e){ return false; } })();
 /* yönerge kendiliğinden okunmaz; yönerge kutusundaki hoparlörle dinlenir (KURAL yönerge elle, 2026-11-09) */
 }
 
@@ -606,7 +585,7 @@ try{ catGameStreak(ex, t, good); }catch(e){}
 r.bolt = r.bolt || [false, false, false];
 const onTime = good && !ex.isMotion && !ex.noBolt && gxOnTime(ex, ms), newBolt = onTime && !r.bolt[t]; if(onTime) r.bolt[t] = true;
 gameRecordSave(ex.id, r);
-const outcome = !good ? 0 : (errors === 0 ? 2 : 1), predHit = false;
+const predHit = false;
 const spIsl = GAME_ISLANDS.find(x => x.id === gameStop.islandId && x.special);
 if(spIsl && spIsl.id === "macera"){ try{ advTaskDone(ex.id); }catch(e){} }
 if(spIsl){ gxWeekMark(spIsl.id, ex.id); if(spIsl.id === "usta" && good){ gx0Usta = true; } }
@@ -768,7 +747,6 @@ document.getElementById("mainApp").style.display = "none";
 if(gameIsland && window.gxReturnTo !== "map") showIslandStops(gameIsland); else showIslandMap();
 });
 /* KURAL (tek hoparlör, 2026-11-09): Zihin Adaları sayfalarında başlıktaki oyun hoparlörü kaldırıldı; yönerge kutusundaki hoparlör yeterli */
-renderSpeakBtn();
 document.getElementById("grRouteBtn").addEventListener("click", (e) => {
 const b = e.currentTarget; document.getElementById("gameReward").style.display = "none"; resetTimer(); sfx("go"); try{ zaAraGecis(); }catch(err){} const ag = b.dataset.ret === "all"; window.gxReturnTo = ag ? "all" : "map";
 if(ag){ try{ zaAgTouch(b.dataset.play); }catch(e){} let __t = null; try{ __t = zaAgTierGet(b.dataset.play); }catch(e){} startGameStop(b.dataset.play, b.dataset.isl, __t == null ? undefined : { tier: __t }); return; }
@@ -1406,7 +1384,7 @@ const OD_SEKME = [["gorev", "Görevler"], ["rozet", "Rozetler"], ["album", "Alb�
 function odSekmeVar(k){ if(k === "gorev") return true; try{ return typeof ODUL_IMG !== "undefined" && !!ODUL_IMG[k === "album" ? "stk" : k]; }catch(e){ return false; } }
 function odParlakSay(){ try{ const d = gameStoreAll()[gameProfile()] || {}; let n = 0; for(const l in d) for(const id in d[l]){ const r = d[l][id]; if(r && r.shine && (r.stars || []).every(Boolean)) n++; } return n; }catch(e){ return 0; } }
 function odAc(sek){ let el = document.getElementById("odulSheet"); if(!el){ el = document.createElement("div"); el.id = "odulSheet"; el.className = "parent-lock"; el.style.display = "none"; document.body.appendChild(el);
-    el.addEventListener("click", (e) => { if(e.target === el || e.target.closest(".od-x")){ el.style.display = "none"; return; } const s = e.target.closest("[data-odsek]"); if(s){ sfx("pop"); odCiz(s.dataset.odsek); return; } if(e.target.closest("#odBelgeBtn")){ sfx("pop"); odBelge(gameProfile()); return; } const f = (window.__odTik || []).find(f => f(e)); }); }
+    el.addEventListener("click", (e) => { if(e.target === el || e.target.closest(".od-x")){ el.style.display = "none"; return; } const s = e.target.closest("[data-odsek]"); if(s){ sfx("pop"); odCiz(s.dataset.odsek); return; } if(e.target.closest("#odBelgeBtn")){ sfx("pop"); odBelge(gameProfile()); return; } (window.__odTik || []).find(f => f(e)); }); }
   odCiz(sek || "gorev"); el.style.display = "flex"; }
 function odulAc(){ odAc("gorev"); }
 function odCiz(sek){ const el = document.getElementById("odulSheet"); if(!el) return; const g = gxGet(), q = odGorevler(g); try{ if(typeof odKazan === "function") odKazan(g, []); }catch(e){} gxSave(g);

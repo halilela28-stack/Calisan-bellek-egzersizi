@@ -104,7 +104,7 @@ function btSetsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [
     const lbl = (side) => pre ? (side === "l" ? `<span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:${BT_COLS[col]};border:2px solid #fff;box-shadow:0 0 0 2px ${BT_COLS[col]}"></span>` : `<span style="display:inline-block;width:28px;height:28px">${btShape(sh, 0, "28px", true)}</span>`)
       : `<b style="font-size:15px">${side === "l" ? BT_CN[col] : BT_SHN[sh]}</b>`;
     const venn = `<div style="position:relative;width:250px;height:150px;margin:0 auto"><svg viewBox="0 0 250 150" width="250" height="150" style="position:absolute;left:0;top:0"><circle cx="92" cy="85" r="60" fill="${BT_COLS[col]}22" stroke="${BT_COLS[col]}" stroke-width="4"/><circle cx="158" cy="85" r="60" fill="#1F3A5C14" stroke="#1F3A5C" stroke-width="4"/></svg><div style="position:absolute;left:44px;top:0">${lbl("l")}</div><div style="position:absolute;right:44px;top:0">${lbl("r")}</div></div>`;
-    let q, right, dis, opts, ans = 0, textOpts = false;
+    let q, dis, opts, ans = 0;
     if(kind === "nere"){ const istek = rc(), o = randomItem(all.filter(x => region(x) === istek)), reg = region(o), NM = ["Hiçbir halkaya", "Yalnız sol halkaya", "Yalnız sağ halkaya", "İki halkanın ortasına"];
       q = `Bu şekil <b>nereye</b> gider?`; const key = kind + o.s + o.c + col + sh; if(sig.has(key)) continue; sig.add(key);
       opts = NM.map(x => `<b style="font-size:16px">${x}</b>`); ans = reg; textOpts = true;
@@ -201,7 +201,7 @@ function btKroki(r, sz){ const S = 'stroke="#1F3A5C" stroke-width="1.2"', R = (a
   if(r.rug) g += R(r.rug, "#5B86D8") + `<text x="${r.rug[0] + r.rug[2] / 2}" y="${r.rug[1] + r.rug[3] / 2 + 3}" text-anchor="middle" font-size="9" fill="#fff">★</text>`;
   if(r.ward) g += R(r.ward, "#F2EEE6") + (r.ward[2] >= r.ward[3] ? `<path d="M${r.ward[0] + r.ward[2] / 2} ${r.ward[1]}V${r.ward[1] + r.ward[3]}" ${S}/>` : `<path d="M${r.ward[0]} ${r.ward[1] + r.ward[3] / 2}H${r.ward[0] + r.ward[2]}" ${S}/>`);
   if(r.desk) g += R(r.desk, "#FFFFFF") + `<circle cx="${r.chair[0]}" cy="${r.chair[1]}" r="4" fill="#2E6FD8" ${S}/>`;
-  if(r.bed){ const b = r.bed, pw = b[4] === "t" || b[4] === "b"; g += R(b, "#2F5FC4"); const pl = b[4] === "t" ? [b[0] + 3, b[1] + 2, b[2] - 6, 7] : b[4] === "r" ? [b[0] + b[2] - 9, b[1] + 3, 7, b[3] - 6] : b[4] === "l" ? [b[0] + 2, b[1] + 3, 7, b[3] - 6] : [b[0] + 3, b[1] + b[3] - 9, b[2] - 6, 7]; g += R(pl, "#FFFFFF"); }
+  if(r.bed){ const b = r.bed; g += R(b, "#2F5FC4"); const pl = b[4] === "t" ? [b[0] + 3, b[1] + 2, b[2] - 6, 7] : b[4] === "r" ? [b[0] + b[2] - 9, b[1] + 3, 7, b[3] - 6] : b[4] === "l" ? [b[0] + 2, b[1] + 3, 7, b[3] - 6] : [b[0] + 3, b[1] + b[3] - 9, b[2] - 6, 7]; g += R(pl, "#FFFFFF"); }
   if(r.bask) g += `<circle cx="${r.bask[0]}" cy="${r.bask[1]}" r="5.5" fill="#D9E6F5" ${S}/><path d="M${r.bask[0] - 5} ${r.bask[1] - 2}H${r.bask[0] + 5}M${r.bask[0] - 5} ${r.bask[1] + 2}H${r.bask[0] + 5}" stroke="#2E6FD8" stroke-width="1"/>`;
   g += `<path d="M2 79V2H98V79" fill="none" stroke="#1F3A5C" stroke-width="3" stroke-linejoin="round"/><path d="M2 79H98" stroke="#1F3A5C" stroke-width="1" stroke-dasharray="3 3"/>`;
   const wall = (w, col, wd) => w[0] === "L" ? `<path d="M2 ${w[1]}V${w[2]}" stroke="${col}" stroke-width="${wd}"/>` : w[0] === "R" ? `<path d="M98 ${w[1]}V${w[2]}" stroke="${col}" stroke-width="${wd}"/>` : `<path d="M${w[1]} 2H${w[2]}" stroke="${col}" stroke-width="${wd}"/>`;

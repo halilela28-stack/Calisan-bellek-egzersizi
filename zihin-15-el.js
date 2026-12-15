@@ -57,7 +57,6 @@ function elSide(W, H, isLs, o){ o = o || {}; const Hh = yzFit(isLs, H), k = o.k 
 const elPlace = (isLs, top, model, area, btns) => isLs ? `<div style="display:flex;gap:14px;align-items:center;justify-content:center">${model}${area}${btns}</div>`
   : top ? `<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="display:flex;gap:16px;align-items:center;justify-content:center">${model}${btns}</div>${area}</div>`
   : `<div style="display:flex;flex-direction:column;gap:8px;align-items:center">${model}${area}${btns}</div>`;
-const elLay = (isLs, parts) => isLs ? `<div style="display:flex;gap:14px;align-items:center;justify-content:center">${parts.join("")}</div>` : `<div style="display:flex;flex-direction:column;gap:8px;align-items:center">${parts.join("")}</div>`;
 const elDone = (st, ok, ms) => { st.phase = "fb"; st.okk = ok; if(ok) gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, ms || (ok ? 1000 : 1700)); };
 
 /* ===================== İZ SÜRME MOTORU: kılavuz çizgi (G), yarı genişlik (tol). Parmak kılavuzdan tol'dan fazla uzaklaşınca bir hata; kılavuzun noktalarının çoğu örtülünce biter ===================== */
@@ -135,7 +134,6 @@ function elTraceTrials(id){ const t = yzT(), pre = isPre(), N = EL_N(), out = []
       const P = Array.from({length: n + 1}, (_, k) => { const u = k / n, a = (a0 + dir * 360 * turns * u) * Math.PI / 180, r = r0 - (r0 - r1) * u; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
       out.push({ G: elResample(P, 1.5), tol, style:"road", P, need:.94 }); } }
   if(id === "el-around"){ const tol = elTier([8, 7, 6], [6.5, 5.5, 4.6]), list = pre ? [["circle","square","triangle"], ["heart","house","diamond"], ["star","fish","heart","hexagon"]][t] : [["circle","square","triangle","hexagon"], ["heart","house","fish","diamond"], ["star","moon","cloud","fish"]][t];
-    const lower = pre ? [["heart","house","diamond"], ["circle","square","triangle"], ["heart","house","diamond"]][t] : [["heart","house","fish","diamond"], ["circle","square","triangle","hexagon"], ["heart","house","fish","diamond"]][t];
     elKaris(list, N).forEach(sh => { const r = 21 - t * 1.5, S = elShape(sh, 50, 50, r), gap = tol + 4, ring = elRing(S, gap), col = randomItem(EL_COLS), G = elResample(ring.concat([ring[0]]), 1.5);
       out.push({ G, tol, style:"ring", P: ring, S, col, nm: EL_SH_TR[sh], need:.95 }); }); }
   if(id === "el-letter"){ const tol = elTier([9, 8, 7], [7, 6, 5.2]), plan = EL_LT_PLAN[pre ? "pre" : "post"];
@@ -340,7 +338,7 @@ function elObstStart(){ const st = mtState; st.tc = elTC([[0, 0]], 1); st.hits =
 /* ===================== TAŞIRMADAN BOYA (elpaint): şeklin içini parmakla boya; boyanın merkezi şeklin dışına çıkarsa hata; içi yeterince dolunca biter ===================== */
 function elPaintTrials(){ const t = yzT(), pre = isPre(), list = pre ? [["circle","square","heart"], ["star","house","fish","heart"], ["star","moon","cloud","fish"]][t] : [["heart","house","fish","star"], ["star","moon","cloud","fish"], ["star","moon","cloud","heart"]][t];
   const br = elTier([8, 7, 6], [6.5, 5.5, 4.6]), sc = elTier([1, .95, .9], [.95, .88, .8]);
-  const L3 = pre ? [["circle","square","heart"], ["star","house","fish","heart"], ["star","moon","cloud","fish"]] : [["heart","house","fish","star"], ["star","moon","cloud","fish"], ["star","moon","cloud","heart"]];   /* KURAL (Taşırmadan Boya tur uzunluğu, 2026-12-03): tur EL_N kadar; şekil yetmezse alt düzeylerin şekilleri (önceden Zor'da 4 şekil, tur Orta'dan kısa kalıyordu) */
+     /* KURAL (Taşırmadan Boya tur uzunluğu, 2026-12-03): tur EL_N kadar; şekil yetmezse alt düzeylerin şekilleri (önceden Zor'da 4 şekil, tur Orta'dan kısa kalıyordu) */
   return elKaris(list, EL_N()).map(sh => { const P = elShape(sh, 50, 51, 36 * sc), cells = []; for(let y = 1.5; y < 100; y += 3) for(let x = 1.5; x < 100; x += 3) if(elInside(P, [x, y]) && elPolyDist(P, [x, y]) > 1.2) cells.push([x, y]); return { sh, nm: EL_SH_TR[sh], P, cells, br, col: randomItem(EL_COLS.slice(0, 7)) }; }); }
 function elPaintRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs), pct = Math.round(100 * (st.nc || 0) / tr.cells.length);
   const g = `<path d="${elPathD(tr.P, true)}" fill="#FAFCFE"/>` + elInkSvg(st.tc) + `<path d="${elPathD(tr.P, true)}" fill="none" stroke="${EL_LINE}" stroke-width="1.8" stroke-linejoin="round"/>` + `<rect x="10" y="95" width="80" height="2.2" rx="1.1" fill="#E6ECF3"/><rect id="elProg" x="10" y="95" width="${elF(.8 * Math.min(100, pct / (tr.need || .88)))}" height="2.2" rx="1.1" fill="${EL_GREEN}"/>`;
@@ -383,7 +381,7 @@ const elPairH = { down(p){ const st = mtState; if(!st || st.kind !== "elpair" ||
 function elPairStart(){ const st = mtState; st.done = []; st.from = null; st.phase = "input"; renderMtBoard(); }
 
 /* ===================== KAYAN YOLU İZLE (elscroll): yol aşağı kayar; araba parmağın yanında; arabayı yolda tut ===================== */
-function elScrollTrials(){ const t = yzT(); return Array.from({length: EL_N(true)}, () => ({ hw: elTier([15, 13, 11], [12.5, 10.5, 9]), v: elTier([12, 15, 18], [16, 20, 25]), secs: elTier([8, 9, 10], [10, 11, 12]),
+function elScrollTrials(){  return Array.from({length: EL_N(true)}, () => ({ hw: elTier([15, 13, 11], [12.5, 10.5, 9]), v: elTier([12, 15, 18], [16, 20, 25]), secs: elTier([8, 9, 10], [10, 11, 12]),
   A: elTier([10, 14, 18], [16, 20, 24]), B: elTier([0, 4, 6], [5, 7, 9]), f1: (Math.PI * 2) / (70 + Math.random() * 30), f2: (Math.PI * 2) / (30 + Math.random() * 15), p1: Math.random() * 6, p2: Math.random() * 6 })); }
 const elRoadX = (tr, s) => Math.max(tr.hw + 3, Math.min(97 - tr.hw, 50 + tr.A * Math.sin(s * tr.f1 + tr.p1) + tr.B * Math.sin(s * tr.f2 + tr.p2)));
 const EL_CAR_Y = 80;
@@ -398,7 +396,7 @@ function elScrollRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzD
 const elScrollH = { down(p){ const st = mtState; if(!st || st.kind !== "elscroll" || !elOk(st)) return; st.fing = true; st.cx = Math.max(4, Math.min(96, p[0])); if(!st.run) elScrollGo(st); },
   move(p){ const st = mtState; if(!st || st.kind !== "elscroll" || !elOk(st)) return; st.cx = Math.max(4, Math.min(96, p[0])); },
   up(){ const st = mtState; if(st && st.kind === "elscroll") st.fing = false; } };
-function elScrollGo(st){ const tr = st.trials[st.ti], my = st.ti; st.run = true; let last = performance.now(); const info = document.querySelector("#board .wm-info, #board .mt-info");
+function elScrollGo(st){ const tr = st.trials[st.ti], my = st.ti; st.run = true; let last = performance.now(); 
   const frame = (now) => { if(mtState !== st || st.ti !== my || st.phase !== "input" || !timerRunning) return; const dt = Math.max(0, Math.min(.05, (now - last) / 1000)) / (window.__wmSpeed || 1); last = now; st.o += tr.v * dt; st.el += dt;
     const rx = elRoadX(tr, st.o), on = Math.abs(st.cx - rx) <= tr.hw - 1.5; st.allT += dt; if(on) st.onT += dt;
     if(!on && st.onRoad && Math.abs(st.cx - rx) > tr.hw){ st.onRoad = false; st.exits++; mtErr(); } else if(on && !st.onRoad && Math.abs(st.cx - rx) < tr.hw - 3) st.onRoad = true;
@@ -539,7 +537,7 @@ function elFlyNew(tr, st, i){ const need = tr.col && !st.B.some((b, j) => j !== 
   return { c, x: tr.r + Math.random() * (100 - 2 * tr.r), y: tr.r + Math.random() * (100 - 2 * tr.r), a, ph: Math.random() * 6 }; }
 function elFlyRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs);
   let g = `<rect x="0" y="0" width="100" height="100" fill="#EAF7E4"/>` + elDefs(EL_KEL.map(k => k[0]));
-  (st.B || []).forEach((b, i) => { if(!b) return; const w = tr.r * 2, h = w * EL_IMG_AR[b.c]; g += `<g id="elBf${i}" transform="translate(${elF(b.x)} ${elF(b.y)})"><use href="#elI_${b.c}" transform="scale(${elF(w / 100)}) translate(-50 ${elF(-50 * EL_IMG_AR[b.c])})"/></g>`; });
+  (st.B || []).forEach((b, i) => { if(!b) return; const w = tr.r * 2; g += `<g id="elBf${i}" transform="translate(${elF(b.x)} ${elF(b.y)})"><use href="#elI_${b.c}" transform="scale(${elF(w / 100)}) translate(-50 ${elF(-50 * EL_IMG_AR[b.c])})"/></g>`; });
   g += `<g id="elMarks"></g>`;
   const left = tr.m - (st.k || 0), info = st.phase === "fb" ? "<b>Harika!</b> Hepsini yakaladın" : tr.col ? `Yalnız <b>${tr.col[1]}</b> kelebekleri yakala · kalan ${left}` : `Uçan kelebeklere dokunarak <b>yakala</b> · kalan ${left}`;
   if(st.phase === "input") elBind("elArea", elFlyH);

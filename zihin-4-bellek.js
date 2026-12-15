@@ -77,9 +77,6 @@ function makeZihniRounds(R){ const out = [], seen = new Set(), key = (r) => r.sx
   return out; }
 /* Zihni'nin her komuttan sonraki kutusu (sözlü sürümde dokunulan yol bununla karşılaştırılır) */
 function zvPath(r){ let x = r.sx, y = r.sy; return r.cmds.map(d => { x += ZH_DIRS[d].dx; y += ZH_DIRS[d].dy; return y * r.n + x; }); }
-function zhCellName(r){ const n = r.n; const col = ["sol", "orta", "sağ"], row = ["üst", "orta", "alt"];
-if(n === 3) return (r.ey === 1 && r.ex === 1) ? "tam orta" : `${row[r.ey]} ${col[r.ex]}`.replace("orta orta", "tam orta");
-return `${r.ey + 1}. satır, ${r.ex + 1}. sütun`; }
 const MK_K = { post:[3, 4, 5], pre:[2, 3, 4] };
 const mkK = () => (isPre() ? MK_K.pre : MK_K.post)[currentCombo().t];
 /* KURAL (Market listeleri farklı, 2026-12-02): bir sayfadaki alışveriş listeleri birbirinin aynısı olmaz (Market ve Market sözlü) */
@@ -281,7 +278,7 @@ function captionOn(){ try{ return localStorage.getItem(CAPTION_KEY) === "1"; }ca
 function ttsUsable(){ try{ if(!("speechSynthesis" in window)) return false; const v = speechSynthesis.getVoices(); return !v || v.length === 0 ? (window.__ttsVoicesTried ? false : true) : true; }catch(e){ return false; } }
 /* KURAL (altyazı yalnız ses gelmezse, 2026-11-20): siyah altyazı balonu, ses çalınamadığında çıkan yedektir — okunan konuşma kesildiğinde çıkmaz. Soru okunurken erkenden cevap verilince (ya da "Bir daha dinle"ye, başka bir düğmeye basılınca) okuma kesilir; kesilen konuşma için altyazı gösterilmez. Altyazı yalnız konuşma HİÇ başlamadan gerçek bir hatayla düşerse çıkar: konuşma başladıysa, ardından yeni bir konuşma başladıysa, konuşma uygulama tarafından durdurulduysa ya da ses kapalıysa çıkmaz. Önceden kesilen sorunun metni, bir sonraki soru ekrandayken üstte siyah balonla görünüyordu (Tanımı Dinle, Resmi Seç'te tanım yazıyla da görünüyordu) */
 function ttsCaptionOnFail(u, t, instr){ try{ const q = window.__zaUttSeq = (window.__zaUttSeq || 0) + 1, g0 = window.__zaSpGen || 0; u.__zc = window.__zaCancelN || 0; let started = false; const os = u.onstart; u.onstart = function(ev){ started = true; try{ if(os) os.call(this, ev); }catch(e){} };
-  u.onerror = (ev) => { try{ if(started || instr) return; if((window.__zaUttSeq || 0) !== q || (window.__zaSpGen || 0) !== g0) return; if((window.__zaCancelN || 0) !== u.__zc) return;   /* bu konuşma kurulduktan sonra okuma kesildi */ if(ev && /cancel|interrupt/i.test(String(ev.error || ""))) return; if(typeof speechMuted === "function" && speechMuted()) return; showCaption(t); }catch(e){} }; }catch(e){} }
+  u.onerror = (ev) => { try{ if(started || instr) return; if((window.__zaUttSeq || 0) !== q || (window.__zaSpGen || 0) !== g0) return; if((window.__zaCancelN || 0) !== u.__zc) return;   /* bu konuşma kurulduktan sonra okuma kesildi */ if(ev && /cancel|interrupt/i.test(String(ev.error || ""))) return; showCaption(t); }catch(e){} }; }catch(e){} }
 function capYer(el){ try{ el.style.top = ""; el.style.left = ""; el.style.maxWidth = ""; const kutu = ["lsInstructionBox", "instructionBox"].map(id => document.getElementById(id)).find(e => e && e.offsetParent !== null && e.getBoundingClientRect().width > 120 && e.getBoundingClientRect().height > 20); if(kutu){ const r = kutu.getBoundingClientRect(); el.style.top = Math.max(4, Math.round(r.top + 3)) + "px"; el.style.left = Math.round(r.left + r.width / 2) + "px"; el.style.maxWidth = Math.round(r.width - 10) + "px"; el.style.width = "max-content"; const yat = innerWidth > innerHeight, mh = Math.max(Math.round(r.height - 6), yat ? 64 : 34), sat = Math.max(1, Math.floor((mh - 12) / 20));   /* uzun söz: balon yönerge kutusundan aşağı taşıp süre satırını örtmez — sığan kadar satır gösterilir */ el.style.maxHeight = mh + "px"; el.style.overflow = "hidden"; el.style.display = "-webkit-box"; el.style.webkitBoxOrient = "vertical"; el.style.webkitLineClamp = String(sat); } else { el.style.width = ""; el.style.maxHeight = ""; el.style.overflow = ""; el.style.display = ""; el.style.webkitLineClamp = ""; } }catch(e){} }
 function showCaption(t){ let el = document.getElementById("ttsCaption"); if(!el){ el = document.createElement("div"); el.id = "ttsCaption"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
 el.textContent = "🔊 " + t;
@@ -582,7 +579,7 @@ function sayDur(w, rate){ return Math.round((250 + 70 * String(w).replace(/[^\p{
 function sayChain(parts, o){ const tok = window._saySeqTok = (window._saySeqTok || 0) + 1, rate = o.rate || 0.85, live = () => window._saySeqTok === tok && (!o.ok || o.ok());
 const step = (k) => { if(!live()) return; if(k >= parts.length){ if(o.done) o.done(); return; } if(o.each) o.each(k); sayTask(parts[k], rate);
 let mul = 1; try{ mul = Math.max(0.5, voiceRateMul()); }catch(e){} const est = Math.round(sayDur(parts[k], rate) / mul), cap = est * 2 + 2500; let el = 0, heard = false;
-const poll = () => { if(!live()) return; el += 100; let busy = false; try{ busy = !speechMuted() && ("speechSynthesis" in window) && (speechSynthesis.speaking || speechSynthesis.pending); }catch(e){} if(busy) heard = true;
+const poll = () => { if(!live()) return; el += 100; let busy = false; try{ busy = ("speechSynthesis" in window) && (speechSynthesis.speaking || speechSynthesis.pending); }catch(e){} if(busy) heard = true;
 if((heard ? (!busy && el >= 300) : el >= est) || el >= cap){ if(o.end) o.end(k); mtLater(() => step(k + 1), o.gap == null ? WORD_GAP_MS : o.gap); } else mtLater(poll, 100); };
 mtLater(poll, 100); };
 mtLater(() => step(0), o.lead || 0); }
@@ -1075,7 +1072,7 @@ return { cards: shuffleArray(pics.concat(pics).map((x, i) => ({ x }))), P }; }
 function lcBuild(bank){ const t = currentCombo().t, lvl = isPre() ? "pre" : "post", pool = (bank[lvl] || []).filter(x => (x.t || 0) <= t), N = isPre() ? [4, 5, 6][t] : [6, 8, 10][t];
 const tierFirst = shuffleArray(pool.filter(x => (x.t || 0) === t)), rest = shuffleArray(pool.filter(x => (x.t || 0) !== t));
 return [{ items: tierFirst.concat(rest).slice(0, N) }]; }
-function lcRender(items, note){ const L = items[0], ok = L.items.filter((x, i) => ckMarks["0:" + i]).length;
+function lcRender(items, note){ const L = items[0];
 return `<div class="aud-list"><div class="aud-note">${note}</div><div class="aud-key" style="margin:4px 0 8px">Yetişkin: uygun olmayan her cevap için <b>Hata sayısı +</b></div>` +
 L.items.map((x, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body" style="display:flex;align-items:center;gap:8px;justify-content:space-between"><div><div style="font-size:18px;font-weight:800;line-height:1.35">${x.q}</div><div class="aud-key">Beklenen: <b>${x.a}</b></div></div><div style="display:flex;gap:6px;align-items:center;flex:none">${sayBtn(x.q.replace(/<[^>]+>/g, ""))}</div></div></div>`).join("") + `</div>`; }
 /* lcScore: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
@@ -1580,7 +1577,7 @@ let rot = base; for(let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) rot =
 const mir = mrFlip(base); let mir2 = mrRot(mir);
 stim = t === 2 ? `<div style="width:100%;height:100%;border:3px dashed #9AA9B8;border-radius:10px;padding:6px">${mrShapeSVG(base, "#E6ECF2")}</div>` : mrShapeSVG(base, col);
 opts = [mrShapeSVG(rot, col), mrShapeSVG(mir, col), mrShapeSVG(mir2, col)]; prompt = t === 2 ? "Hangi parça <b>döndürülünce</b> boşluğa tam oturur?" : "Hangisi <b>aynı şeklin döndürülmüş</b> hâli?"; }
-else if(t === 0){ const L = nextLet(), deg = () => randomItem([90, 180, 270]), lt = (d, fl) => `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:900 54px 'Trebuchet MS',sans-serif;color:var(--ink);transform:rotate(${d}deg)${fl ? " scaleX(-1)" : ""}">${L}</div>`;
+else if(t === 0){ const L = nextLet(), lt = (d, fl) => `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:900 54px 'Trebuchet MS',sans-serif;color:var(--ink);transform:rotate(${d}deg)${fl ? " scaleX(-1)" : ""}">${L}</div>`;
 stim = lt(0); const dd = shuffleArray([90, 180, 270]); opts = [lt(dd[0]), lt(dd[1], true), lt(dd[2], true), lt(0, true)]; /* iki aynalı seçenek farklı açılarda */ prompt = "Hangisi <b>yalnızca döndürülmüş</b> (ayna değil)?"; }
 else if(t === 1){ const base = nextPolyO(), col = randomItem(COLORS); let rot = mrRot(base); if(Math.random() < 0.5) rot = mrRot(rot);
 const mir = mrFlip(base), wrong = [mir, mrRot(mir), mrRot(mrRot(mir))].filter((m, i, arr) => mrKey(m) !== mrKey(rot) && arr.findIndex(x => mrKey(x) === mrKey(m)) === i);   /* 180° simetrik parçada aynı çeldirici iki kez gelmez */
@@ -1719,7 +1716,6 @@ else { /* ağırlık sırası her denemede rastgele; iki terazi sırayı göster
 continue; }
 const rows = [`<div style="width:150px;height:84px">${balSVG(["triangle"], ["circle","circle"], "")}</div>`]; let L, ans;
 [L, ans] = balLCyc(); if(t >= 1) rows.push(`<div style="width:150px;height:84px">${balSVG(["square"], ["triangle","triangle"], "")}</div>`);   /* KURAL (Terazi okul sonrası soruları değişir, 2026-12-03; Algısal Akıl Yürütme denetimi): okul sonrasında soru teraziye konan şekillerle değişir — Başlangıç 1–3 üçgen (2, 4, 6 daire), Orta kare / kare + 1–2 daire (4, 5, 6), Zor kare + üçgen / kare + üçgen + daire / iki kare (6, 7, 8); bir turda aynı soru art arda gelmez. Önceden Orta'da beş sorunun hepsinin cevabı 4, Zor'da hepsinin 6 idi (yalnız renkler değişiyordu) */
-const q2 = `<div style="width:150px;height:84px">${balSVG(L, ["?"], "")}</div>`.replace("", "");
 const stim = `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${rows.join("")}<div style="width:150px;height:84px;position:relative">${balSVG(L, [], "")}<b style="position:absolute;right:26px;top:6px;font-size:22px">?</b></div></div>`;
 const choices = Array.from(new Set([ans, ans - 1, ans + 1, ans + 2, Math.max(1, ans - 2)])).slice(0, 4);
 const opts = choices.map(n => `<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;width:100%;height:100%">${Array.from({length:n}, () => `<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8" fill="${balPal.circle}"/></svg>`).join("")}</div>`);
@@ -1914,7 +1910,7 @@ let _dualBeepFree = 0;
 function dualBeep(tr){ zaAudioPlay((ctx) => { const now = ctx.currentTime; if(_dualBeepFree > now + 3) _dualBeepFree = 0; const t0 = Math.max(now + 0.005, _dualBeepFree); _dualBeepFree = t0 + 0.6; stimTone(ctx, 880, t0, 0.16, 0.62); }, 1500, () => { try{ if(tr && tr.beeps > 0) tr.beeps--; }catch(e){} }); }   /* ses zamanında çalar kuralı: 1,5 sn içinde çalınamayan bip atlanır ve doğru bip sayısından düşülür — ekrandaki "Doğru bip sayısı" duyulanla aynı kalır */
 const stopDirs = () => ["l", "r", "u", "d"].slice(0, (isPre() ? [2, 3, 3] : [2, 3, 4])[Math.min(currentCombo().t, 2)]);   /* yön düğmesi sayısı düzeye göre */
 function stopArrowSVG(dir, col, px){ const rot = { r:0, l:180, u:-90, d:90 }[dir] || 0; return `<svg viewBox="0 0 100 100" width="${px}" height="${px}" style="display:block"><g transform="rotate(${rot} 50 50)"><path d="M14 40 H56 V22 L88 50 L56 78 V60 H14 Z" fill="${col}" stroke="${col}" stroke-width="6" stroke-linejoin="round"/></g></svg>`; }
-function stopTrials(){ const t = currentCombo().t, pre = isPre(), N = selCount(), ssd = 0, win = zaPace("stop-signal"), D = stopDirs();   /* zorluk: yanıt süresi kısalır */   /* ok sayısı düzeye göre */ const out = []; for(let i = 0; i < N; i++){ let dir, g = 0; do{ dir = randomItem(D); g++; } while(g < 20 && i >= 2 && out[i - 1].dir === dir && out[i - 2].dir === dir); out.push({ dir, stop: false, ssd, win }); }
+function stopTrials(){ const N = selCount(), ssd = 0, win = zaPace("stop-signal"), D = stopDirs();   /* zorluk: yanıt süresi kısalır */   /* ok sayısı düzeye göre */ const out = []; for(let i = 0; i < N; i++){ let dir, g = 0; do{ dir = randomItem(D); g++; } while(g < 20 && i >= 2 && out[i - 1].dir === dir && out[i - 2].dir === dir); out.push({ dir, stop: false, ssd, win }); }
   /* KURAL (Dur İşareti oranı, 2026-12-02; Yürütücü İşlev denetimi): her sayfada okların dörtte biri (en az 2) kırmızıya döner, ilk iki ok dönmez, art arda iki dur gelmez (önceden rastgele: kısa sayfada hiç dur gelmeyebiliyordu) */
   { const k = Math.max(2, Math.round(N * 0.25)); let g = 0, n = 0; while(n < k && g++ < 400){ const i = 2 + Math.floor(Math.random() * Math.max(1, N - 2)); if(out[i] && !out[i].stop && !(out[i - 1] && out[i - 1].stop) && !(out[i + 1] && out[i + 1].stop)){ out[i].stop = true; n++; } } } return out; }
 function vigBuild(){ const t = currentCombo().t, pre = isPre(), N = pre ? [24, 30, 36][t] : [36, 48, 60][t], ms = zaPace("vigilance");
@@ -1971,7 +1967,6 @@ const SB_BANK = [
 { t:2, w:["küçük","kedi","mavi","yumağı","kovaladı"], ok:[[0,1,2,3,4],[2,3,0,1,4]] }, { t:2, w:["Mert","sabah","okula","otobüsle","gitti"], ok:[[0,1,2,3,4],[0,1,3,2,4],[1,0,2,3,4],[1,0,3,2,4]] }, { t:2, w:["yağmur","yağınca","sokaklar","ıslandı"], ok:[[0,1,2,3],[2,0,1,3]] },
 { t:2, w:["Can","bahçede","kırmızı","top","buldu"], ok:[[0,1,2,3,4],[1,0,2,3,4]] }, { t:2, w:["akşam","babam","bize","masal","okudu"], ok:[[0,1,2,3,4],[1,0,2,3,4]] }, { t:2, w:["kar","yağınca","çocuklar","dışarı","koştu"], ok:[[0,1,2,3,4],[2,0,1,3,4]] },
 { t:2, w:["anneannem","bana","yeni","kazak","ördü"], ok:[[0,1,2,3,4],[1,0,2,3,4]] } ];   /* en çok 5 kelime: küçük telefonda kelimeler 44 px'ten küçülmesin */
-const SB_PROPER = new Set(["Ali","Ece","Mert","Ayşe","Zeynep","Can"]);
 /* dizilen satırda kelimenin yazılışı: ilk kelime büyük harfle başlar, tamamlanan cümlenin sonuna nokta gelir */
 function sbShow(w, pos, L, full){ let x = pos === 0 ? cap(w) : w; if(full && pos === L - 1) x += "."; return x; }
 function sbuildTrials(){ const t = currentCombo().t; return shuffleArray(SB_BANK.filter(x => x.t === t)).concat(shuffleArray(SB_BANK.filter(x => x.t < t))).slice(0, 3).map(x => { let cards, g = 0; do{ cards = shuffleArray(x.w.map((_, i) => i)); } while(g++ < 40 && x.ok.some(o => o.join() === cards.join()));   /* KURAL (Cümleyi Diz karışık, 2026-12-03): kelimeler doğru sıralardan birinde gelmez (üç kelimelik cümlelerde cevap ekranda hazır duruyordu) */
@@ -2246,7 +2241,7 @@ return { pic: x, sy, cars: shuffleArray(sy.map((s, i) => ({ s, i })).concat(extr
 /* KURAL (Kayan Yapboz: hamle sınırı aşılırsa yıldız yok, 2026-12-05; kullanıcı kararı): hamle sınırı yönergede ve tahtada yazar; resim sınır içinde tamamlanırsa "başardın" ve yıldız verilir. Sınır aşılırsa çocuk resmi yine tamamlayabilir, ama tur başarılı sayılmaz (yıldız yok), bitiş yazısı nedenini söyler. Önceden sınırı aşan oyuncu 1 hatayla "başardın" sayılıp yıldız alıyordu */
 function slLimit(){ const t = Math.min(currentCombo().t, 2); return (isPre() ? [6, 10, 14] : [12, 24, 40])[t] * 3 + 6; }
 function slCfg(){ const t = currentCombo().t, pre = isPre(), R = pre ? [2, 2, 3][t] : 3, C = pre ? [2, 3, 3][t] : 3, mv = pre ? [6, 10, 14][t] : [12, 24, 40][t];
-const n = R * C, b = []; let tiles = Array.from({length:n}, (_, i) => i), blank = n - 1, last = -1;
+const n = R * C; let tiles = Array.from({length:n}, (_, i) => i), blank = n - 1, last = -1;
 for(let k = 0; k < mv; k++){ const r = Math.floor(blank / C), c = blank % C, nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, x]) => y >= 0 && y < R && x >= 0 && x < C).map(([y, x]) => y * C + x).filter(x => x !== last);
 const s = randomItem(nb); [tiles[blank], tiles[s]] = [tiles[s], tiles[blank]]; last = blank; blank = s; }
 if(tiles.every((v, i) => v === i)){ const s = blank - 1 >= 0 && (blank % C) > 0 ? blank - 1 : blank + 1; [tiles[blank], tiles[s]] = [tiles[s], tiles[blank]]; blank = s; }
@@ -2403,9 +2398,6 @@ function placeTableHtml(dom, opts){ opts = opts || {}; const cats = CATEGORIES.f
   const pre = v < 3, tier = stepTier(v); return `<tr><td>${escHTML(c.label)}${opts.qn && opts.qn[d.k] ? `<div class="pt-qn">${opts.qn[d.k]} soru${PLACE_TASK[d.k] ? " · " + PLACE_TASK[d.k] : ""}</div>` : ""}</td><td><span class="pt-k ${pre ? "pre" : "post"}">${pre ? "Okul Öncesi" : "Okul Sonrası"}</span></td><td><span class="pt-t t${tier}">${PLACE_TIER[tier]}</span></td></tr>`; }).join("");
   const n = cats.filter(c => { const d = placeDomFor(c.id); return d && dom && typeof dom[d.k] === "number"; }), post = n.filter(c => dom[placeDomFor(c.id).k] >= 3).length;
   return `<div class="place-table-wrap"><table class="place-table"><thead><tr><th>Alan</th><th>Okul dönemi</th><th>Düzey</th></tr></thead><tbody>${rows}</tbody></table>${opts.foot === false ? "" : `<div class="pt-foot">${post} alan Okul Sonrası · ${n.length - post} alan Okul Öncesi</div>`}</div>`; }
-function placeSummary(p){ if(!p) return ""; const e = Object.entries(p.dom), nm = (k) => (PLACE_DOMS.find(d => d.k === k) || {}).nm; const post = e.filter(([, v]) => v >= 3).length;
-  const hi = e.filter(([, v]) => v >= 4).map(([k]) => nm(k)).filter(Boolean), lo = e.filter(([, v]) => v <= 1).map(([k]) => nm(k)).filter(Boolean);
-  return [`${post} alan Okul Sonrası, ${e.length - post} alan Okul Öncesi`, hi.length ? `Güçlü: ${hi.join(", ")}` : "", lo.length ? `Gelişen: ${lo.join(", ")}` : ""].filter(Boolean).join(" · "); }
 /* KURAL (Değerlendirme turu): içerik değişken — aynı soru bir tur içinde tekrar sorulmaz ve son turlarda sorulan sorular (çocuk başına, alan başına son 60) yeni soru varken tekrar gelmez ("Hangisi huni?" her turda çıkmaz) */
 const PLACE_SEEN_KEY = "wm_place_seen_v1";
 function placeSeenAll(){ try{ return JSON.parse(localStorage.getItem(PLACE_SEEN_KEY) || "{}"); }catch(e){ return {}; } }
@@ -2607,12 +2599,6 @@ ${placeTableHtml(R.res, { qn: R.qn || {} })}
 <div class="mola-list" style="max-width:300px;margin:0 auto"><button type="button" id="placeDone" class="pl-go"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m7.5 12.5 3 3 6-6.5"></path></svg>Tamam</button></div></div>`;
 speakText("Değerlendirme turu bitti! Harikaydın!");
 document.getElementById("placeDone").onclick = () => { el.style.display = "none"; const px = document.getElementById("placeX"); if(px) px.style.display = "none"; placeAfterClose(); try{ renderPlaceSettings(); }catch(e){} }; }
-function renderPlaceSettings(){ const box = document.getElementById("placeSettingsBox"); if(!box) return; const nm = (currentPlayerName || "").trim();
-if(!nm || nm === "Misafir"){ box.innerHTML = `<span style="font-size:12px;font-weight:600;color:var(--ink-soft)">Önce bir kişi seçin.</span>`; return; }
-const p = placeGet(nm);
-box.innerHTML = `<div style="font-size:13px;font-weight:700">${escHTML(nm)}</div>${p ? `<div style="margin:8px 0 4px">${placeTableHtml(p.dom)}</div><div style="font-size:12px;font-weight:600;color:var(--ink-soft);margin:4px 0">${placeSummary(p)} · ${new Date(p.t).toLocaleDateString("tr-TR")}</div>` : `<div style="font-size:12px;font-weight:600;color:var(--ink-soft);margin:4px 0">Henüz değerlendirme turu yapılmadı.</div>`}
-<button type="button" class="fam-chip" id="placeRunBtn">${p ? "Yeniden değerlendir" : "Değerlendirme turunu başlat"}</button>`;
-document.getElementById("placeRunBtn").onclick = () => placeStart(nm); }
 
 const GR_CATS = () => CATEGORIES.filter(c => !c.hidden && c.id !== "goz-takip");
 function growthData(name, groups){ groups = groups || GR_CATS(); const nm = (name || "").trim(), since = Date.now() - 28 * 864e5, mid = Date.now() - 14 * 864e5;
@@ -2906,7 +2892,7 @@ function sixPart(kind, sub){
   if(kind === "num" || kind === "numd"){ const nums = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9].slice(0, isPre() ? 8 : 9)).slice(0, 6), down = kind === "numd"; return { kind, cells: nums.map(v => ({ v, html: `<b style="font-size:26px">${v}</b>` })), targets: nums.slice().sort((a, b) => down ? b - a : a - b).slice(0, 3), ordered: true, hint: down ? `Sayılara <b>büyükten küçüğe</b> dokun (en büyük üç sayı)` : `Sayılara <b>küçükten büyüğe</b> dokun (en küçük üç sayı)` }; }
   if(kind === "abc"){ const AB = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ".split(""), st = Math.floor(Math.random() * (AB.length - 8)), pick = shuffleArray(AB.slice(st, st + 8)).slice(0, 6); return { kind, cells: pick.map(v => ({ v, html: `<b style="font-size:26px">${v}</b>` })), targets: pick.slice().sort((a, b) => AB.indexOf(a) - AB.indexOf(b)).slice(0, 3), ordered: true, hint: `Harflere <b>alfabe sırasıyla</b> dokun (ilk üç harf)` }; }
   if(kind === "ani"){ const an = shuffleArray(NB_ANIMALS.filter(k => animalImg(k))).slice(0, 3).map(k => ({ v:"a:" + k, html: imgTag(animalImg(k)) })); return { kind, cells: shuffleArray(an.concat(sixOthers(3, "animal"))), targets: an.map(x => x.v), ordered: false, hint: "Bütün <b>hayvanlara</b> dokun" }; }
-  if(kind === "fru" || kind === "veg" || kind === "toy"){ const cat = kind === "fru" ? "fruit" : kind === "veg" ? "vegetable" : "toy", keys = kind === "toy" ? TOY_KEYS : (kind === "fru" ? FRUITS : VEGETABLES), own = shuffleArray(keys.filter(k => kind === "toy" ? TOY_IMAGES[k] : FRUIT_VEG_IMAGES[k])).slice(0, 3).map(k => ({ v:"t:" + k, html: imgTag(kind === "toy" ? TOY_IMAGES[k] : FRUIT_VEG_IMAGES[k]) })); return { kind, cells: shuffleArray(own.concat(sixOthers(3, kind === "toy" ? "toy" : "food"))), targets: own.map(x => x.v), ordered: false, hint: `Bütün <b>${kind === "fru" ? "meyvelere" : kind === "veg" ? "sebzelere" : "oyuncaklara"}</b> dokun` }; }
+  if(kind === "fru" || kind === "veg" || kind === "toy"){ const keys = kind === "toy" ? TOY_KEYS : (kind === "fru" ? FRUITS : VEGETABLES), own = shuffleArray(keys.filter(k => kind === "toy" ? TOY_IMAGES[k] : FRUIT_VEG_IMAGES[k])).slice(0, 3).map(k => ({ v:"t:" + k, html: imgTag(kind === "toy" ? TOY_IMAGES[k] : FRUIT_VEG_IMAGES[k]) })); return { kind, cells: shuffleArray(own.concat(sixOthers(3, kind === "toy" ? "toy" : "food"))), targets: own.map(x => x.v), ordered: false, hint: `Bütün <b>${kind === "fru" ? "meyvelere" : kind === "veg" ? "sebzelere" : "oyuncaklara"}</b> dokun` }; }
   if(kind === "shp"){ const tgt = sub, others = shuffleArray(Object.keys(SIX_SHAPE_N).filter(x => x !== tgt)).slice(0, 3), list = shuffleArray([tgt, tgt, tgt].concat(others)); const cells = list.map((sh, i) => ({ v: sh + i, s: sh, html: `<svg viewBox="0 0 100 100" style="width:60%;height:60%">${sortShapeSVG(sh, randomItem([ACC.kirmizi, ACC.mavi, ACC.yesil, ACC.turuncu]))}</svg>` })); return { kind, cells, targets: cells.filter(x => x.s === tgt).map(x => x.v), ordered: false, hint: `Bütün <b>${SIX_SHAPE_N[tgt][1]}</b> dokun` }; }
   const tgt = sub, oc = shuffleArray(Object.keys(SIX_COLOR_N).filter(x => x !== tgt)).slice(0, 3), list = shuffleArray([tgt, tgt, tgt].concat(oc)); const cells = list.map((cl, i) => ({ v: cl + i, s: cl, html: `<svg viewBox="0 0 100 100" style="width:60%;height:60%">${sortShapeSVG(randomItem(["circle", "square", "triangle", "star", "heart"]), ACC[cl])}</svg>` })); return { kind:"col", cells, targets: cells.filter(x => x.s === tgt).map(x => x.v), ordered: false, hint: `Bütün <b>${SIX_COLOR_N[tgt][1]}</b> dokun` }; }
 let sixLastSet = "", sixMemo = null;
@@ -3180,7 +3166,7 @@ if(st.prog >= 100){ st.phase = "done"; gameSfx("correct"); mtFinish(` Bitiş çi
 requestAnimationFrame(frame); },
 wt(){ const st = mtState, tr = st.trials[st.ti]; st.tray = []; st.phase = "order"; renderMtBoard(); sayTask("Sipariş: " + tr.order.map(o => `${o.n} ${o.x.n}`).join(", "));
 if(tr.hide) mtLater(() => { st.phase = "input"; renderMtBoard(); }, tr.ms); else { st.phase = "input"; renderMtBoard(); } },
-dr(){ const st = mtState, c = st.cfg; st.phase = "demo"; st.k = -1; renderMtBoard(); const sp = window.__wmSpeed || 1, t0 = performance.now() + 400 * sp, total = c.demo + c.taps;
+dr(){ const st = mtState, c = st.cfg; st.phase = "demo"; st.k = -1; renderMtBoard(); const sp = window.__wmSpeed || 1, total = c.demo + c.taps;
 const base = drumPlan(Array.from({length: total}, (_, k) => 400 + k * c.beat), (k) => { st.k = k; if(k === c.demo){ st.phase = "tap"; renderMtBoard(); } const r = document.getElementById("drRing"); if(r){ r.classList.remove("pulse"); void r.offsetWidth; r.classList.add("pulse"); } });   /* davul sesi ve ritim zamanlaması kuralı: vuruşlar ses saatinde tam zamanında */
 st.beats = Array.from({length: total}, (_, k) => base + (400 + k * c.beat) * sp + drumLat());
 mtLater(() => { for(let k = c.demo; k < total; k++) if(!st.hits[k]) mtErr(); st.phase = "done"; mtFinish(` Tam zamanında: ${st.score}/${c.taps}`); }, 400 + total * c.beat + c.win + 200); },
@@ -3207,7 +3193,7 @@ slide(){ const st = mtState; st.phase = "input"; st.peek = true; renderMtBoard()
 kopru(){ const st = mtState; st.sel = []; st.phase = "input"; renderMtBoard(); },
 esc(){ const st = mtState, n = st.n; st.pos = 0; st.phase = "run"; st.cl = []; const used = new Set([0, n * n - 1, 1, n]), gen = st.gen = (st.gen || 0) + 1;
 for(let k = 0; k < st.clouds; k++){ let c; do{ c = Math.floor(Math.random() * n * n); } while(used.has(c)); used.add(c); st.cl.push(c); }
-renderMtBoard(); const my = mtState;
+renderMtBoard(); 
 const tick = () => { if(!pkAlive(st) || st.phase !== "run" || st.gen !== gen) return; st.cl = st.cl.map(c => { const W = st.walls[c], nb = []; if(!W.n) nb.push(c - n); if(!W.s) nb.push(c + n); if(!W.e) nb.push(c + 1); if(!W.w) nb.push(c - 1); return nb.length ? randomItem(nb.filter(x => x !== n * n - 1).concat([c])) : c; });
 if(st.cl.includes(st.pos)) escHit(); escPaint(); mtLater(tick, st.ms); };
 mtLater(tick, st.ms); },
@@ -3431,7 +3417,7 @@ else { st.bad[i] = 1; mtErr(); renderMtBoard(); } },
 scenet(i){ const st = mtState, q = st.qs[st.qi]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb";
 const ok = q.opts[i] === q.ans; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard();
 mtLater(() => { st.qi++; st.pick = null; if(st.qi >= st.qs.length){ mtFinish(); return; } st.phase = "ask"; renderMtBoard(); }, ok ? 600 : 1300); },
-wt(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; if(typeof i === "string" && i[0] === "t"){ st.tray.splice(Number(i.slice(1)), 1); renderMtBoard(); return; } if(st.tray.length < 9){ st.tray.push(i); gameSfx("pop"); renderMtBoard(); } },
+wt(i){ const st = mtState; if(st.phase !== "input") return; if(typeof i === "string" && i[0] === "t"){ st.tray.splice(Number(i.slice(1)), 1); renderMtBoard(); return; } if(st.tray.length < 9){ st.tray.push(i); gameSfx("pop"); renderMtBoard(); } },
 dr(i){ const st = mtState, c = st.cfg; if(st.phase !== "tap") return; const now = tapTime(), sp = window.__wmSpeed || 1; let best = -1, bd = 1e9; drumAt();
 for(let k = c.demo; k < st.beats.length; k++){ const d = Math.abs(now - st.beats[k]); if(d < bd){ bd = d; best = k; } }
 const d = document.getElementById("drDrum"); if(d){ d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); }
@@ -3601,7 +3587,7 @@ st.phase = "fb"; renderMtBoard(); mtLater(() => { st.mine = new Set(); st.sel = 
 },
 render(st, W, H, isLs){
 let info = "", body = "";
-const total = st.trials ? st.trials.length : 0, ti = st.ti || 0;
+const ti = st.ti || 0;
 const dots = st.trials ? `<div class="wm-dots">${st.trials.map((x, i) => `<i class="${i < ti ? "on" : ""}"></i>`).join("")}</div>` : "";
 const grid = (arr, cellFn, minCell, availH) => { const d = wmGridDims(arr.length, W, availH || (isLs ? H - 45 : H), minCell || 90);
 return `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + arr.map((x, i) => cellFn(x, i, d.cell)).join("") + `</div>`; };
@@ -3894,7 +3880,7 @@ info = `Yalnızca <b>kırmızı yıldız</b> görünce bas · <span id="vigCnt">
 const sz = Math.min(isLs ? H - 120 : 170, 170);
 body = `<div id="vigShape" class="wm-card" style="width:${sz}px;height:${sz}px;margin:0 auto;padding:16px">${st.i >= 0 ? shapeSVG(st.seq[st.i].sh, st.seq[st.i].col) : ""}</div><button type="button" class="flu-ok" data-mtbtn="vig-hit" style="margin-top:12px">Gördüm!</button>`;
 } else if(st.kind === "pnb"){
-const sz = Math.min(isLs ? H - 46 : 320, W * 0.86), sor = st.phase === "ask" || st.phase === "fb", ornek = st.i === st.n, ans = st.i >= st.n ? st.seq[st.i - st.n] : -1, kac = st.i - st.n, top = st.seq.length - st.n - 1;
+const sz = Math.min(isLs ? H - 46 : 320, W * 0.86), ornek = st.i === st.n, ans = st.i >= st.n ? st.seq[st.i - st.n] : -1, kac = st.i - st.n, top = st.seq.length - st.n - 1;
 info = st.phase === "idle" ? (st.n === 2 ? "İlk iki kareyi aklında tut; sonra <b>iki önceki</b> karenin yerine dokun" : "İlk kareyi aklında tut; sonra <b>bir önceki</b> karenin yerine dokun") : st.phase === "show" ? (st.i < st.n ? "<b>Aklında tut</b>" : "İyi bak…") : st.phase === "gap" ? "&nbsp;" : `<b>${st.n === 2 ? "İki önceki" : "Bir önceki"}</b> kare neredeydi?` + (ornek ? " · <b>örnek</b>, sayılmaz" : ` · ${kac} / ${top}`);
 const cls = (k) => st.phase === "show" ? (st.seq[st.i] === k ? " on" : "") : st.phase === "ask" ? " sor" + (ornek && k === ans ? " ornek" : "") : st.phase === "fb" ? (k === ans ? " ok" : k === st.pick ? " bad" : "") : "";
 body = `<div style="display:flex;flex-direction:column;align-items:center"><div id="pnbGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:${sz}px;height:${sz}px">${Array.from({length:9}, (_, k) => `<div class="pnb-c${cls(k)}"${st.phase === "ask" ? ` data-mt="${k}"` : ""}></div>`).join("")}</div></div>`;
@@ -3974,7 +3960,7 @@ info = `Bütün <img src="${st.tg.src}" alt="" style="width:30px;height:30px;ver
 const cdone = st.phase === "input" ? `<div class="wm-btns" style="margin:8px auto 0"><button type="button" class="wm-btn same" data-mtbtn="clut-done">Bitti</button></div>` : "";
 body = (isLs ? `<div style="display:flex;gap:12px;align-items:center">` : "") + `<div style="position:relative;width:${isLs ? clW + "px" : "100%"};flex:0 0 auto;height:${ah}px;background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden">${st.items.map((it, i) => `<div data-mt="${i}" style="position:absolute;${clPos(it)};aspect-ratio:1;transform:rotate(${it.r}deg);z-index:${st.found[i] ? 20 : it.z};${st.found[i] ? "outline:4px solid #1FA463;border-radius:50%;background:#E3F6EC" : st.bad[i] ? "outline:3px solid #E5484D;border-radius:50%" : (st.reveal && it.tgt ? "outline:4px dashed #1FA463;border-radius:50%;z-index:30" : "")}"><img src="${it.x.src}" alt="" style="width:100%;height:100%;object-fit:contain;pointer-events:none"></div>`).join("")}</div>` + (isLs ? cdone + "</div>" : cdone);
 } else if(st.kind === "sym"){
-const tr = st.trials[ti], n = tr.n, w = (isLs ? Math.min(Math.max(H + 30, (board.clientHeight || 0) - 14), W - 220) : W - 20) * Math.max(0.85, window._fitK || 1), c = w / n;   /* KURAL (Simetri yatayda büyük kare, 2026-12-03): yatay ekranda yönerge satırı ızgaranın yanına (Bitti'nin üstüne) alınır, ızgara tahtanın bütün yüksekliğini kullanır — küçük telefonda yatayda Zor'da (8 × 8) kareler 21 px'e düşüyordu, artık en az 30 px; yönerge kutusu tek satıra iner (zaInsOne), tahta iç boşluğu ızgaraya verilir ve 8 × 8’de kare arası 1 px olur (2026-12-03, kullanıcı kararı "Daralt") */   /* Simetri hücreleri yeniden çizimle en çok % 15 küçülür; kısa ekranda kalan taşma "kısa ekranda tahta küçülerek sığar" kuralıyla giderilir (tahta kaymaz) */
+const tr = st.trials[ti], n = tr.n, w = (isLs ? Math.min(Math.max(H + 30, (board.clientHeight || 0) - 14), W - 220) : W - 20) * Math.max(0.85, window._fitK || 1);   /* KURAL (Simetri yatayda büyük kare, 2026-12-03): yatay ekranda yönerge satırı ızgaranın yanına (Bitti'nin üstüne) alınır, ızgara tahtanın bütün yüksekliğini kullanır — küçük telefonda yatayda Zor'da (8 × 8) kareler 21 px'e düşüyordu, artık en az 30 px; yönerge kutusu tek satıra iner (zaInsOne), tahta iç boşluğu ızgaraya verilir ve 8 × 8’de kare arası 1 px olur (2026-12-03, kullanıcı kararı "Daralt") */   /* Simetri hücreleri yeniden çizimle en çok % 15 küçülür; kısa ekranda kalan taşma "kısa ekranda tahta küçülerek sığar" kuralıyla giderilir (tahta kaymaz) */
 info = st.phase === "fb" ? "Kırmızı: eksik ya da fazla" : `Çizginin öbür yanını <b>ayna gibi</b> tamamla`;
 let cells = ""; for(let r = 0; r < n; r++) for(let k = 0; k < n; k++){ const i = r * n + k, given = tr.horiz ? r < n / 2 : k < n / 2, src = tr.horiz ? (n - 1 - r) * n + k : r * n + (n - 1 - k);
 const on = given ? tr.cells[i] : st.mine[i]; let bg = on ? (given ? "#2E6FD8" : "#F5A524") : "#fff"; let ol = "";
@@ -4256,7 +4242,6 @@ return { info, body };
 const yzT = () => Math.max(0, Math.min(2, currentCombo().t));
 const YZ_N = () => isPre() ? [4, 5, 6][yzT()] : QZ_N_BY_TIER[yzT()];   /* yeni çalışma kuralları: soru sayısı */
 const YZ_COL = [["kırmızı", ACC.kirmizi], ["mavi", ACC.mavi], ["sarı", ACC.sari], ["yeşil", ACC.yesil]], YZ_SH = ["circle", "square", "triangle", "star"];
-const YZ_SH_TR = { circle:"daire", square:"kare", triangle:"üçgen", star:"yıldız" };
 function yzShape(o){ const sc = o.big === false ? 0.56 : 1, tf = `translate(${(50 - 50 * sc).toFixed(1)} ${(50 - 50 * sc).toFixed(1)}) scale(${sc})`, f = o.hollow ? "#fff" : o.c, sk = o.hollow ? `stroke="${o.c}" stroke-width="11" stroke-linejoin="round"` : `stroke="rgba(0,0,0,.30)" stroke-width="2" stroke-linejoin="round"`;
   const P = { circle:`<circle cx="50" cy="50" r="42" fill="${f}" ${sk}/>`, square:`<rect x="10" y="10" width="80" height="80" rx="8" fill="${f}" ${sk}/>`, triangle:`<polygon points="50,9 92,89 8,89" fill="${f}" ${sk}/>`, star:`<polygon points="50,6 61,37 94,37 67,57 77,90 50,70 23,90 33,57 6,37 39,37" fill="${f}" ${sk}/>` };
   return `<svg data-k="${yzKey(o)}" viewBox="0 0 100 100" style="width:100%;height:100%;display:block;overflow:visible"><g transform="${tf}">${P[o.s]}</g></svg>`; }
@@ -4705,7 +4690,7 @@ const FLU_VERB_TIER = { pre:[["KUŞ","KÖPEK","BEBEK","KEDİ"], ["ÇOCUK","ANNE"
 
 /* Hangi Sesle Bitiyor?: son ses farkındalığı. Bir resim ve adı okunur; seçeneklerden yalnız biri aynı sesle biter. R ile biten kelime yok (telefonun sesi sondaki R'yi hışırtılı okuyor) */
 const trLast = (w) => String(w).trim().slice(-1).toLocaleLowerCase("tr-TR");
-function esTrials(){ const t = yzT(), pool = snPicPool().filter(x => !/r$/i.test(x.n)), by = {}; pool.forEach(x => { (by[trLast(x.n)] = by[trLast(x.n)] || []).push(x); });
+function esTrials(){ const pool = snPicPool().filter(x => !/r$/i.test(x.n)), by = {}; pool.forEach(x => { (by[trLast(x.n)] = by[trLast(x.n)] || []).push(x); });
   const S = Object.keys(by).filter(k => by[k].length >= 2), N = YZ_N(), out = [], sig = new Set(), sc = mkCycle(S);
   for(let g = 0; g < 200 && out.length < N; g++){ const s = sc(), [tg, ans] = shuffleArray(by[s]).slice(0, 2), key = tg.n; if(sig.has(key)) continue; sig.add(key);
     const dis = shuffleArray(pool.filter(x => trLast(x.n) !== s && x.n !== tg.n)).slice(0, 4), img = (x) => `<img src="${x.src}" alt="" style="width:100%;height:100%;object-fit:contain">`;

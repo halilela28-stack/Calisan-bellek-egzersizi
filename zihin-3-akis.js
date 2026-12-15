@@ -255,14 +255,7 @@ let SEQUENCE = buildSequenceForCategory();
 let currentIndex = 0;
 let currentStageIndex = 0;
 
-/* KURAL (N-Geri): "tek tek gelecek" diyen N-Geri çalışmalarında öğeler gerçekten tek tek gösterilir — yalnız sıradaki öğe görünür, öncekiler kapanır (önceki öğe ekranda kalırsa bellek çalışmaz). 2026-11-17'den beri Hayvan, Taşıt ve Sayı N-Geri'de öğe kendiliğinden gelip kapanır (N-Geri sunuş ve tepki kuralı) */
-const NB_SEQ = new Set([]);   /* 2026-11-17: Hayvan, Taşıt ve Sayı N-Geri artık dokunmalı (N-Geri sunuş ve tepki kuralı); tabloda sırayla açma kullanılmıyor */
-const NB_SEQ_NOTE = `<span style="display:block;font-size:13px;color:var(--muted,#5B6B7B);margin-bottom:4px">Başlat’tan sonra öğeler tek tek açılır; çocuk söyleyince tahtaya dokunun, sıradaki gelir.</span>`;
-let nbSeqIdx = 0;
-function nbSeqCells(){ const b = document.getElementById("board"); return b ? [...b.querySelectorAll(":scope > .cell")] : []; }
-function nbSeqPaint(){ const b = document.getElementById("board"); if(!b || !b.classList.contains("nb-seq")) return; const cells = nbSeqCells(); cells.forEach((c, i) => c.classList.toggle("nb-cur", i === nbSeqIdx)); let h = b.querySelector(".nb-hint"); if(nbSeqIdx >= cells.length - 1){ if(!h){ h = document.createElement("div"); h.className = "nb-hint"; b.appendChild(h); } h.textContent = "Son öğe · çocuk söyleyince Bitir’e basın"; } else if(h) h.remove(); }
-function nbSeqStart(){ const ex = currentExercise(); if(!ex || !NB_SEQ.has(ex.id)) return; const b = document.getElementById("board"); if(!b) return; nbSeqIdx = 0; b.classList.add("nb-seq"); nbSeqPaint(); if(!b._nbSeqBound){ b._nbSeqBound = true; b.addEventListener("click", () => { if(!b.classList.contains("nb-seq") || !timerRunning) return; const cells = nbSeqCells(); if(nbSeqIdx < cells.length - 1){ nbSeqIdx++; nbSeqPaint(); } }); } }
-function nbSeqStop(){ const b = document.getElementById("board"); if(!b) return; b.classList.remove("nb-seq"); b.querySelectorAll(".nb-cur").forEach(c => c.classList.remove("nb-cur")); const h = b.querySelector(".nb-hint"); if(h) h.remove(); }
+/* KURAL (N-Geri): "tek tek gelecek" diyen N-Geri çalışmalarında öğeler gerçekten tek tek gösterilir — yalnız sıradaki öğe görünür, öncekiler kapanır (önceki öğe ekranda kalırsa bellek çalışmaz). Hayvan, Taşıt ve Sayı N-Geri'de öğe kendiliğinden gelip kapanır (N-Geri sunuş ve tepki kuralı, 2026-11-17). Tabloda sırayla açma düzeni (NB_SEQ) o günden beri hiçbir çalışmada kullanılmıyordu; 2026-12-15'te silindi */
 /* KURAL: resimli tahtaya özgü düzen kuralları (en küçük hücre, dar satır aralığı) yalnız resimli tahtalara uygulanır; harf, sayı, kelime tahtaları eski dizilimini korur (sütun kaybetmez) */
 function boardIsPic(){ try{ const ex = currentExercise(); const h = String(ex.renderItem((currentGrid || [])[0] || ex.randomItem())); return /<img|<svg/.test(h) && !/name-cell|word-cell|stroop/.test(h); }catch(e){ return false; } }
 function stIx(){ try{ const st = currentExercise().stages[currentStageIndex]; return st && st.strategyOf != null ? st.strategyOf : currentStageIndex; }catch(e){ return currentStageIndex; } }
@@ -293,10 +286,9 @@ let expertAdaptiveEnabled = false;
 
 function currentCombo(){ return SEQUENCE[currentIndex]; }
 /* KURAL (düzen): satır biçimli grup gösteren çalışmalar (Örüntü Tamamlama, Görsel Analoji, Farklı Olanı Bul) telefonda okunur olsun diye iki sütun ve tam satırla gelir;
-   öğe sayısı Okul Sonrası 12/16/20, Okul Öncesi 8/10/12 */
+   satır sayısı aşağıdaki 5 – 6 – 7 kuralındadır (eski 12/16/20 · 8/10/12 tanımı ROW_GROUP_DIMS hiçbir yerde kullanılmıyordu, 2026-12-15'te silindi) */
 /* KURAL: Örüntü Tamamlama ve Görsel Analoji satır sayısı 5 – 6 – 7 (kullanıcı kararı, 21-c): okul sonrası düzeye göre 5, 6, 7 satır (iki sütun: 10 – 12 – 14 madde; önce 6 – 8 – 10 satır). Okul öncesi 4 – 5 – 6 satır */
 const ROW_GROUP_DIMS_567 = () => isPre() ? [{rows:4, cols:2}, {rows:5, cols:2}, {rows:6, cols:2}] : [{rows:5, cols:2}, {rows:6, cols:2}, {rows:7, cols:2}];
-const ROW_GROUP_DIMS = () => isPre() ? [{rows:4, cols:2}, {rows:5, cols:2}, {rows:6, cols:2}] : [{rows:6, cols:2}, {rows:8, cols:2}, {rows:10, cols:2}];
 function currentTier(){
 const base = TIERS[currentCombo().t];
 const exForDims = currentCategoryExercises()[currentCombo().e];
@@ -508,10 +500,9 @@ document.addEventListener("click", (ev) => { try{ if(ev.target.closest("#dsBar [
 function recallListen(){ try{ const st = currentExercise().stages[currentStageIndex]; return !!(currentExercise().isRecall && st && st.listen); }catch(e){ return false; } }
 function recallWords(){ return [].concat(...currentGrid).map(x => x && (x.word || x.phrase)).filter(Boolean); }
 function applyRecallListen(){
-const board = document.getElementById("board"); let key = document.getElementById("recallKey");
-if(!recallListen()){ if(key) key.remove(); return; }
+const board = document.getElementById("board");
+if(!recallListen()) return;
 board.querySelectorAll(".cell").forEach(c => { c.innerHTML = `<div class="recall-hidden">🔊</div>`; });
-if(key) key.remove();
 }
 const RC_TXT_IDS = ["word-list-recall", "sentence-repeat"];
 function rcTxtIs(){ try{ return RC_TXT_IDS.includes(currentExercise().id); }catch(e){ return false; } }
@@ -610,11 +601,11 @@ const ZA_LIFE = {
   /* sayfa çizildi: yönerge hoparlörü kurulur, yönerge (gerekiyorsa) okunur */
   afterRender(){ try{ zaSpeakGuard(); }catch(e){} try{ zaInstrSpk(); }catch(e){} try{ zaFitLsBar(); }catch(e){} } /* yönerge kendiliğinden okunmaz (KURAL yönerge elle, 2026-11-09) */
 };
-function startTimer(){ try{ const gm = typeof gameMode !== "undefined" && gameMode; if(window.__zaInstrActive && !timerRunning){ zaStopSpeech(); } /* Başlat yönerge okumasını durdurur (oyunda da) */ }catch(e){}  window.__zaStartAt = Date.now(); if(!(typeof gameMode !== "undefined" && gameMode) && !(currentPlayerName || "").trim() && document.getElementById("mainApp").style.display !== "none" && !window.__qaNoPlayerGuard){ try{ const row = document.getElementById("playerRow"); row.scrollIntoView({ behavior:"smooth", block:"center" }); row.classList.remove("attn"); void row.offsetWidth; row.classList.add("attn"); }catch(e){} showToast("Başlamadan önce kimin çalıştığını seçin", "err"); return; }
+function startTimer(){ try{  if(window.__zaInstrActive && !timerRunning){ zaStopSpeech(); } /* Başlat yönerge okumasını durdurur (oyunda da) */ }catch(e){}  window.__zaStartAt = Date.now(); if(!(typeof gameMode !== "undefined" && gameMode) && !(currentPlayerName || "").trim() && document.getElementById("mainApp").style.display !== "none" && !window.__qaNoPlayerGuard){ try{ const row = document.getElementById("playerRow"); row.scrollIntoView({ behavior:"smooth", block:"center" }); row.classList.remove("attn"); void row.offsetWidth; row.classList.add("attn"); }catch(e){} showToast("Başlamadan önce kimin çalıştığını seçin", "err"); return; }
 window._incomplete = false; setLsOpen(false);
 if(elapsedMs < 50) ZA_LIFE.freshAttempt(currentExercise());
 /* KURAL (sayaç sıfırdan başlar, 2026-11-18; kullanıcı kararı — "kendiliğinden sayaç Başlat'ta" kuralının yerine): dokunarak puanlanan sözel çalışmalarda da (Liste Öğrenme, Hikâye Hatırlama) sayaç Başlat'ta 0'dan başlar; "hepsi hatırlanmadı" sayısıyla BAŞLAMAZ. İlk dokunuştan sonra sayaç kendiliğinden "toplam − hatırlanan" olur (Liste Öğrenme'de yeni denemede yine 0'dan; Aşama 2'de bir bölüm ancak dokunulmaya başlanınca sayılır) */
-try{ if(elapsedMs < 50) nbSeqStart(); }catch(e){}   /* KURAL: yeni başlayan çalışmada hata sayısı 0'dan başlar (başlamadan önce artırılmış sayı taşınmaz); arka plandan dönüşte sayı korunur */
+/* KURAL: yeni başlayan çalışmada hata sayısı 0'dan başlar (başlamadan önce artırılmış sayı taşınmaz); arka plandan dönüşte sayı korunur */
 timerStartedAt = Date.now() - elapsedMs;
 timerInterval = setInterval(tickTimer, 100);
 timerRunning = true; try{ document.documentElement.classList.add("za-running"); zaSessionRelayout(); }catch(e){};
@@ -636,12 +627,8 @@ if(typeof gameMode !== "undefined" && gameMode){ sfx("go");   /* KURAL (oyun ba�
 { if(!landscapeMQ.matches){
 const bd = document.getElementById("board");
 bd.style.scrollMarginTop = "8px";
-try{ const r0 = bd.getBoundingClientRect(), below = document.documentElement.scrollHeight - (r0.top + window.scrollY); { const bar = document.querySelector(".controls"), barH = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0; document.documentElement.style.setProperty("--runpad", Math.round(window.innerHeight) + "px"); } }catch(e){}
+try{ document.documentElement.style.setProperty("--runpad", Math.round(window.innerHeight) + "px"); }catch(e){}
 document.documentElement.classList.add("board-run"); document.documentElement.style.setProperty("--runpad", "0px"); runFocusOn();
-const reveal = (smooth, force) => { try{ if((!force && !timerRunning) || landscapeMQ.matches) return; const r = bd.getBoundingClientRect(), bar = document.querySelector(".controls"), barH = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0, avail = innerHeight - barH - 12;
-let dy = 0; if(r.height > avail - 8) dy = r.top - 8; else dy = r.bottom - avail;   // sığan tahta: alt kenarı düğme çubuğunun hemen üstüne
-if(Math.abs(dy) > 4){ let sc = bd.parentElement; while(sc && sc !== document.documentElement){ const cs = getComputedStyle(sc); if(/(auto|scroll)/.test(cs.overflowY) && sc.scrollHeight > sc.clientHeight + 2) break; sc = sc.parentElement; }
-if(!sc || sc === document.documentElement) sc = document.scrollingElement || document.documentElement; sc.scrollBy({ top: dy, behavior: smooth ? "smooth" : "auto" }); } }catch(e){} };
  
 } }
 if(currentExercise().isRecall){
@@ -655,7 +642,7 @@ else recallPresent();
 /* yenilemede tahta yeniden çizilirken boyu bir an düşüp geri gelmesin: ↺ düğmesine basılınca (dikeyde) tahta 0,7 sn eski boyunda tutulur (yeni çizim daha büyükse hemen büyür); yatayda ve başka sıfırlamalarda (sayfa değişimi, kayıt) tutulmaz — sığdırma ölçüsünü bozmasın */
 function zaBoardHold(){ try{ if(landscapeMQ.matches || (typeof zaL5 === "function" && zaL5())) return; const bd = document.getElementById("board"); if(!bd || !bd.offsetHeight) return; const cs = getComputedStyle(bd), ek = cs.boxSizing === "border-box" ? 0 : ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].reduce((a, k) => a + (parseFloat(cs[k]) || 0), 0); bd.style.setProperty("--zaHold", (bd.getBoundingClientRect().height / (parseFloat(cs.zoom) || 1) - ek).toFixed(1) + "px"); bd.setAttribute("data-hold", "1"); clearTimeout(window.__zaHoldT); window.__zaHoldT = setTimeout(() => { bd.removeAttribute("data-hold"); }, 700); }catch(e){} }
 function zaPreFitKeep(){ try{ return typeof gameMode !== "undefined" && gameMode && !landscapeMQ.matches && document.documentElement.classList.contains("run-focus"); }catch(e){ return false; } }
-function stopTimer(){ try{ nbSeqStop(); }catch(e){} window._lastStopAt = Date.now(); document.documentElement.classList.remove("board-run"); if(!zaPreFitKeep()) runFocusOff(); try{ if(typeof gameMode !== "undefined" && gameMode) setTimeout(() => { try{ zaGamePreFit(); }catch(e){} }, 60); }catch(e){}   /* oyunlarda tahta başlamadan önce de ekrana sığar kuralı: Bitir / sıfırlamadan sonra da aynı düzen */   // süre bitimi zamanlayıcısı, son durağın ödül ekranını atlamasın
+function stopTimer(){ window._lastStopAt = Date.now(); document.documentElement.classList.remove("board-run"); if(!zaPreFitKeep()) runFocusOff(); try{ if(typeof gameMode !== "undefined" && gameMode) setTimeout(() => { try{ zaGamePreFit(); }catch(e){} }, 60); }catch(e){}   /* oyunlarda tahta başlamadan önce de ekrana sığar kuralı: Bitir / sıfırlamadan sonra da aynı düzen */   // süre bitimi zamanlayıcısı, son durağın ödül ekranını atlamasın
 clearInterval(timerInterval);
 if(timerPausedAt){ timerPausedAt = 0; } try{ document.getElementById("timerDisplay").classList.remove("paused"); }catch(e){}
 timerRunning = false; try{ document.documentElement.classList.remove("za-running"); zaSessionRelayout(); }catch(e){}; try{ if(landscapeMQ.matches) setTimeout(() => { try{ if(!timerRunning) window.dispatchEvent(new Event("resize")); }catch(e){} }, 180); }catch(e){}   /* yatay tahta boyu kuralı: bitince tahta odak dışı ölçüyle yeniden çizilir */
@@ -689,7 +676,7 @@ if(gameMode && !window.__gmHalf){ setTimeout(gameAfterStop, 400); } window.__gmH
 
 function resetTimer(){
 try{ if(timerRunning){ window._saySeqTok = (window._saySeqTok || 0) + 1; zaStopSpeech(); } }catch(e){}   /* durdurunca okuma susar kuralı: çalışırken ↻ ile sıfırlanınca da okuma susar */
-window._autoSavePending = false; try{ nbSeqStop(); }catch(e){} timerPausedAt = 0; try{ document.getElementById("timerDisplay").classList.remove("paused"); }catch(e){}
+window._autoSavePending = false; timerPausedAt = 0; try{ document.getElementById("timerDisplay").classList.remove("paused"); }catch(e){}
 document.documentElement.classList.remove("board-run"); if(!zaPreFitKeep()) runFocusOff(); try{ if(typeof gameMode !== "undefined" && gameMode) setTimeout(() => { try{ zaGamePreFit(); }catch(e){} }, 60); }catch(e){}   /* oyunlarda tahta başlamadan önce de ekrana sığar kuralı: Bitir / sıfırlamadan sonra da aynı düzen */
 clearInterval(timerInterval);
 timerRunning = false; try{ document.documentElement.classList.remove("za-running"); zaSessionRelayout(); }catch(e){}; try{ if(landscapeMQ.matches) setTimeout(() => { try{ if(!timerRunning) window.dispatchEvent(new Event("resize")); }catch(e){} }, 180); }catch(e){}   /* yatay tahta boyu kuralı: bitince tahta odak dışı ölçüyle yeniden çizilir */
@@ -906,7 +893,7 @@ if(navigator.vibrate) navigator.vibrate(pattern);
 }
 
 /* KURAL (düzey geçişleri, yeni eklenecek her çalışma için):
-   1) İki başarılı kayıt → bir üst düzey; bir kötü kayıt → bir alt düzey; son düzeyde iki başarı → (çok aşamalı sözel/etkileşimli çalışmada) sonraki aşamanın ilk düzeyi.
+   1) İki başarılı kayıt → bir üst düzey; bir kötü kayıt → bir alt düzey (başarılı / kötü: oransal düzey geçişi kuralı, 2026-12-15); son düzeyde iki başarı → (çok aşamalı sözel/etkileşimli çalışmada) sonraki aşamanın ilk düzeyi.
    2) Her yeni çalışma teslimden önce bu geçişler Başlangıç→Orta→Zor ve geri yönde test edilir (tier_audit) ve "iyi oynayan çocuk" temposunda (0,8 sn/tepki; Okul Öncesi 1,1 sn) başarı eşiğine ulaşılabildiği doğrulanır (adapt_test).
    3) Süresi görevce sabit olan çalışmalar (tutma, oynatma, geri sayım, arama uzunluğu) adaptErrorsOnly ile yalnızca hataya göre; sessiz kural değişimi gibi kaçınılmaz hatası olan çalışmalar adaptInevitable ile; "dokunma" denemelerinde pencere süresince bekleyen çalışmalar daha yüksek speedFactor ile tanımlanır.
    4) noAdaptive yalnızca ölçüsü hata sayısı olmayan çalışmalarda (ör. Yirmi Soru, Desen Akıcılığı) kullanılır.
@@ -928,8 +915,10 @@ const k = ex.speedFactor || (ex.isSeqRows ? 3 : (ex.isScatter ? 2 : 1));
 /* süresiz seçim kuralı (2026-11-16): bu çalışmalarda düzey doğruluk oranı ve hedef süreye göre değişir — %90+ doğru ve ortalama hedef sürenin altındaysa yükselir, %70'in altında doğruysa düşer, arada (yavaş ama doğru dahil) aynı kalır; tek hata düzeyi düşürmez */
 { const sp = ex.isChoice && typeof CHOICE !== "undefined" && CHOICE[ex.id]; if(sp && sp.selfPaced){ const n = (chState && chState.trials && chState.trials.length) || Math.max(1, currentGrid.length), acc = Math.max(0, n - errors) / n, avg = (ms / 1000) / n, tg = sp.target ? sp.target() / 1000 : 0; return { isGood: acc >= 0.9 && (!tg || avg <= tg), isBad: acc < 0.7 }; } }
 const errOnly = ex.isAuditory || ex.adaptErrorsOnly;
-const isGood = errOnly ? errors === 0 : (errors === 0 && secPerItem <= SUCCESS_SEC_PER_ITEM * k);
-const isBad = errOnly ? errors >= 2 : (errors > 0 || secPerItem >= FAIL_SEC_PER_ITEM * k);
+/* KURAL (oransal düzey geçişi — C, 2026-12-15; kullanıcı kararı, zorluk eğrisi denetimi): hataların öğe sayısına oranı ölçülür — en çok %5 hata (ve hız yeterli) başarılı sayılır (iki başarılı kayıt → üst düzey), %20'den çok hata (ya da çok yavaş) düşük sayılır (bir alt düzey), arası düzeyi değiştirmez. Önceden tek hata düzeyi düşürüyordu: 20–25 öğeli tahtada dokunuşlarının %95'i doğru olan çocuk zamanının %81'ini Kolay'da geçiriyor, Zor'a ulaşamıyordu (sanal çocuk hesabı). Az öğeli tahtada (6 öğe) yine hatasız oyun yükseltir, iki hata düşürür. Yalnız hataya bakan çalışmalar (errOnly: 0 hata başarılı, 2 hata düşük) ve hatırlama / toplam / seçim kuralları değişmedi; Zihin Adaları ve Tüm Oyunlar zaten %10 hata payıyla yıldız veriyor */
+const izinHata = Math.floor(itemCount * 0.05), dususHata = itemCount * 0.20;
+const isGood = errOnly ? errors === 0 : (errors <= izinHata && secPerItem <= SUCCESS_SEC_PER_ITEM * k);
+const isBad = errOnly ? errors >= 2 : (errors > dususHata || secPerItem >= FAIL_SEC_PER_ITEM * k);
 return { isGood, isBad };
 }
 function applyAdaptiveDifficulty(ms, errors){
@@ -1086,7 +1075,6 @@ const nbPool = (all) => isPre() ? all.slice(0, Math.max(3, Math.round(all.length
 const NB_ANIMALS = ["dog","cat","cow","rabbit","elephant","parrot","fish","penguin"];
 const NB_VEHICLES = ["bus","plane","ship","heli","fire","train"];
 let nbAnimalPool = null, nbVehiclePool = null;
-function pickNbPools(){ nbAnimalPool = nbPool(shuffleArray(NB_ANIMALS)); nbVehiclePool = nbPool(shuffleArray(NB_VEHICLES)); }
 
 function objFamily(k){ return k.split("_")[0]; }
 let peObjTriggers = ["umbrella_red"];
@@ -1650,7 +1638,7 @@ setup: () => ({ big: shuffleArray(SZ_BIG()), small: shuffleArray(SZ_SMALL()) }),
 trials_make: (n, c) => { const t = Math.min(currentCombo().t, 2), nI = Math.round(n * [0.5, 0.6, 0.7][t]); const conds = balancedSeq(n, ["I","C"], 2, [nI, n - nI]), sides = balancedSeq(n, ["L","R"], 2); let pb = null, ps = null;
   return conds.map((cd, k) => { const b = pickDifferent(c.big, pb), s = pickDifferent(c.small, ps); pb = b; ps = s; return { b, s, cong: cd === "C", bigSide: sides[k] }; }); },
 stim: (t) => { const one = (x, large, id) => `<div ${chSideAttr(id)}><img src="${x[1]}" alt="" style="width:${large ? 92 : 38}%;height:${large ? 92 : 38}%;object-fit:contain;pointer-events:none"></div>`;
-  const oS = t.bigSide === "L" ? "R" : "L", L = t.bigSide === "L" ? one(t.b, t.cong, "L") : one(t.s, !t.cong, "L"), R = t.bigSide === "L" ? one(t.s, !t.cong, "R") : one(t.b, t.cong, "R");   /* uyumsuz: büyük hayvan küçük çizilir */
+  const L = t.bigSide === "L" ? one(t.b, t.cong, "L") : one(t.s, !t.cong, "L"), R = t.bigSide === "L" ? one(t.s, !t.cong, "R") : one(t.b, t.cong, "R");   /* uyumsuz: büyük hayvan küçük çizilir */
   const note = chSideNote(stIx() === 1 ? `Doğrusu: ${t.s[0]} — gerçekte daha küçük` : `Doğrusu: ${t.b[0]} — gerçekte daha büyük`);
   return `<div style="display:flex;width:100%;height:100%;align-items:center;position:relative">${L}<div style="width:3px;height:70%;background:#C9D3DE;border-radius:2px"></div>${R}${note}</div>`; },
 buttons: () => [], tapStim: true,
