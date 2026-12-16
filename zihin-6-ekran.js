@@ -1738,6 +1738,7 @@ box.innerHTML = `<h2 class="home-title">Aile Etkinlik Sayfası</h2>
 <span class="fh-ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FFC21A" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b>${n}/4</b></span>
 <span class="fh-tx"><div class="fh-t1" data-kisa="Bugün">${all ? "Bugün tamam!" : "Bugünün etkinlikleri"}</div><div class="fh-t2">${famProfile() === "Oyuncu" ? "Önce kişi seçin" : escHTML(famProfile())} · yaklaşık 12 dakika · hedef: ${famCatName(plan.target)}</div></span>
 <span class="fh-go">${all ? "Gör" : (n ? "Devam" : "Başla")}</span></button>
+${zaOzetKartHtml()}
 ${typeof zaHesapKartHtml === "function" ? zaHesapKartHtml() : ""}
 ${""/* KURAL: Aile sayfasında Etkinlik Raporları düğmesi yok (Bu hafta ve Gelişim haritası yeterli) */}
 ${recommendedCardHtml()}
@@ -1758,6 +1759,7 @@ try{ requestAnimationFrame(() => fitHomeTitles(box)); fitHomeTitles(box); }catch
 document.getElementById("fhTodayBtn").onclick = guard(showToday);
 try{ zaHesapKartBagla(renderFamilyHome); }catch(e){}
 document.getElementById("fhWeekBtn").onclick = guard(showWeek);
+try{ const oz = document.getElementById("ozKart"); if(oz) oz.onclick = guard(showWeek); }catch(e){}
 document.getElementById("fhGrowBtn").onclick = guard(showGrowth);
 document.getElementById("fhLinkBtn").onclick = guard(showLinkScreen);
 document.getElementById("fhHwBtn").onclick = guard(() => { hwFrom = "aile"; showHwScreen(); });
@@ -1848,7 +1850,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.16-e";
+const APP_VERSION = "2026.12.16-f";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -2352,6 +2354,32 @@ if(w) w.innerHTML = `${avatarHTML(name, 30)}<span>${String(name).replace(/</g, "
 
 
 /* KURAL (Kıyas notu Aile / Uzman sayfalarında, 2026-12-06; kullanıcı kararı): "Kıyas yalnızca … önceki sonuçlarıyla yapılır" notu çocuğun gördüğü oyun sonu ekranında yoktur; yalnız yetişkin sayfalarında (Bu hafta, Gelişim) yazar */
+/* KURAL (aile için sade özet, 2026-12-16 f; kullanıcının seçtiği A + B taslağı): Aile sayfasında "Bugünün etkinlikleri"nin altında tek bakış kartı (Bu hafta · çocuk, yedi gün, gün · dakika · oyun ve etkinlik sayısı, en çok çalışılan beceri ve varsa tek ilerleme cümlesi; dokununca Bu hafta açılır) — yalnız seçili çocuğun bu hafta kaydı varsa görünür. Bu hafta sayfasının başında "Kısaca": üç cümlelik düz yazı (gün ve dakika, en çok çalışılan beceri ve ilerleme, evde öneri) ve Paylaş düğmesi (telefonun paylaşma penceresi; yoksa panoya kopyalar). Oyun (Zihin Adaları, Tüm Oyunlar, Testler) ve etkinlik kayıtları birlikte sayılır; kıyas yalnız çocuğun geçen haftasıyla; ilerleme cümlesi Öne çıkanlar ile aynı kurallarla (düzey, hız, hata) ve aynı sırayla seçilir */
+function zaOzetVeri(me){ try{ me = me || famProfile(); if(!me || me === "Oyuncu") return null;
+  const ws = weekStart().getTime(), we = ws + 7 * 864e5, ps = ws - 7 * 864e5, mine = loadSessions().filter(r => r.player === me);
+  const thisW = mine.filter(r => r.t >= ws && r.t < we), prevW = mine.filter(r => r.t >= ps && r.t < ws); if(!thisW.length) return null;
+  const gun = [...new Set(thisW.map(r => (new Date(r.t).getDay() + 6) % 7))].sort(), dk = Math.max(1, Math.round(thisW.reduce((a, r) => a + (r.ms || 0), 0) / 6e4));
+  const exOf = (r) => { if(r.exId){ const e = exerciseById(r.exId); if(e) return e; } for(const c of CATEGORIES){ for(const id of c.exerciseIds){ const e = exerciseById(id); if(e && e.label === r.exerciseLabel) return e; } } return null; };
+  const say = {}; thisW.forEach(r => { const ex = exOf(r), c = ex && CATEGORIES.find(c => !c.hidden && c.exerciseIds.includes(ex.id)); if(c && ZA_BILIM[c.id]) say[c.id] = (say[c.id] || 0) + 1; });
+  const top = Object.keys(say).sort((a, b) => say[b] - say[a])[0], B = (top && ZA_BILIM[top]) || {};
+  const kisa = (l) => { const i = l.indexOf(": "); return i >= 0 ? l.slice(i + 2) : l; }, tierIdx = (lbl) => Math.max(0, TIERS.findIndex(t => t.label === lbl));
+  const cand = []; [...new Set(thisW.map(r => r.exerciseLabel))].forEach(l => { const a = thisW.filter(r => r.exerciseLabel === l), b = prevW.filter(r => r.exerciseLabel === l); if(!b.length) return;
+    const sp = (x) => x.reduce((s, r) => s + r.ms / Math.max(1, r.itemCount || 1), 0) / x.length, er = (x) => x.reduce((s, r) => s + (r.errors || 0), 0) / x.length, mt = (x) => Math.max(...x.map(r => tierIdx(r.tier)));
+    if(mt(a) > mt(b)) cand.push([3, `${kisa(l)} çalışmasında ${TIERS[mt(a)].label} düzeyine geçti`]);
+    else if(sp(a) < sp(b) * 0.9 && er(a) <= er(b)) cand.push([2, `${kisa(l)} çalışmasında geçen haftadan daha hızlı`]);
+    else if(er(a) < er(b) - 0.4) cand.push([2, `${kisa(l)} çalışmasında hataları azaldı`]); });
+  cand.sort((x, y) => y[0] - x[0]);
+  return { me, gun, n: gun.length, dk, adet: thisW.length, oyun: B.oyun || "", alan: B.ad || "", ev: B.ev || "", iyi: cand.length ? cand[0][1] : "" }; }catch(e){ return null; } }
+function zaOzetKartHtml(){ const o = zaOzetVeri(); if(!o) return "";
+  const G = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"], iyi = o.iyi ? " " + o.iyi.charAt(0).toLocaleUpperCase("tr") + o.iyi.slice(1) + "." : "";
+  return `<button type="button" class="oz-kart" id="ozKart"><div class="oz-ust"><span class="oz-ad">Bu hafta · ${escHTML(o.me)}</span><span class="oz-git">Ayrıntı ›</span></div><div class="oz-gunler">${G.map((d, i) => `<i class="${o.gun.includes(i) ? "on" : ""}">${d}</i>`).join("")}</div><div class="oz-rak"><b>${o.n}</b> gün · <b>${o.dk}</b> dakika · <b>${o.adet}</b> oyun ve etkinlik</div>${o.oyun ? `<div class="oz-cumle"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l7-7 7 7"/></svg></span><span>En çok çalıştığı beceri: <b>${escHTML(o.oyun)}</b>.${escHTML(iyi)}</span></div>` : ""}</button>`; }
+function zaOzetMetin(o, html){ const b = (x) => html ? `<b>${escHTML(x)}</b>` : x, e = (x) => html ? escHTML(x) : x;
+  return `${e(o.me)} bu hafta ${b(o.n + " gün")}, toplam ${b(o.dk + " dakika")} çalıştı.` + (o.oyun ? ` En çok çalıştığı beceri ${b(o.oyun)} (${e(o.alan)}).` : "") + (o.iyi ? ` ${e(o.iyi)}.` : "") + (o.ev ? ` Evde: ${e(o.ev)}` : ""); }
+function zaOzetParagrafHtml(o){ if(!o) return "";
+  return `<div class="fam-card" id="ozPar"><div style="font-size:15px;font-weight:900">Kısaca</div><div class="oz-par">${zaOzetMetin(o, true)}</div><button type="button" class="oz-paylas" id="ozPaylas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Özeti paylaş</button></div>`; }
+async function zaOzetPaylas(o){ if(!o) return; const t = zaOzetMetin(o, false) + "\n— Zihin Atölyesi";
+  try{ if(navigator.share){ await navigator.share({ text: t }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+  try{ await navigator.clipboard.writeText(t); zaAlert("Özet kopyalandı; mesaja yapıştırabilirsiniz."); }catch(e){ zaAlert(t); } }
 function showWeek(){
 exitSessionMode();
 document.getElementById("categoryScreen").style.display = "none";
@@ -2397,6 +2425,7 @@ const opts = famTargetOptions(), cur = famTarget(), ni = (opts.findIndex(c => c.
 const nextTarget = opts.length ? famCatName(opts[ni].id) : "";
 document.getElementById("weekWrap").innerHTML = `
 <div><h2 class="fam-h">Bu hafta</h2><div class="fam-sub">${escHTML(me)} · aile özeti</div></div>
+${zaOzetParagrafHtml(zaOzetVeri(me))}
 <div class="fam-card">
 <div style="font-size:15px;font-weight:900;margin-bottom:12px">Çalışılan günler</div>
 <div class="fam-days">${dayNames.map((n, i) => `<div class="fam-day${daysOn.has(i) ? " on" : ""}${i === todayIdx ? " today" : ""}"><span>${daysOn.has(i) ? I_CHECK : ""}</span>${n}</div>`).join("")}</div>
@@ -2410,6 +2439,7 @@ document.getElementById("weekWrap").innerHTML = `
 document.getElementById("weekScreen").style.display = "flex";
 document.getElementById("weekScreen").scrollTop = 0;
 document.getElementById("weekTodayBtn").onclick = showToday;
+try{ const pb = document.getElementById("ozPaylas"); if(pb) pb.onclick = () => zaOzetPaylas(zaOzetVeri(me)); }catch(e){}
 try{ const kb = document.getElementById("blKaynakBtn"); if(kb) kb.onclick = () => zaBilimKaynakca(); }catch(e){}   /* KURAL (Haftanın bilgisi, 2026-12-07; Bilim ne diyor? durak 5): Bu hafta sayfasında haftada bir alan bilgisi, ev önerisi ve Kaynakça bağlantısı */
 }
 (function initFamily(){

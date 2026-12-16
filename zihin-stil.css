@@ -992,6 +992,18 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #catTop .ct-tag.a{background:#FDE7CC;color:#9A5A12}
 #catTop .ct-tag.u{background:#E0EBF2;color:#0A5284}
 #categoryScreen.cat-v2 .family-home{margin:0 -12px 8px;padding:2px 12px 12px;background:rgba(255,255,255,.94);border-radius:0 0 22px 22px;box-shadow:0 6px 14px rgba(16,42,67,.10);gap:8px !important}
+/* KURAL (aile için sade özet, 2026-12-16 f): Aile sayfasındaki tek bakış kartı ve Bu hafta › Kısaca */
+#familyHome .oz-kart{ display:block; width:100%; text-align:left; background:#fff; border:2px solid #DCE7F2; border-bottom-width:5px; border-radius:20px; padding:14px 16px; font:inherit; color:var(--ink); box-sizing:border-box; cursor:pointer; }
+.oz-kart .oz-ust{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:900; font-size:16px; }
+.oz-kart .oz-ad{ min-width:0; overflow-wrap:anywhere; }
+.oz-kart .oz-git{ flex:none; font-size:14px; color:var(--teal-dark); font-weight:800; }
+.oz-kart .oz-gunler{ display:flex; gap:6px; margin:10px 0 8px; }
+.oz-kart .oz-gunler i{ flex:1; min-width:0; height:30px; border-radius:10px; background:#EEF3F8; color:#5B6B7A; font-style:normal; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; }
+.oz-kart .oz-gunler i.on{ background:#0A5284; color:#fff; }
+.oz-kart .oz-rak{ font-size:15px; font-weight:700; color:#33475B; }
+.oz-kart .oz-rak b{ font-size:18px; color:var(--ink); }
+.oz-kart .oz-cumle{ margin-top:8px; font-size:15px; line-height:1.45; font-weight:600; color:#33475B; display:flex; gap:8px; align-items:flex-start; }
+.oz-kart .oz-cumle .ic{ flex:none; width:24px; height:24px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:var(--teal-tint); color:var(--teal-dark); }
 @media (orientation:portrait){#categoryScreen.cat-v2 .family-home{width:auto;box-sizing:border-box}}   /* KURAL (etkinlik sayfasında üst kart ortada, 2026-11-29; kullanıcı isteği): Aile sayfasındaki "Bugünün etkinlikleri" ve Uzman sayfasındaki "Etkinlik Raporları" kartı dikeyde (telefon, tablet) sayfaya ortalanır; beyaz panel iki yana eşit uzanır */
 #categoryScreen.cat-v2 .fh-today{margin:0;min-height:0;padding:8px 10px 8px 12px}
 #categoryScreen.cat-v2 .fh-today .fh-t2{white-space:normal;overflow:visible;max-width:100%;overflow-wrap:anywhere}   /* KURAL (menü yazıları kesilmez, 2026-12-04; menü denetimi): "Bugünün etkinlikleri" bandının alt yazısı (kişi · süre · hedef) … ile kesilmez, iki satıra iner */
@@ -2665,6 +2677,11 @@ html.text-lg .text-size-btn,html.text-xl .text-size-btn{font-size:14px}
 .about-impact-line.good b{color:#2E7D42}
 .about-impact-line.watch b{color:#8A5A00}
 .fam-card{background:var(--panel);border:2px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:16px}
+/* KURAL (aile için sade özet, 2026-12-16 f): Bu hafta › Kısaca ve Özeti paylaş */
+#weekWrap .oz-par{ font-size:16px; line-height:1.55; font-weight:600; color:#26394C; margin:6px 0 12px; }
+#weekWrap .oz-par b{ color:var(--ink); }
+#weekWrap .oz-paylas{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; border-radius:14px; border:2px solid #0A5284; background:#fff; color:#0A5284; font:inherit; font-weight:900; font-size:16px; cursor:pointer; }
+#weekWrap .oz-paylas svg{ flex:none; }
 .bl-hafta .bl-hb{font-size:15px;font-weight:900;color:var(--ink)}.bl-hafta .bl-ha{font-weight:900;font-size:14px;color:#B85A00;margin:2px 0 4px}.bl-hafta .bl-ev{margin-top:8px}.bl-hafta .bl-link{display:block;margin:8px 0 0 auto;min-height:40px;padding:0 6px;border:none;background:none;color:var(--teal-dark);font-family:inherit;font-weight:900;font-size:15px;cursor:pointer}   /* Haftanın bilgisi (2026-12-07) */
 .fam-h{font-size:26px;font-weight:900;color:var(--ink);margin:0}
 .fam-target{display:flex;align-items:center;gap:10px;background:var(--teal-tint);border-radius:16px;padding:12px 14px;color:var(--teal-dark);font-size:14px;font-weight:700}
