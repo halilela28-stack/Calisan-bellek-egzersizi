@@ -982,7 +982,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.15-d" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.16-b" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1193,6 +1193,18 @@ const SYNC_KEYS = ["wm_game_v1","wm_gamex_v1","wm_game_route_v1","wm_game_limit_
 const SYNC_T_KEY = "wm_sync_t";
 const syncable = (k) => SYNC_KEYS.includes(k) || k.startsWith("wm_delay_");
 function acct(){ const f = window.__fb; return f && f.authApi ? f.authApi : null; }
+/* KURAL (hesap hatırlatma kartı, 2026-12-16; kullanıcı kararı — taslak A, kart): hesabı olmayan (anonim) kullanıcıda, en az 3 sonuç kaydedildikten sonra Aile ve Uzman sayfasında büyük kartın altında
+   "Kayıtlar yalnız bu cihazda" kartı çıkar; "Hesap oluştur" hesap formunu açar, "Sonra" kartı 14 gün gizler; hesap açılınca bir daha çıkmaz; bulut bağlantısı yokken (hesap açılamaz) çıkmaz */
+const ZA_HESAP_SONRA_KEY = "za_hesap_sonra_v1", ZA_HESAP_ESIK = 3, ZA_HESAP_ERTELE = 14 * 864e5;
+function zaHesapKartGoster(){ try{ const a = acct(); if(!a || !a.isAnon) return false; const n = (typeof loadSessions === "function" ? loadSessions() : []).length; if(n < ZA_HESAP_ESIK) return false;
+  const t = Number(localStorage.getItem(ZA_HESAP_SONRA_KEY) || 0); return !(t && Date.now() - t < ZA_HESAP_ERTELE); }catch(e){ return false; } }
+function zaHesapKartHtml(){ if(!zaHesapKartGoster()) return "";
+  return `<div class="fh-rec za-hesap" id="zaHesapKart"><div class="fh-rec-h"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B87400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/><path d="M12 11v4"/><circle cx="12" cy="17.2" r=".4" fill="#B87400"/></svg>Kayıtlar yalnız bu cihazda</div>
+<div class="za-hesap-t">Telefon değişir ya da uygulama silinirse sonuçlar kaybolur. Ücretsiz bir hesap açın; kişiler ve sonuçlar buluta da kaydedilsin.</div>
+<div class="za-hesap-b"><button type="button" class="fam-chip on" id="zaHesapAc">Hesap oluştur</button><button type="button" class="fam-chip" id="zaHesapSonra">Sonra</button></div></div>`; }
+function zaHesapKartBagla(yenile){ try{ const ac = document.getElementById("zaHesapAc"), so = document.getElementById("zaHesapSonra"); if(ac) ac.onclick = () => acctForm("new");
+  if(so) so.onclick = () => { try{ localStorage.setItem(ZA_HESAP_SONRA_KEY, String(Date.now())); }catch(e){} try{ yenile(); }catch(e){} }; }catch(e){} }
+function zaHesapKartYenile(){ try{ if(appMode === "aile") renderFamilyHome(); else if(appMode === "uzman") renderExpertHome(); }catch(e){} }
 function acctEmail(){ const a = acct(); return a && !a.isAnon ? a.email : null; }
 function syncCollect(){ const d = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(syncable(k)) d[k] = localStorage.getItem(k); } return d; }
 let syncTimer = null, syncBusy = false, syncApplying = false, syncReady = false;   // hesaptaki veri indirilip karşılaştırılmadan yükleme yok
@@ -1209,7 +1221,7 @@ syncReady = true; if(local > r.t) await syncUpload(); return "güncel"; }
 catch(e){ console.error("Senkron indirilemedi:", e); return "hata"; } }
 { const _set = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ _set.call(this, k, v); try{ if(this === window.localStorage && !syncApplying && syncable(k)) syncSchedule(); }catch(e){} }; }
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden" && syncTimer){ clearTimeout(syncTimer); syncUpload(); } });
-window.addEventListener("firebase-ready", async () => { try{ renderAcctSettings(); }catch(e){} if(!acctEmail()) return; const r = await syncDownload();
+window.addEventListener("firebase-ready", async () => { try{ renderAcctSettings(); }catch(e){} zaHesapKartYenile(); if(!acctEmail()) return; const r = await syncDownload();
 if(r === "indi" && !sessionStorage.getItem("wm_sync_reloaded")){ sessionStorage.setItem("wm_sync_reloaded", "1"); location.reload(); } });
 const AUTH_ERR = { "auth/email-already-in-use":"Bu e-postayla zaten bir hesap var. “Giriş yap”ı kullanın.", "auth/credential-already-in-use":"Bu e-postayla zaten bir hesap var. “Giriş yap”ı kullanın.", "auth/invalid-email":"E-posta adresi geçerli görünmüyor.",
 "auth/weak-password":"Şifre en az 6 karakter olmalı.", "auth/wrong-password":"E-posta ya da şifre hatalı.", "auth/invalid-credential":"E-posta ya da şifre hatalı.", "auth/user-not-found":"Bu e-postayla bir hesap bulunamadı.",
@@ -1239,7 +1251,7 @@ const err = (m) => { document.getElementById("acErr").textContent = m; };
 document.getElementById("acGo").onclick = async () => { const a = acct(); if(!a) return err("İnternet bağlantısı yok."); const em = document.getElementById("acEmail").value.trim(), pw = document.getElementById("acPass").value;
 if(!/^\S+@\S+\.\S+$/.test(em)) return err("E-posta adresi geçerli görünmüyor."); if(pw.length < 6) return err("Şifre en az 6 karakter olmalı.");
 if(mode === "new" && pw !== document.getElementById("acPass2").value) return err("Şifreler aynı değil.");
-err("Lütfen bekleyin…"); try{ if(mode === "new"){ await a.link(em, pw); try{ if(a.verify) await a.verify(); }catch(e){} syncReady = true; await syncUpload(true); sh.style.display = "none"; showLevelFlash("Hesap oluşturuldu ✓", "levelup"); renderAcctSettings(); }
+err("Lütfen bekleyin…"); try{ if(mode === "new"){ await a.link(em, pw); try{ if(a.verify) await a.verify(); }catch(e){} syncReady = true; await syncUpload(true); sh.style.display = "none"; showLevelFlash("Hesap oluşturuldu ✓", "levelup"); renderAcctSettings(); zaHesapKartYenile(); }
 else { await a.signIn(em, pw); localStorage.setItem(SYNC_T_KEY, "0"); sessionStorage.removeItem("wm_sync_reloaded"); err("Veriler getiriliyor…"); setTimeout(() => location.reload(), 600); } }
 catch(e){ console.error(e); err(authMsg(e)); } };
 const rs = document.getElementById("acReset"); if(rs) rs.onclick = async () => { const em = document.getElementById("acEmail").value.trim(); if(!/^\S+@\S+\.\S+$/.test(em)) return err("Önce e-posta adresinizi yazın.");

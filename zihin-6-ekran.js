@@ -403,8 +403,18 @@ document.addEventListener("click", (e) => { try{ const h = document.documentElem
 /* yatay etkinlik düzeni (Tel 5 / Tablet 5) açık mı: oyun modu dışında yatay telefon ya da yatay tablet */
 function zaL5(){ try{ return !document.documentElement.classList.contains("game-mode") && (matchMedia("(orientation:landscape) and (max-height:520px)").matches || matchMedia("(min-width:1000px) and (orientation:landscape) and (min-height:600px)").matches); }catch(e){ return false; } }
 
+/* KURAL (tahta zemini ada / alan renginde, 2026-12-16; kullanıcı kararı — taslak A, "alanın rengini alsın"): oyun tahtasının zemini düz beyaz değil, açık bir renktir:
+   Zihin Adaları, Tüm Oyunlar ve Testler'de oyunun adasının rengi, Bilişsel Etkinlik'te alanın rengi — beyazla %22 karıştırılmış düz renk (desen yok). Tahtadaki beyaz kartlar, düğmeler ve uyaranlar değişmez.
+   Ada, oyunun kimliğiyle bulunur (ada listesi ya da adanın alanı); bulunamazsa alanın rengi. "Sade görünüm"de tahta beyaz kalır */
+function zaZeminRengi(){ let c = null; try{ const gm = document.documentElement.classList.contains("game-mode"); const ex = typeof currentExercise === "function" ? currentExercise() : null, kat = currentCategory();
+  if(gm && typeof GAME_ISLANDS !== "undefined"){ let isl = ex ? GAME_ISLANDS.find(i => i.color && (i.ids || []).includes(ex.id)) : null; if(!isl && kat) isl = GAME_ISLANDS.find(i => i.color && i.fromCategory === kat.id); if(!isl && typeof gameIsland !== "undefined" && gameIsland) isl = GAME_ISLANDS.find(i => i.id === gameIsland && !i.special); if(isl) c = isl.color; }
+  if(!c && kat) c = kat.color; }catch(e){}
+  if(!c || !/^#[0-9a-f]{6}$/i.test(c)){ document.documentElement.style.removeProperty("--zemin"); return null; }
+  const r = parseInt(c.slice(1,3), 16), g = parseInt(c.slice(3,5), 16), b = parseInt(c.slice(5,7), 16), k = 0.22, t = (v) => Math.round(255 + (v - 255) * k);
+  const z = `rgb(${t(r)}, ${t(g)}, ${t(b)})`; document.documentElement.style.setProperty("--zemin", z); return z; }
 function renderAll(){ try{
 try{ const __c = currentCategory(); if(__c && __c.color) document.documentElement.style.setProperty("--cat", __c.color); }catch(e){}   /* alan renk kimliği */
+try{ zaZeminRengi(); }catch(e){}
 document.getElementById("pageIndicator").textContent = `${(() => { try{ const c = CATEGORIES[currentCategoryIndex]; const n = (appMode === "aile" && typeof famProfile === "function") ? famProfile() : currentPlayerName; const info = c ? catLevelInfo(c.id, n) : null; return info && info.by !== "genel" ? (readingLevel === "pre" ? "Okul Öncesi · " : "Okul Sonrası · ") : ""; }catch(e){ return ""; } })()}${currentTier().label} · Sayfa ${currentIndex+1}/${SEQUENCE.length}`;
 const lsPageEx = document.getElementById("lsPageEx");
 const lsPageInfo = document.getElementById("lsPageInfo");
@@ -1726,6 +1736,7 @@ box.innerHTML = `<h2 class="home-title">Aile Etkinlik Sayfası</h2>
 <span class="fh-ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FFC21A" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b>${n}/4</b></span>
 <span class="fh-tx"><div class="fh-t1" data-kisa="Bugün">${all ? "Bugün tamam!" : "Bugünün etkinlikleri"}</div><div class="fh-t2">${famProfile() === "Oyuncu" ? "Önce kişi seçin" : escHTML(famProfile())} · yaklaşık 12 dakika · hedef: ${famCatName(plan.target)}</div></span>
 <span class="fh-go">${all ? "Gör" : (n ? "Devam" : "Başla")}</span></button>
+${typeof zaHesapKartHtml === "function" ? zaHesapKartHtml() : ""}
 ${""/* KURAL: Aile sayfasında Etkinlik Raporları düğmesi yok (Bu hafta ve Gelişim haritası yeterli) */}
 ${recommendedCardHtml()}
 ${catPendingCardHtml(famProfile())}
@@ -1743,6 +1754,7 @@ try{ catPendingBind(box, famProfile(), renderFamilyHome); }catch(e){}
 try{ const rb = document.getElementById("fhReportsBtn"); if(rb){ rb.onclick = () => openHistoryScreen(); const eq = () => { const hero = rb.previousElementSibling; if(hero && hero.classList.contains("fh-today")){ rb.style.minHeight = ""; const hh = hero.getBoundingClientRect().height; if(hh > rb.getBoundingClientRect().height) rb.style.minHeight = Math.round(hh) + "px"; } }; eq(); requestAnimationFrame(eq); } }catch(e){}   /* büyük kartla aynı boy */
 try{ requestAnimationFrame(() => fitHomeTitles(box)); fitHomeTitles(box); }catch(e){}
 document.getElementById("fhTodayBtn").onclick = guard(showToday);
+try{ zaHesapKartBagla(renderFamilyHome); }catch(e){}
 document.getElementById("fhWeekBtn").onclick = guard(showWeek);
 document.getElementById("fhGrowBtn").onclick = guard(showGrowth);
 document.getElementById("fhLinkBtn").onclick = guard(showLinkScreen);
@@ -1834,7 +1846,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.15-d";
+const APP_VERSION = "2026.12.16-b";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -1999,6 +2011,7 @@ const I = { users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.
 box.innerHTML = `<h2 class="home-title">Uzman Etkinlik Sayfası</h2>
 ${""/* KURAL: Uzman sayfasında "… ile seans" kartı yok */}
 ${reportsBtnHtml("exReportsBtn")}
+${typeof zaHesapKartHtml === "function" ? zaHesapKartHtml() : ""}
 ${has ? catPendingCardHtml(cur) : ""}
 <div class="fh-grid">
 <button type="button" class="fh-week" id="exHomeBtn"><span class="ic" style="background:var(--teal-tint);color:var(--teal-dark)">${ic(I.users, T)}</span><span><div class="t1">Danışanlar</div><div class="t2">${n ? `${n} danışan · ${linked} aile bağlı · ödevler danışan ekranında` : "Danışan ekle, aileye bağla, ödev gönder"}</div></span></button>
@@ -2012,6 +2025,7 @@ try{ if(has) catPendingBind(box, cur, renderExpertHome); }catch(e){}
 try{ const rb = document.getElementById("exReportsBtn"); if(rb){ rb.onclick = () => openHistoryScreen(); const eq = () => { const hero = rb.previousElementSibling; if(hero && hero.classList.contains("fh-today")){ rb.style.minHeight = ""; const hh = hero.getBoundingClientRect().height; if(hh > rb.getBoundingClientRect().height) rb.style.minHeight = Math.round(hh) + "px"; } }; eq(); requestAnimationFrame(eq); } }catch(e){}   /* büyük kartla aynı boy */
 try{ requestAnimationFrame(() => fitHomeTitles(box)); fitHomeTitles(box); }catch(e){}
 document.getElementById("exHomeBtn").onclick = () => showExpert("list");
+try{ zaHesapKartBagla(renderExpertHome); }catch(e){}
 document.getElementById("exGrowBtn").onclick = needPerson(showGrowth);
 document.getElementById("exWeekBtn").onclick = needPerson(showWeek);
 const pb = document.getElementById("exPlaceBtn"); if(pb) pb.onclick = async () => { if(P && !await zaConfirm(cur + " için değerlendirme turu yeniden yapılsın mı? Yeni sonuçlar eskisinin yerine geçer.")) return; placeStart(cur); };

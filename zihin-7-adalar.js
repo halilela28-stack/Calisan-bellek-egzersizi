@@ -263,6 +263,7 @@ try{ if(zaOzSus()) return; }catch(e){}
 window.__zaSfxT = Date.now();   /* konuşma, efekt sesinin hemen ardından başlamaz (bkz. _ttsSpeak) */
 zaAudioPlay((ctx) => {   /* ses zamanında çalar kuralı: bağlam hazır değilse ses sıraya konmaz, kısa sürede açılmazsa atlanır */
 const t = ctx.currentTime + 0.005;
+try{ if(typeof zaEfektCal === "function"){ zaEfektYukle(ctx); if(ZA_EFEKT_DOSYA[kind] && zaEfektCal(ctx, kind, t)) return; } }catch(e){}   /* KURAL (ses efektleri lisanslı hazır set, 2026-12-16): seçilen Kenney (CC0) sesi çözülmüşse o çalar; yoksa aşağıdaki üretilmiş ses (yedek) */
 const N = { C5:523.25, D5:587.33, E5:659.25, G5:783.99, A5:880, C6:1046.5, E6:1318.5, G6:1568, C7:2093 };
 try{
 switch(kind){

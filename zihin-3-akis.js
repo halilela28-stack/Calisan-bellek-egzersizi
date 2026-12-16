@@ -852,6 +852,7 @@ osc.start();
 osc.stop(ctx.currentTime + 0.05);
 }catch(e){}
 audioUnlocked = true; _zaAudioEver = true;
+try{ if(typeof zaEfektYukle === "function") zaEfektYukle(ctx); }catch(e){}   /* ilk dokunuşta efekt sesleri bir kez çözülür */
 }
 
 document.addEventListener("touchend", unlockAudio, {capture:true, passive:true});
@@ -880,6 +881,7 @@ osc.stop(ctx.currentTime + durationMs/1000);
 }
 
 function playSound(kind){
+if(soundEnabled && typeof zaEfektHazir === "function" && zaEfektHazir(kind)){ zaAudioPlay((ctx) => { zaEfektCal(ctx, kind, ctx.currentTime + 0.005); }, 300); return; }   /* KURAL (ses efektleri lisanslı hazır set, 2026-12-16): kaydedildi / düzey yükseldi / düzey indi seçilen Kenney (CC0) sesleriyle; çözülmemişse bip yedeği */
 if(kind === "save"){ beep(650, 780, 130, 0.15); }
 else if(kind === "up"){ beep(520, 940, 320, 0.18); }
 else if(kind === "down"){ beep(420, 260, 380, 0.18); }
