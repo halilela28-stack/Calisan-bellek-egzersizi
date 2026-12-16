@@ -59,6 +59,10 @@ html.za-running #hwBar{display:none !important}
 /* ===== 25 · visualStage1 ===== */
 
 html:not(.calm) #mainApp #board{background:var(--zemin, #FFFFFF) !important;border-top:6px solid var(--cat,#0A5284) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 0 var(--edge),0 12px 26px rgba(16,42,67,.08) !important}
+/* KURAL (yazı ve sayı taşları, 2026-12-16; kullanıcı kararı — taslak A): tahtadaki yalnız yazı ya da sayı taşıyan düğmeler (cevap kartları, sayı ve harf taşları, Sayılara Sırayla Dokun daireleri, yazılı seçim düğmeleri)
+   beyaz kalır, alt kenarları adanın / alanın renginin koyusuyla kalın ve kabarık olur, yazıları kalın olur. Zemin rengi ve uyaranın rengi değişmez; doğru / yanlış / seçili renkleri öncekiyle aynı (yalnız kenar değişkeni --edge değişir).
+   Bütün oyun alanlarında (Bilişsel Etkinlik, Zihin Adaları, Tüm Oyunlar, Testler) aynı; Sade görünümde eski hâli */
+html:not(.calm) #board .wm-pic.qz-txt, html:not(.calm) #board .wm-grid > .wm-pic:not(:has(img, svg, canvas)), html:not(.calm) #board .wm-card:not(.pa-slot):not(:has(img, svg, canvas)), html:not(.calm) #board .trl-node, html:not(.calm) #board .ch-btn:not(:has(img, svg, canvas)){ --edge: var(--ada-k, #C3CCDA); font-weight:900; }
 
 /* ===== 26 · tabUiStyle ===== */
 html.tabui #modeScreen .mode-inner, html.tabui #readingLevelScreen .mode-inner, html.tabui #emptyCategoryScreen .settings-inner, html.tabui #placeScreen .adv-wrap, html.tabui #roleScreen .consent-inner, html.tabui #consentScreen .consent-inner, html.tabui #onboardScreen .onboard-inner{zoom:var(--tabZ,1)}

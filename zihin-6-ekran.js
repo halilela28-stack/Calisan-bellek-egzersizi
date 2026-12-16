@@ -409,9 +409,11 @@ function zaL5(){ try{ return !document.documentElement.classList.contains("game-
 function zaZeminRengi(){ let c = null; try{ const gm = document.documentElement.classList.contains("game-mode"); const ex = typeof currentExercise === "function" ? currentExercise() : null, kat = currentCategory();
   if(gm && typeof GAME_ISLANDS !== "undefined"){ let isl = ex ? GAME_ISLANDS.find(i => i.color && (i.ids || []).includes(ex.id)) : null; if(!isl && kat) isl = GAME_ISLANDS.find(i => i.color && i.fromCategory === kat.id); if(!isl && typeof gameIsland !== "undefined" && gameIsland) isl = GAME_ISLANDS.find(i => i.id === gameIsland && !i.special); if(isl) c = isl.color; }
   if(!c && kat) c = kat.color; }catch(e){}
-  if(!c || !/^#[0-9a-f]{6}$/i.test(c)){ document.documentElement.style.removeProperty("--zemin"); return null; }
+  if(!c || !/^#[0-9a-f]{6}$/i.test(c)){ document.documentElement.style.removeProperty("--zemin"); document.documentElement.style.removeProperty("--ada-k"); return null; }
   const r = parseInt(c.slice(1,3), 16), g = parseInt(c.slice(3,5), 16), b = parseInt(c.slice(5,7), 16), k = 0.22, t = (v) => Math.round(255 + (v - 255) * k);
-  const z = `rgb(${t(r)}, ${t(g)}, ${t(b)})`; document.documentElement.style.setProperty("--zemin", z); return z; }
+  const z = `rgb(${t(r)}, ${t(g)}, ${t(b)})`; document.documentElement.style.setProperty("--zemin", z);
+  document.documentElement.style.setProperty("--ada-k", `rgb(${Math.round(r * 0.78)}, ${Math.round(g * 0.78)}, ${Math.round(b * 0.78)})`);   /* yazı ve sayı taşlarının alt kenarı: aynı rengin koyusu */
+  return z; }
 function renderAll(){ try{
 try{ const __c = currentCategory(); if(__c && __c.color) document.documentElement.style.setProperty("--cat", __c.color); }catch(e){}   /* alan renk kimliği */
 try{ zaZeminRengi(); }catch(e){}
@@ -1846,7 +1848,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.16-b";
+const APP_VERSION = "2026.12.16-c";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
