@@ -63,6 +63,11 @@ html:not(.calm) #mainApp #board{background:var(--zemin, #FFFFFF) !important;bord
    beyaz kalır, alt kenarları adanın / alanın renginin koyusuyla kalın ve kabarık olur, yazıları kalın olur. Zemin rengi ve uyaranın rengi değişmez; doğru / yanlış / seçili renkleri öncekiyle aynı (yalnız kenar değişkeni --edge değişir).
    Bütün oyun alanlarında (Bilişsel Etkinlik, Zihin Adaları, Tüm Oyunlar, Testler) aynı; Sade görünümde eski hâli */
 html:not(.calm) #board .wm-pic.qz-txt, html:not(.calm) #board .wm-grid > .wm-pic:not(:has(img, svg, canvas)), html:not(.calm) #board .wm-card:not(.pa-slot):not(:has(img, svg, canvas)), html:not(.calm) #board .trl-node, html:not(.calm) #board .ch-btn:not(:has(img, svg, canvas)){ --edge: var(--ada-k, #C3CCDA); font-weight:900; }
+/* KURAL (şekil ve renk kabartması, 2026-12-16; kullanıcı kararı — taslak B): tahtadaki şekil uyaranları (SVG) yumuşak gölgeli ve kenarlarından hafif kabarık, ışık sol üstten (#zaKabart süzgeci, zihin-atolyesi.html);
+   renk düğmelerinde (Renkleri Sırayla Seç, Planlama boncuk ve küpleri, hedef renk) sol üstte hafif parlama. Doğru / yanlış / yanan durumları değişmez.
+   Dışarıda kalanlar: çizgi simgeler (fill="none"), çizim ve labirent tahtaları (.wm-wrap), Sayılara Sırayla Dokun bağlantı çizgileri, Renk Simon / ton tuşları (sönükken buğulu görünüyordu), Zihni ve oyun karakterleri, düğme simgeleri, emoji simgeleri. Sade görünümde eski hâli */
+html:not(.calm) #board svg:not([fill="none"]):not(svg svg):not(.wm-wrap > svg):not(.trl-area > svg):not(.rl-run svg):not(.pk-walker svg):not(.ip-wrap svg):not(button.wm-btn svg):not(.emo-ic svg) > :is(path, circle, rect, polygon, ellipse, g, text, line, polyline){ filter:url(#zaKabart); }
+html:not(.calm) #board :is(.rt-sw, .pln-item, .pln-cube, .target-swatch){ background-image:radial-gradient(circle at 35% 25%, rgba(255,255,255,.48), rgba(255,255,255,0) 42%) !important; }
 
 /* ===== 26 · tabUiStyle ===== */
 html.tabui #modeScreen .mode-inner, html.tabui #readingLevelScreen .mode-inner, html.tabui #emptyCategoryScreen .settings-inner, html.tabui #placeScreen .adv-wrap, html.tabui #roleScreen .consent-inner, html.tabui #consentScreen .consent-inner, html.tabui #onboardScreen .onboard-inner{zoom:var(--tabZ,1)}
