@@ -293,7 +293,7 @@ if(zaOzSus()) return;   /* örnek tahta kurulurken (Başlat'tan önce) oyunun se
 { const ma = document.getElementById("mainApp"); if(!ma || getComputedStyle(ma).display === "none") return; } /* etkinlik ekranı kapalıyken (haritaya/ana sayfaya dönülmüşse) gecikmeli yönerge okunmaz */
 if(captionOn() || !ttsUsable()) showCaption(t);
 if(!("speechSynthesis" in window)) return;
-try{ zaSpeakMark(); }catch(e){} const u = new SpeechSynthesisUtterance(ttsPrep(t).join(" ")); u.lang = "tr-TR"; u.rate = (rate || 0.85) * voiceRateMul(); u.pitch = voicePitch(1.0);
+try{ zaSpeakMark(); }catch(e){} const u = new SpeechSynthesisUtterance(ttsPrep(t).join(" ")); if(typeof zaSesIsaret === "function") zaSesIsaret(u, t, rate || 0.85); u.lang = "tr-TR"; u.rate = (rate || 0.85) * voiceRateMul(); u.pitch = voicePitch(1.0);
 _trVoice = _trVoice || pickTurkishVoice(); if(_trVoice) u.voice = _trVoice; ttsCaptionOnFail(u, t); _ttsSpeak(u);   /* altyazı yalnız ses gelmezse kuralı */
 }catch(e){}
 }

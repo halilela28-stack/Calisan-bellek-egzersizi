@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Zihin Atölyesi · Ses Üretici</title>
+<style>
+:root{ --mavi:#0A5284; --ink:#16324A; --soft:#5B6B7A; --cizgi:#DCE7F2; --yesil:#1FA463; --kirmizi:#E5484D; --turuncu:#F08A1C; }
+*{ box-sizing:border-box; }
+body{ margin:0; font-family:-apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background:#EEF4FA; color:var(--ink); padding:max(14px, env(safe-area-inset-top)) 14px 40px; }
+h1{ font-size:22px; margin:4px 0 2px; } .alt{ color:var(--soft); font-weight:600; font-size:14px; margin:0 0 14px; }
+.kart{ background:#fff; border:2px solid var(--cizgi); border-radius:18px; padding:14px; margin:0 0 12px; }
+.kart h2{ font-size:16px; margin:0 0 10px; display:flex; align-items:center; gap:8px; } .kart h2 i{ font-style:normal; width:26px; height:26px; border-radius:50%; background:var(--mavi); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:14px; }
+label{ display:block; font-weight:800; font-size:14px; margin:10px 0 4px; }
+input, select{ width:100%; font:inherit; font-size:16px; font-weight:700; padding:10px 12px; border:2px solid var(--cizgi); border-radius:12px; background:#fff; color:var(--ink); }
+.sat{ display:flex; gap:8px; flex-wrap:wrap; } .sat > *{ flex:1 1 140px; }
+button{ font:inherit; font-weight:900; font-size:16px; min-height:46px; border-radius:14px; border:2px solid var(--mavi); background:#fff; color:var(--mavi); padding:0 14px; cursor:pointer; }
+button.ana{ background:var(--mavi); color:#fff; } button.tur{ background:var(--turuncu); border-color:var(--turuncu); color:#fff; } button:disabled{ opacity:.45; }
+.secim{ display:flex; gap:6px; } .secim button{ flex:1; min-height:42px; font-size:15px; } .secim button.on{ background:var(--mavi); color:#fff; }
+.not{ font-size:13px; color:var(--soft); font-weight:600; line-height:1.45; margin-top:8px; }
+.uyari{ background:#FFF4E5; border:2px solid #F4C27A; color:#8A4B00; border-radius:12px; padding:10px 12px; font-weight:700; font-size:14px; margin-top:10px; }
+.hata{ background:#FDECEC; border-color:#F2A7A9; color:#A1262A; } .iyi{ background:#E9F7EF; border-color:#9ED8B6; color:#11683B; }
+.say{ display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; } .say div{ background:#F4F8FC; border-radius:12px; padding:8px 10px; font-weight:700; font-size:13px; color:var(--soft); } .say b{ display:block; font-size:20px; color:var(--ink); }
+.cubuk{ height:12px; background:#E3ECF5; border-radius:8px; overflow:hidden; margin:10px 0 6px; } .cubuk div{ height:100%; width:0; background:var(--yesil); transition:width .3s; }
+#son{ font-size:14px; font-weight:600; min-height:20px; overflow-wrap:anywhere; }
+#dosyalar a{ display:flex; justify-content:space-between; gap:8px; padding:10px 12px; border:2px solid var(--cizgi); border-radius:12px; margin-top:8px; color:var(--mavi); font-weight:800; text-decoration:none; }
+</style>
+</head>
+<body>
+<a href="zihin-atolyesi.html" style="display:inline-block;font-weight:800;color:#0A5284;text-decoration:none;margin-bottom:6px">‹ Uygulamaya dön</a>
+<h1>Ses Üretici</h1>
+<p class="alt">Zihin Atölyesi'nin okumalarını Azure Türkçe sesiyle üretir. Yalnız sizin içindir: uygulamada Ayarlar'daki sürüm yazısına art arda 5 kez dokununca açılır.</p>
+
+<div class="kart">
+  <h2><i>1</i>Azure bağlantısı</h2>
+  <label for="bolge">Bölge (Location/Region)</label>
+  <select id="bolge"><option value="westeurope">West Europe (westeurope)</option><option value="northeurope">North Europe (northeurope)</option><option value="swedencentral">Sweden Central (swedencentral)</option><option value="francecentral">France Central (francecentral)</option><option value="germanywestcentral">Germany West Central (germanywestcentral)</option><option value="uksouth">UK South (uksouth)</option><option value="eastus">East US (eastus)</option><option value="westus2">West US 2 (westus2)</option></select>
+  <label for="anahtar">Anahtar (KEY 1)</label>
+  <input id="anahtar" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Azure › Keys and Endpoint › KEY 1">
+  <div class="sat" style="margin-top:10px"><button id="kaydet" class="ana">Kaydet</button><button id="sil">Anahtarı sil</button></div>
+  <div class="not">Anahtar yalnız bu telefonda, bu sayfanın kaydında durur; hiçbir dosyaya yazılmaz, GitHub'a gitmez.</div>
+  <div id="baglantiDurum"></div>
+</div>
+
+<div class="kart">
+  <h2><i>2</i>Ses</h2>
+  <label>Ses</label>
+  <div class="secim" id="sesSec"><button data-v="tr-TR-EmelNeural">Emel (kadın)</button><button data-v="tr-TR-AhmetNeural">Ahmet (erkek)</button></div>
+  <label>Okuma hızı</label>
+  <div class="secim" id="hizSec"><button data-v="-15%">Yavaş</button><button data-v="-8%">Biraz yavaş</button><button data-v="0%">Normal</button></div>
+  <label>Ses kalitesi</label>
+  <div class="secim" id="kaliteSec"><button data-v="audio-16khz-32kbitrate-mono-mp3">Standart (küçük)</button><button data-v="audio-24khz-48kbitrate-mono-mp3">Yüksek</button></div>
+  <label for="ornek">Örnek cümle</label>
+  <input id="ornek" value="Merhaba! Ben Zihni. Ekranda renkli balonlar var. Kırmızı balonlara dokun, mavilere dokunma.">
+  <div class="sat" style="margin-top:10px"><button id="dinle" class="tur">Örnek dinle</button></div>
+  <div class="not">Örnek dinlemek hakkınızdan çok az karakter harcar. Ses ya da hız değişirse önceden üretilenler yeniden üretilir.</div>
+</div>
+
+<div class="kart">
+  <h2><i>3</i>Metinler</h2>
+  <div class="say">
+    <div><b id="sToplam">–</b>okunacak metin</div>
+    <div><b id="sHazir">–</b>üretildi</div>
+    <div><b id="sKalan">–</b>kalan metin</div>
+    <div><b id="sKarakter">–</b>kalan karakter</div>
+    <div><b id="sAy">–</b>bu ay kullanılan</div>
+    <div><b id="sSure">–</b>tahmini süre</div>
+  </div>
+  <div class="not">Ücretsiz katmanda ayda 500.000 karakter ve dakikada 20 okuma üretilebilir. Liste: uygulamadaki yönergeler ve oyun cümleleri; ayrıca bu telefonda uygulamayı kullanırken sesi olmayan metinler (<span id="sEksik">0</span>) kendiliğinden eklenir.</div>
+</div>
+
+<div class="kart">
+  <h2><i>4</i>Üret</h2>
+  <div class="sat"><button id="basla" class="ana">Üretmeye başla</button><button id="durdur" disabled>Durdur</button></div>
+  <div class="cubuk"><div id="cubuk"></div></div>
+  <div id="son"></div>
+  <div id="uretDurum"></div>
+  <div class="not">Üretim sürerken bu sayfa açık ve ekran açık kalmalı (Ayarlar › Ekran ve Parlaklık › Otomatik Kilit › Hiçbir zaman). Durdurursanız ya da sayfa kapanırsa kaldığı yerden sürer.</div>
+</div>
+
+<div class="kart">
+  <h2><i>5</i>Paketle ve GitHub'a yükle</h2>
+  <div class="sat"><button id="paketle" class="ana">Paketleri hazırla</button></div>
+  <div id="dosyalar"></div>
+  <div class="not">Her dosyaya dokunup indirin (Dosyalar › İndirilenler). Sonra GitHub'da deponun ana klasörüne hepsini birlikte yükleyin: <b>zihin-ses-dizin.js</b> ve <b>zihin-ses-1.bin, zihin-ses-2.bin…</b> Uygulama bir sonraki açılışta sesleri indirir.</div>
+</div>
+
+<script src="zihin-ses-metinler.js?v=2026.12.17-a"></script>
+<script>
+(function(){
+const $ = (id) => document.getElementById(id);
+const AYAR_KEY = "za_azure_v1", AY_KEY = "za_azure_ay_v1", EKSIK_KEY = "za_ses_eksik_v1", ARA_MS = 3200, PAKET_EN = 8 * 1024 * 1024;
+/* anahtar biçimi uygulamadakiyle aynı (zihin-19-ses.js › zaSesAnahtar) */
+const norm = (t) => String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+const anahtar = (t) => { const s = norm(t); let h = 0x811c9dc5; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36) + "." + s.length.toString(36); };
+const ayar = () => { let o = {}; try{ o = JSON.parse(localStorage.getItem(AYAR_KEY) || "{}") || {}; }catch(e){} return Object.assign({ bolge: "westeurope", anahtar: "", ses: "tr-TR-EmelNeural", hiz: "-8%", kalite: "audio-16khz-32kbitrate-mono-mp3" }, o); };
+const ayarYaz = (o) => { try{ localStorage.setItem(AYAR_KEY, JSON.stringify(Object.assign(ayar(), o))); }catch(e){} };
+const imza = (a) => a.ses + "|" + a.hiz + "|" + a.kalite;
+const durum = (id, metin, tur) => { $(id).innerHTML = metin ? `<div class="uyari ${tur || ""}">${metin}</div>` : ""; };
+/* IndexedDB: üretilen klipler */
+let db = null;
+const dbAc = () => new Promise((res, rej) => { const r = indexedDB.open("za-ses-uretici", 1); r.onupgradeneeded = () => r.result.createObjectStore("klip", { keyPath: "k" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const tx = (mod) => db.transaction("klip", mod).objectStore("klip");
+const hepsi = () => new Promise((res) => { const out = new Map(); const c = tx("readonly").openCursor(); c.onsuccess = () => { const k = c.result; if(k){ out.set(k.value.k, k.value); k.continue(); } else res(out); }; c.onerror = () => res(out); });
+const koy = (v) => new Promise((res) => { const r = tx("readwrite").put(v); r.onsuccess = () => res(true); r.onerror = () => res(false); });
+/* metin listesi: hazır liste + uygulamanın bu telefonda yazdığı eksikler */
+const metinler = () => { const set = new Map(); (typeof ZA_SES_METINLER !== "undefined" ? ZA_SES_METINLER : []).forEach(t => { const s = norm(t); if(s) set.set(anahtar(s), s); }); let eks = []; try{ eks = JSON.parse(localStorage.getItem(EKSIK_KEY) || "[]"); }catch(e){} $("sEksik").textContent = eks.length; eks.forEach(t => { const s = norm(t); if(s) set.set(anahtar(s), s); }); return set; };
+const ayKullan = (n) => { const ay = new Date().toISOString().slice(0, 7); let o = {}; try{ o = JSON.parse(localStorage.getItem(AY_KEY) || "{}"); }catch(e){} if(o.ay !== ay) o = { ay, n: 0 }; if(n){ o.n += n; localStorage.setItem(AY_KEY, JSON.stringify(o)); } return o.n; };
+const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const hazirla = (t) => norm(t).replace(/[“”"]/g, "").replace(/\s*·\s*/g, ", ").replace(/…/g, "...");
+async function uret(metin, a){
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="tr-TR"><voice name="${a.ses}"><prosody rate="${a.hiz}">${xml(hazirla(metin))}</prosody></voice></speak>`;
+  const r = await fetch(`https://${a.bolge}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: { "Ocp-Apim-Subscription-Key": a.anahtar, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": a.kalite }, body: ssml });
+  if(!r.ok){ const e = new Error("HTTP " + r.status); e.durum = r.status; throw e; }
+  const b = await r.arrayBuffer(); if(b.byteLength < 200) throw new Error("boş ses"); return b; }
+const hataMetni = (e) => e.durum === 401 || e.durum === 403 ? "Anahtar ya da bölge yanlış. Azure › Keys and Endpoint sayfasındaki KEY 1 ve Location/Region ile karşılaştırın." : e.durum === 429 ? "Dakikalık sınır doldu; biraz bekleniyor." : e.durum ? `Azure hata verdi (${e.durum}).` : "Bağlantı kurulamadı. İnterneti denetleyin.";
+async function guncelle(){ const a = ayar(), ms = metinler(), var_ = await hepsi(); let hazir = 0, kalanK = 0, kalan = 0; ms.forEach((t, k) => { const v = var_.get(k); if(v && v.imza === imza(a)) hazir++; else { kalan++; kalanK += t.length; } });
+  $("sToplam").textContent = ms.size.toLocaleString("tr-TR"); $("sHazir").textContent = hazir.toLocaleString("tr-TR"); $("sKalan").textContent = kalan.toLocaleString("tr-TR"); $("sKarakter").textContent = kalanK.toLocaleString("tr-TR"); $("sAy").textContent = ayKullan(0).toLocaleString("tr-TR");
+  const dk = Math.ceil(kalan * ARA_MS / 60000); $("sSure").textContent = dk >= 60 ? `${Math.floor(dk / 60)} sa ${dk % 60} dk` : `${dk} dk`; $("cubuk").style.width = (ms.size ? Math.round(hazir / ms.size * 100) : 0) + "%"; return { ms, var_, a }; }
+/* ayar düğmeleri */
+const secimKur = (id, alan) => { const a = ayar(); $(id).querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v === a[alan]); b.onclick = () => { ayarYaz({ [alan]: b.dataset.v }); secimKur(id, alan); guncelle(); }; }); };
+secimKur("sesSec", "ses"); secimKur("hizSec", "hiz"); secimKur("kaliteSec", "kalite");
+{ const a = ayar(); $("bolge").value = a.bolge; $("anahtar").value = a.anahtar ? "••••••••" + a.anahtar.slice(-4) : ""; }
+$("bolge").onchange = () => ayarYaz({ bolge: $("bolge").value });
+$("kaydet").onclick = () => { const v = $("anahtar").value.trim(); if(v && !v.startsWith("••")) ayarYaz({ anahtar: v, bolge: $("bolge").value }); const a = ayar(); $("anahtar").value = a.anahtar ? "••••••••" + a.anahtar.slice(-4) : ""; durum("baglantiDurum", a.anahtar ? "Kaydedildi. Şimdi “Örnek dinle” ile deneyin." : "Anahtar boş.", a.anahtar ? "iyi" : "hata"); };
+$("sil").onclick = () => { ayarYaz({ anahtar: "" }); $("anahtar").value = ""; durum("baglantiDurum", "Anahtar bu telefondan silindi.", "iyi"); };
+const sesEl = new Audio();
+$("dinle").onclick = async () => { const a = ayar(); if(!a.anahtar){ durum("baglantiDurum", "Önce anahtarı girip Kaydet'e dokunun.", "hata"); return; } $("dinle").disabled = true; try{ const t = $("ornek").value; const b = await uret(t, a); ayKullan(hazirla(t).length); sesEl.src = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); await sesEl.play(); durum("baglantiDurum", "Bağlantı çalışıyor.", "iyi"); }catch(e){ durum("baglantiDurum", hataMetni(e), "hata"); } $("dinle").disabled = false; guncelle(); };
+/* üretim döngüsü */
+let calisiyor = false, kilit = null;
+const bekle = (ms) => new Promise(r => setTimeout(r, ms));
+$("basla").onclick = async () => { const a = ayar(); if(!a.anahtar){ durum("uretDurum", "Önce anahtarı girin.", "hata"); return; } calisiyor = true; $("basla").disabled = true; $("durdur").disabled = false; durum("uretDurum", "");
+  try{ if(navigator.wakeLock) kilit = await navigator.wakeLock.request("screen"); }catch(e){}
+  let { ms, var_ } = await guncelle(); const sira = [...ms].filter(([k]) => { const v = var_.get(k); return !(v && v.imza === imza(a)); });
+  for(let i = 0; i < sira.length && calisiyor; i++){ const [k, t] = sira[i]; $("son").textContent = `${i + 1} / ${sira.length} · ${t.slice(0, 90)}`; let ok = false;
+    for(let dene = 0; dene < 4 && calisiyor && !ok; dene++){ const t0 = Date.now();
+      try{ const b = await uret(t, a); await koy({ k, t, b, imza: imza(a), at: Date.now() }); ayKullan(hazirla(t).length); ok = true; durum("uretDurum", ""); }
+      catch(e){ durum("uretDurum", hataMetni(e), "hata"); if(e.durum === 401 || e.durum === 403){ calisiyor = false; break; } await bekle(e.durum === 429 ? 65000 : 8000 * (dene + 1)); }
+      await bekle(Math.max(0, ARA_MS - (Date.now() - t0))); }
+    if(i % 10 === 9) guncelle(); }
+  calisiyor = false; $("basla").disabled = false; $("durdur").disabled = true; try{ if(kilit) kilit.release(); }catch(e){} kilit = null; const g = await guncelle(); if($("sKalan").textContent === "0") durum("uretDurum", "Bütün metinler üretildi. Şimdi 5. adımda paketleri hazırlayın.", "iyi"); };
+$("durdur").onclick = () => { calisiyor = false; $("durdur").disabled = true; $("son").textContent = "Durduruluyor…"; };
+document.addEventListener("visibilitychange", async () => { try{ if(document.visibilityState === "visible" && calisiyor && navigator.wakeLock) kilit = await navigator.wakeLock.request("screen"); }catch(e){} });
+/* paketleme: yalnız seçili ses/hız/kaliteyle üretilenler; birleşik mp3 paketleri + dizin */
+const ozet = async (buf) => { try{ const h = await crypto.subtle.digest("SHA-1", buf); return [...new Uint8Array(h)].slice(0, 5).map(x => x.toString(16).padStart(2, "0")).join(""); }catch(e){ return Date.now().toString(36); } };
+$("paketle").onclick = async () => { $("paketle").disabled = true; $("dosyalar").innerHTML = ""; try{ const { ms, var_, a } = await guncelle(); const sec = [...var_.values()].filter(v => v.imza === imza(a) && ms.has(v.k)).sort((x, y) => x.k < y.k ? -1 : 1);
+  if(!sec.length){ $("dosyalar").innerHTML = '<div class="uyari hata">Paketlenecek ses yok. Önce üretin.</div>'; $("paketle").disabled = false; return; }
+  const paketler = [], klip = {}; let parca = [], boy = 0;
+  const kapat = async () => { if(!parca.length) return; const u8 = new Uint8Array(boy); let o = 0; parca.forEach(p => { u8.set(new Uint8Array(p), o); o += p.byteLength; }); const ad = `zihin-ses-${paketler.length + 1}.bin`; paketler.push({ ad, buf: u8.buffer, hs: await ozet(u8.buffer) }); parca = []; boy = 0; };
+  for(const v of sec){ if(boy + v.b.byteLength > PAKET_EN) await kapat(); klip[v.k] = [paketler.length, boy, v.b.byteLength]; parca.push(v.b); boy += v.b.byteLength; } await kapat();
+  const dz = { surum: new Date().toISOString(), ses: a.ses, hiz: a.hiz, kalite: a.kalite, sayi: sec.length, paketler: paketler.map(p => [p.ad, +(p.buf.byteLength / 1048576).toFixed(2), p.hs]), klip };
+  const dosyalar = [{ ad: "zihin-ses-dizin.js", blob: new Blob(["const ZA_SES_DIZIN = " + JSON.stringify(dz) + ";\n"], { type: "text/javascript" }) }].concat(paketler.map(p => ({ ad: p.ad, blob: new Blob([p.buf], { type: "application/octet-stream" }) })));
+  dosyalar.forEach(f => { const el = document.createElement("a"); el.href = URL.createObjectURL(f.blob); el.download = f.ad; el.innerHTML = `<span>${f.ad}</span><span>${(f.blob.size / 1048576).toFixed(1)} MB ↓</span>`; $("dosyalar").appendChild(el); });
+  if(navigator.canShare && navigator.canShare({ files: [new File([dosyalar[0].blob], dosyalar[0].ad)] })){ const b = document.createElement("button"); b.className = "tur"; b.style.marginTop = "10px"; b.style.width = "100%"; b.textContent = "Hepsini Dosyalar'a kaydet (Paylaş)"; b.onclick = async () => { try{ await navigator.share({ files: dosyalar.map(f => new File([f.blob], f.ad, { type: f.blob.type })) }); }catch(e){} }; $("dosyalar").appendChild(b); }
+  const n = document.createElement("div"); n.className = "uyari iyi"; n.textContent = `${sec.length} okuma ${paketler.length} pakette. Dosyaların hepsini GitHub'a yükleyin.`; $("dosyalar").appendChild(n);
+  }catch(e){ $("dosyalar").innerHTML = '<div class="uyari hata">Paketlenemedi: ' + String(e && e.message || e) + "</div>"; } $("paketle").disabled = false; };
+/* yayındaki paketleri içe al: başka telefonda üretilmiş sesler yeniden üretilmez */
+async function iceAl(){ try{ const r = await fetch("zihin-ses-dizin.js?nosw=1&r=" + Date.now(), { cache: "no-store" }); if(!r.ok) return; const m = /ZA_SES_DIZIN\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec((await r.text()).trim()); if(!m) return; const dz = JSON.parse(m[1]); if(!dz.paketler || !dz.paketler.length) return;
+  const imz = dz.ses + "|" + dz.hiz + "|" + dz.kalite, var_ = await hepsi(), ms = metinler(); let eklenen = 0;
+  for(let pi = 0; pi < dz.paketler.length; pi++){ const [f, , hs] = dz.paketler[pi]; let buf = null; try{ const q = await fetch(f + "?v=" + hs); if(q.ok) buf = await q.arrayBuffer(); }catch(e){} if(!buf) continue;
+    for(const [k, v] of Object.entries(dz.klip)){ if(v[0] !== pi || var_.has(k)) continue; await koy({ k, t: ms.get(k) || "", b: buf.slice(v[1], v[1] + v[2]), imza: imz, at: Date.now() }); eklenen++; } }
+  if(eklenen){ const a = ayar(); if(imza(a) !== imz){ const [ses, hiz, kalite] = imz.split("|"); ayarYaz({ ses, hiz, kalite }); secimKur("sesSec", "ses"); secimKur("hizSec", "hiz"); secimKur("kaliteSec", "kalite"); } durum("uretDurum", `Yayındaki ${eklenen} ses bu telefona alındı; yeniden üretilmeyecek.`, "iyi"); } }catch(e){} }
+dbAc().then(async d => { db = d; await iceAl(); guncelle(); }).catch(() => durum("uretDurum", "Bu tarayıcı kayıt alanı açamadı (özel sekme olabilir).", "hata"));
+})();
+</script>
+</body>
+</html>
