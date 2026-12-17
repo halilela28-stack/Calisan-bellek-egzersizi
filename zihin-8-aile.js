@@ -982,7 +982,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.16-f" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.16-g" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1205,6 +1205,45 @@ function zaHesapKartHtml(){ if(!zaHesapKartGoster()) return "";
 function zaHesapKartBagla(yenile){ try{ const ac = document.getElementById("zaHesapAc"), so = document.getElementById("zaHesapSonra"); if(ac) ac.onclick = () => acctForm("new");
   if(so) so.onclick = () => { try{ localStorage.setItem(ZA_HESAP_SONRA_KEY, String(Date.now())); }catch(e){} try{ yenile(); }catch(e){} }; }catch(e){} }
 function zaHesapKartYenile(){ try{ if(appMode === "aile") renderFamilyHome(); else if(appMode === "uzman") renderExpertHome(); }catch(e){} }
+/* KURAL (günlük hatırlatma, 2026-12-16 g; kullanıcı kararı — "Takvime ekle", taslak A + B): uygulama kapalıyken hatırlatmayı telefonun takvimi yapar; sunucu ve bildirim izni gerekmez. Ayarlar › Çocuk › Günlük hatırlatma: günler (varsayılan hafta içi), saat (07:00–21:30, yarım saat arayla; varsayılan 19:00) ve "Takvime ekle" — seçilen gün ve saatte yinelenen, kendi saatinde uyaran 15 dakikalık takvim etkinliği (.ics) açılır; iPhone/iPad'de takvim penceresi (data:text/calendar), öteki cihazlarda dosya iner. Aile sayfasında bir kerelik öneri kartı: kişi seçiliyken, en az 2 kayıttan sonra, hatırlatma eklenmemişse; "Sonra" 14 gün gizler; hesap kartı görünürken çıkmaz (aynı anda tek öneri). Kart metninde etki vaadi yazılmaz */
+const ZA_HAT_KEY = "za_hatirlatma_v1", ZA_HAT_SONRA_KEY = "za_hatirlatma_sonra_v1", ZA_HAT_ESIK = 2, ZA_HAT_ERTELE = 14 * 864e5;
+const ZA_HAT_RR = ["MO","TU","WE","TH","FR","SA","SU"], ZA_HAT_GUN = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
+const ZA_HAT_IC_ZIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const ZA_HAT_IC_TAKVIM = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
+function zaHatGet(){ let o = {}; try{ o = JSON.parse(localStorage.getItem(ZA_HAT_KEY) || "{}") || {}; }catch(e){}
+  const g = Array.isArray(o.gunler) ? o.gunler.filter(i => i >= 0 && i <= 6) : null;
+  return { gunler: g && g.length ? [...new Set(g)].sort() : [0,1,2,3,4], saat: /^\d\d:\d\d$/.test(o.saat || "") ? o.saat : "19:00", eklendi: o.eklendi || 0 }; }
+function zaHatSet(o){ try{ localStorage.setItem(ZA_HAT_KEY, JSON.stringify(o)); }catch(e){} }
+function zaHatSaatler(sec){ let h = ""; for(let m = 7 * 60; m <= 21 * 60 + 30; m += 30){ const s = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); h += `<option value="${s}"${s === sec ? " selected" : ""}>${s}</option>`; } return h; }
+function zaHatGunAd(g){ const s = [...g].sort().join(","); return s === "0,1,2,3,4,5,6" ? "her gün" : s === "0,1,2,3,4" ? "hafta içi" : s === "5,6" ? "hafta sonu" : g.map(i => ZA_HAT_GUN[i]).join(", "); }
+function zaHatIlk(o, now){ now = now || new Date(); const [H, M] = o.saat.split(":").map(Number);
+  for(let i = 0; i < 8; i++){ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, H, M, 0); if(o.gunler.includes((d.getDay() + 6) % 7) && d > now) return d; } return new Date(now.getTime() + 864e5); }
+function zaHatKatla(l){ const enc = new TextEncoder(); if(enc.encode(l).length <= 74) return l; const out = []; let cur = "";
+  for(const ch of l){ if(enc.encode(cur + ch).length > (out.length ? 73 : 74)){ out.push(cur); cur = ""; } cur += ch; } out.push(cur); return out.join("\r\n "); }
+function zaHatIcs(o, now){ now = now || new Date(); const p = (n) => String(n).padStart(2, "0"), d = zaHatIlk(o, now);
+  const bas = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`, damga = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const g = [...o.gunler].sort(), rr = g.length === 7 ? "FREQ=DAILY" : "FREQ=WEEKLY;BYDAY=" + g.map(i => ZA_HAT_RR[i]).join(",");
+  let url = ""; try{ url = String(location.href).split("#")[0].split("?")[0]; if(!/^https?:/.test(url)) url = ""; }catch(e){}
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zihin Atolyesi//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT", `UID:za-hatirlatma-${now.getTime()}@zihin-atolyesi`, `DTSTAMP:${damga}`, `DTSTART:${bas}`, "DURATION:PT15M", `RRULE:${rr}`,
+    "SUMMARY:Zihin Atölyesi zamanı", "DESCRIPTION:Bugünün etkinlikleri yaklaşık 12 dakika sürer.", url ? `URL:${url}` : "", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Zihin Atölyesi zamanı", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"]
+    .filter(Boolean).map(zaHatKatla).join("\r\n") + "\r\n"; }
+function zaHatTakvimeEkle(ek){ const o = zaHatGet(); if(ek && /^\d\d:\d\d$/.test(ek.saat || "")) o.saat = ek.saat; const ics = zaHatIcs(o); o.eklendi = Date.now(); zaHatSet(o); window.__zaHatSon = ics;
+  if(window.__zaHatTest) return;
+  try{ if(isAppleTouch()){ location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); return; } }catch(e){}
+  try{ const u = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })), a = document.createElement("a"); a.href = u; a.download = "zihin-atolyesi-hatirlatma.ics"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }catch(e){} }
+function zaHatKartGoster(){ try{ if(appMode !== "aile") return false; const me = famProfile(); if(!me || me === "Oyuncu") return false; if(zaHatGet().eklendi) return false;
+  if((typeof loadSessions === "function" ? loadSessions() : []).length < ZA_HAT_ESIK) return false; if(typeof zaHesapKartGoster === "function" && zaHesapKartGoster()) return false;
+  const t = Number(localStorage.getItem(ZA_HAT_SONRA_KEY) || 0); return !(t && Date.now() - t < ZA_HAT_ERTELE); }catch(e){ return false; } }
+function zaHatKartHtml(){ if(!zaHatKartGoster()) return ""; const o = zaHatGet();
+  return `<div class="hr-kart" id="hrKart"><div class="hr-t"><span class="ic">${ZA_HAT_IC_ZIL}</span>Her gün hatırlatılsın mı?</div><p>Kısa ama düzenli çalışmak alışkanlık kazandırır. Seçtiğiniz saatte telefonunuzun takvimi hatırlatır.</p><div class="hr-sat"><select id="hrKartSaat" aria-label="Hatırlatma saati">${zaHatSaatler(o.saat)}</select><button type="button" class="hr-ana" id="hrKartEkle">${ZA_HAT_IC_TAKVIM} Takvime ekle</button><button type="button" class="hr-sonra" id="hrKartSonra">Sonra</button></div></div>`; }
+function zaHatKartBagla(yenile){ try{ const e = document.getElementById("hrKartEkle"), s = document.getElementById("hrKartSonra"), sel = document.getElementById("hrKartSaat");
+  if(e) e.onclick = () => { zaHatTakvimeEkle({ saat: sel ? sel.value : undefined }); setTimeout(() => { try{ yenile(); }catch(x){} }, 600); };
+  if(s) s.onclick = () => { try{ localStorage.setItem(ZA_HAT_SONRA_KEY, String(Date.now())); }catch(x){} try{ yenile(); }catch(x){} }; }catch(e){} }
+function zaHatAyarCiz(){ const box = document.getElementById("hrAyarBox"); if(!box) return; const o = zaHatGet();
+  box.innerHTML = `<div class="hr-gunler" role="group" aria-label="Hatırlatma günleri">${ZA_HAT_GUN.map((d, i) => `<button type="button" data-g="${i}" class="${o.gunler.includes(i) ? "on" : ""}" aria-pressed="${o.gunler.includes(i)}">${d}</button>`).join("")}</div><div class="hr-sat"><select id="hrAyarSaat" aria-label="Hatırlatma saati">${zaHatSaatler(o.saat)}</select><button type="button" class="hr-ana" id="hrAyarEkle">${ZA_HAT_IC_TAKVIM} Takvime ekle</button></div><div class="hr-not" id="hrAyarNot">${o.eklendi ? `Takvime eklendi: ${zaHatGunAd(o.gunler)} ${o.saat}. Değiştirince yeniden ekleyin ve eskisini takvimden silin.` : "Takvim penceresinde “Ekle”ye dokunun. Hatırlatmayı kaldırmak için takvimden silmeniz yeterli."}</div>`;
+  box.querySelectorAll(".hr-gunler button").forEach(b => b.onclick = () => { const x = zaHatGet(), i = +b.dataset.g, on = x.gunler.includes(i); if(on && x.gunler.length === 1) return; x.gunler = on ? x.gunler.filter(k => k !== i) : x.gunler.concat(i).sort(); zaHatSet(x); zaHatAyarCiz(); });
+  const sel = document.getElementById("hrAyarSaat"); sel.onchange = () => { const x = zaHatGet(); x.saat = sel.value; zaHatSet(x); };
+  document.getElementById("hrAyarEkle").onclick = () => { zaHatTakvimeEkle({ saat: sel.value }); zaHatAyarCiz(); }; }
 function acctEmail(){ const a = acct(); return a && !a.isAnon ? a.email : null; }
 function syncCollect(){ const d = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(syncable(k)) d[k] = localStorage.getItem(k); } return d; }
 let syncTimer = null, syncBusy = false, syncApplying = false, syncReady = false;   // hesaptaki veri indirilip karşılaştırılmadan yükleme yok
@@ -1265,7 +1304,7 @@ if(isLab){ wrap = document.createElement("div"); wrap.className = "settings-grou
 [...document.querySelectorAll("#settingsScreen .set-loose")].forEach(g => { if(g.children.length === 1 && (g.textContent || "").trim() === "Erişilebilirlik"){ const nx = g.nextElementSibling; const lab = nx && nx.querySelector(".settings-label"); if(lab){ lab.insertAdjacentHTML("afterbegin", "<b style=\"display:block;font-size:16px;color:var(--ink);margin-bottom:4px\">Erişilebilirlik</b>"); } g.remove(); } });
 const groups = [...document.querySelectorAll("#settingsScreen .settings-group")]; if(!groups.length) return;
 /* KURAL (sadelik): Ayarlar'da sık kullanılanlar üstte; az kullanılanlar (uyarlamalı zorluk, uzman girişi ayrıntısı, oyun yedeği) "Gelişmiş" başlığında */
-const S = [["smile|#0A5284|#DDEAF3|Çocuk", ["Günlük oyun süresi","Başlangıç değerlendirmesi"]],
+const S = [["smile|#0A5284|#DDEAF3|Çocuk", ["Günlük hatırlatma","Günlük oyun süresi","Başlangıç değerlendirmesi"]],
 ["bulb|#9A6B00|#FFF1D6|Ses ve görünüm", ["Ses efektleri","Altyazı","Sade görünüm","Titreşim","Kutlama","Erişilebilirlik","Yazı boyutu"]], ["lock|#5A2D8C|#EEE6FA|Hesap, veri ve cihaz", ["Hesap ve bulut","Bu cihazı kullanan","Kişiler ve veriler","Uzman PIN"]],
 ["key|#3D4F5F|#EEF2F5|Gelişmiş", ["Uyarlamalı zorluk","Uzman girişinde","Oyun ilerlemesi yedeği"]]];
 const lab = (g) => ((g.querySelector(".settings-label") || {}).textContent || "").trim(); const host = groups[0].parentNode, mark = document.createElement("div"); host.insertBefore(mark, groups[0]);
@@ -1649,7 +1688,7 @@ btn.addEventListener("click", ()=> setOn(box.style.display !== "block"));
 
 function openSettings(){
 renderPersonDataList();
-try{ renderAcctSettings(); }catch(e){ console.error(e); } try{ renderPinSettings(); }catch(e){}
+try{ renderAcctSettings(); }catch(e){ console.error(e); } try{ renderPinSettings(); }catch(e){} try{ zaHatAyarCiz(); }catch(e){}
 try{ const a = acct(); if(a && !a.isAnon && a.verified === false && a.refresh) a.refresh().then(() => { if(a.verified) try{ renderAcctSettings(); }catch(e){} }).catch(() => {}); }catch(e){}
 document.getElementById("settingsScreen").style.display = "block";
 }

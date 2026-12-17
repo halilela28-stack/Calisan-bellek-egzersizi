@@ -1004,6 +1004,12 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 .oz-kart .oz-rak b{ font-size:18px; color:var(--ink); }
 .oz-kart .oz-cumle{ margin-top:8px; font-size:15px; line-height:1.45; font-weight:600; color:#33475B; display:flex; gap:8px; align-items:flex-start; }
 .oz-kart .oz-cumle .ic{ flex:none; width:24px; height:24px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:var(--teal-tint); color:var(--teal-dark); }
+/* KURAL (günlük hatırlatma, 2026-12-16 g): Aile sayfasındaki bir kerelik "Her gün hatırlatılsın mı?" kartı */
+#familyHome .hr-kart{ background:#FFF8E8; border:2px solid #F4D79A; border-bottom-width:5px; border-radius:20px; padding:14px 16px; color:var(--ink); box-sizing:border-box; width:100%; }
+#familyHome .hr-kart .hr-t{ display:flex; gap:10px; align-items:center; font-weight:900; font-size:16px; }
+#familyHome .hr-kart .hr-t .ic{ flex:none; width:34px; height:34px; border-radius:11px; background:#FFE7B0; color:#8A5A00; display:flex; align-items:center; justify-content:center; }
+#familyHome .hr-kart p{ margin:6px 0 10px; font-size:14.5px; font-weight:600; color:#4A3B1A; line-height:1.45; }
+#familyHome .hr-sonra{ min-height:44px; border:none; background:none; color:#8A5A00; font:inherit; font-weight:800; font-size:15px; padding:0 8px; cursor:pointer; }
 @media (orientation:portrait){#categoryScreen.cat-v2 .family-home{width:auto;box-sizing:border-box}}   /* KURAL (etkinlik sayfasında üst kart ortada, 2026-11-29; kullanıcı isteği): Aile sayfasındaki "Bugünün etkinlikleri" ve Uzman sayfasındaki "Etkinlik Raporları" kartı dikeyde (telefon, tablet) sayfaya ortalanır; beyaz panel iki yana eşit uzanır */
 #categoryScreen.cat-v2 .fh-today{margin:0;min-height:0;padding:8px 10px 8px 12px}
 #categoryScreen.cat-v2 .fh-today .fh-t2{white-space:normal;overflow:visible;max-width:100%;overflow-wrap:anywhere}   /* KURAL (menü yazıları kesilmez, 2026-12-04; menü denetimi): "Bugünün etkinlikleri" bandının alt yazısı (kişi · süre · hedef) … ile kesilmez, iki satıra iner */
@@ -2628,6 +2634,15 @@ img.dl-tahta{height:30px;width:100%;object-fit:cover;object-position:center bott
 html.text-lg #settingsScreen .settings-inner,html.text-lg #expertWrap{zoom:1.1}
 html.text-xl #settingsScreen .settings-inner,html.text-xl #expertWrap{zoom:1.2}
 #settingsScreen .set-sec .settings-group{min-height:0;height:auto}
+/* KURAL (günlük hatırlatma, 2026-12-16 g): saat seçimi, Takvime ekle düğmesi ve gün düğmeleri (Aile kartı ve Ayarlar › Günlük hatırlatma ortak) */
+.hr-sat{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.hr-sat select{ font:inherit; font-weight:800; font-size:16px; min-height:44px; border-radius:12px; border:2px solid #E4C98A; background:#fff; padding:0 10px; color:var(--ink); }
+.hr-ana{ flex:1 1 120px; min-height:44px; border:none; border-radius:12px; background:#F08A1C; color:#fff; font:inherit; font-weight:900; font-size:16px; box-shadow:0 3px 0 #C26A0A; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+.hr-ana:active{ transform:translateY(2px); box-shadow:0 1px 0 #C26A0A; }
+.hr-gunler{ display:flex; gap:4px; margin:4px 0 6px; }
+.hr-gunler button{ flex:1; min-width:0; height:38px; border:none; border-radius:10px; background:#EEF3F8; color:#5B6B7A; font:inherit; font-weight:800; font-size:12.5px; letter-spacing:-.2px; padding:0; cursor:pointer; }
+.hr-gunler button.on{ background:#0A5284; color:#fff; }
+.hr-not{ font-size:12.5px; font-weight:600; color:var(--ink-soft); line-height:1.4; margin-top:4px; }
 .set-sec .settings-divider{display:none}
 .set-sec .settings-group > .settings-note:last-child{margin-bottom:0 !important}
 .text-size-row{display:flex;gap:8px;margin-bottom:10px}
