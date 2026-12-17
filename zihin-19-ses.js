@@ -9,17 +9,29 @@ function zaSesAnahtar(t){ const s = zaSesNorm(t); let h = 0x811c9dc5; for(let i 
 function zaSesAcik(){ try{ return localStorage.getItem(ZA_SES_KAYNAK_KEY) !== "cihaz"; }catch(e){ return true; } }
 /* KURAL (uygulama sesi · liste, 2026-12-17): metnin bütünü yoksa virgül / iki nokta ile ayrılmış parçalarının hepsi varsa parçalar art arda çalınır ("Listeyi aklında tut: elma, armut, kedi" → 4 parça); günlüğe 3+ parçalı metinlerde parçalar, ötekilerde metnin bütünü yazılır */
 function zaSesParcalar(t){ return zaSesNorm(t).replace(/([,;:])\s+/g, "$1\u0001").split("\u0001").map(x => x.replace(/[,;:]+$/, "").trim()).filter(Boolean); }   /* geriye bakan düzenli ifade yok (iOS 15.4) */
-function zaSesPlan(t){ try{ if(!zaSesAcik()) return null; const k = zaSesAnahtar(t); if(ZA_SES_KLIP[k]) return [k]; const p = zaSesParcalar(t); if(p.length < 2) return null; const ks = p.map(zaSesAnahtar); return ks.every(x => ZA_SES_KLIP[x]) ? ks : null; }catch(e){ return null; } }
+/* KURAL (uygulama sesi · cümle, 2026-12-17 b; kullanıcı: "Süpersin! Yıldızı kaptın!" okunmadı): metnin bütünü yoksa cümlelerine bölünür; art arda cümlelerden pakette olan en uzun öbekler, olmayan cümlede virgül parçaları aranır — hepsi bulunursa art arda çalınır (cümle arası 260 ms, virgül 140 ms). Böylece birleşik cümleler ("Süpersin! Yıldızı kaptın! Üstelik öncekinden daha hızlıydın!") ayrı ayrı üretilmiş cümlelerden okunur. Günlüğe birleşik metinlerde yalnız sesi olmayan cümleler (listede parçaları) yazılır */
+function zaSesCumleler(t){ return zaSesNorm(t).replace(/([.!?…])\s+/g, "$1\u0001").split("\u0001").map(x => x.trim()).filter(Boolean); }
+function zaSesVirgulPlan(s){ const p = zaSesParcalar(s); if(p.length < 2) return null; const ks = p.map(zaSesAnahtar); return ks.every(x => ZA_SES_KLIP[x]) ? ks.map(k => ({ k, ara: 140 })) : null; }
+function zaSesPlan(t){ try{ if(!zaSesAcik()) return null; const k = zaSesAnahtar(t); if(ZA_SES_KLIP[k]) return [{ k, ara: 0 }];
+  const c = zaSesCumleler(t);
+  if(c.length >= 2){ const plan = []; let i = 0; while(i < c.length){ let j = c.length; for(; j > i; j--){ if(i === 0 && j === c.length) continue; const kk = zaSesAnahtar(c.slice(i, j).join(" ")); if(ZA_SES_KLIP[kk]){ plan.push({ k: kk, ara: 260 }); break; } }
+      if(j > i){ i = j; continue; } const vp = zaSesVirgulPlan(c[i]); if(!vp) return null; vp[vp.length - 1].ara = 260; plan.push(...vp); i++; } return plan; }
+  return zaSesVirgulPlan(t); }catch(e){ return null; } }
 function zaSesVar(t){ return !!zaSesPlan(t); }
 function zaSesSayisi(){ return Object.keys(ZA_SES_KLIP).length; }
 let _zaSesEksik = null, _zaSesEksikT = 0;
-function zaSesKacan(t){ try{ const p = zaSesParcalar(t); if(p.length >= 3){ p.forEach(x => { if(!ZA_SES_KLIP[zaSesAnahtar(x)]) zaSesKacan1(x); }); return; } zaSesKacan1(t); }catch(e){} }
+function zaSesKacan(t){ try{ const c = zaSesCumleler(t); if(c.length >= 2){ let i = 0; while(i < c.length){ let j = c.length; for(; j > i; j--){ if(i === 0 && j === c.length) continue; if(ZA_SES_KLIP[zaSesAnahtar(c.slice(i, j).join(" "))]) break; }   /* oynatıcının bulduğu öbekler günlüğe yazılmaz */
+      if(j > i){ i = j; continue; } const x = c[i]; i++; if(zaSesVirgulPlan(x)) continue; const p = zaSesParcalar(x); if(p.length >= 3) p.forEach(y => { if(!ZA_SES_KLIP[zaSesAnahtar(y)]) zaSesKacan1(y); }); else zaSesKacan1(x); } return; }
+  const p = zaSesParcalar(t); if(p.length >= 3){ p.forEach(x => { if(!ZA_SES_KLIP[zaSesAnahtar(x)]) zaSesKacan1(x); }); return; } zaSesKacan1(t); }catch(e){} }
 function zaSesKacan1(t){ try{ const s = zaSesNorm(t); if(!s || s.length < 2 || s.length > 600) return; if(!_zaSesEksik){ try{ _zaSesEksik = JSON.parse(localStorage.getItem(ZA_SES_EKSIK_KEY) || "[]"); }catch(e){ _zaSesEksik = []; } }
   if(_zaSesEksik.includes(s)) return; _zaSesEksik.push(s); if(_zaSesEksik.length > ZA_SES_EKSIK_EN) _zaSesEksik.splice(0, _zaSesEksik.length - ZA_SES_EKSIK_EN);
   clearTimeout(_zaSesEksikT); _zaSesEksikT = setTimeout(() => { try{ localStorage.setItem(ZA_SES_EKSIK_KEY, JSON.stringify(_zaSesEksik)); }catch(e){} }, 1500); }catch(e){} }
 /* konuşmayı kuran yerler asıl metni işaretler; tek parça okunacaksa (uygulama sesi varsa) parçalama yapılmaz */
 function zaSesIsaret(u, t, hiz){ try{ u.__zaOrig = t; if(hiz) u.__zaHiz = hiz; }catch(e){} return u; }
 
+/* KURAL (sessiz mod, 2026-12-17 b; kullanıcı: "ses kapalıyken okuma gerçekleşmiyor"): sayfanın ses oturumu baştan "playback" yapılır (Safari 17+) — iPhone sessiz modundayken de okumalar (uygulama sesi ve cihaz sesi) ve efektler duyulur; her uygulama sesi çalmadan önce yeniden kurulur */
+function zaSesOturum(){ try{ if(navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; }catch(e){} }
+zaSesOturum();
 (function zaSesKur(){ try{
   const SS = window.speechSynthesis; if(!SS || SS.__zaSes) return; SS.__zaSes = true;
   const P = Object.getPrototypeOf(SS), al = (ad) => { const d = Object.getOwnPropertyDescriptor(P, ad) || Object.getOwnPropertyDescriptor(SpeechSynthesis.prototype, ad); return d && d.get ? () => d.get.call(SS) : () => false; };
@@ -33,11 +45,11 @@ function zaSesIsaret(u, t, hiz){ try{ u.__zaOrig = t; if(hiz) u.__zaHiz = hiz; }
     return Math.max(0.6, Math.min(1.6, calisma * kisi)); }catch(e){ return 1; } };
   const bitir = (u, hata) => { if(cur !== u) return; cur = null; try{ el.onended = el.onerror = null; }catch(e){} if(hata) olay(u, "error", { error: hata }); else olay(u, "end"); sonraki(); };
   const cal = (u, plan) => { cur = u; let i = 0, basladi = false;
-    const parca = () => { if(cur !== u) return; const k = ZA_SES_KLIP[plan[i]];
+    const parca = () => { if(cur !== u) return; const k = ZA_SES_KLIP[plan[i].k];
       try{ if(url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([_zaSesBuf[k[0]].slice(k[1], k[1] + k[2])], { type: "audio/mpeg" })); }catch(e){ dus(); return; }
-      el.src = url; try{ el.playbackRate = hiz(u); el.defaultPlaybackRate = el.playbackRate; }catch(e){}
+      zaSesOturum(); el.src = url; try{ el.playbackRate = hiz(u); el.defaultPlaybackRate = el.playbackRate; }catch(e){}
       el.onplaying = () => { if(basladi || cur !== u) return; basladi = true; olay(u, "start"); };
-      el.onended = () => { if(cur !== u) return; i++; if(i < plan.length) setTimeout(parca, 140); else bitir(u); };
+      el.onended = () => { if(cur !== u) return; i++; if(i < plan.length) setTimeout(parca, plan[i - 1].ara || 140); else bitir(u); };
       el.onerror = () => dus();
       const p = el.play(); if(p && p.catch) p.catch(() => dus()); };
     const dus = () => { if(cur !== u) return; cur = null; try{ el.onended = el.onerror = el.onplaying = null; }catch(e){} if(basladi){ olay(u, "end"); sonraki(); return; } u.__zaOrig = null; asil.speak(u); sonraki(); };   /* çalınamazsa cihaz sesi okur; başladıysa bitmiş sayılır */

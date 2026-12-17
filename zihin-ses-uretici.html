@@ -86,7 +86,7 @@ button.ana{ background:var(--mavi); color:#fff; } button.tur{ background:var(--t
   <div class="not">Her dosyaya dokunup indirin (Dosyalar › İndirilenler). Sonra GitHub'da deponun ana klasörüne hepsini birlikte yükleyin: <b>zihin-ses-dizin.js</b> ve <b>zihin-ses-1.bin, zihin-ses-2.bin…</b> Uygulama bir sonraki açılışta sesleri indirir.</div>
 </div>
 
-<script src="zihin-ses-metinler.js?v=2026.12.17-a"></script>
+<script src="zihin-ses-metinler.js?v=2026.12.17-b"></script>
 <script>
 (function(){
 const $ = (id) => document.getElementById(id);
@@ -144,19 +144,25 @@ $("durdur").onclick = () => { calisiyor = false; $("durdur").disabled = true; $(
 document.addEventListener("visibilitychange", async () => { try{ if(document.visibilityState === "visible" && calisiyor && navigator.wakeLock) kilit = await navigator.wakeLock.request("screen"); }catch(e){} });
 /* paketleme: yalnız seçili ses/hız/kaliteyle üretilenler; birleşik mp3 paketleri + dizin */
 const ozet = async (buf) => { try{ const h = await crypto.subtle.digest("SHA-1", buf); return [...new Uint8Array(h)].slice(0, 5).map(x => x.toString(16).padStart(2, "0")).join(""); }catch(e){ return Date.now().toString(36); } };
-$("paketle").onclick = async () => { $("paketle").disabled = true; $("dosyalar").innerHTML = ""; try{ const { ms, var_, a } = await guncelle(); const sec = [...var_.values()].filter(v => v.imza === imza(a) && ms.has(v.k)).sort((x, y) => x.k < y.k ? -1 : 1);
-  if(!sec.length){ $("dosyalar").innerHTML = '<div class="uyari hata">Paketlenecek ses yok. Önce üretin.</div>'; $("paketle").disabled = false; return; }
-  const paketler = [], klip = {}; let parca = [], boy = 0;
-  const kapat = async () => { if(!parca.length) return; const u8 = new Uint8Array(boy); let o = 0; parca.forEach(p => { u8.set(new Uint8Array(p), o); o += p.byteLength; }); const ad = `zihin-ses-${paketler.length + 1}.bin`; paketler.push({ ad, buf: u8.buffer, hs: await ozet(u8.buffer) }); parca = []; boy = 0; };
-  for(const v of sec){ if(boy + v.b.byteLength > PAKET_EN) await kapat(); klip[v.k] = [paketler.length, boy, v.b.byteLength]; parca.push(v.b); boy += v.b.byteLength; } await kapat();
-  const dz = { surum: new Date().toISOString(), ses: a.ses, hiz: a.hiz, kalite: a.kalite, sayi: sec.length, paketler: paketler.map(p => [p.ad, +(p.buf.byteLength / 1048576).toFixed(2), p.hs]), klip };
-  const dosyalar = [{ ad: "zihin-ses-dizin.js", blob: new Blob(["const ZA_SES_DIZIN = " + JSON.stringify(dz) + ";\n"], { type: "text/javascript" }) }].concat(paketler.map(p => ({ ad: p.ad, blob: new Blob([p.buf], { type: "application/octet-stream" }) })));
+/* KURAL (artımlı paket, 2026-12-17 b): yayındaki paketler aynen kalır (aynı ad, aynı içerik); yalnız yayında olmayan yeni sesler yeni paket(ler)e girer — sonraki üretimlerde GitHub'a yalnız dizin ve yeni paketler yüklenir */
+let yayin = null;
+$("paketle").onclick = async () => { $("paketle").disabled = true; $("dosyalar").innerHTML = ""; try{ const { ms, var_, a } = await guncelle();
+  const eski = yayin && (yayin.ses + "|" + yayin.hiz + "|" + yayin.kalite) === imza(a) ? yayin : null;
+  const klip = eski ? Object.assign({}, eski.klip) : {}, eskiP = eski ? eski.paketler.slice() : [];
+  const sec = [...var_.values()].filter(v => v.imza === imza(a) && ms.has(v.k) && !klip[v.k]).sort((x, y) => x.k < y.k ? -1 : 1);
+  if(!sec.length){ $("dosyalar").innerHTML = eski ? '<div class="uyari iyi">Yeni ses yok; yayındaki paketler güncel.</div>' : '<div class="uyari hata">Paketlenecek ses yok. Önce üretin.</div>'; $("paketle").disabled = false; return; }
+  const yeni = []; let parca = [], boy = 0;
+  const kapat = async () => { if(!parca.length) return; const u8 = new Uint8Array(boy); let o = 0; parca.forEach(p => { u8.set(new Uint8Array(p), o); o += p.byteLength; }); const ad = `zihin-ses-${eskiP.length + yeni.length + 1}.bin`; yeni.push({ ad, buf: u8.buffer, hs: await ozet(u8.buffer) }); parca = []; boy = 0; };
+  for(const v of sec){ if(boy + v.b.byteLength > PAKET_EN) await kapat(); klip[v.k] = [eskiP.length + yeni.length, boy, v.b.byteLength]; parca.push(v.b); boy += v.b.byteLength; } await kapat();
+  const dz = { surum: new Date().toISOString(), ses: a.ses, hiz: a.hiz, kalite: a.kalite, sayi: Object.keys(klip).length, paketler: eskiP.concat(yeni.map(p => [p.ad, +(p.buf.byteLength / 1048576).toFixed(2), p.hs])), klip };
+  const dosyalar = [{ ad: "zihin-ses-dizin.js", blob: new Blob(["const ZA_SES_DIZIN = " + JSON.stringify(dz) + ";\n"], { type: "text/javascript" }) }].concat(yeni.map(p => ({ ad: p.ad, blob: new Blob([p.buf], { type: "application/octet-stream" }) })));
   dosyalar.forEach(f => { const el = document.createElement("a"); el.href = URL.createObjectURL(f.blob); el.download = f.ad; el.innerHTML = `<span>${f.ad}</span><span>${(f.blob.size / 1048576).toFixed(1)} MB ↓</span>`; $("dosyalar").appendChild(el); });
   if(navigator.canShare && navigator.canShare({ files: [new File([dosyalar[0].blob], dosyalar[0].ad)] })){ const b = document.createElement("button"); b.className = "tur"; b.style.marginTop = "10px"; b.style.width = "100%"; b.textContent = "Hepsini Dosyalar'a kaydet (Paylaş)"; b.onclick = async () => { try{ await navigator.share({ files: dosyalar.map(f => new File([f.blob], f.ad, { type: f.blob.type })) }); }catch(e){} }; $("dosyalar").appendChild(b); }
-  const n = document.createElement("div"); n.className = "uyari iyi"; n.textContent = `${sec.length} okuma ${paketler.length} pakette. Dosyaların hepsini GitHub'a yükleyin.`; $("dosyalar").appendChild(n);
+  const n = document.createElement("div"); n.className = "uyari iyi"; n.textContent = eski ? `${sec.length} yeni okuma, ${yeni.length} yeni pakette. GitHub'a yalnız bu ${dosyalar.length} dosyayı yükleyin; eski paketler (${eskiP.map(p => p[0]).join(", ")}) aynen kalır.` : `${sec.length} okuma ${yeni.length} pakette. Dosyaların hepsini GitHub'a yükleyin.`; $("dosyalar").appendChild(n);
+  const u = document.createElement("div"); u.className = "uyari"; u.textContent = "Dosya adları tam bu biçimde olmalı. Dosyalar'da aynı adlı eski bir dosya varsa iPhone adın sonuna “2” ekler (zihin-ses-dizin 2.js); önce eski indirmeleri silin ya da GitHub'a yüklemeden önce adı düzeltin."; $("dosyalar").appendChild(u);
   }catch(e){ $("dosyalar").innerHTML = '<div class="uyari hata">Paketlenemedi: ' + String(e && e.message || e) + "</div>"; } $("paketle").disabled = false; };
 /* yayındaki paketleri içe al: başka telefonda üretilmiş sesler yeniden üretilmez */
-async function iceAl(){ try{ const r = await fetch("zihin-ses-dizin.js?nosw=1&r=" + Date.now(), { cache: "no-store" }); if(!r.ok) return; const m = /ZA_SES_DIZIN\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec((await r.text()).trim()); if(!m) return; const dz = JSON.parse(m[1]); if(!dz.paketler || !dz.paketler.length) return;
+async function iceAl(){ try{ const r = await fetch("zihin-ses-dizin.js?nosw=1&r=" + Date.now(), { cache: "no-store" }); if(!r.ok) return; const m = /ZA_SES_DIZIN\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec((await r.text()).trim()); if(!m) return; const dz = JSON.parse(m[1]); if(!dz.paketler || !dz.paketler.length) return; yayin = dz;
   const imz = dz.ses + "|" + dz.hiz + "|" + dz.kalite, var_ = await hepsi(), ms = metinler(); let eklenen = 0;
   for(let pi = 0; pi < dz.paketler.length; pi++){ const [f, , hs] = dz.paketler[pi]; let buf = null; try{ const q = await fetch(f + "?v=" + hs); if(q.ok) buf = await q.arrayBuffer(); }catch(e){} if(!buf) continue;
     for(const [k, v] of Object.entries(dz.klip)){ if(v[0] !== pi || var_.has(k)) continue; await koy({ k, t: ms.get(k) || "", b: buf.slice(v[1], v[1] + v[2]), imza: imz, at: Date.now() }); eklenen++; } }
