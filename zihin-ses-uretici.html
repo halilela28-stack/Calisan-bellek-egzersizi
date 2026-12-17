@@ -68,6 +68,9 @@ button.ana{ background:var(--mavi); color:#fff; } button.tur{ background:var(--t
     <div><b id="sSure">–</b>tahmini süre</div>
   </div>
   <div class="not">Ücretsiz katmanda ayda 500.000 karakter ve dakikada 20 okuma üretilebilir. Liste: uygulamadaki yönergeler ve oyun cümleleri; ayrıca bu telefonda uygulamayı kullanırken sesi olmayan metinler (<span id="sEksik">0</span>) kendiliğinden eklenir.</div>
+  <div class="sat" style="margin-top:10px"><button id="eksikKopya">Bu cihazın eksiklerini kopyala</button><button id="eksikEkle">Başka cihazdan ekle</button></div>
+  <div class="not">Tablet gibi başka bir cihazda sesi olmayan metinler o cihazda birikir. O cihazda uygulamayı açıp Ayarlar'daki sürüm yazısına 5 kez dokunun, "Bu cihazın eksiklerini kopyala"ya dokunun, kopyalananı kendinize gönderin (Notlar, WhatsApp); bu telefonda "Başka cihazdan ekle"ye dokunup yapıştırın.</div>
+  <div id="eksikDurum"></div>
 </div>
 
 <div class="kart">
@@ -86,7 +89,7 @@ button.ana{ background:var(--mavi); color:#fff; } button.tur{ background:var(--t
   <div class="not">Her dosyaya dokunup indirin (Dosyalar › İndirilenler). Sonra GitHub'da deponun ana klasörüne hepsini birlikte yükleyin: <b>zihin-ses-dizin.js</b> ve <b>zihin-ses-1.bin, zihin-ses-2.bin…</b> Uygulama bir sonraki açılışta sesleri indirir.</div>
 </div>
 
-<script src="zihin-ses-metinler.js?v=2026.12.17-b"></script>
+<script src="zihin-ses-metinler.js?v=2026.12.17-c"></script>
 <script>
 (function(){
 const $ = (id) => document.getElementById(id);
@@ -127,6 +130,15 @@ $("kaydet").onclick = () => { const v = $("anahtar").value.trim(); if(v && !v.st
 $("sil").onclick = () => { ayarYaz({ anahtar: "" }); $("anahtar").value = ""; durum("baglantiDurum", "Anahtar bu telefondan silindi.", "iyi"); };
 const sesEl = new Audio();
 $("dinle").onclick = async () => { const a = ayar(); if(!a.anahtar){ durum("baglantiDurum", "Önce anahtarı girip Kaydet'e dokunun.", "hata"); return; } $("dinle").disabled = true; try{ const t = $("ornek").value; const b = await uret(t, a); ayKullan(hazirla(t).length); sesEl.src = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){} sesEl.volume = 1; await sesEl.play();   /* KURAL (Ses Üretici örnek dinleme, 2026-12-17): iPhone sessiz modunda da duyulur */ durum("baglantiDurum", "Bağlantı çalışıyor.", "iyi"); }catch(e){ durum("baglantiDurum", hataMetni(e), "hata"); } $("dinle").disabled = false; guncelle(); };
+/* KURAL (cihazlar arası eksikler, 2026-12-17 b; kullanıcı: Samsung tablette bazı yerlerde cihaz sesi geliyor): bir cihazın eksik metin günlüğü kopyalanıp üretimi yapan cihaza eklenir */
+const eksikOku = () => { try{ return JSON.parse(localStorage.getItem(EKSIK_KEY) || "[]") || []; }catch(e){ return []; } };
+$("eksikKopya").onclick = async () => { const L = eksikOku(); if(!L.length){ durum("eksikDurum", "Bu cihazda sesi olmayan metin yok.", "iyi"); return; } const tx = "ZA-EKSIK " + JSON.stringify(L);
+  try{ await navigator.clipboard.writeText(tx); durum("eksikDurum", `${L.length} metin kopyalandı. Kendinize gönderip üretimi yapan telefonda “Başka cihazdan ekle”ye yapıştırın.`, "iyi"); }
+  catch(e){ try{ if(navigator.share){ await navigator.share({ text: tx }); return; } }catch(x){} durum("eksikDurum", "Kopyalanamadı. Bu metni elle seçip kopyalayın: " + tx.slice(0, 2000).replace(/</g, "&lt;"), "hata"); } };
+$("eksikEkle").onclick = async () => { let tx = ""; try{ tx = await navigator.clipboard.readText(); }catch(e){} if(!/^ZA-EKSIK /.test(tx || "")) tx = prompt("Öteki cihazdan kopyaladığınız metni buraya yapıştırın:") || "";
+  const m = /ZA-EKSIK\s+(\[[\s\S]*\])/.exec(tx); if(!m){ durum("eksikDurum", "Yapıştırılan metin tanınmadı. “ZA-EKSIK” ile başlamalı.", "hata"); return; }
+  let L = []; try{ L = JSON.parse(m[1]); }catch(e){} const eski = eksikOku(), set = new Set(eski); let n = 0; L.forEach(t => { if(typeof t === "string" && t.trim() && !set.has(t)){ set.add(t); n++; } });
+  try{ localStorage.setItem(EKSIK_KEY, JSON.stringify([...set].slice(-8000))); }catch(e){} durum("eksikDurum", `${n} yeni metin eklendi. Şimdi “Üretmeye başla” ile üretebilirsiniz.`, "iyi"); guncelle(); };
 /* üretim döngüsü */
 let calisiyor = false, kilit = null;
 const bekle = (ms) => new Promise(r => setTimeout(r, ms));
