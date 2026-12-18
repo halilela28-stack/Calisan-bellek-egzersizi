@@ -527,7 +527,8 @@ function elHoldStart(){ const st = mtState; st.lv = 0; st.hold = false; st.used 
 /* KURAL (Kelebekleri Yakala ve Doğru Deliğe Dokun, 2026-12-01 c): Kelebekleri Yakala — kelebekler kanat çırparak uçar, dokunan yakalar; Orta / Zor'da (okul sonrasında her düzeyde) yalnız söylenen renktekiler yakalanır,
    başka renge ya da boşluğa dokunmak hata. Doğru Deliğe Dokun — deliklerden köstebek çıkar, kısa süre kalır; köstebeğe dokunulur, tavşana ve boş deliğe dokunmak hata (tavşan Orta'dan, okul sonrasında her düzeyde). Resimler yüklenmeden sayfa kurulmaz */
 const elImg = (k) => (typeof EL_IMAGES !== "undefined" && EL_IMAGES[k]) || "";
-const EL_IMG_AR = { kel_sari:206/300, kel_kirmizi:200/300, kel_mavi:193/300, kel_yesil:197/300, kel_mor:197/300, kos_bos:182/360, kos_kostebek:223/360, kos_tavsan:313/360 };
+/* KURAL (resim oranları resimle birlikte, 2026-12-18 f): kel_… / kos_… resmi değişince oranı (boy / en) burada güncellenir. Test: py:resim_turev */
+const EL_IMG_AR = { kel_sari:225/300, kel_kirmizi:225/300, kel_mavi:225/300, kel_yesil:228/300, kel_mor:227/300, kos_bos:182/360, kos_kostebek:223/360, kos_tavsan:313/360 };
 const EL_KEL = [["kel_sari","sarı"], ["kel_kirmizi","kırmızı"], ["kel_mavi","mavi"], ["kel_yesil","yeşil"], ["kel_mor","mor"]];
 const elDefs = (keys) => `<defs>${keys.map(k => `<image id="elI_${k}" href="${elImg(k)}" width="100" height="${elF(100 * EL_IMG_AR[k])}" preserveAspectRatio="none"/>`).join("")}</defs>`;
 /* Kelebekleri Yakala (elfly) */
