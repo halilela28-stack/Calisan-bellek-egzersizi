@@ -683,7 +683,7 @@ timerRunning = false; try{ document.documentElement.classList.remove("za-running
 stopEyeMotion();
 clearTimeout(recallHideTimeout); (window._rlTs || []).forEach(clearTimeout); window._rlTs = []; try{ ptHide(); ptRun = null; }catch(e){}
 if(currentExercise().isMotion){
-positionMotionShape(0);
+positionMotionShape(0); try{ zaMotionFitPlan(); }catch(e){}
 const fill = document.getElementById("motionProgressFill");
 if(fill) fill.style.width = "0%";
 }
@@ -1444,6 +1444,9 @@ st.phase = "feedback"; renderChoiceBoard();
 chLater(() => { st.idx++; chNext(); }, st.spec.fbMs ? st.spec.fbMs(ok, tr) : (ok ? 260 : (st.spec.tapStim ? 1400 : 520)));   /* resme dokunmalı çalışmalarda yanlışta düzeltme notu okunabilsin */
 }
 function chYan(wrap, kk, card){ wrap.style.display = "grid"; wrap.style.gridTemplateColumns = "auto auto"; wrap.style.justifyContent = "center"; wrap.style.alignItems = "center"; wrap.style.columnGap = "12px"; [...wrap.children].forEach(x => { if(x !== kk && x !== card) x.style.gridColumn = "1 / -1"; }); kk.style.gridRow = card.style.gridRow = "2"; }
+/* KURAL (seçenek resimleri orantılı, 2026-12-18 a; kullanıcı: Şekil-Resim Eşleme'de görseller çok orantısız — uyaran kocaman, seçenek resimleri ve anahtar minicik): resimli seçenek düğmelerinde resim, düğme hücresinin %70'i kadar büyür (56 – 120 px; uyaranın %48'ini aşmaz); dikeyde uyaran kartı seçenek resminin 3,2 katını aşmaz (en az 150 px); anahtar tablette büyür. Uyaran kartı ayrıca sığdırma kuralıyla kalan yere göre küçülür */
+function zaChImgPx(sp, buttons, W, isLs, stimSize){ if(sp.tapStim || !(buttons || []).some(b => /<img|<svg/i.test(b.html || ""))) return 0; const nC = Math.max(1, Math.min(buttons.length, (typeof sp.cols === "function" ? sp.cols(buttons.length) : sp.cols) || buttons.length)), tab = Math.min(window.innerWidth, window.innerHeight) >= 600;
+  const alanW = isLs ? W * 0.46 : Math.min(W, tab ? 680 : 440), gap = tab ? 14 : 10, hucre = (alanW - gap * (nC - 1)) / nC; return Math.max(56, Math.min(120, Math.floor(Math.min(hucre * 0.7, stimSize * 0.48)))); }
 function renderChoiceBoard(){ try{
 const board = document.getElementById("board");
 board.style.display = "block"; board.style.minHeight = ""; board.style.padding = landscapeMQ.matches ? "6px 8px" : "12px";
@@ -1454,11 +1457,13 @@ const W = (board.clientWidth || 360) - 24, H = isLs ? zaLsAvailH(board, 280) - 1
 let stimSize = Math.floor(Math.min(isLs ? H - 20 : 220 * tabletScale(), W * (isLs ? 0.42 : 0.75)));   /* tablette uyaran büyür */
 if(!isLs && sp.fitRoom){ try{ const oda = (document.documentElement.classList.contains("run-focus") && window._rfMax ? window._rfMax : window.innerHeight - board.getBoundingClientRect().top - 10) - sp.fitRoom(W); if(oda < stimSize) stimSize = Math.max(110, Math.floor(oda)); }catch(e){} }   /* fitRoom: küçük telefonda uyaran kartı, altındaki seçeneklerle birlikte tek ekrana sığacak kadar küçülür (N-Geri) */
 const __fk = (currentExercise() || {}).id + "|" + W + "|" + window.innerHeight + "|" + ((typeof currentCombo === "function" && currentCombo()) || {}).t, __fc = (window.__chFit = window.__chFit || {}); /* KURAL (seçmeli oyunda gösterim kartı çalışırken küçük kalmaz, 2026-12-11 f — tam denetim bulgusu): kısa ekranda kart, Başlat'tan önce alttaki düğme çubuğuna sığsın diye 76 – 118 px'e iner (seçenekler ekranda kuralı, 2026-12-09 k) ve bu ölçü çalışırken de kullanılıyordu. Oysa çalışırken başlık ve alt çubuk gizlenir: tahtanın 170 – 210 px'i boş kalıyor, kart küçük kalıyordu (N-Geri'de 90 px; kural en az 120 — 12 seçmeli oyun). Çalışırkenki ölçü ayrı tutulur: oyun başlarken çalışırkenki boş yere göre bir kez bulunur, oyun sürerken değişmez; kart kendi boyunda çizilir (büyütme ile şişirilmez), tahta ekrandan taşmaz. Başlat'tan önceki ve Bitir'den sonraki ölçü eskisi gibidir */
+try{ const b0 = sp.buttons(st.ctx, st.trials[st.idx]), px0 = zaChImgPx(sp, b0, W, isLs, stimSize); if(px0 && !sp.wideStim && !isLs) stimSize = Math.min(stimSize, Math.max(150, Math.round(px0 * 3.2))); }catch(e){}   /* seçenek resimleri orantılı kuralı: uyaran, seçenek resminin 3,2 katını aşmaz */
 const __rk = __fk + "|run", __cal = st.phase !== "idle" && st.phase !== "done", __taban = stimSize, __fz = sp.tapStim ? null : (__cal ? __fc[__rk] : __fc[__fk]);
 if(!isLs && st.phase !== "idle" && __fz) stimSize = Math.min(stimSize, __fz.s);   /* sığdırma ölçüsü oyun sürerken değişmez (tahta oynamaz) */
 const tr = st.trials[st.idx];
 const stim = st.phase === "idle" ? `<span class="hold">▶ Başlat'a bas</span>` : st.phase === "done" ? `<span class="hold">Bitti!</span>` : st.phase === "gap" ? "" : sp.stim(tr, stimSize, st.ctx, st);   /* Tahmin Et – Yap – Karşılaştır katmanı: işaretli çalışmalarda */
-const buttons = sp.buttons(st.ctx, tr);   /* deneme bazlı düğmeler (Hızlı Seç: yer ve kural değişimi); tapStim: seçim resmin kendisine dokunarak */
+const buttons = sp.buttons(st.ctx, tr);
+try{ const px = zaChImgPx(sp, buttons, W, isLs, stimSize); if(px) board.style.setProperty("--chImg", px + "px"); else board.style.removeProperty("--chImg"); board.style.setProperty("--chKey", (Math.min(window.innerWidth, window.innerHeight) >= 600 ? Math.round(34 * Math.min(1.6, tabletScale())) : 34) + "px"); }catch(e){}   /* deneme bazlı düğmeler (Hızlı Seç: yer ve kural değişimi); tapStim: seçim resmin kendisine dokunarak */
 const corr = st.phase === "feedback" ? sp.correct(tr, st.ctx) : undefined;
 const btnHtml = sp.tapStim ? (st.phase === "ask" ? `<div class="aud-key" style="text-align:center">Resme dokun</div>` : "") : `<div class="ch-btns" style="grid-template-columns:repeat(${Math.min(buttons.length, (typeof sp.cols === "function" ? sp.cols(buttons.length) : sp.cols) || buttons.length)}, minmax(0, 1fr));">` + buttons.map(b => {
 let cls = "";

@@ -1825,6 +1825,10 @@ return pick.map(({ lvl, si }) => { const imgs = PA_IMAGES[lvl][si]; paAR(lvl, si
 function shufMixed(n, given){ let c, g = 0; do{ c = shuffleArray([...Array(n).keys()]); }while(g++ < 40 && n - (given || 0) >= 2 && c.filter(x => x >= (given || 0)).every((v, i, a) => !i || v > a[i - 1])); return c; }
 const PART_PAIRS = [ ["araba","tekerlek"], ["kuş","kanat"], ["ağaç","yaprak"], ["ev","kapı"] ];
 
+/* KURAL (sıradaki resimler küçülmez, 2026-12-18 a; kullanıcı: Aynı İkiliyi Bul'da 5 resim yan yana dizilip çok küçük kalıyor): bir sıradaki resimler tek sıraya ancak her biri telefonda 96 px'ten (yatayda 70 px) büyük kalıyorsa dizilir; sığmazsa dengeli iki-üç sıraya bölünür (5 → 3 + 2, 6 → 3 + 3); hücre tahtanın boyuna da sığar */
+function zaSiraIzgara(n, W, H, isLs){ const s = tabletScale(), gap = isLs ? 8 : 10, minC = (isLs ? 70 : 96) * Math.min(s, 1.25), maxC = isLs ? 120 * s : 130 * s; let cols = n; while(cols > 2 && (W - gap * (cols - 1)) / cols < minC) cols--; const rows = Math.ceil(n / cols); cols = Math.ceil(n / rows);
+  let cell = Math.min((W - gap * (cols - 1)) / cols, maxC); const hBos = (H || 0) - (isLs ? 50 : 70); if(hBos > 0 && rows * cell + gap * (rows - 1) > hBos) cell = Math.max(isLs ? 56 : 72, (hBos - gap * (rows - 1)) / rows); cell = Math.floor(cell);
+  return { cols, rows, cell, gap, maxW: cols * cell + gap * (cols - 1) + 2 }; }
 function pmTrials(){ const t = currentCombo().t, pre = isPre(), N = pre ? [5, 6, 7, 7][Math.min(t, 3)] : [8, 10, 12, 12][Math.min(t, 3)];   /* deneme sayısı düzeyle artar */ const D = [3, 4, 5, 6][Math.min(t, 3)] - 1;   // satırdaki öğe: 3/4/5/6 (ikiz dahil)
 const mk = () => {
   if(pre){ let pool;
@@ -3870,9 +3874,9 @@ else { const it = st.test[Math.min(st.qi, st.test.length - 1)], opts = st.learn.
 const d = wmGridDims(st._ord.length, W, isLs ? H - 40 : H - 60, 120); info = `Hangisi <b>${it.nm}</b>? · ${st.qi + 1}/${st.test.length}`;
 body = `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">${st._ord.map(ci => `<div class="wm-pic${st.phase === "fb" ? (ci === it.ci ? " ok" : ci === st.pick ? " bad" : "") : ""}" data-mt="${ci}" style="width:${d.cell}px;height:${d.cell}px;padding:5px"><img src="${CREATURE_IMAGES[ci]}" alt="" style="width:100%;height:100%;object-fit:contain"></div>`).join("")}</div>`; }
 } else if(st.kind === "pairm"){
-const tr = st.trials[ti], n = tr.items.length, cw = Math.min((W - 8 * n) / n, isLs ? 90 : 110 * tabletScale());
+const tr = st.trials[ti], n = tr.items.length, iz = zaSiraIzgara(n, W, H, isLs), cw = iz.cell;
 info = "Satırda <b>aynı olan iki</b> taneyi bul";
-body = dots + `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${tr.items.map((it, i) => `<div class="wm-pic${st.pk.includes(i) ? " ok" : st.bad[i] ? " bad" : ""}" data-mt="${i}" style="width:${cw}px;height:${cw}px;padding:4px">${it.h}</div>`).join("")}</div>`;
+body = dots + `<div style="display:flex;gap:${iz.gap}px;justify-content:center;flex-wrap:wrap;max-width:${iz.maxW}px;margin:0 auto">${tr.items.map((it, i) => `<div class="wm-pic${st.pk.includes(i) ? " ok" : st.bad[i] ? " bad" : ""}" data-mt="${i}" style="width:min(${cw}px, calc((100% - ${(iz.cols - 1) * iz.gap}px) / ${iz.cols}));height:auto;aspect-ratio:1;padding:4px;box-sizing:border-box;flex:0 0 auto;margin:0">${it.h}</div>`).join("")}</div>`;
 } else if(st.kind === "per"){
 const tr = st.trials[ti], ah = isLs ? H - 20 : Math.min(H - 20, 440);
 info = `Gözün <b>ortadaki noktada</b>; kenarda yıldız çıkınca dokun · ${ti + 1}/${st.trials.length}`;

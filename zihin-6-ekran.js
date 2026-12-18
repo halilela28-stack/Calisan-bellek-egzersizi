@@ -62,7 +62,7 @@ function startEyeMotion(){
 motionDurationMs = currentTier().eyeDurationMs || 25000;
 motionStartTs = 0;
 if(motionAnimFrame) cancelAnimationFrame(motionAnimFrame);
-motionAnimFrame = requestAnimationFrame(motionAnimStep);
+motionAnimFrame = requestAnimationFrame(motionAnimStep); try{ zaMotionFitPlan(); }catch(e){}
 }
 
 function stopEyeMotion(){
@@ -83,6 +83,7 @@ removeRecallChecklist(); try{ hideCaption(); }catch(e){}
 if(!(currentExercise().id === "time-est" && mtState && mtState.kind === "time" && mtState.phase !== "idle" && mtState.phase !== "done")) document.documentElement.classList.remove("hide-clock");
 renderSdmtKey();
 if(!ex.isTouch){ const ts = document.getElementById("touchStatus"); if(ts) ts.style.display = "none"; }
+if(!ex.isMotion){ try{ ["height", "flex"].forEach(k => board.style.removeProperty(k)); if(board.style.getPropertyPriority("min-height") === "important") board.style.removeProperty("min-height"); }catch(e){} }   /* göz takip tahtası boyu kuralı: başka çalışmaya geçince eski boy kalmaz */
 if(ex.isMotion){
 renderMotionBoard();
 return;
@@ -1851,7 +1852,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.17-c";
+const APP_VERSION = "2026.12.18-a";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

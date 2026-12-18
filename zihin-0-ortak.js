@@ -284,7 +284,7 @@ const ZA_KART_IL = [
   { id:"bellek", g:"TOY_IMAGES.puzzle", t:"Aklımızda aynı anda tutabildiğimiz bilgi sınırlıdır; yetişkinler bile yaklaşık dört şeyi birden tutabilir." },
   { id:"okuma", g:"KART_IMAGES.kitap", s:"kitap", t:"Okumayı öğrenen beyinde, harfleri ve kelimeleri tanımaya özelleşen bir bölge gelişir." },
   { id:"g", s:"harf", t:"Türkçede “ğ” harfiyle başlayan kelime yoktur." },
-  { id:"uzun", s:"cetvel", t:"Türkçe eklerle uzayan bir dildir: “Çekoslovakyalılaştıramadıklarımızdanmışsınız” tek bir kelimedir!" },
+  { id:"uzun", s:"cetvel", t:"Türkçe eklerle uzayan bir dildir: “Çe­kos­lo­vak­ya­lı­laş­tı­ra­ma­dık­la­rı­mız­dan­mış­sı­nız” tek bir kelimedir!" },
   { id:"penguen", g:"HOTCOLD_IMAGES.penguin", s:"pati", t:"Penguenler uçamaz ama çok iyi yüzer; suyun içinde kanatlarıyla adeta uçarlar." },
   { id:"baykus", g:"KART_IMAGES.baykus", s:"pati", t:"Baykuşlar başlarını yaklaşık 270 derece çevirebilir." },
   { id:"kaplumbaga", g:"SEA_IMAGES.turtle", s:"pati", t:"Deniz kaplumbağaları, yıllar sonra yumurtlamak için doğdukları kumsala geri döner." },

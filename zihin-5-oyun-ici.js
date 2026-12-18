@@ -1427,8 +1427,18 @@ ${currentExercise().sacKind ? sacDecor(currentExercise().sacKind) : ""}
 <div class="motion-progress"><div class="motion-progress-fill" id="motionProgressFill"></div></div>
 </div>
 `;
-positionMotionShape(0);
+positionMotionShape(0); zaMotionFitPlan();
 }
+/* KURAL (göz takip tahtası boyu, 2026-12-18 a; kullanıcı: Samsung tablette dikeyde / yatayda top tahtası çok dar): hareket tahtası (göz takip, sıçrama) bütün kiplerde (Bilişsel Etkinlik, Zihin Adaları, Tüm Oyunlar, Testler) ve her düzende ekranda kalan boşluğu doldurur — tahtanın üstünden ekranın altına (alttaki düğme çubuğu ve güvenli alan payı düşülür); boy, genişliğin 1,25 katını aşmaz, 280 px'ten kısa olmaz; dönünce / boyut değişince yeniden hesaplanır */
+function zaMotionFit(){ try{ const mb = document.getElementById("motionBoard"), bd = document.getElementById("board"); if(!mb || !bd || !bd.contains(mb) || !bd.offsetParent) return;
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight; let alt = vh;
+  document.querySelectorAll(".controls, #gxBar, .gx-bar, #bottomNav").forEach(el => { try{ if(!el.offsetParent) return; const cs = getComputedStyle(el); if(cs.position !== "fixed" && cs.position !== "sticky") return; const r = el.getBoundingClientRect(); if(r.height > 0 && r.top > vh * 0.55 && r.top < alt) alt = r.top; }catch(e){} });
+  ["min-height", "height", "flex"].forEach(k => bd.style.removeProperty(k)); bd.style.minHeight = "280px"; const r = bd.getBoundingClientRect(), top = r.top + (window.scrollY || 0) - (window.scrollY || 0);
+  const pay = 12 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0);
+  let h = Math.floor(alt - top - pay); h = Math.min(h, Math.round(r.width * 1.25)); if(h > r.height + 8 && h >= 280){ bd.style.setProperty("min-height", h + "px", "important"); bd.style.setProperty("height", h + "px", "important"); bd.style.setProperty("flex", "0 0 auto", "important"); } }catch(e){} }
+let _zaMfT = [];
+function zaMotionFitPlan(){ _zaMfT.forEach(clearTimeout); _zaMfT = [0, 120, 450, 1000, 2200].map(ms => setTimeout(zaMotionFit, ms)); }
+try{ window.addEventListener("resize", () => { if(document.getElementById("motionBoard")) zaMotionFitPlan(); }); window.addEventListener("orientationchange", () => { if(document.getElementById("motionBoard")) zaMotionFitPlan(); }); }catch(e){}
 
 const EYE_PATTERNS = {
 horizontal: (t) => ({ x: 0.5 + 0.42*Math.sin(t*2*Math.PI), y: 0.5 }),
@@ -1592,6 +1602,7 @@ function zaBoardGrowCore(){ try{ const bd = document.getElementById("board"); if
   if(landscapeMQ.matches && timerRunning){ const inf = w.querySelector(":scope > .wm-info"), dt = w.querySelector(":scope > .wm-dots"), gap = parseFloat(getComputedStyle(w).rowGap) || 12; const cost = (inf && inf.offsetHeight > 0 ? inf.offsetHeight + gap : 0) + (dt && dt.offsetHeight > 0 ? dt.offsetHeight + gap : 0);
     if(inf && inf.textContent.trim() && cost > 0){ const k1 = Math.min(kOf(rest - cost), (w.clientWidth - 2 * 136) / gr.width), room = (w.clientWidth - gr.width * Math.max(1, k1)) / 2 - 16, sw = Math.floor(Math.min(240, room));   /* yazı kutusu oyun alanının hemen solunda durur (en çok 240 px); dar ekranda oyun alanı, iki yanında 120 px'lik yazı yeri kalacak kadar büyür */
       if(k1 - k >= 0.06 && sw >= 120){ zaSideInfo(w, true, sw, Math.max(0, Math.floor(room - sw))); if(inf.offsetHeight + (dt ? dt.offsetHeight + 8 : 0) <= limit - 12) k = k1; else zaSideInfo(w, false); } } }
+  try{ const im = [...w.querySelectorAll(".ch-btn img")].filter(e => !g.contains(e)).map(e => e.getBoundingClientRect().height).filter(x => x > 0); if(im.length){ const kMax = Math.max(...im) * 3.2 / gr.height; if(kMax < k) k = Math.max(1, kMax); } }catch(e){}   /* seçenek resimleri orantılı kuralı: gösterim kartı, seçenek resminin 3,2 katından fazla büyümez */
   if(k >= 1.08 && (mt || rt || dsp) && timerRunning){ g.style.zoom = String(Math.floor(k * 100) / 100); g.dataset.zg = "1"; if(tall && !dsp) zaTallTargets(bd, w, 1); }
   else if(tall && k >= 0.985 && !bd.dataset.zs){ if(!dsp) zaTallTargets(bd, w, 1); }
   else if(sh && k < 0.985){ if(k >= 0.72){ g.style.zoom = String(Math.floor(k * 100) / 100); g.dataset.zk = "1"; bd.dataset.zs = zaExId(); } else zaShrinkWhole(bd, w); }   /* az taşmada yalnız oyun alanı küçülür (düğmeler tam boy kalır); çok taşmada tahtanın bütün içeriği birlikte küçülür */ }catch(e){} }
