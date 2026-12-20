@@ -1301,31 +1301,61 @@ handlePlanTap(ev);
 });
 /* KURAL (hızlı ardışık dokunma, 2026-11-09): etkileşimli tahtalarda her parmak ayrı izlenir (pointerId); çocuk ikinci karta ilk parmağını kaldırmadan dokunsa da iki dokunuş da hemen sayılır. Dokunmalı (✓/✗), Oluş Sırası, iz sürme ve arama tahtaları da bu hızlı yoldan geçer; tarayıcının tıklama olayı aynı noktada 700 ms içinde gelirse yok sayılır (zaFastSeen). Önceden tek değişken vardı: ikinci parmak birinciyi siliyor, önceki doğru dokunuş kayboluyordu */
 const ZA_FAST = [];
+const ZA_TAP_TOL = 26, ZA_TAP_HOLD = 2500;   /* dokunuş sayılma sınırı: kayma (px) ve basılı kalma (ms) — kayan dokunuş kuralı */
+const ZA_TAP_OWNER = "[data-mt],[data-mtbtn],[data-judge],[data-ch],[data-rt],[data-ans],[data-pic],[data-box],[data-osr],.trl-node,.srh-item,.srh-no,.srt-ref,.pln-peg,.pln-cube,#board > .cell, button, [role='button'], a[href]";
+function zaTapOwner(el){ try{ return el && el.closest ? el.closest(ZA_TAP_OWNER) : null; }catch(e){ return null; } }
+function zaScrollSig(el){ try{ let s = (window.scrollX || 0) + "," + (window.scrollY || 0); for(let a = el && el.parentElement; a; a = a.parentElement) if(a.scrollTop || a.scrollLeft) s += "|" + a.scrollTop + "," + a.scrollLeft; return s; }catch(e){ return ""; } }   /* parmak inip kalkarken sayfa / kutu kaydıysa dokunuş sayılmaz */
 function zaFastSeen(ev){ try{ if(!ev || ev.isTrusted === false) return false; const now = Date.now(); for(let k = ZA_FAST.length - 1; k >= 0; k--){ const p = ZA_FAST[k]; if(now - p.t > 700){ ZA_FAST.splice(k, 1); continue; } if(Math.hypot((ev.clientX || 0) - p.x, (ev.clientY || 0) - p.y) < 26) return true; } }catch(e){} return false; }
 (function initFastTap(){
 const board = document.getElementById("board");
-const starts = new Map();
+const starts = new Map(); let cancelled = null;
 const pick = (ex, t) => (ex.isTouch && t.closest("#board > .cell[data-i]")) ? "touch" : (ex.isSeqRows && t.closest("[data-osr]")) ? "os" : (ex.isTrail && t.closest(".trl-node")) ? "trail" : (ex.isSearch && t.closest(".srh-item[data-r], .srh-no[data-r]")) ? "search" : (ex.isPlan && t.closest(".pln-peg[data-peg], .pln-cube[data-cube]")) ? "plan"
 : (ex.isSort && t.closest(".srt-ref")) ? "sort" : (ex.isWm && t.closest("[data-ans],[data-pic],[data-box]")) ? "wm" : (ex.isChoice && t.closest("[data-ch]")) ? "ch" : (ex.isRt && t.closest("[data-rt]")) ? "rt" : (ex.isMt && t.closest("[data-mt],[data-judge],[data-mtbtn]")) ? "mt" : null;   /* tahta içi düğmeler de (Başla/Dur, Gördüm, sol/sağ…) parmak kalkınca işlenir */
 board.addEventListener("pointerdown", (ev) => {
 if(ev.button > 0){ starts.delete(ev.pointerId); return; }
 try{ const ex0 = currentExercise(), dr = ex0 && ex0.isMt && ev.target.closest("#rhyDrum[data-mt], #drDrum[data-mt]"); if(dr){ starts.delete(ev.pointerId); window.__tapT = (ev.timeStamp > 0 && Math.abs(ev.timeStamp - performance.now()) < 1000) ? ev.timeStamp : performance.now(); window._fastTapTs = Date.now(); ZA_FAST.push({ x: ev.clientX, y: ev.clientY, t: Date.now() }); handleMtTap({ target: ev.target, clientX: ev.clientX, clientY: ev.clientY }); return; } }catch(e){}   /* davul sesi ve ritim zamanlaması kuralı: davul parmak değdiği anda çalar ve sayılır */
 const kind = pick(currentExercise(), ev.target);
-if(kind) starts.set(ev.pointerId, { kind, x: ev.clientX, y: ev.clientY, t: Date.now(), target: ev.target }); else starts.delete(ev.pointerId);
+if(kind) starts.set(ev.pointerId, { kind, x: ev.clientX, y: ev.clientY, t: Date.now(), target: ev.target, sc: zaScrollSig(ev.target) }); else starts.delete(ev.pointerId);
 }, { passive:true });
 board.addEventListener("pointermove", (ev) => {
-const st = starts.get(ev.pointerId); if(st && Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > 16) starts.delete(ev.pointerId);
+const st = starts.get(ev.pointerId); if(st && Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > ZA_TAP_TOL) starts.delete(ev.pointerId);
 }, { passive:true });
-board.addEventListener("pointercancel", (ev) => { starts.delete(ev.pointerId); }, { passive:true });
+/* KURAL (kayan dokunuş da sayılır, 2026-12-20 o; kullanıcı bildirimi — "Dokunmatik oyunlarda hemen algılamıyabiliyor"): parmak dokunurken biraz kaysa (en çok ZA_TAP_TOL = 26 px) ya da uzun bassa (en çok 2,5 sn) dokunuş yine sayılır; 16 px'ten fazla kayan dokunuşta parmağın kalktığı yer aynı karttaysa sayılır (başka karta kaydıysa sayılmaz). Önceden 16 px'ten fazla kayan ya da 0,9 sn'den uzun basılan dokunuş hiç sayılmıyor, çocuk ikinci kez dokunmak zorunda kalıyordu. Tarayıcı dokunuşu kaydırma sanıp iptal ederse (pointercancel) parmak kalkışı (touchend) ile tamamlanır — sayfa gerçekten kaymadıysa */
+board.addEventListener("pointercancel", (ev) => { const st = starts.get(ev.pointerId); starts.delete(ev.pointerId); if(st){ st.cx = true; cancelled = st; } }, { passive:true });
+document.addEventListener("touchend", (ev) => { try{ const st = cancelled; cancelled = null; if(!st || Date.now() - st.t > ZA_TAP_HOLD) return; const c = ev.changedTouches && ev.changedTouches[0]; if(!c) return; if(zaScrollSig(st.target) !== st.sc) return; fin(st, c.clientX, c.clientY); }catch(e){} }, { capture:true, passive:true });
 board.addEventListener("pointerup", (ev) => {
-const st = starts.get(ev.pointerId); starts.delete(ev.pointerId);
-if(!st || Date.now() - st.t > 900 || Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > 16) return;
-window._fastTapTs = Date.now(); ZA_FAST.push({ x: st.x, y: st.y, t: Date.now() }); ZA_FAST.push({ x: ev.clientX, y: ev.clientY, t: Date.now() });
+const st = starts.get(ev.pointerId); starts.delete(ev.pointerId); cancelled = null;
+if(st) fin(st, ev.clientX, ev.clientY);
+}, { passive:true });
+function fin(st, ux, uy){
+const dd = Math.hypot(ux - st.x, uy - st.y);
+if(!st || Date.now() - st.t > ZA_TAP_HOLD || dd > ZA_TAP_TOL) return;
+if(dd > 16){ const up = document.elementFromPoint(ux, uy), k0 = zaTapOwner(st.target), k1 = zaTapOwner(up); if(!k0 || !k1 || (k0 !== k1 && !(zaTapKey(k0) && zaTapKey(k0) === zaTapKey(k1)))) return; }   /* çok kayan dokunuşta parmak aynı kartta kalkmalı */
+window._fastTapTs = Date.now(); ZA_FAST.push({ x: st.x, y: st.y, t: Date.now() }); ZA_FAST.push({ x: ux, y: uy, t: Date.now() });
 let tg = st.target; if(!tg || !tg.isConnected){ const hit = document.elementFromPoint(st.x, st.y); if(hit && board.contains(hit)) tg = hit; } /* tahta ilk dokunuşla yeniden çizildiyse ikinci dokunuş aynı noktadaki yeni öğeye gider */ const fake = { target: tg, clientX: st.x, clientY: st.y };
 if(st.kind === "touch") return handleTouchTap(fake); if(st.kind === "os") return handleOsTap(fake); if(st.kind === "trail") return handleTrailTap(fake); if(st.kind === "search") return handleSearchTap(fake);
 if(st.kind === "plan") handlePlanTap(fake); else if(st.kind === "sort") handleSortTap(fake); else if(st.kind === "ch") handleChoiceTap(fake); else if(st.kind === "rt") handleRtTap(fake); else if(st.kind === "mt") handleMtTap(fake); else handleWmTap(fake);
-}, { passive:true });
+}
 })();
+/* KURAL (kayan ya da uzun dokunuş bütün düğmelerde sayılır, 2026-12-20 o; kullanıcı bildirimi — "Dokunmatik oyunlarda hemen algılamıyabiliyor"): tahtanın hızlı yolundan geçmeyen bütün dokunulabilir öğelerde (düğmeler, tahta içindeki öteki kartlar, Başlat / Bitir, menüler) parmak biraz kayınca (en çok 26 px) ya da uzun basınca (en çok 2,5 sn) tarayıcı tıklamayı hiç göndermiyordu; çocuk ikinci kez dokunmak zorunda kalıyordu. Tarayıcı tıklamayı göndermezse ve parmak aynı öğenin üstünde kalkmışsa, sayfa / kutu kaymamışsa, öğe devre dışı değilse tıklama bir kez tamamlanır. Tarayıcının geç gelen tıklaması (0,7 sn içinde) yok sayılır: aynı dokunuş iki kez sayılmaz. Basılı tutulan, sürüklenen ya da çizilen öğeler (Basılı Tut, Kırmızı Işık düğmesi, çizim alanları, balon sahnesi) ve kendi dokunma ölçüsü olan önerilen çalışma kartları bu kuralın dışındadır; kaydırılabilen listede tarayıcı hareketi kaydırma sayarsa dokunuş tamamlanmaz (kaydırırken kart açılmaz kuralı korunur). Öğenin kendi hızlı dokunuşu tıklamayı yaptıysa (ör. Önceki / Karıştır / Sonraki) ikinci kez tıklanmaz */
+(function zaSlideTap(){ try{
+  let d = null, synth = null;
+  const own = (t) => { try{ if(!t || !t.closest) return null; const e = t.closest(ZA_TAP_OWNER + "," + ZA_TAP_SEL); if(!e || e.closest("[data-hold], #rlBtn, [data-ksdraw], .pk-area, #ftArea, select, input, textarea, label, [data-devtoggle], .dev-card")) return null; return e; }catch(x){ return null; } };
+  document.addEventListener("pointerdown", (e) => { try{ if(e.pointerType === "mouse" || !e.isPrimary){ d = null; return; } const el = own(e.target); d = el ? { el, x: e.clientX, y: e.clientY, t: Date.now(), sc: zaScrollSig(el) } : null; }catch(x){ d = null; } }, { capture: true, passive: true });
+  window.addEventListener("pointerdown", (e) => { if(d && e.defaultPrevented) d.pv = true; }, { passive: true });   /* öğe kendi basma işini yapıyorsa (preventDefault) dokunulmaz */
+  document.addEventListener("scroll", () => { if(d) d.sk = true; }, { capture: true, passive: true });
+  document.addEventListener("click", (e) => { try{ if(e.isTrusted && synth && Date.now() - synth.t < 700 && (synth.el === e.target || synth.el.contains(e.target))){ e.stopImmediatePropagation(); e.preventDefault(); synth = null; return; } if(d) d.ck = true; }catch(x){} }, true);   /* öğenin kendi hızlı dokunuşu (ör. alt düğmeler) tıklamayı yaptıysa tamamlanmaz */
+  const kayar = (el) => { try{ for(let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement){ const o = getComputedStyle(a); if(/(auto|scroll)/.test(o.overflowY + o.overflowX) && (a.scrollHeight > a.clientHeight + 2 || a.scrollWidth > a.clientWidth + 2)) return true; } }catch(x){} return false; };   /* kaydırılabilen liste: tarayıcı kaydırma sandıysa (iptal) dokunuş tamamlanmaz */
+  const end = (ux, uy, cx) => { const s = d; if(!s) return; const t0 = Date.now(); setTimeout(() => { try{ if(d === s) d = null; if(s.ck || s.pv || s.sk) return; const dd = Math.hypot(ux - s.x, uy - s.y), held = t0 - s.t; if(dd > ZA_TAP_TOL || held > ZA_TAP_HOLD) return; if(dd <= 10 && held < 450 && !cx) return; if((window._fastTapTs || 0) >= s.t) return;
+    const el = s.el; if(!el.isConnected || el.disabled || el.closest("[disabled], [aria-disabled='true']")) return; if(own(document.elementFromPoint(ux, uy)) !== el) return; if(zaScrollSig(el) !== s.sc) return; if(cx && kayar(el)) return;
+    synth = { el, t: Date.now() }; el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: s.x, clientY: s.y })); }catch(x){} }, 120); };
+  document.addEventListener("pointerup", (e) => { if(d && e.isPrimary) end(e.clientX, e.clientY, false); }, { capture: true, passive: true });
+  document.addEventListener("pointercancel", () => { if(d) d.cx = true; }, { capture: true, passive: true });
+  document.addEventListener("touchend", (e) => { try{ if(d && d.cx){ const c = e.changedTouches && e.changedTouches[0]; if(c) end(c.clientX, c.clientY, true); } }catch(x){} }, { capture: true, passive: true });
+}catch(e){} })();
+/* oyun sürerken dokunma hedefi sayfayı kaydırmaz kuralının yardımcısı (2026-12-20 o): tahtanın kendisi kaydırılabiliyorsa "za-kayar" sınıfı alır; o tahtada kartlar kaydırmayı engellemez */
+(function zaBoardKayar(){ try{ const bd = document.getElementById("board"); if(!bd) return; let q = 0; const bak = () => { q = 0; try{ const k = bd.scrollHeight > bd.clientHeight + 2 || bd.scrollWidth > bd.clientWidth + 2; if(bd.classList.contains("za-kayar") !== k) bd.classList.toggle("za-kayar", k); }catch(e){} }; const sor = () => { if(!q){ q = 1; requestAnimationFrame(bak); } };
+  try{ new ResizeObserver(sor).observe(bd); }catch(e){} try{ new MutationObserver(sor).observe(bd, { childList: true, subtree: true }); }catch(e){} window.addEventListener("resize", sor); document.addEventListener("pointerdown", sor, { capture: true, passive: true }); sor(); }catch(e){} })();
 ["contextmenu", "selectstart", "dragstart"].forEach(evn => {
 document.getElementById("board").addEventListener(evn, e => e.preventDefault());
 });
