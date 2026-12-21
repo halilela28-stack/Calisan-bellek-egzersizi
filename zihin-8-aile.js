@@ -982,7 +982,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.21-q" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.21-r" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1611,7 +1611,7 @@ const LS_SCROLL_IF = "#growthScreen, #advScreen, #placeScreen, #molaScreen, #who
    16 px yakınında kalktıysa (düğmenin tam üstünde olması aranmaz: 32 – 42 px'lik düğmede parmak 10 – 20 px yuvarlanınca dışarı çıkıyordu), en çok 40 px kaydıysa ve 1 sn içinde bittiyse düğmeyi çalıştırır; bekleme 120 ms (önceden 320 ms) */
 const TAP_SLOP = 10, TAP_RESCUE = 40, TAP_MS = 1000, TAP_NEAR = 16, TAP_BTN = "button, a, [role='button']";
 let sx = 0, sy = 0, startedOnInteractive = false, axis = null, freeScroll = false, killed = false, t0 = 0, tapEl = null, maxMove = 0, lastTrusted = 0, rescued = null, rescuedAt = 0;
-document.addEventListener("click", e=>{ try{ if(!e.isTrusted) return; lastTrusted = Date.now(); if(rescued && Date.now() - rescuedAt < 700 && e.target instanceof Element && rescued.contains(e.target)){ e.stopImmediatePropagation(); e.preventDefault(); } }catch(err){} }, true);
+document.addEventListener("click", e=>{ try{ if(!e.isTrusted) return; lastTrusted = Date.now(); if(rescued && (Date.now() - rescuedAt < 700 || zaDokAyni(rescued.__iz)) && e.target instanceof Element && rescued.contains(e.target)){ e.stopImmediatePropagation(); e.preventDefault(); } }catch(err){} }, true);
 document.addEventListener("touchstart", e=>{
 if(e.touches.length === 1){
 sx = e.touches[0].clientX; sy = e.touches[0].clientY; axis = null; killed = false; t0 = Date.now(); maxMove = 0;
@@ -1646,7 +1646,7 @@ if(maxMove > TAP_RESCUE || Date.now() - t0 > TAP_MS) return;
 const c = e.changedTouches[0], q = el.getBoundingClientRect();
 if(el.disabled || !q.width || c.clientX < q.left - TAP_NEAR || c.clientX > q.right + TAP_NEAR || c.clientY < q.top - TAP_NEAR || c.clientY > q.bottom + TAP_NEAR) return;
 const stamp = Date.now();
-setTimeout(() => { try{ if(lastTrusted >= stamp - 30) return; if(!document.body.contains(el) || el.disabled) return; rescued = el; rescuedAt = Date.now(); try{ zaTouchLog("kurtarıldı"); }catch(x){} el.click(); }catch(err){} }, 120);
+setTimeout(() => { try{ if(lastTrusted >= stamp - 30) return; if(!document.body.contains(el) || el.disabled) return; try{ el.__iz = zaDokIz(); }catch(x){} rescued = el; rescuedAt = Date.now(); try{ zaTouchLog("kurtarıldı"); }catch(x){} el.click(); }catch(err){} }, 120);
 }catch(err){} }, {passive:true});
 document.addEventListener("touchcancel", () => { tapEl = null; killed = false; }, {passive:true});
 })();
@@ -2007,8 +2007,8 @@ function altCtx(){ const t = Math.min(currentCombo().t, 2); if(t === 0) return "
 (function initNavFastTap(){ const ids = ["prevBtn", "reshuffleBtn", "nextBtn"]; ids.forEach(id => { const el = document.getElementById(id); if(!el) return; let st = null;
   el.addEventListener("pointerdown", ev => { if(ev.pointerType === "mouse") return; st = { x: ev.clientX, y: ev.clientY, t: Date.now() }; }, { passive:true });
   el.addEventListener("pointercancel", () => { st = null; }, { passive:true });
-  el.addEventListener("pointerup", ev => { if(!st || ev.pointerType === "mouse") return; const ok = Math.hypot(ev.clientX - st.x, ev.clientY - st.y) < 24 && Date.now() - st.t < 900; st = null; if(!ok || el.disabled) return; if(Date.now() - (el._navAt || 0) < 350) return; el._navAt = Date.now(); el._ftAt = Date.now(); el.click(); });
-  el.addEventListener("click", ev => { if(ev.isTrusted && Date.now() - (el._ftAt || 0) < 700){ ev.stopImmediatePropagation(); ev.preventDefault(); return; } if(ev.isTrusted){ if(Date.now() - (el._navAt || 0) < 350){ ev.stopImmediatePropagation(); ev.preventDefault(); return; } el._navAt = Date.now(); } }, true); }); })();
+  el.addEventListener("pointerup", ev => { if(!st || ev.pointerType === "mouse") return; const ok = Math.hypot(ev.clientX - st.x, ev.clientY - st.y) < 24 && Date.now() - st.t < 900; st = null; if(!ok || el.disabled) return; if(Date.now() - (el._navAt || 0) < 350) return; el._navAt = Date.now(); el._ftAt = Date.now(); el._iz = zaDokIz(); el.click(); });   /* bir dokunuş bir kez sayılır kuralı: bu dokunuşun geç gelen tıklaması sıra numarasıyla tanınır */
+  el.addEventListener("click", ev => { if(ev.isTrusted && (Date.now() - (el._ftAt || 0) < 700 || zaDokAyni(el._iz))){ ev.stopImmediatePropagation(); ev.preventDefault(); return; } if(ev.isTrusted){ if(Date.now() - (el._navAt || 0) < 350){ ev.stopImmediatePropagation(); ev.preventDefault(); return; } el._navAt = Date.now(); } }, true); }); })();
 
 function planThinkOn(){ try{ const ex = currentExercise(); const st = ex.stages && ex.stages[currentStageIndex]; return !!(st && st.think); }catch(e){ return false; } }   /* "Önce Planla" kilidi açık mı */
 

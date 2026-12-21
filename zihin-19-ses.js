@@ -37,11 +37,9 @@ function zaSesKacan1(t){ try{ const s = zaSesNorm(t); if(!s || s.length < 2 || s
 /* konuşmayı kuran yerler asıl metni işaretler; tek parça okunacaksa (uygulama sesi varsa) parçalama yapılmaz */
 function zaSesIsaret(u, t, hiz){ try{ u.__zaOrig = t; if(hiz) u.__zaHiz = hiz; }catch(e){} return u; }
 
-/* KURAL (sessiz mod, 2026-12-17 b; kullanıcı: "ses kapalıyken okuma gerçekleşmiyor"): sayfanın ses oturumu baştan "playback" yapılır (Safari 17+) — iPhone sessiz modundayken de okumalar (uygulama sesi ve cihaz sesi) ve efektler duyulur; her uygulama sesi çalmadan önce yeniden kurulur */
-function zaSesOturum(){ try{ clearTimeout(window.__zaOrtamT); if(navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; }catch(e){} }
-/* KURAL (sessizde tuş sesi yok, 2026-12-21 p; kullanıcı: "Tuşlardan ses gelmemesi gerekiyor Sessizde" ve "Oyunu kapatmadan ana ekranı kilitlediğinde" kilit ekranında Zihin Atölyesi oynatıcısı çıkıyor): ses oturumu yalnız okuma (uygulama sesi ya da cihaz sesi) sürerken "playback"tir — sessiz modda da okuma duyulur (2026-12-17 b kuralı korunur). Okuma bitince, kesilince ve uygulama arka plana geçince oturum "ambient"e döner: tuş, doğru/yanlış ve öteki efekt sesleri telefonun sessiz anahtarına uyar (2026-11-09 düğme sesi kuralı), kilit ekranında / denetim merkezinde oynatıcı kalmaz */
-function zaSesOrtam(hemen){ try{ clearTimeout(window.__zaOrtamT); const yap = () => { try{ const SS = window.speechSynthesis; if(!hemen && SS && (SS.speaking || SS.pending)){ window.__zaOrtamT = setTimeout(yap, 400); return; } if(navigator.audioSession && navigator.audioSession.type !== "ambient") navigator.audioSession.type = "ambient"; }catch(e){} }; if(hemen) yap(); else window.__zaOrtamT = setTimeout(yap, 350); }catch(e){} }
-zaSesOrtam(true);
+/* KURAL (ses oturumu kendiliğinden, 2026-12-21 r; kullanıcı: “Sesler açık olmasına rağmen … yıldızlara dokununca bip sesi gelmiyor” — 21-p’de oturum türü okuma başında “playback”, sonunda “ambient” yapılıyordu; iPhone’da bu değişim efekt seslerini (bip, doğru / yanlış, tuş) telefon sesi açıkken de susturdu): uygulama ses oturumunun türünü hiçbir yerde değiştirmez, tür hep “auto” kalır — iPhone kendi kuralını uygular: okuma (ses dosyası) sessiz modda da duyulur (2026-12-17 b isteği), tuş ve efekt sesleri telefonun sessiz anahtarına uyar (2026-12-21 p isteği), telefon sesi açıkken hepsi duyulur. Okuma bitince, kesilince ve uygulama arka plana geçince ses öğesi boşaltılır (kilit ekranında oynatıcı kalmaz) */
+function zaSesOto(){ try{ if(navigator.audioSession && navigator.audioSession.type !== "auto") navigator.audioSession.type = "auto"; }catch(e){} }
+zaSesOto();
 (function zaSesKur(){ try{
   const SS = window.speechSynthesis; if(!SS || SS.__zaSes) return; SS.__zaSes = true;
   const P = Object.getPrototypeOf(SS), al = (ad) => { const d = Object.getOwnPropertyDescriptor(P, ad) || Object.getOwnPropertyDescriptor(SpeechSynthesis.prototype, ad); return d && d.get ? () => d.get.call(SS) : () => false; };
@@ -56,22 +54,22 @@ zaSesOrtam(true);
   /* KURAL (kilit ekranı, 2026-12-18 a; kullanıcı: iPhone kilit ekranında "Zihin Atölyesi" oynatıcısı çıkıyor): okuma bitince, kesilince ve ilk dokunuştaki sessiz açılıştan sonra ses öğesi boşaltılır (kaynak kaldırılır) ve ortam oturumu temizlenir — kilit ekranında / denetim merkezinde oynatıcı kalmaz */
   const bosalt = () => { try{ el.onended = el.onerror = el.onplaying = null; el.pause(); el.removeAttribute("src"); el.load(); if(url){ URL.revokeObjectURL(url); url = ""; } }catch(e){} try{ const ms = navigator.mediaSession; if(ms){ ms.metadata = null; ms.playbackState = "none"; ["play", "pause", "seekbackward", "seekforward", "previoustrack", "nexttrack", "stop", "seekto"].forEach(a => { try{ ms.setActionHandler(a, null); }catch(e){} }); } }catch(e){} };
   window.__zaSesBosalt = bosalt;
-  const bitir = (u, hata) => { if(cur !== u) return; cur = null; bosalt(); if(hata) olay(u, "error", { error: hata }); else olay(u, "end"); sonraki(); if(!cur && !kuyruk.length) zaSesOrtam(); };
+  const bitir = (u, hata) => { if(cur !== u) return; cur = null; bosalt(); if(hata) olay(u, "error", { error: hata }); else olay(u, "end"); sonraki(); if(!cur && !kuyruk.length) uyandir(); };
   const cal = (u, plan) => { cur = u; let i = 0, basladi = false;
     const parca = () => { if(cur !== u) return; const k = ZA_SES_KLIP[plan[i].k];
       try{ if(url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([_zaSesBuf[k[0]].slice(k[1], k[1] + k[2])], { type: "audio/mpeg" })); }catch(e){ dus(); return; }
-      zaSesOturum(); el.src = url; try{ el.playbackRate = hiz(u); el.defaultPlaybackRate = el.playbackRate; }catch(e){}
+      el.src = url; try{ el.playbackRate = hiz(u); el.defaultPlaybackRate = el.playbackRate; }catch(e){}
       el.onplaying = () => { if(basladi || cur !== u) return; basladi = true; olay(u, "start"); };
       el.onended = () => { if(cur !== u) return; i++; if(i < plan.length) setTimeout(parca, plan[i - 1].ara || 140); else bitir(u); };
       el.onerror = () => dus();
       const p = el.play(); if(p && p.catch) p.catch(() => dus()); };
-    const dus = () => { if(cur !== u) return; cur = null; bosalt(); if(basladi){ olay(u, "end"); sonraki(); return; } u.__zaOrig = null; cihaz(u); asil.speak(u); sonraki(); };   /* çalınamazsa cihaz sesi okur; başladıysa bitmiş sayılır */
+    const dus = () => { if(cur !== u) return; cur = null; bosalt(); if(basladi){ olay(u, "end"); sonraki(); return; } u.__zaOrig = null; asil.speak(u); sonraki(); };   /* çalınamazsa cihaz sesi okur; başladıysa bitmiş sayılır */
     parca(); };
-  const cihaz = (u) => { try{ zaSesOturum(); if(u && u.addEventListener && !u.__zaOrtam){ u.__zaOrtam = true; const s = () => zaSesOrtam(); u.addEventListener("end", s); u.addEventListener("error", s); } }catch(e){} };   /* cihaz sesi okurken de sessiz modda duyulur; bitince oturum ambient'e döner */
-  const sonraki = () => { if(cur || !kuyruk.length) return; const u = kuyruk.shift(); const plan = u.__zaOrig ? zaSesPlan(u.__zaOrig) : null; if(plan) cal(u, plan); else { cihaz(u); asil.speak(u); sonraki(); } };
+  const uyandir = () => { try{ setTimeout(() => { try{ if(!cur && typeof audioCtx !== "undefined" && audioCtx && typeof zaAudioWake === "function") zaAudioWake(audioCtx); }catch(e){} }, 180); }catch(e){} };   /* okuma bitince efekt seslerinin bağlamı uyandırılır (ses bağlamı kuralı, 2026-11-16) */
+  const sonraki = () => { if(cur || !kuyruk.length) return; const u = kuyruk.shift(); const plan = u.__zaOrig ? zaSesPlan(u.__zaOrig) : null; if(plan) cal(u, plan); else { asil.speak(u); sonraki(); } };
   SS.speak = function(u){ try{ const t = u && u.__zaOrig, plan = t ? zaSesPlan(t) : null; if(plan){ if(cur || kSpeaking() || kPending()){ kuyruk.push(u); if(!cur){ const bekle = () => { if(cur || !kuyruk.length) return; if(kSpeaking() || kPending()){ setTimeout(bekle, 80); return; } sonraki(); }; setTimeout(bekle, 80); } return; } cal(u, plan); return; }
-    const tum = t || (u && u.__zaTum); if(tum) zaSesKacan(tum); }catch(e){} cihaz(u); return asil.speak(u); };
-  SS.cancel = function(){ const eski = cur, bek = kuyruk; cur = null; kuyruk = []; bosalt(); zaSesOrtam();
+    const tum = t || (u && u.__zaTum); if(tum) zaSesKacan(tum); }catch(e){} return asil.speak(u); };
+  SS.cancel = function(){ const eski = cur, bek = kuyruk; cur = null; kuyruk = []; bosalt(); uyandir();
     if(eski) olay(eski, "error", { error: "interrupted" }); bek.forEach(u => olay(u, "error", { error: "canceled" })); return asil.cancel(); };
   SS.pause = function(){ try{ if(cur) el.pause(); }catch(e){} return asil.pause(); };
   SS.resume = function(){ try{ if(cur && el.paused) el.play().catch(() => {}); }catch(e){} return asil.resume(); };
@@ -79,7 +77,7 @@ zaSesOrtam(true);
   /* iPhone: ses öğesi ilk dokunuşta bir kez sessizce çalınarak açılır (sonraki okumalar dokunuşsuz çalabilir) */
   const sessiz = () => { const n = 800, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), y = (o, t) => { for(let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); };
     y(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); y(8, "WAVE"); y(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); y(36, "data"); d.setUint32(40, n * 2, true); return URL.createObjectURL(new Blob([b], { type: "audio/wav" })); };
-  const arka = () => { try{ if(document.hidden || arka.ph){ bosalt(); zaSesOrtam(true); } }catch(e){} };   /* arka plana geçince / sayfa kapanırken ses öğesi boşalır, oturum ambient: kilit ekranında oynatıcı kalmaz */
+  const arka = () => { try{ if(document.hidden || arka.ph){ bosalt(); } }catch(e){} };   /* arka plana geçince / sayfa kapanırken ses öğesi boşalır: kilit ekranında oynatıcı kalmaz */
   document.addEventListener("visibilitychange", arka); window.addEventListener("pagehide", () => { arka.ph = true; arka(); arka.ph = false; });
   let acildi = false; const ac = () => { if(acildi || cur) return; acildi = true; try{ if(!zaSesSayisi()) { acildi = false; return; } el.muted = true; el.src = sessiz(); const p = el.play(); const son = () => { try{ if(!cur){ bosalt(); } el.muted = false; }catch(e){} }; if(p && p.then) p.then(son, son); else son(); }catch(e){} };   /* paket yokken açılmaz: uygulama eskisi gibi */
 }catch(e){} })();

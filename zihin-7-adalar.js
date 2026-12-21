@@ -289,8 +289,7 @@ case "zil3": sfxZil(ctx, t, 1318.5, 1.3, 0.44); sfxZil(ctx, t + 0.45, 1046.5, 1.
 }catch(e){}
 }, kind === "tap" ? 160 : 300);
 }
-/* KURAL (düğme sesi, 2026-11-09): Ayarlar'da ses efektleri açıkken düğmelere basınca kısa, yumuşak bir tık sesi çıkar (parmak kalkınca). Tahtanın içindeki dokunuşlar kendi doğru/yanlış sesini kullandığı için bu sesi çalmaz; devre dışı düğmeler ses çıkarmaz. iPhone'da telefon sessiz moddayken uygulama sesleri çalmaz (ses oturumu "ambient") */
-try{ if(navigator.audioSession) navigator.audioSession.type = "ambient"; }catch(e){}
+/* KURAL (düğme sesi, 2026-11-09): Ayarlar'da ses efektleri açıkken düğmelere basınca kısa, yumuşak bir tık sesi çıkar (parmak kalkınca). Tahtanın içindeki dokunuşlar kendi doğru/yanlış sesini kullandığı için bu sesi çalmaz; devre dışı düğmeler ses çıkarmaz. iPhone'da telefon sessiz moddayken düğme ve efekt sesleri çalmaz (ses oturumu türü değiştirilmez; ses oturumu kendiliğinden kuralı, 2026-12-21 r) */
 function rtRoleLabel(r){ return r === "Isınma" ? "Başlangıç" : r; }   /* ekranda "Isınma" yazısı yok kuralı: rota kaydındaki eski rol adı ekranda "Başlangıç" olur */
 const ZA_TAP_SFX_SEL = 'button, [role="button"], .category-card, .dev-head, .fam-go, .exh-it, .mode-card, .cd-b, a.btn, label.switch';
 let __zaTapSfxAt = 0;
