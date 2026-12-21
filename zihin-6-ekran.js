@@ -1308,10 +1308,13 @@ rpAccordion(container, "recent", ".rp-grp", ".player-group-header", el => el.dat
 function renderPlayerOptions(){
 const sel = document.getElementById("playerSelect");
 const prevValue = sel.value;
+/* KURAL (seçili kişi her yerde aynı · kişi listesi gelmeden de, 2026-12-21 t; kullanıcı: “ilk resimde kişi seçili olmasına rağmen tahtada kişi seçili değil” — ana sayfa kişiyi bu cihazdaki kayıtlardan da tanır, etkinlik sayfasının listesi ise yalnız buluttan gelen kişi listesiydi; liste henüz gelmemişken (yavaş ağ, internetsiz, güncellemeden hemen sonra) ana sayfada Halil seçiliyken çipte “Seç” yazıyordu, oysa çalışma Halil adına sürüyordu): şu an çalışan kişi, buluttaki listede (henüz) olmasa da seçeneklerde yer alır ve seçili gösterilir; liste sonradan gelince seçim değişmez, başlıktaki Kişi çipi güncellenir */
+const __kisi = String(currentPlayerName || "").trim(), __ek = !!__kisi && !["Misafir", "Oyuncu", "Tarama", "__new__"].includes(__kisi) && !playersList.includes(__kisi);
 sel.innerHTML = `<option value="">Seç…</option>` +
-playersList.map(name => `<option value="${escHTML(name)}">${escHTML(name)}</option>`).join("") +
+(__ek ? playersList.concat([__kisi]) : playersList).map(name => `<option value="${escHTML(name)}">${escHTML(name)}</option>`).join("") +
 `<option value="__new__">+ Yeni kişi ekle</option>`;
 /* KURAL (seçili kişi her yerde aynı, 2026-12-09 i; kullanıcı bildirimi — ana sayfada Halil seçiliyken etkinlik sayfasında Yıldız görünüyordu): kişi listesi yenilenince önce şu an çalışan kişi (ana sayfada seçilen) gösterilir; listede eski seçim kalmaz — sonuç kimin adına kaydediliyorsa başlıkta o görünür */
+if(__ek){ sel.value = __kisi; updatePlayerAvatar(__kisi); } else
 if(playersList.includes(currentPlayerName)){
 sel.value = currentPlayerName;
 updatePlayerAvatar(currentPlayerName);
@@ -1319,6 +1322,7 @@ updatePlayerAvatar(currentPlayerName);
 sel.value = prevValue;
 updatePlayerAvatar(prevValue);
 }
+try{ if(sel.value !== prevValue && document.getElementById("exHead") && typeof renderExHead === "function") renderExHead(); }catch(e){}   /* seçim değiştiyse başlıktaki Kişi çipi de yenilenir */
 }
 
 function updatePlayerAvatar(name){
@@ -1852,7 +1856,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.21-s";
+const APP_VERSION = "2026.12.21-t";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
