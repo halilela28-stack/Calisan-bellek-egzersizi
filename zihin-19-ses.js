@@ -37,8 +37,10 @@ function zaSesKacan1(t){ try{ const s = zaSesNorm(t); if(!s || s.length < 2 || s
 /* konuşmayı kuran yerler asıl metni işaretler; tek parça okunacaksa (uygulama sesi varsa) parçalama yapılmaz */
 function zaSesIsaret(u, t, hiz){ try{ u.__zaOrig = t; if(hiz) u.__zaHiz = hiz; }catch(e){} return u; }
 
-/* KURAL (ses oturumu kendiliğinden, 2026-12-21 r; kullanıcı: “Sesler açık olmasına rağmen … yıldızlara dokununca bip sesi gelmiyor” — 21-p’de oturum türü okuma başında “playback”, sonunda “ambient” yapılıyordu; iPhone’da bu değişim efekt seslerini (bip, doğru / yanlış, tuş) telefon sesi açıkken de susturdu): uygulama ses oturumunun türünü hiçbir yerde değiştirmez, tür hep “auto” kalır — iPhone kendi kuralını uygular: okuma (ses dosyası) sessiz modda da duyulur (2026-12-17 b isteği), tuş ve efekt sesleri telefonun sessiz anahtarına uyar (2026-12-21 p isteği), telefon sesi açıkken hepsi duyulur. Okuma bitince, kesilince ve uygulama arka plana geçince ses öğesi boşaltılır (kilit ekranında oynatıcı kalmaz) */
-function zaSesOto(){ try{ if(navigator.audioSession && navigator.audioSession.type !== "auto") navigator.audioSession.type = "auto"; }catch(e){} }
+/* KURAL (ses düzeni, 2026-12-21 s; kullanıcı 21-r denemesi: telefon sesi açıkken yıldıza dokununca bip “gelmiyor”, sessizde okuma duyulup tuş sesi kesiliyor “evet”): iPhone’da okuma (ses dosyası) ile efekt sesleri ayrı ses türlerine düşünce — 21-p’de elle (playback ↔ ambient), 21-r’de kendiliğinden (auto) — her okumada tür değişiyor ve efekt sesleri telefon sesi açıkken de susuyor. Efektlerin çalıştığı bilinen tek düzen 20-o’daki sabit “playback”tir; varsayılan odur: telefon sesi açıkken bütün sesler duyulur, sessizde okuma da efektler de duyulur. Ayarlar > “Telefon sessizdeyken” seçeneğiyle (yalnız iPhone’da görünür) “Yalnız okuma (deneme)” seçilebilir: tür “auto” olur, okuma başlayıp bitince efekt bağlamı sonraki dokunuşta yeniden kurulur (zaAudioYenile). Uygulama, okuma sırasında türü değiştirmez. Okuma bitince, kesilince ve arka plana geçince ses öğesi boşaltılır (kilit ekranında oynatıcı kalmaz) */
+function zaSesDuzen(){ try{ const p = (typeof prefsGet === "function" ? prefsGet() : null) || {}; return p.sessiz === "okuma" ? "okuma" : "hepsi"; }catch(e){ return "hepsi"; } }
+function zaSesOto(){ try{ const as = navigator.audioSession; if(!as) return; const t = zaSesDuzen() === "okuma" ? "auto" : "playback"; if(as.type !== t){ as.type = t; window.__zaKatDegisti = true; } }catch(e){} }
+function zaSesKat(){ try{ if(zaSesDuzen() === "okuma") window.__zaKatDegisti = true; }catch(e){} }   /* deneme düzeni: okuma başlarken / biterken iPhone ses türünü değiştirir */
 zaSesOto();
 (function zaSesKur(){ try{
   const SS = window.speechSynthesis; if(!SS || SS.__zaSes) return; SS.__zaSes = true;
@@ -58,14 +60,14 @@ zaSesOto();
   const cal = (u, plan) => { cur = u; let i = 0, basladi = false;
     const parca = () => { if(cur !== u) return; const k = ZA_SES_KLIP[plan[i].k];
       try{ if(url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([_zaSesBuf[k[0]].slice(k[1], k[1] + k[2])], { type: "audio/mpeg" })); }catch(e){ dus(); return; }
-      el.src = url; try{ el.playbackRate = hiz(u); el.defaultPlaybackRate = el.playbackRate; }catch(e){}
+      zaSesKat(); el.src = url; try{ el.playbackRate = hiz(u); el.defaultPlaybackRate = el.playbackRate; }catch(e){}
       el.onplaying = () => { if(basladi || cur !== u) return; basladi = true; olay(u, "start"); };
       el.onended = () => { if(cur !== u) return; i++; if(i < plan.length) setTimeout(parca, plan[i - 1].ara || 140); else bitir(u); };
       el.onerror = () => dus();
       const p = el.play(); if(p && p.catch) p.catch(() => dus()); };
     const dus = () => { if(cur !== u) return; cur = null; bosalt(); if(basladi){ olay(u, "end"); sonraki(); return; } u.__zaOrig = null; asil.speak(u); sonraki(); };   /* çalınamazsa cihaz sesi okur; başladıysa bitmiş sayılır */
     parca(); };
-  const uyandir = () => { try{ setTimeout(() => { try{ if(!cur && typeof audioCtx !== "undefined" && audioCtx && typeof zaAudioWake === "function") zaAudioWake(audioCtx); }catch(e){} }, 180); }catch(e){} };   /* okuma bitince efekt seslerinin bağlamı uyandırılır (ses bağlamı kuralı, 2026-11-16) */
+  const uyandir = () => { try{ zaSesKat(); setTimeout(() => { try{ if(!cur && typeof audioCtx !== "undefined" && audioCtx && typeof zaAudioWake === "function") zaAudioWake(audioCtx); }catch(e){} }, 180); }catch(e){} };   /* okuma bitince efekt seslerinin bağlamı uyandırılır (ses bağlamı kuralı, 2026-11-16) */
   const sonraki = () => { if(cur || !kuyruk.length) return; const u = kuyruk.shift(); const plan = u.__zaOrig ? zaSesPlan(u.__zaOrig) : null; if(plan) cal(u, plan); else { asil.speak(u); sonraki(); } };
   SS.speak = function(u){ try{ const t = u && u.__zaOrig, plan = t ? zaSesPlan(t) : null; if(plan){ if(cur || kSpeaking() || kPending()){ kuyruk.push(u); if(!cur){ const bekle = () => { if(cur || !kuyruk.length) return; if(kSpeaking() || kPending()){ setTimeout(bekle, 80); return; } sonraki(); }; setTimeout(bekle, 80); } return; } cal(u, plan); return; }
     const tum = t || (u && u.__zaTum); if(tum) zaSesKacan(tum); }catch(e){} return asil.speak(u); };

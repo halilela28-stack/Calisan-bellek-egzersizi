@@ -982,7 +982,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.21-r" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.21-s" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1305,7 +1305,7 @@ if(isLab){ wrap = document.createElement("div"); wrap.className = "settings-grou
 const groups = [...document.querySelectorAll("#settingsScreen .settings-group")]; if(!groups.length) return;
 /* KURAL (sadelik): Ayarlar'da sık kullanılanlar üstte; az kullanılanlar (uyarlamalı zorluk, uzman girişi ayrıntısı, oyun yedeği) "Gelişmiş" başlığında */
 const S = [["smile|#0A5284|#DDEAF3|Çocuk", ["Günlük hatırlatma","Günlük oyun süresi","Başlangıç değerlendirmesi"]],
-["bulb|#9A6B00|#FFF1D6|Ses ve görünüm", ["Ses efektleri","Altyazı","Sade görünüm","Titreşim","Kutlama","Erişilebilirlik","Yazı boyutu"]], ["lock|#5A2D8C|#EEE6FA|Hesap, veri ve cihaz", ["Hesap ve bulut","Bu cihazı kullanan","Kişiler ve veriler","Uzman PIN"]],
+["bulb|#9A6B00|#FFF1D6|Ses ve görünüm", ["Ses efektleri","Telefon sessizdeyken","Altyazı","Sade görünüm","Titreşim","Kutlama","Erişilebilirlik","Yazı boyutu"]], ["lock|#5A2D8C|#EEE6FA|Hesap, veri ve cihaz", ["Hesap ve bulut","Bu cihazı kullanan","Kişiler ve veriler","Uzman PIN"]],
 ["key|#3D4F5F|#EEF2F5|Gelişmiş", ["Uyarlamalı zorluk","Uzman girişinde","Oyun ilerlemesi yedeği"]]];
 const lab = (g) => ((g.querySelector(".settings-label") || {}).textContent || "").trim(); const host = groups[0].parentNode, mark = document.createElement("div"); host.insertBefore(mark, groups[0]);
 S.forEach(([title, keys], k) => { const d = document.createElement("details"); d.className = "set-sec"; if(k === 0) d.open = true; const [ic, col, bg, ttl] = title.split("|"); d.innerHTML = `<summary><span class="gr-ic" style="background:${bg};color:${col};margin-right:10px">${icI(ic, 18, col)}</span>${ttl}</summary>`;   /* emoji yerine palet renginde çizgi simge */
@@ -1700,6 +1700,8 @@ document.getElementById("settingsBtn").addEventListener("click", openSettings);
 document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
 document.getElementById("closeSettingsBtn2").addEventListener("click", closeSettings);
 
+/* KURAL (ses düzeni, 2026-12-21 s): “Telefon sessizdeyken” seçeneği yalnız ses türü ayarlanabilen cihazda (iPhone / iPad) görünür; seçim hemen uygulanır ve bu cihazda saklanır */
+(function zaSessizAyar(){ try{ const g = document.getElementById("sessizAyar"), s = document.getElementById("sessizSel"); if(!g || !s) return; if(!navigator.audioSession) return; g.style.display = ""; s.value = (prefsGet().sessiz === "okuma") ? "okuma" : "hepsi"; s.addEventListener("change", () => { try{ prefsSet("sessiz", s.value === "okuma" ? "okuma" : "hepsi"); if(typeof zaSesOto === "function") zaSesOto(); }catch(e){} }); }catch(e){} })();
 document.getElementById("soundToggle").addEventListener("change", (e)=>{
 soundEnabled = e.target.checked;
 });
