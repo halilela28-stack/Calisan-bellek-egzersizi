@@ -2593,7 +2593,8 @@ img.dl-tahta{height:30px;width:100%;object-fit:cover;object-position:center bott
 #dlKart .dk-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 #dlKart .dk-t b{font-size:15px;font-weight:900;color:#0A3C5F;line-height:1.2}
 #dlKart .dk-t small{font-size:12px;font-weight:800;color:#8A6400}
-#gameReward .gr-dolap{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:2px solid #F2DC9A;border-bottom-width:4px;background:#FFF6DA;color:#6B4A00;border-radius:14px;padding:6px 12px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;margin-top:4px}
+/* KURAL (Dolabıma bak standart düğme, 2026-12-21 p; kullanıcı: "Dolabı ziyaret et standart görünsün zihin adaları veya tüm oyunlar bitişte"): oyun sonundaki "Dolabıma bak" düğmesi "Haritaya dön / Oyunlara dön" ile aynı standart beyaz düğmedir (gr-btn ghost); yalnız boyu ve kupa simgesi kendine özgü */
+#gameReward .gr-dolap{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;flex:none;padding:0 14px;margin:6px 0 6px;font-size:16px}
 #gameReward .gr-dolap svg{width:26px;height:26px}
 @media (orientation:landscape) and (max-height:520px){
   #dlSheet{padding:8px}

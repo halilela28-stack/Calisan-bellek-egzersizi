@@ -746,7 +746,7 @@ renderHistory();
 }
 
 /* KURAL (görsellik, aşama 4): çalışma tamamlanınca kısa bir kutlama kartı (Zihni + değişen bir övgü) belirir; dokunmayı engellemez, 1,6 sn sonra kendiliğinden kaybolur; yarıda bırakılınca, oyun modunda, "Kutlama" kapalıyken ve Sade görünümde çıkmaz */
-const FINISH_MSGS = ["Harika iş!", "Süpersin!", "Bitti, aferin!", "Çok güzel çalıştın!", "Bravo!", "Tebrikler!"];
+const FINISH_MSGS = ["Harika iş!", "Süpersin!", "Bitti, aferin!", "Çok güzel çalıştın!", "Muhteşem!", "Tebrikler!"];
 let __finishT = null;
 function finishCard(){ try{ const e0 = document.getElementById("finishCard"); if(e0){ e0.style.top = ""; e0.style.transition = ""; } }catch(e){} try{ if(!confettiEnabled || document.documentElement.classList.contains("calm") || gameMode) return; let el = document.getElementById("finishCard"); if(!el){ el = document.createElement("div"); el.id = "finishCard"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
   const msg = FINISH_MSGS[Math.floor(Math.random() * FINISH_MSGS.length)]; const star = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.6Z" fill="#F5B301" stroke="#C98A00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
@@ -1852,7 +1852,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.20-o";
+const APP_VERSION = "2026.12.21-p";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

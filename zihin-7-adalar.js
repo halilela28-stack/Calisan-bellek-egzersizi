@@ -488,10 +488,11 @@ try{ speechSynthesis.getVoices(); const m = _ttsMissed; _ttsMissed = null;
 { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "tr-TR"; speechSynthesis.speak(u); } if(m && Date.now() - m.at < 6000){ const g0 = m.g || 0; setTimeout(() => { if(g0 !== (window.__zaSpGen || 0)) return; speakText(m.t, m.opts); }, 60); } /* kaçırılan konuşma, dokunuş bir çıkış düğmesine değilse okunur (çıkış konuşma sırasını değiştirir) */ }catch(e){} }
 /* KURAL (yönerge sürekliliği, 2026-11-09): ilk dokunuşta kaçırılan yönergenin yeniden okunması, dokunuş düzey/kişi/aşama/çalışma seçicilerine ya da açık bir menüye yapıldıysa atlanır — sayfa içi ayar değişikliği yönergeyi baştan başlatmaz */
 ["touchend","pointerup","click","keydown"].forEach(ev => document.addEventListener(ev, (e) => { try{ const t = e.target && e.target.closest ? e.target.closest("#tierRow, #playerRow, #stageRow, #exerciseRow, #exHead, .exh-pop, .exh-bd, #whoSheet") : null; if(t && e.type !== "keydown"){  _ttsMissed = null; ttsUnlock(); _ttsMissed = null; return; } }catch(err){} ttsUnlock(); }, { capture: true, passive: true }));
+/* KURAL (Bravo yok, 2026-12-21 p; kullanıcı: “Yeni sesletim Bravo’yu söyleyemiyor. Tüm bravolar yerine başka bir şey kullanalım”): uygulamanın hiçbir yazısında ve okumasında bu sözcük geçmez — Azure sesi (Emel) bu sözcüğü yanlış okuyor; yerine "Aferin", "Muhteşem" gibi sözler */
 const GAME_LINES = {
 start:   ["Hadi başlayalım!", "Hazır mısın?", "Haydi bakalım!", "Yeni bir macera!"],
 go:      ["Başla!", "Hadi!", "Şimdi!"],
-newStar: ["Harika! Yeni bir yıldız kazandın!", "Süpersin! Yıldızı kaptın!", "Bravo! Bir yıldız daha senin!", "Muhteşem! Yıldız cebinde!"],
+newStar: ["Harika! Yeni bir yıldız kazandın!", "Süpersin! Yıldızı kaptın!", "Aferin! Bir yıldız daha senin!", "Muhteşem! Yıldız cebinde!"],
 good:    ["Aferin, çok güzel!", "Harikasın!", "Çok iyi iş çıkardın!", "Tebrikler!"],
 allStars:["Vay canına! Bu duraktaki bütün yıldızları topladın!", "İnanılmaz! Hepsini topladın!"],
 faster:  ["Üstelik öncekinden daha hızlıydın!", "Bu sefer daha da hızlıydın!"],
@@ -1356,7 +1357,8 @@ function odHedefIlerle(g){ const h = g.hedef; if(!h) return null; let v = 0;
   else { try{ v = gameTotalStars() - (h.base || 0); }catch(e){ v = 0; } }
   return Math.max(0, Math.min(h.n, v)); }
 const OD_HEDEF_TUR = { gun:["gün oyna", "bu hafta"], isik:["ışık kazan", ""], yildiz:["yıldız kazan", ""] };
-function odKart(g, t){ g.kartQ = (g.kartQ || []).concat([{ t, at: todayKey() }]).slice(-4); }
+/* KURAL (sabit konuşmaların sesi, 2026-12-21 p; kullanıcı: “Bu haftanın üç görevini bitirdin” konuşması Zihin Adaları’nda eski sesle geldi): koddaki sabit cümleler (speakText, odKart, sayChain, GAME_LINES), ışık eşikleri ve takım puanı cümleleri Ses Üretici listesindedir; kullanıcının yazdığı söz içeren kartta yalnız sabit kısım okunur — liste dışı cümleyi telefonun eski sesi okur */
+function odKart(g, t, s){ g.kartQ = (g.kartQ || []).concat([Object.assign({ t, at: todayKey() }, s ? { s } : {})]).slice(-4); }   /* s: okunacak metin (kartta yazanın içinde kullanıcının yazdığı söz varsa yalnız sabit kısmı okunur — uygulama sesiyle okunabilsin) */
 (function odSarmala(){ try{ const A0 = gxAfterStop;
   gxAfterStop = function(exId, islId, info){ const g0 = gxGet(), r0 = g0.routes || 0, w0 = g0.weekGoals || 0, l0 = g0.light || 0;
     const lines = A0(exId, islId, info) || [];
@@ -1377,7 +1379,7 @@ function odKart(g, t){ g.kartQ = (g.kartQ || []).concat([{ t, at: todayKey() }])
       if((g.weekGoals || 0) > w0) odKart(g, "Bu hafta dört gün oynadın. Harika bir seri!");
       const l1 = g.light || 0; if(Math.floor(l1 / 50) > Math.floor(l0 / 50)) odKart(g, `${Math.floor(l1 / 50) * 50} ışığa ulaştın! Işıkların adaları aydınlatıyor.`);
       /* aile hedefi */
-      if(g.hedef && !g.hedef.ok){ const v = odHedefIlerle(g); if(v >= g.hedef.n){ g.hedef.ok = todayKey(); add.push({ k:"hedef", t:`Aile hedefine ulaştın: ${g.hedef.txt}` }); odKart(g, `Ailenle kurduğun hedefe ulaştın! Ödülün: ${g.hedef.txt}`); } }
+      if(g.hedef && !g.hedef.ok){ const v = odHedefIlerle(g); if(v >= g.hedef.n){ g.hedef.ok = todayKey(); add.push({ k:"hedef", t:`Aile hedefine ulaştın: ${g.hedef.txt}` }); odKart(g, `Ailenle kurduğun hedefe ulaştın! Ödülün: ${g.hedef.txt}`, "Ailenle kurduğun hedefe ulaştın! Ödülün kartta yazıyor."); } }
       try{ (window.__odEk || []).forEach(f => { try{ f(g, exId, islId, info, add); }catch(e){} }); }catch(e){}
       window.__odUsta = false; gxSave(g);
       if(isik && lines.length && lines[0].k === "light"){ /* ışık satırı tek kalır */ lines[0].t = lines[0].t.replace(/^\+(\d+) ışık/, (m, n) => `+${+n + isik} ışık`) + ", görev"; add.forEach(x => { if(x.k === "gorev") x.t = x.t.replace(/ · \+\d+ ışık$/, "").replace(/ \+\d+ ışık$/, ""); }); }
@@ -1415,7 +1417,7 @@ function odCiz(sek){ const el = document.getElementById("odulSheet"); if(!el) re
 function odKartGoster(){ try{ if(gameMode) return; const sc = document.getElementById("islandScreen"); if(!sc || sc.style.display === "none") return; const g = gxGet(); if(!(g.kartQ || []).length || document.getElementById("odKart")) return;
   const k = g.kartQ.shift(); g.kartQ.length ? 0 : delete g.kartQ; gxSave(g);
   const c = document.createElement("div"); c.id = "odKart"; c.setAttribute("role", "status"); c.innerHTML = `<div class="ok-z">${zihniSVG("cheer")}</div><div class="ok-t"><div class="ok-h">${escHTML(mascotName())}'den kart</div><div class="ok-m">${escHTML(k.t)}</div></div><button type="button" class="ok-x" aria-label="Kapat">✕</button>`;
-  document.body.appendChild(c); requestAnimationFrame(() => c.classList.add("on")); try{ sfx("star"); }catch(e){} setTimeout(() => { try{ speakText(k.t); }catch(e){} }, 350);
+  document.body.appendChild(c); requestAnimationFrame(() => c.classList.add("on")); try{ sfx("star"); }catch(e){} setTimeout(() => { try{ speakText(k.s || k.t); }catch(e){} }, 350);
   const kapat = () => { c.classList.remove("on"); setTimeout(() => { c.remove(); setTimeout(odKartGoster, 400); }, 300); };
   c.onclick = kapat; setTimeout(() => { if(c.isConnected) kapat(); }, 9000); }catch(e){} }
 (function odKartSarmala(){ try{ const M0 = gxRenderMapExtras; gxRenderMapExtras = function(){ const r = M0.apply(this, arguments); setTimeout(odKartGoster, 700); return r; }; }catch(e){} })();

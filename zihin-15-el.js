@@ -704,7 +704,7 @@ function elTurRun(o){ const { el, head, answer, TT, alive } = o, it = EL_TUR[Mat
   const atEnd = (p) => { const L = tc.G[tc.G.length - 1], dx = L[0] - p[0], dy = L[1] - p[1]; return dx * dx + dy * dy <= Math.pow(tc.tol * 1.6, 2); };
   elBind("elTurArea", { down(p){ if(fin) return; elTCDown(tc, p, "elTurInk"); },
     move(p){ if(fin) return; const ex0 = tc.exits, r = elTCMove(tc, p, "elTurInk"); if(tc.exits > ex0) hint("Çizginin dışına çıktın, şeridin içinden devam et", "#C2410C");
-      if(r === "done") return end(tc.exits <= 1, tc.exits <= 1 ? "Bravo, bayrağa vardın!" : "Bitti!");
+      if(r === "done") return end(tc.exits <= 1, tc.exits <= 1 ? "Aferin, bayrağa vardın!" : "Bitti!");
       if(atEnd(p)){ const cov = tc.nc / tc.G.length; if(cov >= 0.8) return end(tc.exits <= 1 && cov >= tc.need, "Bitti!"); hint("Bayrağa vardın ama yolun bir kısmı eksik kaldı. Eksik yeri de çiz", "#C2410C"); } },
     up(){ tc.cur = null; tc.lp = null; if(!fin && tc.nc > 0) hint("Parmağını kaldırdın. Kaldığın yerden devam et", "#2B3A8C"); } }); }
 if(!EL_HIDDEN && !PLACE_DOMS.some(d => d.k === "el")){ PLACE_DOMS.push({ k:"el", nm:"El–göz", cats:[EL_CAT], kind:"fn", run: elTurRun }); PLACE_TASK.el = "çizgiler arasında çizme"; }

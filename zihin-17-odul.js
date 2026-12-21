@@ -156,7 +156,7 @@ function dlKart(Y){ try{ if(!Y || !Y.length) return; let c = document.getElement
   try{ const card = document.getElementById("grCard"), Y = window.__dlYeni || [], yk = window.__dlYakin; window.__dlYeni = []; window.__dlYakin = null;
     if(card && yk && !Y.length){ card.insertAdjacentHTML("beforeend", `<div class="gr-line gx dl-yakin"><svg viewBox="0 0 24 24" fill="none" stroke="#2E546F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>Yakın hedef · ${escHTML(yk)}</div>`); document.getElementById("gameReward").classList.toggle("many", card.children.length > 4); }
     let b = document.getElementById("grDolap"); if(b) b.remove();
-    if(Y.length){ b = document.createElement("button"); b.type = "button"; b.id = "grDolap"; b.className = "gr-dolap"; b.innerHTML = `${DL_KUPA_SVG}<span>Dolabıma bak</span>`; b.onclick = () => { try{ sfx("pop"); }catch(e){} dlAc("", window.gxReturnTo === "all" ? "ag" : "ada"); };
+    if(Y.length){ b = document.createElement("button"); b.type = "button"; b.id = "grDolap"; b.className = "gr-btn ghost gr-dolap"; b.innerHTML = `${DL_KUPA_SVG}<span>Dolabıma bak</span>`; b.onclick = () => { try{ sfx("pop"); }catch(e){} dlAc("", window.gxReturnTo === "all" ? "ag" : "ada"); };
       if(card){ card.appendChild(b); document.getElementById("gameReward").classList.toggle("many", card.children.length > 4); } setTimeout(() => dlKart(Y), 700); } }catch(e){}
   return r; }; }catch(e){} })();
 /* girişler: Ödüller, Tüm Oyunlar, Testler, test sonucu, ana sayfa */
