@@ -256,6 +256,7 @@ button, input, select, textarea, option{ font-family:inherit; }
 @media (orientation: landscape) and (max-height: 520px){ .ds-bar{margin:4px 0 2px;padding:2px 10px} .ds-bar .ds-n{font-size:16px} .ds-bar .ds-btn{min-height:44px;padding:5px 18px;font-size:16px} }   /* art arda üç liste kuralı: yatay alçak ekranda çubuk alçak; düğme 44 px'in altına inmez (dokunma alanı) */
 /* KURAL (yatayda çubuğun yeri ayrılır, 2026-11-18): art arda dizi / liste / set düzeninde yatay ekranda tahtanın altında çubuk kadar yer baştan ayrılır — tahta Başlat'tan önce de o boyda dizilir; Başlat'a basınca çubuk o yere gelir, tahta daralıp son satır tahtanın dışına taşmaz (önceden Kelime Listesi ve Özellik ve Varlık Zor düzeyde yatayda son satır tahtadan taşıyordu) */
 @media (orientation: landscape) and (max-height: 520px){ #board.ds-res:not(.ds-live):not(.rc-board-off){margin-bottom:34px !important} }
+@media (orientation: landscape) and (max-height: 520px){ html:not(.game-mode) body #mainApp #board.ds-res:not(.ds-live):not(.rc-board-off){margin-bottom:34px !important} }   /* yatay hatırlama sayfası ekranda (2026-12-22 w): yeni yatay düzende çubuğun yeri */
 /* KURAL (art arda üç liste, 2026-11-18): küçük dikey ekranda (iPhone SE) liste çubuğu tek satırdır — "Liste 1 / 3" ile düğme yan yana, alçak */
 @media (orientation: portrait) and (max-height: 700px){ .ds-bar{flex-wrap:nowrap;gap:8px;margin:6px 0 2px;padding:5px 8px} .ds-bar .ds-n{font-size:16px;white-space:nowrap} .ds-bar .ds-btn{min-height:44px;padding:8px 12px;font-size:16px;white-space:nowrap} }
 /* KURAL (Hangileri Birlikte üç aşama, 2026-11-19): aşama çubuğu ("Aşama 1 / 3" + Sonraki aşama) kutuların üstünde; kelime kutuları dikeyde alt alta (dört kelimede 2 × 2), yatayda tek satır; doğru söylenen kelimenin kutusu standart yeşile döner (✓, beyaz yazı); kutular ve düğme 44 px'in altına inmez; küçük dikey ekranda çalışırken açıklama gizlenir, kutular alçalır — çubuk ve kutular kaydırmadan görünür */
@@ -1990,6 +1991,9 @@ html.za-testing.game-mode.za-running #ttClockRun{display:inline-flex;flex:0 0 au
   html:not(.game-mode) body #mainApp #board[data-hold]{min-height:0 !important}
   html:not(.game-mode) body #mainApp #dsBar{grid-row:12}
   html:not(.game-mode) body #mainApp #recallCheck{grid-row:13}
+  /* KURAL (yatay hatırlama sayfası ekranda, 2026-12-22 w; kullanıcı isteği — "yatay bellek tahtaları": 8 Aralık yatay düzeninden beri (1) kelimeler / şekiller kapanınca tahtanın yeri boş kalıyor, "Sonraki liste" çubuğu en alta iniyor, Kontrol listesi ekranın altında kalıp açılamıyordu; (2) Başlat'ta çubuk gelince tahta 32 px kısalıyordu (18 Kasım "yatayda çubuğun yeri ayrılır" kuralı yeni düzende işlemiyordu); (3) Konum Hatırlama'da boş daireler dururken Kontrol listesi başlığı ekran dışındaydı): tahta kapanınca çubuk ve Kontrol listesi tahtanın yerine, yönergenin hemen altına gelir, liste açılınca ekranda kalır (sığmazsa kendi içinde kayar); çalışırken sol çubuktaki gizli düğmeler yer tutmaz (tahta, çubuk ve liste başlığı birlikte sığar); Başlat'tan önce çubuğun yeri ayrılır */
+  html:not(.game-mode) body #mainApp #board.rc-board-off ~ #dsBar{grid-row:5;align-self:start;margin-top:6px}
+  html:not(.game-mode) body #mainApp #board.rc-board-off ~ #recallCheck{grid-row:6 / 12;align-self:start;max-height:100%;overflow-y:auto;box-sizing:border-box;margin-top:4px !important}
   html:not(.game-mode) body #mainApp #touchStatus{grid-row:14;margin:2px 0 0}
   html:not(.game-mode) body #mainApp #exhBack,html:not(.game-mode) body #mainApp #exhHome,html:not(.game-mode) body #mainApp #exhCloud,html:not(.game-mode) body #mainApp #exhSet,html:not(.game-mode) body #mainApp #timerResetBtn,html:not(.game-mode) body #mainApp #reshuffleBtn,html:not(.game-mode) body #mainApp #prevBtn,html:not(.game-mode) body #mainApp #nextBtn{grid-column:1;justify-self:center;align-self:center;position:relative;z-index:1;width:var(--l5rb);height:var(--l5rb);min-width:0;min-height:0 !important;margin:2px 0;padding:0 !important;border-radius:12px !important;display:flex;align-items:center;justify-content:center;font-size:14px !important;flex:none}
   html:not(.game-mode) body #mainApp #exhBack{grid-row:2}
@@ -2007,6 +2011,9 @@ html.za-testing.game-mode.za-running #ttClockRun{display:inline-flex;flex:0 0 au
   html.session-mode:not(.game-mode) body #mainApp #prevBtn,html.session-mode:not(.game-mode) body #mainApp #nextBtn,html.rec-mode:not(.game-mode) body #mainApp #prevBtn,html.rec-mode:not(.game-mode) body #mainApp #nextBtn{display:none}
   html:not(.game-mode).za-running body #mainApp #reshuffleBtn,html:not(.game-mode).za-running body #mainApp #prevBtn,html:not(.game-mode).za-running body #mainApp #nextBtn{visibility:hidden}
 }
+@media (orientation:landscape) and (max-height:520px){ html:not(.game-mode).za-running body #mainApp #reshuffleBtn,html:not(.game-mode).za-running body #mainApp #prevBtn,html:not(.game-mode).za-running body #mainApp #nextBtn{display:none} }   /* yatay hatırlama sayfası ekranda (2026-12-22 w): yatay telefonda çalışırken gizli yan düğmeler yer tutmaz — tahta, çubuk ve Kontrol listesi başlığı birlikte sığar */
+/* KURAL (çok kısa dikey ekranda çalışırken yönerge iki satır, 2026-12-22 w; kullanıcı isteği — "iPhone SE'de küçük resimler ve küçük dokunma hedefleri"): 320 × 568 sınıfı ekranda (boy ≤ 600 px) yönerge kutusu 150 – 250 px tutuyor, tahta küçülüp resimler ve dokunma hedefleri 24 – 37 px'e iniyordu. Çalışma sürerken yönerge, yatayda olduğu gibi en çok iki satır görünür (Başlat'tan önce tamamı görünür; hoparlörle yine dinlenir); açılan yer tahtaya kalır */
+@media (orientation:portrait) and (max-height:600px){ html.za-running body #mainApp #instructionBox{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:0 !important;border-bottom:8px solid transparent !important} }   /* alt boşluk saydam kenarlıktır: üçüncü satır yarım görünmez (15 Aralık yatay kuralındaki gibi) */
 @media (orientation:landscape) and (max-height:520px){
   html:not(.game-mode) body #mainApp.app:not([style*="display: none"]):not([style*="display:none"]){grid-template-columns:var(--l5rw) minmax(90px,1fr) minmax(64px,auto) auto auto auto;padding-top:13px;padding-bottom:6px}   /* KURAL (yatayda üst kenara düğme konmaz — yeni yatay düzende de, 2026-12-11 f; tam denetim bulgusu): 8 Aralık'taki sol çubuklu yatay düzende üst sıra 8 – 10 px'ten başlıyordu (Başlat / Bitir, geri, süre); 28 Kasım kuralı en az 13 px istiyor. Üst boşluk 13 px (önceden 8); tahta küçülmesin diye üst sıranın boyu 40 px (önceden 44; düğmeler zaten 40 px), yönerge kutusunun üst aralığı 5 px (önceden 6): tahtanın boyu değişmez */
   html:not(.game-mode){--l5h:40px}
@@ -2929,6 +2936,19 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
   #testResultScreen .tr-ring{width:108px;height:108px}
   #testResultScreen .tr-ch{flex-wrap:wrap;gap:6px}
   #testResultScreen .tr-ch h2{flex:1 1 120px;min-width:0}
+}
+/* KURAL (test sonucu dikey telefonda da sığar, 2026-12-22 w; kullanıcı isteği — "Bütüncül test sonuç sayfası ekrana sığmıyor"; 28 Kasım "sığan sayfa tam sığsın, hareket etmesin" kuralı): dikey telefonda sonuç sayfası 377 px (Bütüncül, 390 × 797) / 326 px (iPhone SE) taşıyor, kayıyordu. Yatayda olduğu gibi Türkiye karşılaştırmasının madde listesi "Ayrıntılar ›" düğmesinin ardındadır (açılınca sayfa yeniden kayar); puan kutusunda halka solda, test resmi · derece · fark sağda durur; "Yeniden yap · Testlere dön" ile kupa göstergesi tek satırdadır. Kalan küçük fark zaPageFit ile kapanır (yazı 11 px'in altına inmez) */
+@media (orientation:portrait) and (max-width:600px){
+  #testResultScreen .tr-more{display:inline-flex;align-items:center;align-self:flex-start;position:relative;min-height:32px;border:0;border-radius:999px;background:#EEF1FD;padding:4px 12px;font:inherit;font-size:13px;font-weight:900;color:#4F6BD8;cursor:pointer}
+  #testResultScreen .tr-more::after{content:"";position:absolute;inset:-6px -4px}
+  #testResultScreen .tr-box:not(.acik) > .tr-ul{display:none}
+  #testResultScreen .tr-score{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto 1fr;justify-content:center;align-items:center;column-gap:20px;row-gap:4px}
+  #testResultScreen .tr-score .tr-ring{grid-column:1;grid-row:1 / -1;width:116px;height:116px}
+  #testResultScreen .tr-score .tr-art{grid-column:2;grid-row:1;justify-self:center;align-self:end}
+  #testResultScreen .tr-score .tr-band{grid-column:2;grid-row:2;justify-self:center}
+  #testResultScreen .tr-score .tr-delta{grid-column:2;grid-row:3;justify-self:center}
+  #testResultScreen .tr-btns{flex-wrap:nowrap;align-items:center;gap:8px}
+  #testResultScreen .tr-btns > .ts-go,#testResultScreen .tr-btns > .ti-alt{flex:1 1 0;min-width:0;padding:0 6px;font-size:clamp(12.5px,3.6vw,14px);white-space:nowrap}
 }
 .ts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ts-card{display:flex;flex-direction:column;border-radius:20px;background:#fff;box-shadow:0 5px 0 #C3CCEE;overflow:hidden}
