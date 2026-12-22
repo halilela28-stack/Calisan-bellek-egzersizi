@@ -659,7 +659,7 @@ const FLK_DIGITS = ["1","2","3","4","5","6","7","8","9"];
 const FLK_SIMILAR = {"1":["7","4"], "2":["5","7"], "3":["8","5"], "4":["1","9"], "5":["6","3","2"],
 "6":["9","5","8"], "7":["1","2"], "8":["3","6","9"], "9":["6","8","4"]};
 const FLK_GROUPS_BY_TIER = [10, 14, 18];   /* çalışmaya özel kural: telefonda 5 / 7 / 9 satır (satır başına 2 çerçeve) */
-const PRE_FLK_GROUPS_BY_TIER = [4, 6, 8];
+const PRE_FLK_GROUPS_BY_TIER = [6, 8, 10];   /* KURAL (Ortadakini Söyle okul öncesi 6 – 8 – 10 çerçeve, 2026-12-22 x; kullanıcı isteği): okul öncesinde çerçeve sayısı düzeye göre 6 – 8 – 10'dur (4 – 6 – 8 idi); okul sonrası (rakamlar) 10 – 14 – 18 kalır */
 function flkCatOf(k){ return FLK_CATS.findIndex(c => c.includes(k)); }
 function flkPickFlanker(target, t){
 if(isPre()){

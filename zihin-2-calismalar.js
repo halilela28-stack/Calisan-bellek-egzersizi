@@ -2508,26 +2508,6 @@ renderItem: (item) => `<svg viewBox="0 0 100 100" style="width:72%;height:72%;di
 stages: [ { label: "Aşama 1 · Yönü Söyle", instruction: () => ``, example: (item) => item.d === "u" ? "yukarı" : "aşağı" }, { label: "Aşama 2 · Tersini Söyle", instruction: () => ``, example: (item) => item.d === "u" ? "aşağı" : "yukarı" } ]
 },
 {
-id: "fist",
-readingLevel: ["pre","post"],
-label: "İki Yönden Eşle",
-isMt: true, attrs: [], speedFactor: 8,
-errorLabel: "Yanlış eşleme",
-isDone: () => !!mtState && mtState.phase === "done",
-randomItem: () => ({}),
-stages: [ { label: "Benzeyen İkiliyi Bul", instruction: () => ``, example: () => `` } ]
-},
-{
-id: "rule-shift",
-readingLevel: ["pre","post"],
-label: "Kuralı Söylemeden Değiştir",
-isMt: true, attrs: [], speedFactor: 3,
-errorLabel: "Yanlış eşleme",
-isDone: () => !!mtState && mtState.phase === "done",
-randomItem: () => ({}),
-stages: [ { label: "Kuralı Keşfet, Değişince Fark Et", instruction: () => ``, example: () => `` } ]
-},
-{
 id: "reversal",
 readingLevel: ["pre","post"],
 label: "Yıldız Nerede?",
