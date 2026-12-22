@@ -188,6 +188,8 @@ div:has(> img[style*="transform:scale("]){max-width:300px;max-height:300px;margi
 
 /* ===== 55 · kimliksiz ===== */
 .emo-ic img,#board img,#placeScreen img{object-fit:contain}
+/* KURAL (tahta her soruda oynamaz · resim yeri baştan ayrılır, 2026-12-21 u; tam denetim bulgusu — Aynı mı? dikeyde üstteki örnek resim açılana kadar yer tutmuyor, tahta bir kare kısa ölçülüp sonraki karede 105 px uzuyordu): tahtadaki resim, boyu belli değilken açılmadan önce de kare yer tutar (resimler karedir); açılınca kendi oranını kullanır */
+#board img{aspect-ratio:auto 1 / 1}
 
 /* ===== 56 · kimliksiz ===== */
 #board button{min-height:40px}#board .pk-plank{padding-top:7px !important;padding-bottom:7px !important;box-sizing:content-box}#board svg circle[data-mt]{pointer-events:all}

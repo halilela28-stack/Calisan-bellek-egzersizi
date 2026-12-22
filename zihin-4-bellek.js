@@ -4895,7 +4895,7 @@ const BB2_ANIM = { fil:"elephant", tavşan:"rabbit", kedi:"cat", köpek:"dog", i
 function bb2Pics(){ const C = qzCats(), out = []; Object.entries(C).forEach(([cat, c]) => c.items.forEach(x => out.push({ n: x.n, src: x.src, cat }))); Object.entries(BB2_ANIM).forEach(([n, k]) => { const src = TA_ANIMALS[k] && TA_ANIMALS[k](); if(src) out.push({ n, src, cat:"farm" }); }); const seen = new Set(); return out.filter(x => x.src && !seen.has(x.n) && seen.add(x.n)); }
 function bb2Trials(){ const t = yzT(), pre = isPre(), K = (pre ? BB2_K.pre : BB2_K.post)[t], N = YZ_N(), bank = shuffleArray((pre ? BB2_PRE : BB2_POST)[t].slice()).slice(0, N), out = [];
   if(pre){ const P = bb2Pics(), byN = (n) => P.find(x => x.n === n);
-    bank.forEach(([tx, ans, ment]) => { const A = byN(ans); if(!A) return; const notIn = (x) => x.n !== ans && !tx.toLocaleLowerCase("tr-TR").includes(x.n);
+    bank.forEach(([tx, ans, ment]) => { const A = byN(ans); if(!A) return; const notIn = (x) => x.n !== ans && x.n !== ment && !tx.toLocaleLowerCase("tr-TR").includes(x.n);   /* KURAL (Konuyu Bul seçenekleri farklı, 2026-12-22 u; tam denetim bulgusu — hikâyede adı geçen çeldirici, adı metinde çekimli yazıldığında öteki çeldiriciler arasında ikinci kez çıkabiliyordu): adı geçen çeldirici listeye bir kez girer */
       let dis = []; if(ment && byN(ment)) dis.push(byN(ment)); const same = shuffleArray(P.filter(x => x.cat === A.cat && notIn(x))), other = shuffleArray(P.filter(x => x.cat !== A.cat && notIn(x)));
       dis = dis.concat(t === 2 ? same.concat(other) : other.concat(same)).slice(0, K - 1);   /* Zor'da çeldiriciler aynı türden (zürafa – zebra) */
       const q = "Bu hikâye en çok neyi anlatıyor?";
