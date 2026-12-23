@@ -238,18 +238,27 @@ q:[["Melis gökyüzüne kiminle baktı?","Dedesiyle"],["Neyle baktılar?","Teles
 
 
 // Kısa Hikâye: zorluk görsel destekle ayarlanır (hikâyelerin uzunluğu birbirine yakın)
-function ssNote(){ return ["Çocuk resme bakarken hikâyeyi yavaşça okuyun; resim sorularda da açık kalsın.", "Çocuk resme bakarken hikâyeyi yavaşça okuyun; <b>soruları sormadan önce resmi kapatın</b> (ekranı kendinize çevirin).", "<b>Resim yok:</b> çocuk hikâyeyi yalnızca dinleyerek takip etsin; yavaşça okuyun, sonra soruları sorun."][Math.min(currentCombo().t, 2)]; }
-function ssShowImg(){ return currentCombo().t < 2; }
+/* KURAL (Kısa Hikâye resimsiz, düzeye göre 1 – 2 – 3 cümle, 2026-12-23 zb; kullanıcı kararı — “zorluk düzeyleri aynı, aralarında bir fark yok; bu çalışma resimsiz olsun, zaten Sözel Bellek kategorisinde; düzeylere göre bir, iki ve üç cümleli olsun; her oturumda bir hikâye olsun”): önceden üç düzeyde de aynı üç cümlelik iki hikâye okunuyor, düzey yalnız resmin açık kalıp kalmamasını değiştiriyordu. Hikâye resimsizdir; Başlangıç'ta 1, Orta'da 2, Zor'da 3 cümle okunur ve 2 – 3 – 4 soru sorulur (ilk cümleye iki soru, sonraki her cümleye bir soru). Oturumda tek hikâye vardır; 16 hikâye bitmeden aynı hikâye yeniden gelmez. Hikâye ve sorular 🔊 ile kayıtlı sesten de dinletilebilir; bütün cümleler ve sorular ses listesindedir */
 const STORIES_PRE = [
-{ img:"park", text:"Ali parka gitti. Topla oynadı. Sonra eve döndü.", q:[["Kim parka gitti?","Ali"],["Ne yaptı?","Topla oynadı"],["Sonra nereye gitti?","Eve"]] },
-{ img:"apple", text:"Ece elmasını yıkadı. Elmayı yedi. Çöpünü attı.", q:[["Ece neyi yıkadı?","Elmayı"],["Sonra ne yaptı?","Yedi"],["En son ne yaptı?","Çöpünü attı"]] },
-{ img:"cat", text:"Kedi bahçeye çıktı. Bir kelebek gördü. Kelebeğin peşinden koştu.", q:[["Kim bahçeye çıktı?","Kedi"],["Ne gördü?","Kelebek"],["Ne yaptı?","Peşinden koştu"]] },
-{ img:"bed", text:"Can dişlerini fırçaladı. Pijamasını giydi. Yatağına yattı.", q:[["Can önce ne yaptı?","Dişlerini fırçaladı"],["Ne giydi?","Pijamasını"],["En son ne yaptı?","Yatağına yattı"]] },
-{ img:"rain", text:"Yağmur yağdı. Defne şemsiyesini açtı. Okula gitti.", q:[["Hava nasıldı?","Yağmurlu"],["Defne neyi açtı?","Şemsiyesini"],["Nereye gitti?","Okula"]] },
-{ img:"cake", text:"Annem kek yaptı. Kek fırında pişti. Hep birlikte yedik.", q:[["Annem ne yaptı?","Kek"],["Kek nerede pişti?","Fırında"],["Keki kim yedi?","Hep birlikte"]] },
-{ img:"bird", text:"Kuş ağaca kondu. Yuvasına çöp taşıdı. Sonra şarkı söyledi.", q:[["Kuş nereye kondu?","Ağaca"],["Ne taşıdı?","Çöp"],["Sonra ne yaptı?","Şarkı söyledi"]] },
-{ img:"shoe", text:"Mert ayakkabısını giydi. Bağcığını bağladı. Bahçeye koştu.", q:[["Mert ne giydi?","Ayakkabısını"],["Neyi bağladı?","Bağcığını"],["Nereye koştu?","Bahçeye"]] }
+{ s:["Ali parka gitti.", "Topla oynadı.", "Sonra eve döndü."], q:[["Kim parka gitti?","Ali"],["Ali nereye gitti?","Parka"],["Parkta ne yaptı?","Topla oynadı"],["Sonra nereye döndü?","Eve"]] },
+{ s:["Ece elmasını yıkadı.", "Elmayı yedi.", "Çöpünü attı."], q:[["Ece neyi yıkadı?","Elmasını"],["Elmayı kim yıkadı?","Ece"],["Sonra ne yaptı?","Elmayı yedi"],["En son ne yaptı?","Çöpünü attı"]] },
+{ s:["Kedi bahçeye çıktı.", "Bir kelebek gördü.", "Kelebeğin peşinden koştu."], q:[["Kim bahçeye çıktı?","Kedi"],["Kedi nereye çıktı?","Bahçeye"],["Ne gördü?","Kelebek"],["Sonra ne yaptı?","Peşinden koştu"]] },
+{ s:["Can dişlerini fırçaladı.", "Pijamasını giydi.", "Yatağına yattı."], q:[["Can ne yaptı?","Dişlerini fırçaladı"],["Dişlerini kim fırçaladı?","Can"],["Ne giydi?","Pijamasını"],["En son ne yaptı?","Yatağına yattı"]] },
+{ s:["Defne şemsiyesini açtı.", "Yağmurda yürüdü.", "Okula gitti."], q:[["Defne neyi açtı?","Şemsiyesini"],["Şemsiyeyi kim açtı?","Defne"],["Nerede yürüdü?","Yağmurda"],["Nereye gitti?","Okula"]] },
+{ s:["Annem kek yaptı.", "Kek fırında pişti.", "Hep birlikte yedik."], q:[["Annem ne yaptı?","Kek"],["Keki kim yaptı?","Annem"],["Kek nerede pişti?","Fırında"],["Keki kimler yedi?","Hep birlikte"]] },
+{ s:["Kuş ağaca kondu.", "Yuvasına çöp taşıdı.", "Sonra şarkı söyledi."], q:[["Kuş nereye kondu?","Ağaca"],["Ağaca kim kondu?","Kuş"],["Yuvasına ne taşıdı?","Çöp"],["Sonra ne yaptı?","Şarkı söyledi"]] },
+{ s:["Mert ayakkabısını giydi.", "Bağcığını bağladı.", "Bahçeye koştu."], q:[["Mert ne giydi?","Ayakkabısını"],["Ayakkabıyı kim giydi?","Mert"],["Neyi bağladı?","Bağcığını"],["Nereye koştu?","Bahçeye"]] },
+{ s:["Zeynep süt içti.", "Bardağını yıkadı.", "Sonra resim yaptı."], q:[["Zeynep ne içti?","Süt"],["Sütü kim içti?","Zeynep"],["Neyi yıkadı?","Bardağını"],["Sonra ne yaptı?","Resim yaptı"]] },
+{ s:["Köpek topu yakaladı.", "Topu Emre'ye getirdi.", "Emre köpeği sevdi."], q:[["Köpek neyi yakaladı?","Topu"],["Topu kim yakaladı?","Köpek"],["Topu kime getirdi?","Emre'ye"],["Emre ne yaptı?","Köpeği sevdi"]] },
+{ s:["Dedem bahçeyi suladı.", "Çiçekler açtı.", "Arılar çiçeklere kondu."], q:[["Dedem neyi suladı?","Bahçeyi"],["Bahçeyi kim suladı?","Dedem"],["Ne açtı?","Çiçekler"],["Çiçeklere ne kondu?","Arılar"]] },
+{ s:["Elif kitabını açtı.", "Bir masal okudu.", "Sonra uyudu."], q:[["Elif neyi açtı?","Kitabını"],["Kitabı kim açtı?","Elif"],["Ne okudu?","Masal"],["Sonra ne yaptı?","Uyudu"]] },
+{ s:["Balıkçı denize açıldı.", "Ağını attı.", "Üç balık tuttu."], q:[["Balıkçı nereye açıldı?","Denize"],["Denize kim açıldı?","Balıkçı"],["Neyi attı?","Ağını"],["Kaç balık tuttu?","Üç"]] },
+{ s:["Tavşan havuç buldu.", "Havucu yuvasına taşıdı.", "Yavrularıyla yedi."], q:[["Tavşan ne buldu?","Havuç"],["Havucu kim buldu?","Tavşan"],["Havucu nereye taşıdı?","Yuvasına"],["Kiminle yedi?","Yavrularıyla"]] },
+{ s:["Ninem çorba pişirdi.", "Sofrayı kurdu.", "Hepimizi çağırdı."], q:[["Ninem ne pişirdi?","Çorba"],["Çorbayı kim pişirdi?","Ninem"],["Neyi kurdu?","Sofrayı"],["Kimi çağırdı?","Hepimizi"]] },
+{ s:["Deniz eldivenini giydi.", "Kardan adam yaptı.", "Burnuna havuç taktı."], q:[["Deniz ne giydi?","Eldivenini"],["Eldiveni kim giydi?","Deniz"],["Ne yaptı?","Kardan adam"],["Burnuna ne taktı?","Havuç"]] }
 ];
+let _ssSira = null;
+function ssPick(){ const t = Math.max(0, Math.min(currentCombo().t, 2)); if(!_ssSira) _ssSira = mkCycle(STORIES_PRE.map((x, i) => i)); const st = STORIES_PRE[_ssSira()]; return { text: st.s.slice(0, t + 1).join(" "), q: st.q.slice(0, t + 2) }; }
 let storyChecked = {};
 function rememberStory(id){ const d = delayGet("story"); if(!d || d.id !== id) delaySet("story", { id }); }
 function lastStory(){ return delayGet("story"); }
@@ -570,9 +579,12 @@ st.seq.push(Math.floor(Math.random() * st.pads)); st.pos = 0; st.phase = "play";
 st.seq.forEach((k, j) => mtLater(() => smnFlash(k, c.ms * 0.7), 500 + j * c.ms)); mtLater(() => { st.phase = "input"; renderMtBoard(); }, 500 + st.seq.length * c.ms); }
 function stopResp(d){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "go") return; if(tr.stop && st.red){ mtErr(); } else if(tr.stop && !st.red){ /* dur işaretinden önce basıldı: geçerli yanıt sayılır */ if(d !== tr.dir) mtErr(); else gameSfx("correct"); } else if(d !== tr.dir) mtErr(); else gameSfx("correct");
 st.phase = "fb"; renderMtBoard(); mtLater(NEW_MT.next, 350); }
-function rhyEval(){ const st = mtState, tr = st.trials[st.ti], T = st.taps; let ok = T.length === tr.L;
+/* KURAL (Ritim Tekrarı ek süre ve vuruş geri bildirimi, 2026-12-23 zb; kullanıcı isteği — “tekrar edilirken oyun etkinliği bitirmeden 1,5 saniyeye kadar ek hak versin; verilen ritim kadar vuruş yaparsa vuruşla ilgili geri dönüt versin”): çocuk ritim kadar vuruş yapınca deneme o anda değerlendirilir ve vuruşla ilgili geri bildirim verilir (“Aynı ritim!” / “Vuruş sayısı tamam, ritim biraz farklıydı”). Vuruşlar eksik kalırsa deneme hemen bitmez: son vuruştan sonra ritmin en uzun aralığı kadar ve ayrıca 1,5 sn beklenir (her vuruş süreyi baştan başlatır); bu sürede vuruş gelmezse deneme kendiliğinden değerlendirilir ve “Eksik vuruş: 3/5” yazar — “Bitti” düğmesine basmak gerekmez. İlk vuruştan önce süre işlemez. Geri bildirim, sıradaki ritim başlamadan 1,5 sn (doğruda 1,0 sn) ekranda kalır */
+const RHY_EK_MS = 1500, RHY_BIRIM_MS = 420;
+function rhyBekle(){ const st = mtState; if(!st || st.kind !== "rhy") return; const tok = st._rt = (st._rt || 0) + 1, ti = st.ti; mtLater(() => { if(mtState === st && st.ti === ti && st.phase === "input" && st._rt === tok && st.taps.length) rhyEval(); }, 2 * RHY_BIRIM_MS + RHY_EK_MS); }
+function rhyEval(){ const st = mtState, tr = st.trials[st.ti], T = st.taps; let ok = T.length === tr.L; st._rt = (st._rt || 0) + 1; st.lastN = T.length;
 if(ok && tr.L > 1){ const d = T.slice(1).map((x, i) => x - T[i]), mn = Math.min(...d), cat = d.map(x => x > mn * 1.45 ? 2 : 1); ok = cat.every((c, i) => c === tr.iv[i]); }
-if(ok) gameSfx("correct"); else mtErr(); st.last = ok; st.phase = "fb"; renderMtBoard(); mtLater(NEW_MT.next, ok ? 700 : 1500); }
+if(ok) gameSfx("correct"); else mtErr(); st.last = ok; st.phase = "fb"; renderMtBoard(); mtLater(NEW_MT.next, ok ? 1000 : 1500); }
 /* KURAL (kelimeler aralıklı okunur, 2026-11-19; kullanıcı kararı): birbirinden ayırt edilmesi gereken kelimeler tek seslendirmede art arda okunmaz — her kelime AYRI seslendirilir ve aralarında belirgin bir sessizlik olur (kelimenin tahmini okunma süresi + aralık). Sonu Benziyor mu? (iki kelime, arada yaklaşık 0,8 sn sessizlik), Aynı Sesle Başlayanı Bul'da "Adları dinle" (resim adları tek tek), Çift Eşleme'de çiftin iki kelimesi ve Değerlendirme turunun dinleme sorusundaki kelimeler böyle okunur. "Bir daha dinle" de aynı biçimde okur; çocuk cevap verince ya da soru değişince kalan kelimeler okunmaz. Önceden kelimeler "kedi… yedi" gibi tek seslendirmede okunuyor, ses motoru araya duraklama koymadığı için kelimeler ayırt edilemiyordu */
 const WORD_GAP_MS = 700;
 const CLUE_RATE = 0.85;   /* İpucuyla Bul okuma akışı kuralı: ipuçları ve "Hangisi?" aynı hızda */
@@ -1951,8 +1963,9 @@ function toneBeep(f){ zaAudioPlay((ctx) => stimTone(ctx, f, ctx.currentTime + 0.
 function toneOk(x){ for(let j = 2; j < x.length; j++) if(x[j] === x[j-1] && x[j] === x[j-2]) return false; for(let j = 3; j < x.length; j++) if(x[j] === x[j-2] && x[j-1] === x[j-3] && x[j] !== x[j-1]) return false; return new Set(x).size >= Math.min(3, x.length - 1); }
 function toneTrials(){ const t = currentCombo().t, L = (isPre() ? [2, 3, 4] : [3, 4, 5])[t], out = [], N = dzSay(4, 4); for(let i = 0; i < N; i++){ let x, g = 0; do{ x = Array.from({length:L}, () => Math.floor(Math.random() * 4)); } while(g++ < 200 && (!toneOk(x) || (out.length && x.join() === out[out.length - 1].join()))); out.push(x); } return out; }
 const WS_MIRROR_OK = new Set(["t-car","t-train","t-kite","t-puzzle","t-ball","h-cup","h-scissors","h-lamp","h-comb","h-broom","h-clock","f-banana","f-grapes","f-cucumber","f-apple"]);   /* ayna görüntüsü belirgin farklı olan resimler (gözle seçildi); simetrik nesnelerde ayna = aslı */
-function wsTrials(){ const t = currentCombo().t, pre = isPre(), N = pre ? 5 : 6, pool = picPool();
-return Array.from({length:N}, () => { const usesFlip = pre ? t >= 1 : true; let a, b, c; if(usesFlip){ const ok = pool.filter(x => WS_MIRROR_OK.has(x.k)); a = randomItem(ok.length ? ok : pool); [b, c] = shuffleArray(pool.filter(x => x !== a)).slice(0, 2); } else [a, b, c] = shuffleArray(pool).slice(0, 3);
+/* KURAL (Hangisini Gördün turlarında aynı resim yinelenmez, 2026-12-23 zb; son denetim bulgusu — okul öncesi Orta'da 5 turun ikisinde art arda aynı resim soruldu): her turun hedef resmi ayrı ayrı rastgele seçiliyordu; bir oturumda sorulan resim, seçilebilecek başka resim varken yeniden sorulmaz */
+function wsTrials(){ const t = currentCombo().t, pre = isPre(), N = pre ? 5 : 6, pool = picPool(), kul = new Set(), taze = (L) => { const y = L.filter(x => !kul.has(x)); return y.length ? y : L; };
+return Array.from({length:N}, () => { const usesFlip = pre ? t >= 1 : true; let a, b, c; if(usesFlip){ const ok = pool.filter(x => WS_MIRROR_OK.has(x.k)); a = randomItem(taze(ok.length ? ok : pool)); } else a = randomItem(taze(pool)); kul.add(a); [b, c] = shuffleArray(pool.filter(x => x !== a)).slice(0, 2);
 const im = (x, o) => `<div style="width:100%;height:100%;position:relative;${o.flip ? "transform:scaleX(-1);" : ""}${o.hue ? "filter:hue-rotate(" + o.hue + "deg) saturate(1.3);" : ""}">${qzPic(x.src)}${o.patch ? `<div style="position:absolute;left:${o.patch[0]}%;top:${o.patch[1]}%;width:30%;height:30%;background:var(--panel);border-radius:50%"></div>` : ""}</div>`;
 const orig = im(a, {}); let lures = pre ? [[im(b, {}), im(c, {})], [im(a, { flip:true }), im(b, {})], [im(a, { flip:true }), im(a, { hue:150 }), im(b, {})]][Math.min(t, 2)] : t === 0 ? [im(a, { flip:true }), im(b, {})] : t === 1 ? [im(a, { flip:true }), im(a, { hue:150 }), im(b, {})] : [im(a, { flip:true }), im(a, { hue:150 }), im(a, { patch:[30 + Math.random() * 20, 25 + Math.random() * 30] }), im(b, {})];   /* seçenek: Okul Öncesi 3-3-4, Okul Sonrası 3-4-5 */
 const opts = shuffleArray([orig].concat(lures)); return { study: orig, opts, ans: opts.indexOf(orig), ms: pre ? [3000, 2600, 2200][Math.min(t, 2)] : [2200, 1800, 1500][t] }; }); }
@@ -2125,16 +2138,7 @@ const uygun = (i) => ty === "after" ? !(i > k) : ty === "before" ? !(i < k) : tr
 const idx = shuffleArray([...Array(n).keys()].filter(i => i === k || uygun(i))).slice(0, pre ? Math.min(3, n) : n); if(!idx.includes(k)) idx[0] = k; const ord = shuffleArray(idx);
 const img = (src) => `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain">`;
 return { stim:"", opts: ord.map(i => img(S.im[i])), ans: ord.indexOf(k), say: S.tx.join(" ") + " " + q, prompt:`<b>${q}</b>`, replay:true, fixed:true, cell:110 }; }); }
-const RHYME_DONE = { pre:[ { t:0, q:"“Minik kedi süt içer, bıyığından süt …”", a:"düşer" }, { t:0, q:"“Yağmur yağar şıp şıp şıp, kurbağalar zıp zıp …”", a:"zıp" }, { t:0, q:"“Ay doğdu, gece oldu; gökyüzü yıldızla …”", a:"doldu" },
-{ t:1, q:"“Rüzgâr eser, yapraklar uçar; sincap ağaca hemen …”", a:"kaçar" }, { t:1, q:"“Saat tik tak, tik tak çalar; sabah olunca herkes …”", a:"kalkar" }, { t:1, q:"“Kurbağa vrak vrak der, sinek görünce hemen …”", a:"yer" },
-{ t:2, q:"“Ördek yüzer gölde, yavrusu hep …”", a:"önde" }, { t:2, q:"“Annem pasta yapar, mutfak mis gibi …”", a:"kokar" },
-{ t:0, q:"“Kuşlar uçar pır pır pır, kalbim atar tıp tıp …”", a:"tıp" },
-{ t:1, q:"“Arı vız vız dolaşır, çiçeklere hemen …”", a:"ulaşır" },
-{ t:1, q:"“Tavşan zıplar hop hop hop, elinde bir kırmızı …”", a:"top" },
-{ t:2, q:"“Bulut geldi, hava karardı; yağmur yağdı, her yer …”", a:"ıslandı" },
-{ t:2, q:"“Dedem bahçeyi sular, güller sabah erken …”", a:"açar" },
-{ t:2, q:"“Tren gider çuf çuf çuf, bacasından duman puf puf …”", a:"puf" },
-{ t:2, q:"“Gökte uçar uçurtma, ipini sakın …”", a:"bırakma" } ] };
+
 
 const PK_COLS = [["kırmızı",ACC.kirmizi],["mavi",ACC.mavi],["sarı",ACC.sari],["yeşil",ACC.yesil]];
 /* KURAL (hedef değişimi adil, 2026-12-04; tam oyun denetimi — Balon Patlat'ta hatasız oynayan oyuncuya hata yazılıyordu): Balon Patlat ve Kelime Avcısı'nda hedef oyun ortasında değişir. (1) Hedef değiştiği anda zaten ekranda olan balon / sözcük yeni hedeften olsa bile kaçarsa hata sayılmaz — çocuğun yetişmesine olanak yoktur (tepeye varmak üzeredir); dokunulursa puan verir. (2) Değişimden sonraki 1 saniye içinde eski hedefe dokunmak hata sayılmaz (parmak yoldadır); puan da vermez */
@@ -3122,7 +3126,7 @@ mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); sayTask(isPre
 who(){ const st = mtState; st.phase = "study"; st.si = -1; renderMtBoard();   /* Kim Söyledi üç deneme kuralı */
 sayChain(st.study.map(it => `${st.ppl[it.p].nm}: ${it.x.n}.`), { lead: 300, gap: isPre() ? 800 : 600, ok: () => mtState === st && st.phase === "study", each: (k) => { st.si = k; renderMtBoard(); },
   done: () => { st.phase = "ask"; st.qi = 0; renderMtBoard(); if(st.mode === 2) sayTask(`${st.ppl[st.test[0].p].nm} ne söyledi?`); else if(zaSayOnce("Bunu kim söyledi?")) sayTask("Bunu kim söyledi?"); } }); },
-rhy(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "play"; st.taps = []; st.pulse = -1; renderMtBoard(); const unit = 420;
+rhy(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "play"; st.taps = []; st.pulse = -1; st.lastN = null; renderMtBoard(); const unit = RHY_BIRIM_MS;
 let at = 500; const times = [at]; tr.iv.forEach(u => { at += u * unit; times.push(at); });
 drumPlan(times, (k) => { st.pulse = k; const d = document.getElementById("rhyDrum"); if(d){ d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); } });   /* davul sesi ve ritim zamanlaması kuralı */
 mtLater(() => { st.phase = "input"; renderMtBoard(); }, at + 700); },
@@ -3341,7 +3345,7 @@ cgt(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") retu
 hear(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input" || st.found[i] || st.bad[i]) return;
 if(tr.heard.includes(tr.opts[i])){ st.found[i] = 1; gameSfx("correct"); renderMtBoard();
 if(Object.keys(st.found).length >= tr.heard.length){ st.phase = "fb"; mtLater(NEW_MT.next, 700); } }
-else { st.bad[i] = 1; mtErr(); renderMtBoard(); } },
+else { st.bad[i] = 1; mtErr(); if(Object.keys(st.bad).length >= tr.heard.length){ st.phase = "fb"; st.reveal = true; renderMtBoard(); mtLater(() => { st.reveal = false; NEW_MT.next(); }, 1500); }   /* Duyduklarını Bul'da Bitti düğmesi yok kuralı */ else renderMtBoard(); } },
 dir(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input" || st.marks[i]) return;
 if(tr.ord[st.pos] === i){ st.marks[i] = "ok"; st.pos++; gameSfx("correct"); renderMtBoard(); if(st.pos >= tr.ord.length){ st.phase = "fb"; mtLater(NEW_MT.next, 700); } }
 else { st.marks[i] = "bad"; mtErr(); st.phase = "fb"; st.reveal = true; renderMtBoard(); mtLater(() => { st.reveal = false; NEW_MT.next(); }, 1600); } },
@@ -3369,7 +3373,7 @@ mmath(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") retu
 who(i){ const st = mtState, it = st.test[st.qi]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; const ok = st.mode === 2 ? it.opts[i] === it.x : i === it.p; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard();
 mtLater(() => { st.qi++; st.pick = null; if(st.qi >= st.test.length){ if(st.rounds && st.ri < st.rounds.length - 1){ st.ri++; st.study = st.rounds[st.ri].study; st.test = st.rounds[st.ri].test; st.qi = 0; NEW_MT.start.who(); return; }   /* Kim Söyledi üç deneme kuralı: sıradaki deneme */ mtFinish(); return; } st.phase = "ask"; renderMtBoard(); if(st.mode === 2) sayTask(`${st.ppl[st.test[st.qi].p].nm} ne söyledi?`); }, ok ? 550 : 1300); },
 rhy(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; st.taps.push(tapTime()); drumAt(); const d = document.getElementById("rhyDrum"); if(d){ d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); }
-const c = document.getElementById("rhyCnt"); if(c) c.textContent = `${st.taps.length}/${tr.L}`; if(st.taps.length >= tr.L) rhyEval(); },
+const c = document.getElementById("rhyCnt"); if(c) c.textContent = `${st.taps.length}/${tr.L}`; if(st.taps.length >= tr.L) rhyEval(); else rhyBekle(); },   /* Ritim Tekrarı ek süre kuralı */
 mem(i){ const st = mtState; if(st.phase !== "input" || st.lock || st.done[i] || st.open.includes(i)) return; st.open.push(i); gameSfx("pop"); renderMtBoard();
 if(st.open.length === 2){ const [a, b] = st.open; if(st.cards[a].x === st.cards[b].x){ st.done[a] = st.done[b] = 1; st.open = []; gameSfx("correct"); renderMtBoard(); if(Object.keys(st.done).length === st.cards.length){ st.phase = "fb"; mtLater(() => mtFinish(` Açma denemesi: ${st.miss + st.P}, eşleşmeyen: ${st.miss}.`), 500); } }
 else { st.miss++; if(st.miss > st.P) mtErr(); st.lock = true; mtLater(() => { st.open = []; st.lock = false; renderMtBoard(); }, 900); } } },
@@ -3601,8 +3605,8 @@ if(st.kind === "hear"){
 const tr = st.trials[ti];
 if(st.phase === "listen") return { info:"<b>Dinle…</b>", body: dots + SPEAKER_HTML(true) };
 info = `<b>Duyduklarına</b> dokun · ${Object.keys(st.found).length}/${tr.heard.length}`;
-body = dots + grid(tr.opts, (x, i, c) => pic(x, i, c, st.found[i] ? "ok" : st.bad[i] ? "bad" : (st.reveal && tr.heard.includes(x) ? "ok" : "")), 84, isLs ? H - 95 : H - 60) +
-`<div class="wm-btns" style="margin:8px auto 0"><button type="button" class="wm-btn same" data-mtbtn="hear-done">Bitti</button></div>`;
+/* KURAL (Duyduklarını Bul'da Bitti düğmesi yok, 2026-12-23 zb; kullanıcı isteği — “oyun içindeki Bitti yazısını kaldır; çünkü otomatik kaydediyor”): adı okunan resimlerin hepsine dokununca tur kendiliğinden biter, tahtada “Bitti” düğmesi bulunmaz ve yönerge “sonra Bitti'ye bas” demez. Çocuk takılıp kalmasın diye okunan resim sayısı kadar yanlışa dokununca doğru resimler gösterilir ve sıradaki tura geçilir (her yanlış dokunuş bir hata; bulunamayanlar ayrıca sayılmaz) */
+body = dots + grid(tr.opts, (x, i, c) => pic(x, i, c, st.found[i] ? "ok" : st.bad[i] ? "bad" : (st.reveal && tr.heard.includes(x) ? "ok" : "")), 84, isLs ? H - 30 : H - 12);
 } else if(st.kind === "dir"){
 const tr = st.trials[ti];
 if(st.phase === "listen") return { info:"<b>Dinle…</b>", body: dots + SPEAKER_HTML(true) };
@@ -3701,7 +3705,7 @@ else { const it = st.test[Math.min(st.qi, st.test.length - 1)], kq = whoFitK(isL
 body = wd + `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center"><div class="wm-card" style="width:${cz}px;height:${cz}px;padding:6px"><img src="${it.x.src}" alt="" style="width:100%;height:100%;object-fit:contain"></div><div style="display:flex;gap:10px;justify-content:center">${st.ppl.map((pp, i) => `<div class="wm-pic${st.phase === "fb" ? (i === it.p ? " ok" : (i === st.pick ? " bad" : "")) : ""}" data-mt="${i}" style="width:${ow}px;height:${oh}px;flex-direction:column;padding:4px"><div style="width:${fz}px;height:${fz}px">${fimg(pp.i)}</div><b style="font-size:${kq < 0.8 ? 13 : 15}px">${pp.nm}</b></div>`).join("")}</div></div>`; }
 } else if(st.kind === "rhy"){
 const tr = st.trials[ti];
-info = st.phase === "play" ? "<b>Dinle…</b>" : st.phase === "input" ? `<b>Sıra sende!</b> Aynı ritimle vur · <span id="rhyCnt">${st.taps.length}/${tr.L}</span>` : (st.last ? "<b>Aynı ritim!</b>" : "Ritim biraz farklıydı");
+info = st.phase === "play" ? "<b>Dinle…</b>" : st.phase === "input" ? `<b>Sıra sende!</b> Aynı ritimle vur · <span id="rhyCnt">${st.taps.length}/${tr.L}</span>` : (st.last ? "<b>Aynı ritim!</b>" : st.lastN != null && st.lastN < tr.L ? `<b>Eksik vuruş:</b> ${st.lastN}/${tr.L}` : st.lastN === tr.L ? "Vuruş sayısı tamam, <b>ritim biraz farklıydı</b>" : "Ritim biraz farklıydı");
 const drum = `<button type="button" id="rhyDrum" class="rhy-drum" ${st.phase === "input" ? `data-mt="0"` : ""}>🥁</button>`, done = st.phase === "input" ? `<div class="wm-btns" style="margin:10px auto 0"><button type="button" class="wm-btn diff" data-mtbtn="rhy-done">Bitti</button></div>` : "";
 body = isLs ? dots + `<div style="display:flex;gap:20px;align-items:center;justify-content:center">${drum}${done}</div>` : dots + drum + done;
 } else if(st.kind === "mem"){

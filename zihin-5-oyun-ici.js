@@ -854,7 +854,7 @@ const INSTR_SHORT = {
 "face-go":          [() => Q(`Ekrana yüzler tek tek gelecek. Her yüz gelince DOKUN'a bas. Ama ${trUpper(FACE_NAMES[fgStop])} yüz gelince dokunma, bekle.`)],
 "switch-touch":     [() => Q("Ekrana ön ya da arka tarafı görünen taşıtlar gelecek. Çerçeve yeşilse gördüğünle aynı tarafa, çerçeve turuncuysa ters tarafa dokun: yeşilde önü gördüysen ön'e, turuncuda önü gördüysen arka'ya.")],
 
-"hear-find":        [() => Q("Ekranda resimler var. Bazılarının adı okunacak; dinle ve aklında tut. Bitince adı okunan resimlere dokun; sonra Bitti'ye bas.")],
+"hear-find":        [() => Q("Ekranda resimler var. Bazılarının adı okunacak; dinle ve aklında tut. Bitince adı okunan resimlere dokun.")],
 "dir-follow":       [() => Q("Ekranda resimler var. Sana hangi resimlere, hangi sırayla dokunacağını söyleyeceğim; dinle ve aklında tut. Bitince söylediğim sırayla resimlere dokun.")],
 "vis-miss":         [() => Q("Ekranda resimler var; hepsine iyi bak ve aklında tut. Sonra resimlerden biri kaybolacak. Hangi resmin eksik olduğunu bul; alttan ona dokun.")],
 "vis-chg":          [() => Q("Ekranda resimler var; hepsine iyi bak ve aklında tut. Sonra resimlerden biri değişecek, yerine başka bir resim gelecek. Değişen resme dokun.")],
@@ -911,7 +911,6 @@ const INSTR_SHORT = {
 "finger-trace":     [() => Q("Ekranda bir top var. Parmağını topun üstüne koy. Top nereye giderse parmağınla onunla birlikte git; parmağını kaldırma.")],
 "eye-count":        [() => `Çocuğa söyleyin: ${Q(!isPre() && currentCombo().t === 2 ? "Ekranda karışık şekiller var. Parmağını kullanmadan, sadece yıldızları gözünle soldan sağa say. Bitince Devam'a bas ve saydığın sayıya dokun." : "Ekranda şekiller var. Parmağını kullanmadan, sadece gözünle soldan sağa say. Bitince Devam'a bas ve saydığın sayıya dokun.")}`],
 "listen-answer":    [() => Q("Sana kısa bir hikâye okunacak; dikkatle dinle. Sonra hikâyedeki bir an sorulacak. Resimlerden o anı gösterene dokun.")],
-"rhyme-done":       [() => `Okuyun: ${Q("Sana bir tekerleme okuyacağım ama sonunu söylemeyeceğim. Dinle; sonunu sen tamamla.")}`],
 "new-word":         [() => Q("Ekranda yeni arkadaşlar var; her birinin adını duyacaksın. Adlarını dinle ve aklında tut. Sonra bir ad sorulacak; o arkadaşı bul ve ona dokun.")],
 "sent-pic":         [() => isPre() ? Q("Bir cümle okunacak; dinle. Sonra ekrandaki resimlere bak; cümlede anlatılana uyan resme dokun.") : Q("Ekranda bir cümle var; oku ve dinle. Altındaki resimlerden cümlede anlatılana tam uyan resme dokun.")],
 "pair-match":       [() => Q("Her satıra dikkatle bak. Satırda birbirinin tıpatıp aynısı olan iki kart var; o ikisine dokun.")],
@@ -1039,7 +1038,7 @@ const INSTR_SHORT = {
 "word-pairs":       [() => Q("Ekranda ikişer ikişer kelimeler gelecek; her ikili birbirinin eşi. İzle ve dinle. Sonra ikilinin ilk kelimesi gelecek; eşine dokun. İkinci turda yeni kelimeler gelecek."), () => Q("Her sayının bir kelimesi var; sayı ve kelimesi birlikte gelecek, aklında tut. Sonra yalnız sayı gelecek; kelimesine dokun. İkinci turda yeni kelimeler gelecek."), () => Q("Her çocuk bir şehirde yaşıyor; adı ve şehri birlikte gelecek, aklında tut. Sonra yalnız adı gelecek; şehrine dokun. İkinci turda yeni adlar gelecek.")],   /* Kelime Çiftleri dokunmalı kuralı */
 "mixed-span":       [() => `Göstermeden okuyun: ${Q("Sana bazı şeyler söyleyeceğim; sayılar, kelimeler karışık olabilir. Dikkatle dinle; bitince söylediklerimi aynı sırayla tekrar et.")}`],
 "story-recall":     [() => `Okuyun: ${Q("Sana bir hikâye okuyacağım; dikkatle dinle. Bitince hikâyede hatırladığın her şeyi bana anlat. Sonra sana hikâyeyle ilgili sorular soracağım.")}`, () => `Aşama 1'deki hikâyeyi okumadan sorun: ${Q("Az önce okuduğum hikâyeyi hatırlıyor musun? Onu bana baştan sona yeniden anlat.")}`],
-"short-story":      [() => `Okuyun: ${Q("Ekrandaki resme bak; ben sana onunla ilgili kısa bir hikâye okuyacağım. Dikkatle dinle. Bitince sana sorular soracağım, cevapla.")}`],
+"short-story":      [() => `Okuyun: ${Q("Sana kısa bir hikâye okuyacağım. Dikkatle dinle. Bitince sana sorular soracağım, cevapla.")}`],
 "pic-seq-say":      [() => `Resimler tek tek görünecek. Kapanınca: ${Q("Resimler tek tek gelecek; her birine iyi bak ve aklında tut. Resimler kapanınca gördüğün resimleri sırayla söyle.")}`],
 "pic-seq-touch":    [() => Q("Ekranda resimler var. Bazılarının adı sırayla okunacak; dinle ve sırayı aklında tut. Bitince resimlere duyduğun sırayla dokun.")],
 /* KURAL (Ardıl İşlemleme yönergeleri, 2026-11-26): önce ne olacağı, sonra ne yapılacağı; ekrandaki ve yapılacak işle birebir */
@@ -1268,7 +1267,6 @@ return {
 "pic-order":[0, "Hikâye Kur", "Resimlerden kısa bir hikâye uydur; hikâye sırayı hatırlatır."],
 "finger-trace":[0, "Gözün Topta", "Gözünü toptan ayırma; parmağın gözünü izlesin."],
 "listen-answer":[0, "Önce–Sonra", "Hikâyeyi dinlerken 'önce, sonra, en son' diye içinden sırala."],
-"rhyme-done":[0, "Ritimle Söyle", "Tekerlemeyi el çırparak, ritimle söyle; son sözcük kendiliğinden gelir."],
 "new-word":[0, "Adı Bir Şeye Bağla", "Adı yaratığın bir özelliğiyle bağla: 'Tomi'nin tek gözü var'."],
 "sent-pic":[0, "Kim Kime?", "Kendine sor: Kim yapıyor? Kime yapıyor? Sonra resimlere bak."],
 "pair-match":[0, "Sistemli Tara", "Soldan başla; ilk tanenin aynısını ara, yoksa ikinciye geç."],

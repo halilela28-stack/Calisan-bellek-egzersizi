@@ -1584,9 +1584,10 @@ id: "short-story",
 readingLevel: ["pre"],
 label: "Kısa Hikâye",
 isAuditory: true, attrs: [], errorLabel: "Yanlış cevap sayısı",
-audTrials: () => shuffleArray(STORIES_PRE).slice(0, 2),
-audRender: (tr) => `<div class="aud-list"><div class="aud-note">${ssNote()} Yanlış ya da cevapsız soruları hata sayısına ekleyin.</div>` +
-tr.map((st, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body">${ssShowImg() ? `<img src="${STORY_PRE_IMAGES[st.img]}" alt="" style="display:block;width:min(240px,70%);aspect-ratio:1;object-fit:contain;margin:2px auto 8px;border-radius:14px;background:#fff">` : ""}<div style="font-size:20px;font-weight:800;line-height:1.45">${st.text}</div>${st.q.map(q => `<div style="margin-top:4px"><b>${q[0]}</b> <span class="aud-key" style="display:inline">→ ${q[1]}</span></div>`).join("")}</div></div>`).join("") + `</div>`,
+audTrials: () => [ssPick()],   /* Kısa Hikâye resimsiz, düzeye göre 1 – 2 – 3 cümle kuralı: oturumda tek hikâye */
+audRender: (tr) => `<div class="aud-list"><div class="aud-note">Hikâyeyi bir kez, doğal hızla okuyun ya da 🔊 ile dinletin; sonra soruları sorun. Yanlış ya da cevapsız soruları hata sayısına ekleyin.</div>` +
+tr.map((st) => `<div class="aud-row"><div class="aud-body" style="display:flex;align-items:center;gap:10px;justify-content:space-between"><div style="font-size:20px;font-weight:800;line-height:1.45">${st.text}</div>${sayBtn(st.text)}</div></div>` +
+st.q.map((q, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body" style="display:flex;align-items:center;gap:10px;justify-content:space-between"><div><div style="font-weight:800;font-size:17px;line-height:1.35">${q[0]}</div><div class="aud-key">→ ${q[1]}</div></div>${sayBtn(q[0])}</div></div>`).join("")).join("") + `</div>`,
 randomItem: () => ({}),
 stages: [ { label: "Dinle ve Cevapla", instruction: () => ``, example: () => `` } ]
 },
@@ -3124,17 +3125,6 @@ isMt: true, attrs: [], speedFactor: 9,
 isDone: () => !!mtState && mtState.phase === "done",
 randomItem: () => ({}),
 stages: [ { label: "Dinle ve Seç", instruction: () => ``, example: () => `` } ]
-},
-{
-id: "rhyme-done",
-readingLevel: ["pre"],
-label: "Tekerlemeyi Tamamla",
-isAuditory: true, attrs: [], errorLabel: "Tamamlayamadığı tekerleme",
-
-audTrials: () => { ckMarks = {}; return lcBuild(RHYME_DONE); },
-audRender: (items) => lcRender(items, ["Tekerlemeyi iki kez birlikte söyleyin, sonra son sözcüğü söylemeden durun; çocuk tamamlasın.", "Tekerlemeyi bir kez söyleyin, sonra son sözcüğü söylemeden durun; çocuk tamamlasın.", "Tekerlemeyi bir kez söyleyin; çocuk tekerlemenin tamamını kendisi tekrar etsin."][currentCombo().t]),
-randomItem: () => ({}),
-stages: [ { label: "Dinle ve Tamamla", instruction: () => ``, example: () => `` } ]
 },
 {
 id: "pk-balloon",
