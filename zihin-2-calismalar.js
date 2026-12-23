@@ -1422,7 +1422,7 @@ id: "span-listen",
 readingLevel: ["pre","post"],
 label: "Dinleme ve Okuma Aralığı", preLabel: "Dinleme Aralığı",
 oldLabels: ["Dinleme Aralığı", "Okuma Aralığı"],
-/* KURAL (Dinleme ve Okuma Aralığı tek sayfa, 2026-11-17): Dinleme Aralığı ve Okuma Aralığı tek sayfadır. Aşama 1 · Dinle: yetişkin cümleleri okur, çocuk yalnız doğru mu yanlış mı söyler (akılda tutma yok); yanlış söylediği cümleler Hata sayısına yazılır. Cümle sayısı okul öncesi 4 / 6 / 9, okul sonrası 6 / 9 / 12. Aşama 2 · Oku + Hatırla: eski Okuma Aralığı (yalnız okul sonrası; okul öncesinde bu aşama yoktur). Eski "Okuma Aralığı" ödevleri ve sonuçları bu sayfanın Aşama 2'sine bağlanır */
+/* KURAL (Dinleme ve Okuma Aralığı tek sayfa, 2026-11-17): Dinleme Aralığı ve Okuma Aralığı tek sayfadır. Aşama 1 · Dinle: yetişkin cümleleri okur, çocuk yalnız doğru mu yanlış mı söyler (akılda tutma yok); yanlış söylediği cümleler Hata sayısına yazılır. Cümle sayısı okul öncesi 4 / 6 / 8 (2026-12-23 z), okul sonrası 6 / 9 / 12. Aşama 2 · Oku + Hatırla: eski Okuma Aralığı (yalnız okul sonrası; okul öncesinde bu aşama yoktur). Eski "Okuma Aralığı" ödevleri ve sonuçları bu sayfanın Aşama 2'sine bağlanır */
 isAuditory: true, attrs: [], errorLabel: () => stIx() === 1 ? "Hatalı set sayısı" : "Hata sayısı",
 audTrials: () => stIx() === 1 ? makeSpanSets(3) : makeSpanJudge(spanJudgeN()),
 audRender: (x) => stIx() === 1 ? renderSpanList(x, true) : renderSpanJudge(x),

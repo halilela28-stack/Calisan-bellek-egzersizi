@@ -3148,3 +3148,6 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 #printArea .pa-cubuk button{font:inherit;font-weight:900;font-size:16px;min-height:46px;padding:8px 16px;border-radius:14px;border:2px solid #0A5284;background:#fff;color:#0A5284;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #printArea .pa-cubuk .pa-yaz{background:#0A5284;color:#fff}
 @media print{#printArea .pa-cubuk{display:none}}
+/* örnek kart Başlat'ta iki kez gelmez kuralı (2026-12-23 z): Başlat'a basılınca "Başlat'a bas" yazısı kalkar; tek kartlı örnekte kartın içi boşalır */
+#board.za-oz-basla > .za-oz{display:none}
+#board.za-onizle.za-oz-tek .wm-card > *{visibility:hidden}

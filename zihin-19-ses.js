@@ -3,7 +3,11 @@
 /* KURAL (cihazlar arası eksikler, 2026-12-17 c; kullanıcı: Samsung tablette bazı yerlerde cihaz sesi): her cihaz sesi olmayan metinleri kendi günlüğünde biriktirir (en çok 8000); Ses Üretici'de "Bu cihazın eksiklerini kopyala" ile alınıp üretimi yapan cihazda "Başka cihazdan ekle" ile eklenir */
 /* KURAL (yönerge sesi kapsamı, 2026-12-21 q; kullanıcı: “İşlemleme hızında ilk sayfalarda konuşma bu sayfalarda hala eski ses”): Ses Üretici listesi (zihin-ses-metinler.js) Bilişsel Etkinlik’in bütün sayfalarındaki (her alan, okul dönemi, düzey, aşama) ve oyunlardaki (her okul dönemi ve düzey) yönergeleri ve rastgele öğeyle kurulan yönergelerin bütün çeşitlerini içerir — 17 Aralık taraması aşamayı sıfırlamadığı için çoğu sayfanın Aşama 1 yönergesi listeye girmemişti. Ses dizini GitHub’da tam “zihin-ses-dizin.js” adıyla durur (telefonun eklediği “ 5” gibi ekli adla yüklenen dizini uygulama görmez) */
 const ZA_SES_KAYNAK_KEY = "za_ses_kaynak_v1", ZA_SES_EKSIK_KEY = "za_ses_eksik_v1", ZA_SES_EKSIK_EN = 8000;
-const ZA_SES_KLIP = {};   /* anahtar → [paket sırası, başlangıç, uzunluk] — yalnız paketi inmiş klipler */
+const ZA_SES_KLIP = {};   /* anahtar → [paket sırası, başlangıç, uzunluk] — dizindeki bütün klipler (2026-12-23 z'den beri; paketi henüz inmemiş klip çalınacağı an paketi istenir) */
+/* KURAL (ses paketi gerektiği an iner, 2026-12-23 z; kullanıcı — "oyun içi konuşma eski ses ile oluyor; benzer durumları gözden geçir"): 18 ses paketi (130 MB) açılışta sırayla belleğe alınır; bir klip ancak kendi paketi alınınca "var" sayılıyordu — uygulama açılır açılmaz ya da paketler inerken oynanan oyunda sırası gelmemiş paketlerdeki cümleleri cihaz sesi ("eski ses") okuyordu. Dizin gelir gelmez bütün klipler bilinir; paketi henüz alınmamış bir klip çalınacağı an o paket öne alınıp istenir (en çok 4 sn beklenir), gelince kayıtlı ses çalar; gelmezse (çevrimdışı, paket hiç inmemiş) cihaz sesi okur. Sesi olmayan metin günlüğü de artık yalnız gerçekten kaydı olmayan cümleleri yazar */
+const _zaSesSoz = [];   /* paket sırası → indirme sözü */
+function zaSesPaketGetir(pi){ try{ if(_zaSesBuf[pi]) return Promise.resolve(true); if(_zaSesSoz[pi]) return _zaSesSoz[pi]; const dz = _zaSesDizin; if(!dz || !dz.paketler[pi]) return Promise.resolve(false); const [f, , hs] = dz.paketler[pi];
+  _zaSesSoz[pi] = (async () => { for(let k = 0; k < 4; k++){ try{ const r = await fetch(f + "?v=" + hs); if(r.ok){ _zaSesBuf[pi] = await r.arrayBuffer(); return true; } }catch(e){} await new Promise(r => setTimeout(r, 3000 * (k + 1))); } _zaSesSoz[pi] = null; return false; })(); return _zaSesSoz[pi]; }catch(e){ return Promise.resolve(false); } }
 const _zaSesBuf = [];   /* paket sırası → ArrayBuffer (birleşik mp3) */
 let _zaSesDizin = null;
 function zaSesNorm(t){ return String(t == null ? "" : t).replace(/\s+/g, " ").trim(); }
@@ -61,6 +65,7 @@ zaSesOto();
   const bitir = (u, hata) => { if(cur !== u) return; cur = null; bosalt(); if(hata) olay(u, "error", { error: hata }); else olay(u, "end"); sonraki(); if(!cur && !kuyruk.length) uyandir(); };
   const cal = (u, plan) => { cur = u; let i = 0, basladi = false;
     const parca = () => { if(cur !== u) return; if(gizli()){ bitir(u, "interrupted"); return; } const k = ZA_SES_KLIP[plan[i].k];
+      if(k && !_zaSesBuf[k[0]]){ let bitti = false; const son = () => { if(bitti) return; bitti = true; if(cur !== u) return; if(_zaSesBuf[k[0]]) parca(); else dus(); }; zaSesPaketGetir(k[0]).then(son, son); setTimeout(son, 4000); return; }   /* ses paketi gerektiği an iner kuralı */
       try{ if(url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([_zaSesBuf[k[0]].slice(k[1], k[1] + k[2])], { type: "audio/mpeg" })); }catch(e){ dus(); return; }
       el.src = url; try{ el.playbackRate = hiz(u); el.defaultPlaybackRate = el.playbackRate; }catch(e){}
       el.onplaying = () => { if(basladi || cur !== u) return; basladi = true; olay(u, "start"); };
@@ -96,9 +101,9 @@ function zaSesPaketYukle(){ try{ if(window.__zaSesYuk) return; window.__zaSesYuk
     try{ const r = await fetch("zihin-ses-dizin.js?nosw=1&r=" + Date.now(), { cache: "no-store" }); if(r.ok){ const tx = await r.text(); const m = /ZA_SES_DIZIN\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec(tx.trim()); if(m){ dz = JSON.parse(m[1]); try{ localStorage.setItem(ZA_SES_DIZIN_KEY, JSON.stringify(dz)); }catch(e){} } } }catch(e){}
     if(!dz){ try{ dz = JSON.parse(localStorage.getItem(ZA_SES_DIZIN_KEY) || "null"); }catch(e){} }
     if(!dz || !Array.isArray(dz.paketler) || !dz.paketler.length || !dz.klip) return; _zaSesDizin = dz;
-    for(let pi = 0; pi < dz.paketler.length; pi++){ const [f, , hs] = dz.paketler[pi];
-      for(let k = 0; k < 4; k++){ try{ const r = await fetch(f + "?v=" + hs); if(r.ok){ _zaSesBuf[pi] = await r.arrayBuffer(); break; } }catch(e){} await new Promise(r => setTimeout(r, 3000 * (k + 1))); }
-      if(_zaSesBuf[pi]) Object.keys(dz.klip).forEach(a => { const v = dz.klip[a]; if(v[0] === pi) ZA_SES_KLIP[a] = v; }); }
+    Object.keys(dz.klip).forEach(a => { ZA_SES_KLIP[a] = dz.klip[a]; });   /* ses paketi gerektiği an iner kuralı: dizin gelince bütün klipler bilinir */
+    try{ window.dispatchEvent(new Event("za-ses-hazir")); }catch(e){}
+    for(let pi = 0; pi < dz.paketler.length; pi++){ await zaSesPaketGetir(pi); }
     try{ window.dispatchEvent(new Event("za-ses-hazir")); }catch(e){} try{ if(document.getElementById("voiceGroup") && typeof renderVoiceSettings === "function") renderVoiceSettings(); }catch(e){} })(); }catch(e){} }   /* Ayarlar açılmışsa "Uygulama sesi / Cihaz sesi" seçimi paket gelince görünür */
 (function(){ const bas = () => setTimeout(zaSesPaketYukle, 1500); if(window.__imgReady) bas(); else { const eski = window.__onImagesLoaded; window.__onImagesLoaded = function(){ try{ if(eski) eski.apply(this, arguments); }catch(e){} bas(); }; setTimeout(bas, 45000); } })();
 /* KURAL (Ses Üretici girişi, 2026-12-17): Ses Üretici uygulamada görünmez; Ayarlar'daki sürüm yazısına 3 sn içinde 5 kez dokununca açılır (ana ekrandaki uygulamanın kendi kaydı — sesi olmayan metinler günlüğü — Üretici'de görünsün diye uygulamanın içinde açılır) */

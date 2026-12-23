@@ -466,9 +466,11 @@ try{ if(window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { _trVoi
 function _ttsSpeak(u, sfxBekle){ try{ zaAudioAfterSpeech(); }catch(e){} try{ const busy = speechSynthesis.speaking || speechSynthesis.pending; if(busy){ window.__zaCancelN = (window.__zaCancelN || 0) + 1; speechSynthesis.cancel(); u.__zc = window.__zaCancelN;   /* altyazı yalnız ses gelmezse kuralı: kesilen eski konuşmadır, yenisi değil */ } try{ speechSynthesis.resume(); }catch(e){}
 const bekle = sfxBekle ? Math.max(busy ? 250 : 0, (window.__zaSfxT || 0) + 650 - Date.now()) : (busy ? 120 : 0);   /* bekleme yalnız Değerlendirme turunda ve yönergede: süre ölçen oyunlarda uyaranın zamanı kaymaz */
 if(bekle > 0){ const g0 = window.__zaSpGen || 0; setTimeout(() => { if((window.__zaSpGen || 0) !== g0) return; try{ speechSynthesis.speak(u); }catch(e){} }, bekle); return bekle; } speechSynthesis.speak(u); return 0; }catch(e){ return 0; } }
+/* KURAL (örnek tahta kurulurken hiçbir konuşma çıkmaz, 2026-12-23 z; kullanıcı — "Resimli Dinleme Aralığı tahtasına geçilince otomatik eski ses, tahtada oyun oynanıyormuş gibi konuşmaya başlıyor"): Başlat'tan önceki örnek tahta kurulurken oyunun ilk adımı çalışır; sayTask bu sırada susuyordu ama doğrudan speakText çağıran oyunlar (Resimli Dinleme Aralığı'nın ilk cümlesi) konuşuyordu. Örnek kurulurken speakText de susar — bütün oyunlarda */
 function speakText(t, opts){
 try{
 if(!t) return;
+if(window.__zaPvBusy) return;
 /* KURAL (altyazı, 2026-11-06): siyah altyazı balonu yönerge okunurken çıkmaz (eski "sesi kapat" durumu hiçbir yerden açılamıyordu, 2026-12-15'te silindi) (yönerge zaten ekranda yazılı). Altyazı yalnız Ayarlar'daki altyazı açıksa ya da cihazda Türkçe ses yokken (yönerge dışındaki konuşmalarda) görünür */ if(!(opts && opts.instr) && (captionOn() || !("speechSynthesis" in window) || !ttsUsable())) showCaption(t);   // altyazı: ayar açıkken, ses kapalıyken ya da Türkçe ses yokken
 if(!("speechSynthesis" in window)) return;
 if(!_ttsUnlocked) _ttsMissed = { t, opts, at: Date.now(), g: window.__zaSpGen || 0 };

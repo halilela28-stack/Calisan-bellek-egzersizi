@@ -623,7 +623,7 @@ startEyeMotion();
 if(currentExercise().isWm){ setTimeout(() => { try{ wmStart(); }catch(e){ console.error(e); } }, 250); }
 if(currentExercise().isChoice){ setTimeout(() => { try{ chStart(); }catch(e){ console.error(e); } }, 250); }
 if(currentExercise().isRt){ setTimeout(() => { try{ rtStart(); }catch(e){ console.error(e); } }, 250); }
-if(currentExercise().isMt){ setTimeout(() => { try{ mtStart(); }catch(e){ console.error(e); } }, 250); }
+if(currentExercise().isMt){ try{ zaOzTek(); }catch(e){} setTimeout(() => { try{ mtStart(); }catch(e){ console.error(e); } }, 250); }
 if(planThinkOn()){ try{ plnStartLock(); }catch(e){} }
 if(typeof gameMode !== "undefined" && gameMode){ sfx("go");   /* KURAL (oyun başında söz yok, 2026-11-28; kullanıcı isteği): Başlat'a basınca "Başla!", "Hadi!", "Şimdi!" gibi sözler söylenmez; yalnız başlama sesi çalar */ try{ renderGameWho(); }catch(e){} }
 { if(!landscapeMQ.matches){
@@ -1181,8 +1181,9 @@ return seq.map((k, i) => ({ k, judged: i >= n, target: i >= n && seq[i] === seq[
 }
 if(id === "wm-seq"){
 const K = (pre ? sp.prePics : sp.pics)[t], L0 = stIx() === 1 ? backLen() : (pre ? sp.preStartLen : sp.startLen)[t], R = (pre ? sp.preRounds : sp.rounds) + Math.min(3, t);   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar · benzer oyunlar kuralı (dzSay ile aynı; bu dosya daha önce yüklenir) */
-const fr = rid !== id, pics = shuffleArray(fr ? Object.keys(FRUIT_VEG_IMAGES) : TOY_KEYS).slice(0, K);   /* Parlayan Meyveler: oyuncak yerine meyve ve sebze */
-wmState = { kind:"seq", fr, pics, maxLen:Math.min(K, L0), len:Math.min(L0, K), round:0, rounds:R, wrong:0, phase:"idle", seq:[], pos:0, back: stIx() === 1, res:[] };
+/* KURAL (Sırayı Hatırla çeşitliliği, 2026-12-23 z; kullanıcı — "Sırayı Hatırla oyununun varyasyonlarını kontrol et"): oyun hep aynı 8 oyuncaktan 4'ünü seçiyor, bir oyun boyunca aynı dört resim aynı yerde duruyordu; art arda iki turda aynı dizi de gelebiliyordu. Her oyunda bir tema seçilir (oyuncaklar · hayvanlar · taşıtlar; bir önceki oyunun teması yinelenmez), her turda resimler temanın havuzundan yeniden seçilir ve yerleri değişir, art arda iki tur aynı diziyi (tek dokunuşta aynı resmi) vermez. Parlayan Meyveler'de de her tur yeni meyve / sebzeler gelir. Yönerge temaya bağlı değildir ("Ekranda resimler var…") */
+const fr = rid !== id, tema = fr ? "meyve" : wmSeqTema(), havuz = fr ? Object.keys(FRUIT_VEG_IMAGES) : tema === "hayvan" ? NB_ANIMALS.filter(k => animalImg(k)) : tema === "tasit" ? NB_VEHICLES.slice() : TOY_KEYS.slice(), pics = shuffleArray(havuz).slice(0, K);   /* Parlayan Meyveler: oyuncak yerine meyve ve sebze */
+wmState = { kind:"seq", fr, tema, havuz, K, pics, maxLen:Math.min(K, L0), len:Math.min(L0, K), round:0, rounds:R, wrong:0, phase:"idle", seq:[], pos:0, back: stIx() === 1, res:[] };
 return Array.from({length:R}, (_, i) => ({ round:i }));
 }
 const B = (pre ? sp.preBoxes : sp.boxes)[t], A = (pre ? sp.preAnimals : sp.animals)[t], R = sp.rounds;
@@ -1235,7 +1236,7 @@ const tapped = st.tapped || {};
 const grid = `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">` + st.pics.map((k, i) => {
 const cls = (st.lit === i ? " lit" : "") + (tapped[i] === "ok" ? " ok" : tapped[i] === "bad" ? " bad" : "");
 const num = st.nums && st.nums[i] ? `<span class="num">${st.nums[i]}</span>` : "";
-return `<div class="wm-pic${cls}" data-pic="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag((wmState && wmState.fr ? FRUIT_VEG_IMAGES : TOY_IMAGES)[k])}${num}</div>`; }).join("") + `</div>`;
+return `<div class="wm-pic${cls}" data-pic="${i}" style="width:${d.cell}px;height:${d.cell}px;">${imgTag(wmSeqSrc(k))}${num}</div>`; }).join("") + `</div>`;
 board.innerHTML = `<div class="wm-wrap"><div class="wm-info">${info}</div>${dots}${grid}</div>`;
 return;
 }
@@ -1280,10 +1281,18 @@ if(ok) gameSfx("correct"); else wmErr();
 st.phase = "feedback"; renderWmBoard();
 wmLater(() => { st.idx++; if(st.idx >= st.seq.length) wmFinish(); else wmSameShow(); }, 380);
 }
+/* Sırayı Hatırla çeşitliliği kuralı: sıradaki oyunun teması oyun başlayana dek sabittir (sayfa yeniden kurulsa da aynı tema görünür); oyun başlayınca sıradaki tema desteden çekilir — üç tema sırayla dolaşılır, bir önceki oyunun teması yinelenmez */
+function wmSeqTema(){ if(!window.__zaSeqSira) wmSeqTemaIlerle(); return window.__zaSeqSira; }
+function wmSeqTemaIlerle(){ const son = window.__zaSeqSira || null; let d = window.__zaSeqDeste || []; if(!d.length){ d = shuffleArray(["oyuncak", "hayvan", "tasit"]); if(son && d[0] === son) d.push(d.shift()); } window.__zaSeqSira = d.shift(); window.__zaSeqDeste = d; }
+function wmSeqSrc(k){ const st = wmState || {}; return st.fr ? FRUIT_VEG_IMAGES[k] : st.tema === "hayvan" ? animalImg(k) : st.tema === "tasit" ? VEHICLE_IMAGES[k + "_f"] : TOY_IMAGES[k]; }
 function wmSeqRound(){
 const st = wmState;
+const onceki = st.seqAd || null; if(st.round === 0 && !st.fr && !st._temaIlerledi){ st._temaIlerledi = true; try{ wmSeqTemaIlerle(); }catch(e){} } if(st.havuz && st.round > 0) st.pics = shuffleArray(st.havuz).slice(0, st.K || st.pics.length);   /* Sırayı Hatırla çeşitliliği kuralı: her tur yeni resimler */
 st.seq = []; const K = st.pics.length;
-if(st.len <= K){ st.seq = shuffleArray(Array.from({length: K}, (_, i) => i)).slice(0, st.len); } else { while(st.seq.length < st.len){ const i = Math.floor(Math.random() * K); if(st.seq[st.seq.length-1] !== i) st.seq.push(i); } }   /* KURAL: resim sayısı yettikçe dizide her resim bir kez geçer (aynı resim iki kez yanmaz) */
+for(let g = 0; g < 30; g++){ st.seq = [];
+if(st.len <= K){ st.seq = shuffleArray(Array.from({length: K}, (_, i) => i)).slice(0, st.len); } else { while(st.seq.length < st.len){ const i = Math.floor(Math.random() * K); if(st.seq[st.seq.length-1] !== i) st.seq.push(i); } }
+if(!onceki || st.seq.map(i => st.pics[i]).join("|") !== onceki) break; }
+st.seqAd = st.seq.map(i => st.pics[i]).join("|");   /* KURAL: resim sayısı yettikçe dizide her resim bir kez geçer (aynı resim iki kez yanmaz) */
 st.pos = 0; st.tapped = {}; st.nums = {}; st.phase = "show"; st.lit = null; renderWmBoard();
 const on = isPre() ? 850 : 700, off = 300;
 st.seq.forEach((pi, k) => {
@@ -1923,6 +1932,7 @@ document.getElementById("board").addEventListener("click", (ev) => { if(zaFastSe
 window.addEventListener("resize", () => { clearTimeout(window._rtResizeT); window._rtResizeT = setTimeout(() => { try{ if(currentExercise().isRt) renderRtBoard(); }catch(e){} }, zaRotD(150)); });
 
 
+/* KURAL (Dinleme Aralığı cümleleri ses listesinde, 2026-12-23 z; kullanıcı — “oyun içi konuşma eski ses ile oluyor; benzer durumları gözden geçir”): bu havuzdaki bütün cümleler (t, f, bt, bf) Ses Üretici metin listesinde (zihin-ses-metinler.js) bulunur — yalnız denetimde rastlananlar değil. Havuza cümle eklenince listeye de eklenir; yoksa o cümleyi cihaz sesi okur. */
 const SPAN_BANK = [
 { k:"dog",      n:"köpek",       img:() => TA_ANIMALS.dog(),      t:"Köpekler havlar.",               f:"Köpekler uçar.",                bt:"Bu hayvan havlar.",          bf:"Bu hayvan uçar." },
 { k:"cat",      n:"kedi",        img:() => TA_ANIMALS.cat(),      t:"Kediler miyavlar.",              f:"Kediler havlar.",               bt:"Bu hayvan miyavlar.",        bf:"Bu hayvan havlar." },
