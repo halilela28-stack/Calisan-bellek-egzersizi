@@ -2786,7 +2786,7 @@ stages: [ { label: "Harfleri Oku", instruction: () => `"Ben başla dediğimde ha
 {
 id: "new-word",
 readingLevel: ["pre","post"],
-label: "Yeni Kelime Öğren",
+label: "Arkadaşının Adını Öğren",
 isMt: true, attrs: [], speedFactor: 7,
 isDone: () => !!mtState && mtState.phase === "done",
 randomItem: () => ({}),

@@ -582,7 +582,7 @@ function sayChain(parts, o){ const tok = window._saySeqTok = (window._saySeqTok 
 const step = (k) => { if(!live()) return; if(k >= parts.length){ if(o.done) o.done(); return; } if(o.each) o.each(k); sayTask(parts[k], rate);
 let mul = 1; try{ mul = Math.max(0.5, voiceRateMul()); }catch(e){} const est = Math.round(sayDur(parts[k], rate) / mul), cap = est * 2 + 2500; let el = 0, heard = false;
 const poll = () => { if(!live()) return; el += 100; let busy = false; try{ busy = ("speechSynthesis" in window) && (speechSynthesis.speaking || speechSynthesis.pending); }catch(e){} if(busy) heard = true;
-if((heard ? (!busy && el >= 300) : el >= est) || el >= cap){ if(o.end) o.end(k); mtLater(() => step(k + 1), o.gap == null ? WORD_GAP_MS : o.gap); } else mtLater(poll, 100); };
+if((heard ? (!busy && el >= 300) : el >= est) || el >= cap){ if(o.end) o.end(k); mtLater(() => step(k + 1), typeof o.gap === "function" ? o.gap(k) : o.gap == null ? WORD_GAP_MS : o.gap); } else mtLater(poll, 100); };   /* ara, parçaya göre de verilebilir (çift içi kısa, çiftler arası uzun) */
 mtLater(poll, 100); };
 mtLater(() => step(0), o.lead || 0); }
 function saySeq(parts, rate, ok, gap){ const tok = window._saySeqTok = (window._saySeqTok || 0) + 1; let t = 0; (parts || []).forEach(p => { mtLater(() => { if(window._saySeqTok !== tok || (ok && !ok())) return; sayTask(p, rate || 0.85); }, t); t += sayDur(p, rate) + (gap == null ? WORD_GAP_MS : gap); }); return t; }
@@ -1041,12 +1041,15 @@ return { start, ops, res: v, opts: shuffleArray(opts), pic: randomItem(picPool()
 
 /* KURAL (Kim Söyledi kısa ekranda sığar, 2026-11-18): dikey ekranda soru resmi ve seçenekler, odak modunda tahtaya kalan gerçek yüksekliğe göre orantılı küçülür (en çok %60'a kadar) — uzun yönergede (iPhone SE, Yalnız Dinle) seçenekler ekranın altına taşmaz; yatay düzen değişmez */
 function whoFitK(isLs, need){ try{ if(isLs || !document.documentElement.classList.contains("run-focus") || !window._rfMax) return 1; const av = window._rfMax - 104; return av < need ? Math.max(0.6, av / need) : 1; }catch(e){ return 1; } }
-function whoTrial(){ const t = currentCombo().t, nP = !isPre() && t === 2 ? 3 : 2, nI = isPre() ? [4, 5, 6][t] : [4, 6, 8][t];
+/* KURAL (Kim Söyledi üç deneme, 2026-12-23 za; kullanıcı isteği): oyun her düzeyde 3 denemedir; her denemede yeni resimler söylenir ve hemen sorulur. Okul öncesinde denemedeki resim sayısı 2 – 3 – 4 (tek seferde 4 – 5 – 6 resim dinlenip hepsi birden soruluyordu), okul sonrasında 3 – 4 – 5 (4 – 6 – 8 idi); çocuk sayısı okul öncesinde 2, okul sonrasında 2 – 3 – 3. Çocuklar üç denemede aynıdır, resimler denemeler arasında yinelenmez. Söylenenler süreyle değil söz bitince ilerler (okul öncesi 0,8 sn, okul sonrası 0,6 sn sonra) — söz yarıda kalmaz */
+const WHO_K = { pre:[2, 3, 4], post:[3, 4, 5] }, WHO_ROUNDS = 3, WHO_PPL = { pre:[2, 2, 2], post:[2, 3, 3] };
+function whoTrial(){ const t = Math.max(0, Math.min(currentCombo().t, 2)), lv = isPre() ? "pre" : "post", K = WHO_K[lv][t], nP = WHO_PPL[lv][t], mode = Math.min(stIx(), 2);   /* Kim Söyledi üç aşama kuralı: 0 gör ve dinle, 1 yalnız dinle, 2 kim ne söyledi (ters soru) */
 const fids = shuffleArray(FACE_ID_IMAGES.map((x, i) => i)).slice(0, nP), used = new Set(), ppl = fids.map(i => { const nm = shuffleArray(FACEID_NAMES[FACE_GENDER[i]]).find(n => !used.has(n)); used.add(nm); return { i, nm }; });
-const items = shuffleArray(picPool()).slice(0, nI).map((x, k) => ({ x, p: k % nP }));
-const test = shuffleArray(items.slice()), mode = Math.min(stIx(), 2);   /* Kim Söyledi üç aşama kuralı: 0 gör ve dinle, 1 yalnız dinle, 2 kim ne söyledi (ters soru) */
-if(mode === 2) test.forEach(it => { it.opts = shuffleArray([it].concat(shuffleArray(items.filter(o => o.p !== it.p)).slice(0, 2))); });   /* doğru resim + başka çocukların söylediği iki resim */
-return { ppl, study: shuffleArray(items), test, mode }; }
+const havuz = shuffleArray(picPool()), gor = new Set(), sec = havuz.filter(x => { if(gor.has(x.n)) return false; gor.add(x.n); return true; }).slice(0, K * WHO_ROUNDS);
+const rounds = Array.from({length: WHO_ROUNDS}, (_, r) => { const kay = Math.floor(Math.random() * nP), items = sec.slice(r * K, r * K + K).map((x, k) => ({ x, p: (k + kay) % nP })), test = shuffleArray(items.slice());
+  if(mode === 2) test.forEach(it => { it.opts = shuffleArray([it.x].concat(shuffleArray(items.filter(o => o.p !== it.p)).slice(0, 2).map(o => o.x))); });   /* doğru resim + başka çocukların söylediği resimler (seçenekler resimdir; soru kendine bağlanmaz) */
+  return { study: shuffleArray(items), test }; });
+return { ppl, rounds, ri: 0, study: rounds[0].study, test: rounds[0].test, all: [].concat(...rounds.map(r => r.test)), mode }; }
 function rhyTrials(){ const t = currentCombo().t, L = (isPre() ? [3, 4, 5] : [4, 5, 6])[t];
 let onc = "";   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar kuralı: okul öncesi 3 – 4 – 5, okul sonrası 4 – 5 – 6 ritim; aynı ritim art arda gelmez */
 return Array.from({length: (isPre() ? [3, 4, 5] : [4, 5, 6])[t]}, () => { let iv, g = 0; do{ iv = Array.from({length: L - 1}, () => Math.random() < 0.4 ? 2 : 1); } while((!(iv.includes(1) && iv.includes(2)) || iv.join() === onc) && g++ < 200); onc = iv.join(); return { L, iv }; }); }
@@ -2993,7 +2996,7 @@ mtState = { kind:"flu", fid:id, P: fluPrompt(id), secs: fluSecs(id), ok:0, rep:0
 "find-error": () => { mtState = { kind:"ferr", trials: ferrTrials(), ti:0, wrong:0, phase:"idle", sel:{} }; return mtState.trials; },
 "cups": () => { mtState = { kind:"cups", trials: cupsTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
 "mental-math": () => { mtState = { kind:"mmath", trials: mmathTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; },
-"who-said": () => { const tr = whoTrial(); mtState = Object.assign({ kind:"who", wrong:0, phase:"idle", si:-1, qi:0 }, tr); return tr.test; },
+"who-said": () => { const tr = whoTrial(); mtState = Object.assign({ kind:"who", wrong:0, phase:"idle", si:-1, qi:0 }, tr); return tr.all; },
 "rhythm": () => { mtState = { kind:"rhy", trials: rhyTrials(), ti:0, wrong:0, phase:"idle", taps:[] }; return mtState.trials; },
 "memory-cards": () => { const d = memBuild(); mtState = Object.assign({ kind:"mem", open:[], done:{}, miss:0, wrong:0, phase:"idle", lock:false }, d); return d.cards; },
 ...Object.fromEntries([["proverb-touch", pmcBuild], ["absurd-touch", absBuild], ["concept-touch", cpTrials], ["infer-touch", imcBuild]].map(([id, f]) => [id, () => { mtState = { kind:"quiz", qid:id, trials: qzTierOpts(id, f()), ti:0, wrong:0, phase:"idle" }; return mtState.trials; }])),
@@ -3116,9 +3119,9 @@ mmath(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "show"; st.si = -
 const say0 = isPre() ? `Kutuda ${MM_SAYI[tr.start]} tane var.` : `${MM_SAYI[tr.start]}`; mtLater(() => { st.si = 0; renderMtBoard(); sayTask(say0); }, 200);
 tr.ops.forEach((d, k) => mtLater(() => { st.si = k + 1; renderMtBoard(); sayTask(isPre() ? (d > 0 ? `${MM_BUYUK(MM_SAYI[d])} tane daha girdi.` : `${MM_BUYUK(MM_SAYI[-d])} tane çıktı.`) : (d > 0 ? `artı ${MM_SAYI[d]}` : `eksi ${MM_SAYI[-d]}`)); }, 200 + (k + 1) * step));
 mtLater(() => { st.phase = "ask"; st.pick = null; renderMtBoard(); sayTask(isPre() ? "Kutuda kaç tane var?" : "Sonuç kaç?"); }, 200 + (tr.ops.length + 1) * step); },
-who(){ const st = mtState; st.phase = "study"; renderMtBoard(); const step = isPre() ? 2600 : 2200;
-st.study.forEach((it, k) => mtLater(() => { st.si = k; renderMtBoard(); sayTask(`${st.ppl[it.p].nm}: ${it.x.n}.`); }, 300 + k * step));
-mtLater(() => { st.phase = "ask"; st.qi = 0; renderMtBoard(); sayTask(st.mode === 2 ? `${st.ppl[st.test[0].p].nm} ne söyledi?` : "Bunu kim söyledi?"); }, 300 + st.study.length * step + 200); },
+who(){ const st = mtState; st.phase = "study"; st.si = -1; renderMtBoard();   /* Kim Söyledi üç deneme kuralı */
+sayChain(st.study.map(it => `${st.ppl[it.p].nm}: ${it.x.n}.`), { lead: 300, gap: isPre() ? 800 : 600, ok: () => mtState === st && st.phase === "study", each: (k) => { st.si = k; renderMtBoard(); },
+  done: () => { st.phase = "ask"; st.qi = 0; renderMtBoard(); if(st.mode === 2) sayTask(`${st.ppl[st.test[0].p].nm} ne söyledi?`); else if(zaSayOnce("Bunu kim söyledi?")) sayTask("Bunu kim söyledi?"); } }); },
 rhy(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "play"; st.taps = []; st.pulse = -1; renderMtBoard(); const unit = 420;
 let at = 500; const times = [at]; tr.iv.forEach(u => { at += u * unit; times.push(at); });
 drumPlan(times, (k) => { st.pulse = k; const d = document.getElementById("rhyDrum"); if(d){ d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); } });   /* davul sesi ve ritim zamanlaması kuralı */
@@ -3130,12 +3133,12 @@ spic(){ const st = mtState; st.phase = "input"; renderMtBoard(); sayTask(st.bins
 fsort(){ const st = mtState; st.phase = "input"; renderMtBoard(); },
 movesay(){ const st = mtState, seq = st.trials[st.ti]; st.phase = "listen"; st.vi = -1; renderMtBoard();
 if(st.vis){ const ms = isPre() ? 1700 : 1400; seq.forEach((m, k) => { mtLater(() => { st.vi = k; renderMtBoard(); }, 400 + k * ms); mtLater(() => { st.vi = -1; renderMtBoard(); }, 400 + k * ms + ms - 300); }); mtLater(() => { st.phase = "judge"; renderMtBoard(); if(zaSayOnce("Şimdi yap!")) sayTask("Şimdi yap!"); }, 500 + seq.length * ms); return; }   /* Gördüğün Hareketleri Yap: hareketler söylenmez, resimleri tek tek gösterilir */
-mtLater(() => sayTask(seq.map(i => MOVES[i]).join(", ") + ".", 0.8), 300);
-mtLater(() => { st.phase = "judge"; renderMtBoard(); if(zaSayOnce("Şimdi yap!")) sayTask("Şimdi yap!"); }, 600 + seq.length * 1300); },
+/* KURAL (Hareket Sırası komutları tam okunur, 2026-12-23 za; kullanıcı bildirimi — “ayağını yere vur komutu okunmadan resimlere geçti; komutlar tam okunmuyor”): komutlar okunurken “Şimdi yap!” ekranına sabit süreyle (hareket başına 1,3 sn) geçiliyor, uzun komutun sözü “Şimdi yap!” ile yarıda kesiliyordu. Resimlere, komutların okunması BİTİNCE (0,5 sn sonra) geçilir */
+sayChain([seq.map(i => MOVES[i]).join(", ") + "."], { lead: 300, gap: 500, ok: () => mtState === st && st.phase === "listen", done: () => { st.phase = "judge"; renderMtBoard(); if(zaSayOnce("Şimdi yap!")) sayTask("Şimdi yap!"); } }); },
 storyord(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "study"; st.si = -1; st.placed = []; st.bad = {}; renderMtBoard();
-const step = isPre() ? 3200 : 2800;
-[0, 1, 2].forEach(k => mtLater(() => { st.si = k; renderMtBoard(); sayTask((st.txt || STORY_SEQ_TEXT)[tr.si][k], 0.85); }, 300 + k * step));
-mtLater(() => { st.phase = "input"; st.placed = Array.from({length: tr.given || 0}, (_, k) => tr.cards.findIndex(c => !c.extra && c.k === k)); renderMtBoard(); }, 300 + 3 * step + 200); },
+/* KURAL (hikâye sözü bitince sıradaki resim, 2026-12-23 za; söz bitişine göre akış): Hikâyeyi Sırala'da sıradaki resim sabit süreyle değil, cümlenin okunması bitince (okul öncesi 1,2 sn, okul sonrası 0,9 sn sonra) gelir — cümle yarıda kesilmez, kısa cümleden sonra uzun bekleme olmaz */
+sayChain([0, 1, 2].map(k => (st.txt || STORY_SEQ_TEXT)[tr.si][k]), { lead: 300, gap: isPre() ? 1200 : 900, ok: () => mtState === st && st.phase === "study" && st.trials[st.ti] === tr, each: (k) => { st.si = k; renderMtBoard(); },
+  done: () => { st.phase = "input"; st.placed = Array.from({length: tr.given || 0}, (_, k) => tr.cards.findIndex(c => !c.extra && c.k === k)); renderMtBoard(); } }); },
 absay(){ const st = mtState; st.phase = "judge"; renderMtBoard(); const it = st.trials[st.ti]; if(it.s) mtLater(() => sayTask(it.s, 0.85), 250); },
 whatdo(){ const st = mtState; st.phase = "judge"; renderMtBoard(); mtLater(() => sayTask(st.trials[st.ti].q, 0.85), 250); },
 size(){ const st = mtState; st.phase = "input"; st.pos = 0; st.marks = {}; renderMtBoard(); },
@@ -3249,9 +3252,10 @@ if(u >= 1){ const ratio = st.totN ? st.inN / st.totN : 0; st.res.push(Math.round
 requestAnimationFrame(frame); };
 requestAnimationFrame(frame); },
 ecount(){ const st = mtState; st.phase = "judge"; renderMtBoard(); },
-nword(){ const st = mtState; st.phase = "learn"; st.li = -1; renderMtBoard(); const step = isPre() ? 3200 : 2600;
-st.learn.forEach((x, k) => mtLater(() => { st.li = k; renderMtBoard(); sayTask(`Bu bir ${x.nm}. ${cap(x.nm)}!`, 0.85); }, 300 + k * step));
-mtLater(() => { st.phase = "ask"; st.qi = 0; renderMtBoard(); sayTask(`Hangisi ${st.test[0].nm}?`); }, 300 + st.learn.length * step + 300); },
+/* KURAL (Arkadaşının Adını Öğren, 2026-12-23 za; kullanıcı isteği): çalışmanın adı “Yeni Kelime Öğren” değil “Arkadaşının Adını Öğren”dir; tanışmada “Bu bir tomi. Tomi!” değil “Arkadaşının adı Tomi.” denir, adlar büyük harfle yazılır ve sorulur (“Hangisi Tomi?”). Sıradaki arkadaş sabit süreyle değil, söz bitince gelir (okul öncesi 1,1 sn, okul sonrası 0,8 sn sonra) — sözler arasında bekleme olmaz, söz yarıda kesilmez */
+nword(){ const st = mtState; st.phase = "learn"; st.li = -1; renderMtBoard();
+sayChain(st.learn.map(x => `Arkadaşının adı ${cap(x.nm)}.`), { lead: 300, gap: isPre() ? 1100 : 800, ok: () => mtState === st && st.phase === "learn", each: (k) => { st.li = k; renderMtBoard(); },
+  done: () => { st.phase = "ask"; st.qi = 0; renderMtBoard(); sayTask(`Hangisi ${cap(st.test[0].nm)}?`); } }); },
 pairm(){ const st = mtState; st.pk = []; st.bad = {}; st.phase = "input"; renderMtBoard(); },
 per(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "wait"; renderMtBoard(); mtLater(() => { st.phase = "show"; renderMtBoard(); const my = st.ti; mtLater(() => { if(st.phase === "show" && st.ti === my){ if(!tr.lure) mtErr(); st.phase = "fb"; NEW_MT.next(); } }, tr.ms); }, 600 + Math.random() * 900); },
 fix(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "run"; st.fl = []; renderMtBoard(); const n = Math.floor(tr.secs * 1000 / tr.rate);
@@ -3362,8 +3366,8 @@ ferr(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input" || s
   else { mtErr(); st.flashBad = i; renderMtBoard(); setTimeout(() => { if(mtState === st && st.flashBad === i){ st.flashBad = null; renderMtBoard(); } }, 600); } },
 cups(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; const ok = i === tr.ball; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, ok ? 900 : 1500); },
 mmath(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; const ok = tr.opts[i] === tr.res; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, ok ? 600 : 1400); },
-who(i){ const st = mtState, it = st.test[st.qi]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; const ok = st.mode === 2 ? it.opts[i] === it : i === it.p; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard();
-mtLater(() => { st.qi++; st.pick = null; if(st.qi >= st.test.length){ mtFinish(); return; } st.phase = "ask"; renderMtBoard(); if(st.mode === 2) sayTask(`${st.ppl[st.test[st.qi].p].nm} ne söyledi?`); }, ok ? 550 : 1300); },
+who(i){ const st = mtState, it = st.test[st.qi]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; const ok = st.mode === 2 ? it.opts[i] === it.x : i === it.p; if(ok) gameSfx("correct"); else mtErr(); renderMtBoard();
+mtLater(() => { st.qi++; st.pick = null; if(st.qi >= st.test.length){ if(st.rounds && st.ri < st.rounds.length - 1){ st.ri++; st.study = st.rounds[st.ri].study; st.test = st.rounds[st.ri].test; st.qi = 0; NEW_MT.start.who(); return; }   /* Kim Söyledi üç deneme kuralı: sıradaki deneme */ mtFinish(); return; } st.phase = "ask"; renderMtBoard(); if(st.mode === 2) sayTask(`${st.ppl[st.test[st.qi].p].nm} ne söyledi?`); }, ok ? 550 : 1300); },
 rhy(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; st.taps.push(tapTime()); drumAt(); const d = document.getElementById("rhyDrum"); if(d){ d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); }
 const c = document.getElementById("rhyCnt"); if(c) c.textContent = `${st.taps.length}/${tr.L}`; if(st.taps.length >= tr.L) rhyEval(); },
 mem(i){ const st = mtState; if(st.phase !== "input" || st.lock || st.done[i] || st.open.includes(i)) return; st.open.push(i); gameSfx("pop"); renderMtBoard();
@@ -3429,7 +3433,7 @@ mtLater(() => { st.qi++; st.pick = null; if(st.qi >= tr.test.length){ NEW_MT.nex
 porder(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; if(tr.opts[i] === tr.seq[st.pos]){ st.pos++; gameSfx("pop"); renderMtBoard(); if(st.pos >= tr.seq.length){ st.phase = "fb"; gameSfx("correct"); mtLater(NEW_MT.next, 600); } }
 else { mtErr(); st.phase = "fb"; st.reveal = true; renderMtBoard(); mtLater(() => { st.reveal = false; NEW_MT.next(); }, 1400); } },
 nword(i){ const st = mtState; if(st.phase !== "ask") return; const want = st.test[st.qi].ci; st.pick = i; st.phase = "fb"; if(i === want) gameSfx("correct"); else mtErr(); renderMtBoard();
-mtLater(() => { st.qi++; st.pick = null; if(st.qi >= st.test.length){ mtFinish(); return; } st.phase = "ask"; renderMtBoard(); sayTask(`Hangisi ${st.test[st.qi].nm}?`); }, i === want ? 500 : 1300); },
+mtLater(() => { st.qi++; st.pick = null; if(st.qi >= st.test.length){ mtFinish(); return; } st.phase = "ask"; renderMtBoard(); sayTask(`Hangisi ${cap(st.test[st.qi].nm)}?`); }, i === want ? 500 : 1300); },
 pairm(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input" || st.pk.includes(i) || st.bad[i]) return;
 if(tr.items[i].k === tr.pk){ st.pk.push(i); gameSfx("correct"); renderMtBoard(); if(st.pk.length === 2){ st.phase = "fb"; mtLater(NEW_MT.next, 1000); } } /* KURAL (geri bildirim süresi, 2026-11-07): hız ölçmeyen seçme oyunlarında doğru seçim/çift yeşil olarak en az ~1 sn, yanlış kart kırmızı olarak en az 0,9 sn görünür; sonra sıradakine geçilir (önceden 0,35–0,7 sn idi, kartlar oynuyormuş gibi görünüyordu) */
 else { st.bad[i] = 1; mtErr(); renderMtBoard(); mtLater(() => { delete st.bad[i]; renderMtBoard(); }, 900); } },
@@ -3687,13 +3691,14 @@ else { info = isPre() ? `Kutuda <b>kaç tane</b> var?` : "<b>Sonuç</b> kaç?";
 body = dots + `<div class="mm-box"${isPre() ? ` style="font-size:${isLs ? 52 : 84}px;line-height:1.05;margin:0 0 ${isLs ? 2 : 10}px"` : isLs ? ' style="font-size:30px;margin:0"' : ""}>📦 ?</div><div class="qz-txt-grid">${tr.opts.map((v, i) => `<div class="wm-pic qz-txt${st.phase === "fb" ? (v === tr.res ? " ok" : (i === st.pick ? " bad" : "")) : ""}" data-mt="${i}" style="font-size:26px;font-weight:900">${v}</div>`).join("")}</div>`; }
 } else if(st.kind === "who"){
 const fimg = (fid) => `<img src="${FACE_ID_IMAGES[fid]}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`;
+const wd = st.rounds ? `<div class="wm-dots">${st.rounds.map((x, i) => `<i class="${i < st.ri ? "on" : ""}"></i>`).join("")}</div>` : "";   /* Kim Söyledi üç deneme kuralı: deneme noktaları */
 if(st.phase === "study"){ const it = st.study[st.si]; info = `<b>Kim ne söyledi?</b> ${Math.max(0, st.si + 1)}/${st.study.length}`;
-body = it ? `<div style="display:flex;gap:14px;align-items:center;justify-content:center"><div style="text-align:center"><div class="wm-card" style="width:${isLs ? 90 : 110}px;height:${isLs ? 90 : 110}px;padding:3px">${fimg(st.ppl[it.p].i)}</div><b>${st.ppl[it.p].nm}</b></div>${st.mode === 1 ? `<div class="who-bubble who-listen"><span style="font-size:44px;line-height:1">🔊</span><span>dinle</span></div>` : `<div class="who-bubble"><img src="${it.x.src}" alt=""><span>${it.x.n}</span></div>`}</div>` : ""; }
+body = wd + (it ? `<div style="display:flex;gap:14px;align-items:center;justify-content:center"><div style="text-align:center"><div class="wm-card" style="width:${isLs ? 90 : 110}px;height:${isLs ? 90 : 110}px;padding:3px">${fimg(st.ppl[it.p].i)}</div><b>${st.ppl[it.p].nm}</b></div>${st.mode === 1 ? `<div class="who-bubble who-listen"><span style="font-size:44px;line-height:1">🔊</span><span>dinle</span></div>` : `<div class="who-bubble"><img src="${it.x.src}" alt=""><span>${it.x.n}</span></div>`}</div>` : ""); }
 else if(st.mode === 2){ const it = st.test[Math.min(st.qi, st.test.length - 1)], pp = st.ppl[it.p], kq = whoFitK(isLs, 110 + 22 + 12 + 104), oz = isLs ? 92 : Math.round(Math.min(104, Math.floor((W - 30) / 3)) * kq), fz = Math.round((isLs ? 96 : 110) * kq);   /* Kim Söyledi üç aşama kuralı — Aşama 3: çocuk gösterilir, söylediği resim seçilir */
 info = `<b>${pp.nm} ne söyledi?</b> · ${st.qi + 1}/${st.test.length}`;
-body = `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center"><div style="text-align:center"><div class="wm-card" style="width:${fz}px;height:${fz}px;padding:3px">${fimg(pp.i)}</div><b>${pp.nm}</b></div><div style="display:flex;gap:10px;justify-content:center">${it.opts.map((o, i) => `<div class="wm-pic${st.phase === "fb" ? (o === it ? " ok" : (i === st.pick ? " bad" : "")) : ""}" data-mt="${i}" style="width:${oz}px;height:${oz}px;padding:6px"><img src="${o.x.src}" alt="" style="width:100%;height:100%;object-fit:contain"></div>`).join("")}</div></div>`; }
+body = wd + `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center"><div style="text-align:center"><div class="wm-card" style="width:${fz}px;height:${fz}px;padding:3px">${fimg(pp.i)}</div><b>${pp.nm}</b></div><div style="display:flex;gap:10px;justify-content:center">${it.opts.map((o, i) => `<div class="wm-pic${st.phase === "fb" ? (o === it.x ? " ok" : (i === st.pick ? " bad" : "")) : ""}" data-mt="${i}" style="width:${oz}px;height:${oz}px;padding:6px"><img src="${o.src}" alt="" style="width:100%;height:100%;object-fit:contain"></div>`).join("")}</div></div>`; }
 else { const it = st.test[Math.min(st.qi, st.test.length - 1)], kq = whoFitK(isLs, 120 + 12 + 120), cz = Math.round((isLs ? 100 : 120) * kq), ow = Math.round(100 * kq), oh = Math.round((isLs ? 112 : 120) * kq), fz = Math.round(86 * kq); info = `<b>Bunu kim söyledi?</b> · ${st.qi + 1}/${st.test.length}`;
-body = `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center"><div class="wm-card" style="width:${cz}px;height:${cz}px;padding:6px"><img src="${it.x.src}" alt="" style="width:100%;height:100%;object-fit:contain"></div><div style="display:flex;gap:10px;justify-content:center">${st.ppl.map((pp, i) => `<div class="wm-pic${st.phase === "fb" ? (i === it.p ? " ok" : (i === st.pick ? " bad" : "")) : ""}" data-mt="${i}" style="width:${ow}px;height:${oh}px;flex-direction:column;padding:4px"><div style="width:${fz}px;height:${fz}px">${fimg(pp.i)}</div><b style="font-size:${kq < 0.8 ? 13 : 15}px">${pp.nm}</b></div>`).join("")}</div></div>`; }
+body = wd + `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:12px;align-items:center;justify-content:center"><div class="wm-card" style="width:${cz}px;height:${cz}px;padding:6px"><img src="${it.x.src}" alt="" style="width:100%;height:100%;object-fit:contain"></div><div style="display:flex;gap:10px;justify-content:center">${st.ppl.map((pp, i) => `<div class="wm-pic${st.phase === "fb" ? (i === it.p ? " ok" : (i === st.pick ? " bad" : "")) : ""}" data-mt="${i}" style="width:${ow}px;height:${oh}px;flex-direction:column;padding:4px"><div style="width:${fz}px;height:${fz}px">${fimg(pp.i)}</div><b style="font-size:${kq < 0.8 ? 13 : 15}px">${pp.nm}</b></div>`).join("")}</div></div>`; }
 } else if(st.kind === "rhy"){
 const tr = st.trials[ti];
 info = st.phase === "play" ? "<b>Dinle…</b>" : st.phase === "input" ? `<b>Sıra sende!</b> Aynı ritimle vur · <span id="rhyCnt">${st.taps.length}/${tr.L}</span>` : (st.last ? "<b>Aynı ritim!</b>" : "Ritim biraz farklıydı");
@@ -3822,9 +3827,9 @@ info = tr.onlyStar ? "Parmağını kullanmadan, <b>yalnızca yıldızları</b> g
     }
 } else if(st.kind === "nword"){
 if(st.phase === "learn"){ const x = st.learn[st.li], sz = Math.min(isLs ? H - 70 : 200, W * 0.6); info = `<b>Yeni arkadaşlarla tanış</b> · ${Math.max(0, st.li + 1)}/${st.learn.length}`;
-body = x ? `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:10px;align-items:center;justify-content:center"><div class="wm-card" style="width:${sz}px;height:${sz}px;padding:6px"><img src="${CREATURE_IMAGES[x.ci]}" alt="" style="width:100%;height:100%;object-fit:contain"></div><div style="font-size:30px;font-weight:900;color:var(--teal-dark)">${x.nm}</div></div>` : ""; }
+body = x ? `<div style="display:flex;${isLs ? "" : "flex-direction:column;"}gap:10px;align-items:center;justify-content:center"><div class="wm-card" style="width:${sz}px;height:${sz}px;padding:6px"><img src="${CREATURE_IMAGES[x.ci]}" alt="" style="width:100%;height:100%;object-fit:contain"></div><div style="font-size:30px;font-weight:900;color:var(--teal-dark)">${cap(x.nm)}</div></div>` : ""; }
 else { const it = st.test[Math.min(st.qi, st.test.length - 1)], opts = st.learn.map(x => x.ci).concat(st.lure != null ? [st.lure] : []); if(!st._ord || st._ordQi !== st.qi){ st._ord = shuffleArray(opts); st._ordQi = st.qi; }
-const d = wmGridDims(st._ord.length, W, isLs ? H - 40 : H - 60, 120); info = `Hangisi <b>${it.nm}</b>? · ${st.qi + 1}/${st.test.length}`;
+const d = wmGridDims(st._ord.length, W, isLs ? H - 40 : H - 60, 120); info = `Hangisi <b>${cap(it.nm)}</b>? · ${st.qi + 1}/${st.test.length}`;
 body = `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols}, ${d.cell}px);">${st._ord.map(ci => `<div class="wm-pic${st.phase === "fb" ? (ci === it.ci ? " ok" : ci === st.pick ? " bad" : "") : ""}" data-mt="${ci}" style="width:${d.cell}px;height:${d.cell}px;padding:5px"><img src="${CREATURE_IMAGES[ci]}" alt="" style="width:100%;height:100%;object-fit:contain"></div>`).join("")}</div>`; }
 } else if(st.kind === "pairm"){
 const tr = st.trials[ti], n = tr.items.length, iz = zaSiraIzgara(n, W, H, isLs), cw = iz.cell;

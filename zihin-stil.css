@@ -3151,3 +3151,9 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 /* örnek kart Başlat'ta iki kez gelmez kuralı (2026-12-23 z): Başlat'a basılınca "Başlat'a bas" yazısı kalkar; tek kartlı örnekte kartın içi boşalır */
 #board.za-oz-basla > .za-oz{display:none}
 #board.za-onizle.za-oz-tek .wm-card > *{visibility:hidden}
+/* KURAL (Liste Öğrenme kendiliğinden biter, 2026-12-23 za): “Listeyi dinlet” ve “Sonraki deneme / Bitir” düğmeleri; okunan kelime çerçevelenir */
+.ll-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:8px auto 2px}
+.ll-btn{min-height:50px;height:50px;padding:0 8px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-family:inherit;font-weight:900;font-size:15px;line-height:1.15;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(46,84,111,.18);-webkit-tap-highlight-color:transparent}
+.ll-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(46,84,111,.18)}
+.ll-btn.ll-next{background:#2E546F;border-color:#2E546F;color:#fff;box-shadow:0 3px 0 #1D3A4F}
+.ll-word.say{border-color:#2E546F;box-shadow:0 0 0 3px rgba(46,84,111,.22)}
