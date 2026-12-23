@@ -1208,15 +1208,19 @@ flash(fallbackCopyText(text));
 document.getElementById("summaryPrintBtn").addEventListener("click", ()=>{
 const area = document.getElementById("printArea");
 const title = currentSummaryPlayer === "Herkes" ? "Tüm kişiler" : currentSummaryPlayer;
+/* KURAL (Çalışma Özeti sayfasından çıkılır, 2026-12-23 y; kullanıcı — "Çalışma Özeti sayfasından çıkamıyorum"): yazdırma görünümü yalnız yazdırma bitince kapanıyordu ("afterprint"); iPhone'da ana ekrana eklenmiş uygulamada yazdırma penceresi açılmıyor, olay hiç gelmiyor, sayfada geri düğmesi de olmadığı için çıkılamıyordu. Görünümün üstünde "‹ Özete dön" ve "Yazdır" düğmeleri durur (kâğıda basılmaz); geri düğmesi ve yazdırmanın bitmesi görünümü kapatır */
 area.innerHTML = `
+<div class="pa-cubuk"><button type="button" id="paGeri" class="pa-geri">‹ Özete dön</button><button type="button" id="paYaz" class="pa-yaz">Yazdır</button></div>
 <h2>Zihin Atölyesi — Çalışma Özeti</h2>
 <div class="summary-print-meta">Kişi: ${title} · Tarih: ${summaryDateOnly(Date.now())}</div>
 ${wrap.innerHTML}
 `;
 document.documentElement.classList.add("is-printing");
-window.print();
+try{ document.getElementById("paGeri").addEventListener("click", zaPrintKapat); document.getElementById("paYaz").addEventListener("click", () => { try{ window.print(); }catch(e){} }); (document.scrollingElement || document.documentElement).scrollTop = 0; }catch(e){}
+try{ window.print(); }catch(e){}
 });
 }
+function zaPrintKapat(){ try{ document.documentElement.classList.remove("is-printing"); const area = document.getElementById("printArea"); if(area) area.innerHTML = ""; }catch(e){} }
 
 function fallbackCopyText(text){
 try{
@@ -1235,11 +1239,7 @@ return false;
 }
 }
 
-window.addEventListener("afterprint", ()=>{
-document.documentElement.classList.remove("is-printing");
-const area = document.getElementById("printArea");
-if(area) area.innerHTML = "";
-});
+window.addEventListener("afterprint", zaPrintKapat);
 
 if("serviceWorker" in navigator){
 window.addEventListener("load", ()=>{
@@ -1856,7 +1856,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.22-x";
+const APP_VERSION = "2026.12.23-y";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -2497,7 +2497,7 @@ const GAME_ISLANDS = [
 { id:"kavram", name:"Kavram Adası",  color:"#8FD3FF", ids:["word-pic", "vanalogy-touch", "concept-touch", "absurd-touch", "proverb-touch", "infer-touch", "odd-cat", "sort-pic", "sim-touch", "opp-touch", "free-sort", "def-touch", "syn-touch", "use-touch", "seq-words", "part-whole", "wh-scene", "sent-pic", "listen-answer", "feel-face", "before-after", "title-find"] },
 { id:"bulmaca",name:"Bulmaca Adası", color:"#C9A7FF", ids:["block-design", "mental-rot", "clutter-find", "overlap-count", "embedded", "closure", "copy-design", "symmetry", "size-touch", "arrow-touch", "edge-touch", "spot-diff", "paper-fold", "view-from", "same-number", "cube-count", "piece-fit", "mirror-find"] },
 { id:"mantik", name:"Mantık Adası",  color:"#A8CEE6", ids:["matrix-fill", "balance", "odd-touch", "pattern-touch", "analogy-touch", "cause-effect", "sudoku", "num-pattern", "clue-find", "class-table", "cause-find", "rule-find", "order-infer", "path-predict", "pattern-build", "common-feat", "where-logic", "shape-add", "code-math"] },
-{ id:"plan",   name:"Plan Adası",    color:"#FF8E7E", ids:["plan-swap", "plan-beads", "plan-tol", "plan-cubes", "maze", "time-est", "find-error", "pic-arrange", "zoo-map", "key-search", "design-fluency", "box-search", "three-tasks"], unlockStars:3 },
+{ id:"plan",   name:"Plan Adası",    color:"#FF8E7E", ids:["plan-swap", "plan-beads", "plan-tol", "plan-cubes", "maze", "time-est", "find-error", "pic-arrange", "zoo-map", "key-search", "design-fluency", "box-search"], unlockStars:3 },
 /* KURAL (Sıra Adası, 2026-11-26; kullanıcı isteği): Ardıl İşlemleme alanı Zihin Adaları'na ve Tüm Oyunlar'a Sıra Adası olarak eklendi — alanın dokunmalı, kendiliğinden puanlanan 19 çalışması (okul öncesi 18: Heceleri Sırala yalnız okul sonrası). Yetişkinin yönettiği / değerlendirdiği beş çalışma (Harf Dizisi, İsim Sırası, Önce–Sonra Cümleleri, Gördüğün Hareketleri Yap, El Sırası) oyunlara girmez; taban çalışmaları da adalarda yoktur. Ada kademeli açılır (toplam 28 yıldız) */
 { id:"ardil",  name:"Sıra Adası",    color:"#E9A6E0", ids:["ar-heard", "ar-wmseq", "ar-porder", "door-seq", "ar-seqw", "ar-rt", "num-seq-touch", "ar-story", "ar-corsi", "ar-dir", "arrow-seq", "ar-route", "ar-tone", "ar-rhythm", "ar-arrange", "who-did", "series-pos", "ar-simon", "syl-order"] },
 { id:"macera", name:"Macera Adası",  color:"#FFD7A8", special:true, adv:true },

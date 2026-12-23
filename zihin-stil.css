@@ -3143,3 +3143,8 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 #board .wm-card:has(> .hold){min-width:150px}
 @supports (font-size:1cqw){#board .wm-card:has(> .hold){container-type:inline-size}#board .wm-card > .hold{font-size:clamp(8px,10.6cqw,20px)}}
 @supports not (font-size:1cqw){.wm-card > .hold{white-space:normal;font-size:13px;padding:0 4px}}
+/* Çalışma Özeti sayfasından çıkılır kuralı (2026-12-23 y): yazdırma görünümünün üst çubuğu — ekranda görünür, kâğıda basılmaz */
+#printArea .pa-cubuk{display:flex;justify-content:space-between;gap:10px;margin:0 0 14px;padding-top:env(safe-area-inset-top, 0px);position:sticky;top:0;z-index:2;background:inherit}
+#printArea .pa-cubuk button{font:inherit;font-weight:900;font-size:16px;min-height:46px;padding:8px 16px;border-radius:14px;border:2px solid #0A5284;background:#fff;color:#0A5284;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#printArea .pa-cubuk .pa-yaz{background:#0A5284;color:#fff}
+@media print{#printArea .pa-cubuk{display:none}}

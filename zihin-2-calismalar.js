@@ -1,7 +1,8 @@
 /* Zihin Atölyesi — zihin-2-calismalar.js (2/8): çalışma tanımları (EXERCISES). Dosyalar zihin-atolyesi.html'de bu sırayla yüklenir; sıra değiştirilemez (önceki tek dosyanın ardışık parçalarıdır). */
 /* KURAL (yazılı tahta düzey boyu, 2026-11-15): kelime/öbek tahtalarında öğe sayısı 16 – 20 – 24 (4 sütuna tam bölünür; 3. düzey 25 değil 24 — son satırda tek kelime kalmaz, tahta tek sütuna düşmez). Renk-Kelime, Kelime Gruplama, Hece Sayma (Kelime Listesi 2026-11-17, Cümle/Öbek Tekrarı 2026-11-18 kendi düzeyleriyle — bkz. o kurallar) */
 /* KURAL (Rakam Dizisi tek dizi, 2026-11-16): sayfada tek dizi vardır — ileri sıra 3 – 4 – 5 rakam; ters sıra (Aşama 2) okul öncesi 2 – 2 – 3, okul sonrası 2 – 3 – 4 rakam. Rakamların hepsi birden ezberletilmez (3×3, 4×4, 5×5 tahta kaldırıldı); ekranda her zaman tek dizi görünür; diziler art arda gelir (bkz. Rakam Dizisi art arda dizi kuralı, 2026-11-17). */
-const DIGIT_DIMS = () => (stIx() === 1 ? (isPre() ? [2, 2, 3] : [2, 3, 4]) : [3, 4, 5]).map(n => ({ rows:1, cols:n }));
+/* KURAL (Rakam Dizisi okul öncesi 2 – 3 – 4 rakam, 2026-12-23 y; kullanıcı isteği): okul öncesinde ileri dizide tahtadaki rakam sayısı düzeye göre 2 – 3 – 4'tür (3 – 4 – 5 idi); tersten 2 – 2 – 3, okul sonrası 3 – 4 – 5 (tersten 2 – 3 – 4) kalır */
+const DIGIT_DIMS = () => (stIx() === 1 ? (isPre() ? [2, 2, 3] : [2, 3, 4]) : (isPre() ? [2, 3, 4] : [3, 4, 5])).map(n => ({ rows:1, cols:n }));
 /* KURAL (sözlü soru sayısı, 2026-11-16): Benzerlik Bulma, Kelime Tanımlama ve Genel Kavrama'da madde sayısı düzeyle azalmaz ve hiçbir düzeyde eskisini aşmaz — okul öncesi 3 – 4 – 5; okul sonrası Benzerlik 6 – 8 – 10, Kelime 4 – 5 – 5, Genel Kavrama 3 – 4 – 5. Sayfa tekrarsız listedir; bankalara madde eklenmez. */
 const ORAL_Q_IDS = new Set(["similarities", "vocabulary", "practical-reasoning"]);
 const ORAL_Q_DIMS = { pre:[{rows:3, cols:1}, {rows:4, cols:1}, {rows:5, cols:1}], sim:[{rows:3, cols:2}, {rows:4, cols:2}, {rows:5, cols:2}], voc:[{rows:4, cols:1}, {rows:5, cols:1}, {rows:5, cols:1}], comp:[{rows:3, cols:1}, {rows:4, cols:1}, {rows:5, cols:1}] };   /* örnek cevap kelimenin altında yazar kuralı: dört maddelik tahtalar da tek sütun (önce 2 × 2) */
@@ -2604,16 +2605,6 @@ errorLabel: "Aynı kutuya dönüş",
 isDone: () => !!mtState && mtState.phase === "done",
 randomItem: () => ({}),
 stages: [ { label: "Her Kutuda Bir Yıldız", instruction: () => ``, example: () => `` } ]
-},
-{
-id: "three-tasks",
-readingLevel: ["pre","post"],
-label: "Üç İş Bir Süre",
-isMt: true, attrs: [], speedFactor: 60, adaptErrorsOnly: true,
-errorLabel: "Kural ihlali + yapılmayan parça",
-isDone: () => !!mtState && mtState.phase === "done",
-randomItem: () => ({}),
-stages: [ { label: "Süreyi Paylaştır", instruction: () => ``, example: () => `` } ]
 },
 {
 id: "cog-est",

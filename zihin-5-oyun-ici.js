@@ -1,5 +1,5 @@
 /* Zihin Atölyesi — zihin-5-oyun-ici.js (5/8): etkileşimli çalışma türleri, dokunma işleyicileri, kısa yönergeler, stratejiler. Dosyalar zihin-atolyesi.html'de bu sırayla yüklenir; sıra değiştirilemez (önceki tek dosyanın ardışık parçalarıdır). */
-const NEW_MT_KINDS = ["tapr","selfchk","cgt","ktrack","zoo","keys","jars","dfl","twq","bsearch","six","rev","statue","hold","hear","dir","miss","chg","recog","draw","face","scene","scenet","samenum","size","movesay","storyord","whatdo","flu","spic","fsort","absay","parr","nword","rl","wt","dr","kav","ubal","htrn","slide","kopru","esc","bln","mol","ctc","bag","smn","clue","ctab","cobj","porder","ftrace","ecount","pairm","per","fix","dual","stop","vig","pnb","csp","tone","wseen","route","sbuild","spotd","sdk","blk","clut","sym","maze","ssnd","seqw","dots","chase","time","ferr","cups","mmath","who","rhy","mem","zpath","pbld","kimn","yonb","rafd","gecik","bakis","rdd","ipiz","mot","msg"];
+const NEW_MT_KINDS = ["tapr","selfchk","cgt","ktrack","zoo","keys","jars","dfl","twq","bsearch","rev","statue","hold","hear","dir","miss","chg","recog","draw","face","scene","scenet","samenum","size","movesay","storyord","whatdo","flu","spic","fsort","absay","parr","nword","rl","wt","dr","kav","ubal","htrn","slide","kopru","esc","bln","mol","ctc","bag","smn","clue","ctab","cobj","porder","ftrace","ecount","pairm","per","fix","dual","stop","vig","pnb","csp","tone","wseen","route","sbuild","spotd","sdk","blk","clut","sym","maze","ssnd","seqw","dots","chase","time","ferr","cups","mmath","who","rhy","mem","zpath","pbld","kimn","yonb","rafd","gecik","bakis","rdd","ipiz","mot","msg"];
 
 const DELAY_TASKS = { story:"Hikâye Hatırlama → Aşama 3 (Gecikmeli)", recog:"Bunu Gördün mü? → Aşama 2 (Gecikmeli)", list:"Liste Öğrenme → Aşama 2 (Gecikmeli)" };
 function delayKey(task){ return "wm_delay_" + task + "_" + (currentPlayerName || "Misafir"); }
@@ -355,13 +355,14 @@ if(r.list.includes(it)){ st.marks[i] = "ok"; gameSfx("correct"); } else { st.mar
 renderMtBoard();
 if(r.list.every(x => st.marks[r.shelf.indexOf(x)] === "ok")){ st.res[st.ri] = !st.roundBad; st.roundBad = 0; st.phase = "fb"; mtLater(() => { st.ri++; if(st.ri >= st.rounds.length){ mtFinish(); return; } mkShow(); }, 800); }
 }
-/* KURAL (Corsi kolay düzey, 2026-11-17; yarıya indirildi 2026-11-17): Corsi Blokları (serbest ve uzmanla) kolaylaştırıldı; hiçbir düzey önceki halinden zor değil.
+/* KURAL (Corsi kolay düzey, 2026-11-17; yarıya indirildi 2026-11-17): Corsi Blokları (serbest ve uzmanla) kolaylaştırıldı; hiçbir düzey önceki halinden zor değil. [2026-12-23 y: blok, dizi ve deneme sayıları kullanıcı isteğiyle değişti — geçerli sayılar aşağıdaki CORSI_LVL kuralındadır; bu açıklamadaki sayılar geçmiş kaydıdır; yanma süreleri ve 'her yanlış sayılır' kuralı sürer.]
    Blok sayısı: okul öncesi 2 / 3 / 3, okul sonrası 3 / 4 / 4 (yarıya indi; önce 4 / 5 / 6 ve 6 / 7 / 8, ondan önce 5 / 6 / 6 ve 9 / 9 / 9).
    Dizi sayısı (serbest ve uzmanla): okul öncesi 2 / 2 / 3, okul sonrası 2 / 3 / 3 (yarıya indi; önce 3 / 4 / 5 ve 4 / 5 / 6).
    Dizi uzunluğu (ileri): okul öncesi 2 / 2 / 3, okul sonrası 2 / 3 / 4; geri: okul öncesi 2 / 2 / 2, okul sonrası 2 / 2 / 3 — dizi 2'nin altına inemez. Blok sayısı dizi uzunluğuna eşit olabilir (o zaman bütün bloklar yanar, çocuk sırayı hatırlar).
    Bloklar yavaş yanar: okul öncesi 1000 ms, okul sonrası 900 ms, arada 400 ms.
    KURAL (Corsi her yanlış sayılır, 2026-11-17): serbest Corsi'de her dizi düzeyin uzunluğundadır, "ek dizi" yoktur; hangi aşamada ve hangi dizide olursa olsun her yanlış Hata sayısına yazılır. Düzey yalnız hataya göre değişir (süresi görevce sabit çalışmalar kuralı): hatasız → başarılı, 2 ve üzeri hata → bir alt düzey, tek hata düzeyi düşürmez */
-const CORSI_LVL = { N:{ pre:[2, 3, 3], post:[3, 4, 4] }, fwd:{ pre:[2, 2, 3], post:[2, 3, 4] }, back:{ pre:[2, 2, 2], post:[2, 2, 3] }, trials:{ pre:[2, 2, 3], post:[2, 3, 3] }, on:{ pre:1000, post:900 }, off:400 };
+/* KURAL (Corsi okul öncesi 3 – 4 – 5 kare · 2 – 3 – 4 yanış · 4 – 5 – 6 deneme, 2026-12-23 y; kullanıcı isteği; 17 Kasım "kolay düzey" sayılarının yerine): okul öncesinde blok sayısı 3 – 4 – 5, ileri dizi 2 – 3 – 4 blok, deneme (dizi) sayısı 4 – 5 – 6'dır. Okul sonrası okul öncesinden kolay kalmaz: blok 4 – 5 – 6, ileri dizi 3 – 4 – 5, deneme 4 – 5 – 6. Tersten dizi ileri diziden bir kısa (en az 2). Serbest Corsi, Corsi (uzmanla) ve Işıklı Pencereler aynı sayıları kullanır */
+const CORSI_LVL = { N:{ pre:[3, 4, 5], post:[4, 5, 6] }, fwd:{ pre:[2, 3, 4], post:[3, 4, 5] }, back:{ pre:[2, 2, 3], post:[2, 3, 4] }, trials:{ pre:[4, 5, 6], post:[4, 5, 6] }, on:{ pre:1000, post:900 }, off:400 };
 function corsiLevel(pre, t, back){ const k = pre ? "pre" : "post", len = (back ? CORSI_LVL.back : CORSI_LVL.fwd)[k][t]; return { N: Math.max(len, CORSI_LVL.N[k][t]), len, trials: CORSI_LVL.trials[k][t] }; }   /* blok sayısı dizi uzunluğundan az olamaz */
 /* KURAL (Corsi blok boyu, 2026-11-17): blok az olunca bloklar büyür (blok alanının 2–3 blokta %26'sı, 4 blokta %22'si, 5–6 blokta %18'i, daha çoğunda %15'i) ve alana yayılır; yatayda da parmakla rahat dokunulur (en az 44 px). Bloklar birbirine değmez */
 function corsiFrac(N){ return N <= 3 ? 0.26 : N <= 4 ? 0.22 : N <= 6 ? 0.18 : 0.15; }
@@ -911,7 +912,6 @@ const INSTR_SHORT = {
 "design-fluency":   [() => Q("Noktaları çizgilerle birleştirerek desenler yapacaksın. Bir noktaya, sonra başka bir noktaya dokununca aralarına çizgi çizilir. Bir çizgiye dokunursan silinir. Her deseni bitirince ‘Desen bitti’ye bas. Olabildiğince çok ve hep birbirinden farklı desen çiz.")],
 "twenty-q":         [() => `Hedefi çocuğa göstermeyin; her soruda Soru +1'e basın. ${Q("Tahtadaki resimlerden birini aklımda tuttum. Bana sorular sorarak hangisi olduğunu bul. Sadece ‘evet’ ya da ‘hayır’ diye cevap verebileceğim sorular sor; az soruyla bulmaya çalış.")}`],
 "box-search":       [() => Q("Kutuların içinde yıldızlar saklı; her kutuda tam bir yıldız var. Kutulara dokunarak yıldızları bul. Bir kutuda yıldız bulduktan sonra o kutuya bir daha dokunma, çünkü yıldız artık orada olmaz.")],
-"three-tasks":      [() => Q((sixN() === 2 ? "İki çeşit iş var ve her işin iki parçası var. Süre bitmeden dört parçanın hepsine dokunup biraz yap." : "Üç çeşit iş var ve her işin iki parçası var. Süre bitmeden altı parçanın hepsine dokunup biraz yap.") + " Ama bir kural var: aynı işin iki parçasını arka arkaya yapma, araya başka bir iş koy.")],
 "cog-est":          [() => `Soruyu okuyun: ${Q("Sana bazı sorular soracağım. Tam cevabı bilmen gerekmiyor; aşağı yukarı ne kadar olabileceğini tahmin et ve söyle.")}`],
 "reversal":         [() => Q("Yıldız resimlerden birinin arkasında saklı. Bir resme dokun; bulamazsan yıldızın nerede saklandığını göreceksin. Yıldız birkaç kez aynı yerde kalır, sonra başka resmin arkasına geçer. Yeni yerini fark et, oraya dokun.")],
 "navon":            [() => Q("Ekranda küçük şekillerden yapılmış büyük bir şekil var. Üstte ‘BÜYÜK’ yazıyorsa büyük şeklin ne olduğuna bak ve alttan ona dokun. ‘KÜÇÜK’ yazıyorsa küçük şekillerin ne olduğuna bak ve ona dokun.")],
@@ -1267,7 +1267,6 @@ return {
 "design-fluency":[0, "Kuralla Üret", "Bir deseni al, tek çizgisini değiştir; sonra bir çizgi ekle."],
 "twenty-q":[0, "Grupla Sor", "Tek tek sorma; ‘hayvan mı, yenir mi, büyük mü’ diye yarısını eleyen sorular sor."],
 "box-search":[0, "Sırayla Tara", "Her aramaya aynı köşeden başla, sırayla ilerle; bulduğunu atla."],
-"three-tasks":[0, "Dönüşümlü Git", "A1 → B1 → C1 → A2 → B2 → C2 sırasını önceden kur."],
 "cog-est":[0, "Bilinenle Kıyasla", "Bildiğin bir şeyle karşılaştır: ‘Benden uzun mu, araba kadar mı?’"],
 "reversal":[0, "Yıldız Nerede?", "Yanlıştan sonra açılan yıldıza birlikte bakın: \"Yıldız şimdi nerede? Bir dahaki sefere nereye dokunacaksın?\" diye sorun."],
 "navon":[0, "İpucunu Söyle", "Dokunmadan önce ipucunu sesli oku: ‘büyük’ ya da ‘küçük’."],
