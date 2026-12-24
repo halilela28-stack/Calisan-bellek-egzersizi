@@ -352,8 +352,9 @@ const t = currentCombo().t;
 if(stIx() === 1){ const K = (isPre() ? [2, 3, 4] : [3, 4, 5])[t], ids = shuffleArray(FACE_ID_IMAGES.map((x, i) => i)).slice(0, K), used = new Set();
 const ppl = ids.map(i => { const nm = shuffleArray(FACEID_NAMES[FACE_GENDER[i]]).find(n => !used.has(n)); used.add(nm); return { i, nm }; });
 return { mode:"name", ppl, order: shuffleArray(ppl.map((x, k) => k)) }; }
-const M = (isPre() ? [2, 3, 4] : [3, 4, 6])[t], ids = shuffleArray(FACE_ID_IMAGES.map((x, i) => i));
-const study = ids.slice(0, M); return { mode:"recog", study, opts: shuffleArray(ids.slice(0, M * 2)) };
+/* KURAL (Yüzleri Hatırla 1 – 2 – 3 yüz, 2026-12-24 a; kullanıcı kararı): Yüzleri Tanı aşamasında okul öncesinde hatırlanacak yüz sayısı Başlangıç 1, Orta 2, Zor 3'tür (önce 2 – 3 – 4); seçenek sayısı 3 – 4 – 6 (tek yüzde de iki çeldirici olur). Okul sonrası 3 – 4 – 6 yüz kalır. Yüz – İsim aşaması 2 – 3 – 4 kalır (tek yüzle ad eşleştirmede seçim olmaz) */
+const M = (isPre() ? [1, 2, 3] : [3, 4, 6])[t], ids = shuffleArray(FACE_ID_IMAGES.map((x, i) => i));
+const study = ids.slice(0, M); return { mode:"recog", study, opts: shuffleArray(ids.slice(0, Math.max(3, M * 2))) };
 }
 /* KURAL (Resme Bak, Hatırla soruları genelden özele, 2026-11-19; kullanıcı kararı): her sahnenin soruları üç basamaktır — g: GÖRÜNÜR / genel (resimde kim, ne vardı), y: YER / ilişki (nerede, ne yapıyordu, neyin üstünde), o: ÖZELLİK (renk, sayı, desen). Zorluk düzeyi yükseldikçe sorular genelden özele gider: Başlangıç yalnız görünür sorular; Orta görünür + yer; Zor görünür + yer + özellik (sayılar SCENE_MIX'te). Bir oturumda sorular hep genelden özele sıralanır. Her sorunun resimde tek ve açık bir cevabı vardır (birden çok cevabı olan ya da resimde seçilemeyen ayrıntıyı soran soru konmaz); aynı oturumda biri ötekinin cevabını veren iki soru birlikte sorulmaz (ortak anahtar). Soru sayısı düzeyin eskisi gibidir (okul öncesi 3 – 4 – 5, okul sonrası 4 – 5 – 6). Resimli soru çalışmasının (wh-scene) kendi listesi (wh) aynı kalır */
 const SCENES = [
@@ -2050,7 +2051,8 @@ return Array.from({length: [2, 3, 4, 5][t]}, () => { let sol, hide, g = 0, anh; 
 sol = Array.from({length: n * n}, (_, i) => p[(rows[Math.floor(i / n)] + cols[i % n]) % n]); g = 0; do{ hide = new Set(shuffleArray([...Array(n * n).keys()]).slice(0, blanks)); }while(g++ < 80 && sdkSols(n, sol.map((v, i) => hide.has(i) ? null : v)) !== 1); anh = sol.map((v, i) => hide.has(i) ? "_" : v).join(""); if(!sdkGor.has(anh)) break; } sdkGor.add(anh);   /* KURAL (Resimli Sudoku tek çözüm, 2026-12-03; Algısal Akıl Yürütme denetimi): boş kutular, sudokunun tek çözümü kalacak biçimde seçilir — okul sonrası Orta ve Zor'da (4 × 4, 6 ve 9 boş) sudokuların bir kısmının iki çözümü vardı; çocuk doğru bir çözüm kursa da beklenenden farklıysa yanlış sayılıyordu */
 return { n, sol, given: sol.map((v, i) => hide.has(i) ? null : v), pics: fr }; }); }
 function sdkSols(n, given){ const a = given.slice(); let k = 0; const ok = (i, v) => { const r = Math.floor(i / n), c = i % n; for(let j = 0; j < n; j++) if(a[r * n + j] === v || a[j * n + c] === v) return false; return true; }; const go = (i) => { if(k > 1) return; if(i === n * n){ k++; return; } if(a[i] != null) return go(i + 1); for(let v = 0; v < n; v++) if(ok(i, v)){ a[i] = v; go(i + 1); a[i] = null; } }; go(0); return k; }   /* sudokunun çözüm sayısı (en çok 2'ye kadar sayar) */
-function npTrials(){ const t = currentCombo().t;
+/* KURAL (Sayı Örüntüsü'nde doğru cevabın yeri dengeli, 2026-12-24 a; diziliş tahmin edilemez kuralının benzer durum taraması): sayı seçenekleri küçükten büyüğe dizilir; çeldiriciler hep "cevap − 1, + 1, + 2" olduğundan doğru cevap dört seçenekte %90 ikinci sıradaydı, hiçbir zaman en küçük ya da en büyük değildi. Doğru cevabın sırası her soruda seçilir ve bir oturumda bütün sıralar dengeli döner (en küçük, ortalar, en büyük); çeldiriciler buna göre cevabın altından ve üstünden ardışık sayılardır; "aynı farkla devam" çeldiricisi (yanlış kuralın cevabı) uygun yanda korunur. Seçenek sayısı düzeyin sayısıdır (okul öncesi 3 – 4 – 4, okul sonrası 3 – 4 – 5) */
+function npTrials(){ const t = currentCombo().t, npWant = ((isPre() ? QZ_D2.pre : QZ_D2.post)[Math.min(t, 2)]) || 4, npSira = mkCycle(Array.from({length: npWant}, (_, i) => i));
 const npSeen = new Set();   /* KURAL (Sayı Örüntüsü tekrarsız, 2026-12-03; Algısal Akıl Yürütme denetimi): bir turda aynı dizi iki kez gelmez — Zor'da ikiye katlanan dizilerin yalnız üç çeşidi olduğu için 10 soruluk turda aynı dizi çoğu kez yineleniyordu; dizi her soruda yeniden kurulur, görülmüş diziyse yeniden denenir */
 return Array.from({length: qzN68(6)}, () => { let seq, ty; for(let gN = 0; gN < 60; gN++){ ty = t === 0 ? "add" : t === 1 ? randomItem(["sub","mul","add"]) : t === 2 ? randomItem(["grow","alt","mul"]) : randomItem(["x2p1","fib","grow"]);
 if(ty === "add"){ const a = 1 + Math.floor(Math.random() * 9), d = 1 + Math.floor(Math.random() * 5); seq = [0, 1, 2, 3, 4].map(i => a + i * d); }
@@ -2060,7 +2062,9 @@ else if(ty === "grow"){ const a = randomItem([1, 3, 4, 5, 6]); seq = [a];   /* K
 else if(ty === "x2p1"){ const a = 1 + Math.floor(Math.random() * 3); seq = [a]; for(let i = 1; i < 5; i++) seq.push(seq[i - 1] * 2 + 1); }
 else if(ty === "fib"){ const a = 1 + Math.floor(Math.random() * 2), b = a + 1 + Math.floor(Math.random() * 2); seq = [a, b]; while(seq.length < 5) seq.push(seq[seq.length - 1] + seq[seq.length - 2]); }
 else { const a = 2 + Math.floor(Math.random() * 5), x = 2 + Math.floor(Math.random() * 3), y = 1; seq = [a]; for(let i = 1; i < 5; i++) seq.push(seq[i - 1] + (i % 2 ? x : -y)); } if(!npSeen.has(seq.join(","))) break; } npSeen.add(seq.join(","));
-const ans = seq[4], opts = shuffleArray(Array.from(new Set([ans, ans + 1, ans - 1, ans + 2, seq[3] + (seq[3] - seq[2])]))).filter(v => v !== ans).slice(0, 3);
+const ans = seq[4], lin = seq[3] + (seq[3] - seq[2]), r = Math.min(npSira(), Math.max(0, ans - 1)), alt = Array.from({length: r}, (_, i) => ans - 1 - i), ust = Array.from({length: npWant - 1 - r}, (_, i) => ans + 1 + i);
+if(lin !== ans && lin >= 1 && !alt.includes(lin) && !ust.includes(lin)){ if(lin < ans && alt.length) alt[alt.length - 1] = lin; else if(lin > ans && ust.length) ust[ust.length - 1] = lin; }
+const opts = alt.concat(ust);
 return qzMake(`<div style="display:flex;gap:6px;justify-content:center;font-size:24px;font-weight:900">${seq.slice(0, 4).map(v => `<span class="anl-w">${v}</span>`).join("")}<span class="anl-w q">?</span></div>`, [ans].concat(opts).map(v => `<b style="font-size:22px">${v}</b>`), 0, { prompt:"<b>Sırada</b> hangi sayı var?", raw:true, fixed:true, text:true }); }); }
 
 
@@ -2112,8 +2116,12 @@ const CO_COL = [["kırmızı",ACC.kirmizi],["mavi",ACC.mavi],["sarı",ACC.sari],
 function coTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 6][t], ms = (pre ? [4500, 5500, 6500] : [4000, 5000, 6500])[t];
 return Array.from({length: pre ? 2 : 3}, () => { const pics = shuffleArray(picPool()).slice(0, K), cols = shuffleArray(CO_COL.map((_, i) => i)).slice(0, Math.min(K, 5)); const items = pics.map((p, i) => ({ p, ci: cols[i % cols.length] }));
 return { items, ms, test: shuffleArray(items.slice()), nOpt: pre ? 3 : 4 }; }); }
-function poTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 5][t], lures = (!pre && t === 2) ? 2 : (t === 2 ? 1 : 0);
-return Array.from({length: dzSay(3, 3)}, () => { const pool = shuffleArray(picPool()), seq = pool.slice(0, K); let opts, g = 0; do{ opts = shuffleArray(seq.concat(pool.slice(K, K + lures))); } while(g++ < 40 && opts.filter(x => seq.includes(x)).every((x, j) => x === seq[j]));   /* KURAL (Resim Sırası karışık, 2026-12-02): seçenekler geliş sırasıyla dizilmez (cevap ekranda hazır duruyordu) */
+/* KURAL (diziliş tahmin edilemez, 2026-12-24 a; kullanıcı — "Resim Sırası'nda Başlangıç'ta önce sağdaki sonra soldaki çıkıyor, 6 oyunda hiç değişmedi"): "kartlar doğru sırayla dizili gelmez" kuralı iki kartta tek seçenek bırakıyordu (hep ters diziliş) — cevap kalıbı ezberleniyordu. İki kartlı turlarda iki diziliş de (geliş sırasıyla / ters) gelir: oturumun ilk turu rastgele, ikinci turu ötekidir, sonrakiler rastgele. Üç ve daha çok kartta diziliş yine geliş sırasıyla olmaz ve bir oturumda aynı diziliş kalıbı yinelenmez (seçenek kalmadıkça). Resim Sırası'nın bütün düzeylerinde ve Heceleri Sırala'da (iki heceli kelimeler) geçerlidir */
+function zaDizilisci(){ const kul = new Set(); let iki = 0, ilk = Math.random() < 0.5;
+  return (n) => { if(n < 2) return [0]; if(n === 2){ iki++; return (iki === 1 ? ilk : iki === 2 ? !ilk : Math.random() < 0.5) ? [1, 0] : [0, 1]; }
+    let c, g = 0; do{ c = shuffleArray(Array.from({length: n}, (_, i) => i)); } while(g++ < 80 && (c.every((v, i) => v === i) || (g < 60 && kul.has(c.join())))); kul.add(c.join()); return c; }; }
+function poTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 5][t], lures = (!pre && t === 2) ? 2 : (t === 2 ? 1 : 0), diz = zaDizilisci();
+return Array.from({length: dzSay(3, 3)}, () => { const pool = shuffleArray(picPool()), seq = pool.slice(0, K), opts = diz(K).map(i => seq[i]); pool.slice(K, K + lures).forEach(x => opts.splice(Math.floor(Math.random() * (opts.length + 1)), 0, x));   /* Resim Sırası karışık kuralı (2026-12-02) → diziliş tahmin edilemez kuralı: çeldiriciler rastgele araya girer */
 return { seq, opts, ms: pre ? 1300 : 1000 }; }); }
 function ftTrials(){ const t = currentCombo().t, pre = isPre(), dur = (pre ? [11, 9, 8] : [9, 7, 6])[t], R = pre ? 46 : [40, 34, 30][t];
 const paths = ["wave","loop","zig"].concat(!pre && t === 2 ? ["eight"] : []); return shuffleArray(paths).slice(0, 3).map(p => ({ p, dur, R })); }
@@ -3448,7 +3456,8 @@ else { mtErr(); st.phase = "fb"; st.reveal = true; renderMtBoard(); mtLater(() =
 tone(i){ const st = mtState, seq = st.trials[st.ti]; if(st.phase !== "input") return; toneBeep((st.keys || TONE_KEYS)[i].f); st.lit = i; renderMtBoard(); mtLater(() => { st.lit = -1; renderMtBoard(); }, 200);
 if(i === seq[st.pos]){ st.pos++; if(st.pos >= seq.length){ st.phase = "fb"; gameSfx("correct"); mtLater(NEW_MT.next, 600); } } else { mtErr(); st.phase = "fb"; mtLater(NEW_MT.next, 900); } },
 wseen(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") return; st.pick = i; st.phase = "fb"; if(i === tr.ans) gameSfx("correct"); else mtErr(); renderMtBoard(); mtLater(NEW_MT.next, i === tr.ans ? 500 : 1200); },
-route(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; if(i === tr.path[st.pos]){ st.pos++; gameSfx("pop"); renderMtBoard(); if(st.pos >= tr.path.length){ st.phase = "fb"; gameSfx("correct"); mtLater(NEW_MT.next, 600); } }
+/* KURAL (Yolu Hatırla'da yeşil başlangıç karesi hata sayılmaz, 2026-12-24 a; kullanıcı — "yeşil kareden başla diyor, yeşil kareye dokununca hata sayıyor"): yeşil başlangıç karesine dokunmak hata değildir ve turu bitirmez; çocuk yola kaldığı yerden devam eder (Tavşanın Yolu dahil) */
+route(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return; if(i === tr.path[0]){ gameSfx("pop"); return; } if(i === tr.path[st.pos]){ st.pos++; gameSfx("pop"); renderMtBoard(); if(st.pos >= tr.path.length){ st.phase = "fb"; gameSfx("correct"); mtLater(NEW_MT.next, 600); } }
 else { mtErr(); st.phase = "fb"; st.reveal = true; renderMtBoard(); mtLater(() => { st.reveal = false; NEW_MT.next(); }, 1300); } },
 /* KURAL (Cümleyi Diz'de geri alma, 2026-11-19; kullanıcı kararı): kelimeye dokununca kelime cümle satırına dizilir; dizilen kelimeye dokununca kelime geri alınır (alttaki kelimelerin arasına döner), öteki kelimelerin sırası bozulmaz. Dizerken yanlış sayılmaz — çocuk yanlışını fark edip kendi düzeltebilir. Bütün kelimeler dizilince cümle denetlenir: doğruysa satır yeşile döner ve sonraki cümle gelir; yanlışsa satır kırmızıya döner, bir hata sayılır, kelimeler yerinde kalır — çocuk yanlış kelimeye dokunup geri alır ve yeniden dizer. Kabul edilen sıralar ve cümle sayısı aynıdır */
 sbuild(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "input") return;
@@ -4165,9 +4174,9 @@ if(st.phase === "study"){
 const sz = Math.min(isLs ? H - (tr.mode === "name" ? 110 : 60) : 200, W * 0.6);
 if(tr.mode === "name"){ const x = tr.ppl[st.si]; info = `<b>Yüzü ve adını aklında tut</b>`;
 body = dots + (x ? `<div class="wm-card" style="width:${sz}px;height:${sz}px;padding:4px">${fimg(x.i)}</div><div style="font-weight:900;font-size:24px;margin-top:6px">${x.nm}</div>${stIx() !== currentStageIndex ? `<div style="font-weight:800;color:#B07D00">💡 Bir özelliğini bul, adıyla birleştir</div>` : ""}` : ""); }
-else { const fid = tr.study[st.si]; info = `<b>Yüzlere iyi bak…</b> ${Math.max(0, st.si + 1)}/${tr.study.length}`; body = dots + `<div class="wm-card" style="width:${sz}px;height:${sz}px;padding:4px">${fid != null ? fimg(fid) : ""}</div>`; }
+else { const fid = tr.study[st.si]; info = tr.study.length === 1 ? `<b>Yüze iyi bak…</b>` : `<b>Yüzlere iyi bak…</b> ${Math.max(0, st.si + 1)}/${tr.study.length}`;   /* tek öğeli düzeyde yönerge tekil kuralı (2026-12-24 a) */ body = dots + `<div class="wm-card" style="width:${sz}px;height:${sz}px;padding:4px">${fid != null ? fimg(fid) : ""}</div>`; }
 } else if(tr.mode === "recog"){
-info = `<b>Gördüğün yüzlere</b> dokun · ${Object.keys(st.found).length}/${tr.study.length}`;
+info = tr.study.length === 1 ? `<b>Gördüğün yüze</b> dokun` : `<b>Gördüğün yüzlere</b> dokun · ${Object.keys(st.found).length}/${tr.study.length}`;
 body = dots + grid(tr.opts, (fid, i, c) => `<div class="wm-pic${st.found[i] ? " ok" : st.bad[i] ? " bad" : (st.reveal && tr.study.includes(fid) ? " ok" : "")}" data-mt="${i}" style="width:${c}px;height:${c}px;padding:3px">${fimg(fid)}</div>`, 74, isLs ? H - 95 : H - 60) +
 `<div class="wm-btns" style="margin:8px auto 0"><button type="button" class="wm-btn same" data-mtbtn="face-done">Bitti</button></div>`;
 } else {
@@ -4985,7 +4994,8 @@ function arNdTrials(){ const pre = isPre(), t = yzT(), L = (pre ? AR_ND_LEN.pre 
 const AR_SO_EK = [["kelebek","butterfly"],["kurbağa","frog"],["mıknatıs","magnet"],["bilezik","bracelet"],["yağmurluk","yagmurluk"],["eldiven","eldiven"],["patates","potato"],["yelpaze","handfan"],["telefon","phone"],["tornavida","screwdriver"],["kalemtıraş","sharpener"],["çikolata","chocolate"],["ayakkabı","shoe"],["ayçiçeği","sunflower"]];
 function arSoEk(){ const src = (k) => { try{ return (typeof ppSrc === "function" && ppSrc(k)) || (typeof PAIR_IMAGES !== "undefined" && PAIR_IMAGES[k]) || ""; }catch(e){ return ""; } }; return AR_SO_EK.map(([n, k]) => ({ n, src: src(k), syl: arSylSplit(n) })).filter(x => x.src); }
 function arSoTrials(){ const t = yzT(), S = [2, 3, 4][t], H = arHcPool(), ad = new Set(H.map(x => x.n)), P = shuffleArray(H.concat(arSoEk().filter(x => !ad.has(x.n))).filter(x => x.syl.length === S && new Set(x.syl).size === S)), N = Math.min(5, P.length);
-  return P.slice(0, N).map(x => { let cards; do { cards = shuffleArray(x.syl.map((s, i) => i)); } while(cards.every((v, i) => v === i)); return { seq: x.syl, cards, wpic: x.src, say: x.n, syl: true }; }); }
+  const diz = zaDizilisci();   /* diziliş tahmin edilemez kuralı: iki heceli kelimelerde heceler hep ters dizili gelmez */
+  return P.slice(0, N).map(x => ({ seq: x.syl, cards: diz(x.syl.length), wpic: x.src, say: x.n, syl: true })); }
 
 /* --- kayıt --- */
 Object.assign(QZ, { "who-did": () => arKkTrials(), "arrow-seq": () => arOkTrials(), "series-pos": () => arSpTrials(), "door-seq": () => arKgTrials() });

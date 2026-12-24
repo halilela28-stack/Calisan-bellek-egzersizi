@@ -471,12 +471,14 @@ const LIST_RUN_IDS = ["word-list-recall", "sentence-repeat"], LIST_RUNS = 3, LIS
 /* KURAL (Renk Hatırlama üç set, 2026-11-18; kullanıcı kararı): Renk Hatırlama da her zorluk düzeyinde ve her aşamada ÜÇ set hâlinde oynanır (okul öncesi ve okul sonrası); düzen Şekil Hatırlama üç set kuralının aynısıdır ("Set k / 3 · Renklere bakın…", "Sonraki set", son sette "Bitir ✓"; toplam puan; yarım durdurma kaydedilmez). Üç sette renk takımı birbirinden farklıdır (yalnız sırası değişmiş aynı renkler ayrı set sayılmaz). Konum Hatırlama da 2026-11-19'da üç sete geçti (Konum Hatırlama üç set kuralı) */
 /* KURAL (Konum Hatırlama üç set, 2026-11-19; kullanıcı kararı): Konum Hatırlama da her zorluk düzeyinde ve her aşamada ÜÇ set hâlinde oynanır (okul öncesi ve okul sonrası); düzen Şekil ve Renk Hatırlama'nınkiyle aynıdır ("Set k / 3 · Dairelere bakın…", "Sonraki set", son sette "Bitir ✓"; toplam puan; yarım durdurma kaydedilmez). Her set kapanınca daireler boş hâliyle yerinde kalır, çocuk gösterir (Konum Hatırlama göstererek kuralı); üç setin dolu daire düzeni birbirinden farklıdır. Puan ve başarı eşiği üç setin dolu dairelerinin toplamına göredir. Daire satırları dikeyde 44 px'in altına inmez; küçük dikey ekranda set çubuğu ya da Kontrol listesi başlığı ekranın altında kalıyorsa sayfa kendiliğinden kayar (çalışırken elle kaydırma kapalıdır), kayınca tahta boy değiştirmez; sıfırlamada sayfa başa döner */
 const SET_RUN_IDS = ["shape-recall", "color-recall", "position-recall"], SET_RUNS = 3;
+/* KURAL (set 5 – 6 – 7 saniye görünür, 2026-12-24 a; kullanıcı — "Renk Hatırlama'da Zor aşamada 16 saniye yalnız dört renk karta bakmakla geçiyor"): Renk Hatırlama, Şekil Hatırlama ve Konum Hatırlama'da her set Başlangıç'ta 5, Orta'da 6, Zor'da 7 saniye görünür (önce 8 / 12 / 16), okul öncesi ve okul sonrasında aynı; yönergedeki süre de buradan yazılır */
+const SET_SHOW_MS = [5000, 6000, 7000];
 function dsDigit(){ try{ return arBase(currentExercise().id) === "digit-span"; }catch(e){ return false; } }
 function dsList(){ try{ return LIST_RUN_IDS.includes(currentExercise().id); }catch(e){ return false; } }
 function dsSet(){ try{ return SET_RUN_IDS.includes(currentExercise().id); }catch(e){ return false; } }
 function dsIs(){ return dsDigit() || dsList() || dsSet(); }
 function dsCount(){ return dsList() ? LIST_RUNS : dsSet() ? SET_RUNS : DS_SEQS[Math.max(0, Math.min(2, currentCombo().t))]; }
-function dsShowMs(){ return dsList() ? LIST_SHOW_MS[Math.max(0, Math.min(2, currentCombo().t))] : dsSet() ? currentTier().studyDurationMs : DS_SHOW_MS; }
+function dsShowMs(){ return dsList() ? LIST_SHOW_MS[Math.max(0, Math.min(2, currentCombo().t))] : dsSet() ? SET_SHOW_MS[Math.max(0, Math.min(2, currentCombo().t))] : DS_SHOW_MS; }
 function dsNoun(){ return dsList() ? "liste" : dsSet() ? "set" : "dizi"; }
 function dsStart(){ const ex = currentExercise(), { rows, cols } = currentTier(), N = dsCount(), seqs = [currentGrid], key = (g) => { const a = g.map(x => x.number != null ? x.number : ex.attrs.map(q => x[q]).join("/")); return (ex.id === "color-recall" ? a.slice().sort() : a).join(dsSet() ? "," : ""); };   /* Renk Hatırlama üç set kuralı: renk takımı karşılaştırılır (sıra önemsiz) */
   if(dsList()){ const val = (x) => x.word || x.phrase, used = new Set(currentGrid.map(val)), n = currentGrid.length; let pool = shuffleArray(ex.uniqueFrom().filter(w => !used.has(w)));   /* üç listede aynı kelime / öbek iki kez gelmez */
@@ -1829,10 +1831,11 @@ const plnLocked = () => planThinkOn() && planState && planState.lockUntil && Dat
 let rtState = null, rtTimers = [];
 function rtClear(){ rtTimers.forEach(t => clearTimeout(t)); rtTimers = []; }
 function rtLater(fn, ms){ const st = rtState; rtTimers.push(setTimeout(() => { if(rtState === st && timerRunning) fn(); }, ms * (window.__wmSpeed || 1))); }
+/* KURAL (Gördüğün Şekilleri Bul 1 – 2 – 3 şekil; Renkleri Sırayla Seç ve Dolu Daireleri Göster 3 / 4 deneme, 2026-12-24 a; kullanıcı kararı): Gördüğün Şekilleri Bul'da okul öncesinde hatırlanacak şekil sayısı Başlangıç 1, Orta 2, Zor 3'tür (önce 2 – 3 – 4); okul sonrası 3 – 4 – 5 kalır. Renkleri Sırayla Seç (ve Şekilleri Sırayla Seç) ile Dolu Daireleri Göster her düzeyde okul öncesinde 3, okul sonrasında 4 denemedir (önce 2 / 3). Gördüğün Şekilleri Bul'un deneme sayısı aynı kalır (2 / 3) */
 const RT_SPECS = {
-"rt-shapes":   { k:[3, 4, 5], preK:[2, 3, 4], rounds:3, preRounds:2 },
-"rt-position": { cells:[8, 10, 12], preCells:[4, 6, 8], k:[3, 4, 5], preK:[2, 2, 3], rounds:3, preRounds:2 },
-"rt-colors":   { k:[3, 4, 5], preK:[2, 3, 4], rounds:3, preRounds:2 }
+"rt-shapes":   { k:[3, 4, 5], preK:[1, 2, 3], rounds:3, preRounds:2 },
+"rt-position": { cells:[8, 10, 12], preCells:[4, 6, 8], k:[3, 4, 5], preK:[2, 2, 3], rounds:4, preRounds:3 },
+"rt-colors":   { k:[3, 4, 5], preK:[2, 3, 4], rounds:4, preRounds:3 }
 };
 function rtBuild(){
 const rid = currentExercise().id, id = arBase(rid), sp = RT_SPECS[id], t = currentCombo().t, pre = isPre();   /* Ardıl İşlemleme uyarlamaları kuralı */
@@ -1862,7 +1865,7 @@ st.seq = []; while(st.seq.length < st.K){ const c = randomItem(pal); if(st.seq[s
 }
 st.phase = "study"; renderRtBoard();
 const ms = (pre ? 1700 : 1200) * st.K + 800;
-rtLater(() => { st.phase = "answer"; renderRtBoard(); if(gameMode && !st._cueSaid){ st._cueSaid = true;   /* tekrarlı yönerge yok kuralı (2026-12-04, tam oyun denetimi): "Şimdi gördüklerini bul." her turda yeniden okunuyordu; değişmeyen söz oyunda bir kez okunur, sonraki turlarda ekran değişimi yeter */ speakText(st.id === "rt-colors" ? (st.shp ? "Şimdi şekilleri aynı sırayla seç." : "Şimdi renkleri aynı sırayla seç.") : "Şimdi gördüklerini bul."); } }, ms);
+rtLater(() => { st.phase = "answer"; renderRtBoard(); if(gameMode && !st._cueSaid){ st._cueSaid = true;   /* tekrarlı yönerge yok kuralı (2026-12-04, tam oyun denetimi): "Şimdi gördüklerini bul." her turda yeniden okunuyordu; değişmeyen söz oyunda bir kez okunur, sonraki turlarda ekran değişimi yeter */ speakText(st.id === "rt-colors" ? (st.shp ? "Şimdi şekilleri aynı sırayla seç." : "Şimdi renkleri aynı sırayla seç.") : st.id === "rt-shapes" && st.K === 1 ? "Şimdi gördüğünü bul." : "Şimdi gördüklerini bul."); } }, ms);
 }
 function rtStart(){ if(rtState && rtState.phase === "idle") rtNewRound(); }
 function rtEndRound(){
@@ -1905,7 +1908,7 @@ if(!rtState) return;
 const st = rtState, isLs = landscapeMQ.matches;
 const W = (board.clientWidth || 360) - 24, H = isLs ? zaLsAvailH(board, 280) - 70 : Math.min(520 * tabletScale(), window.innerHeight - 320);
 const dots = `<div class="wm-dots">${Array.from({length:st.R}, (_, i) => `<i class="${st.res[i] === true ? "on" : st.res[i] === false ? "off" : ""}"></i>`).join("")}</div>`;
-const info = st.phase === "idle" ? "▶ Başlat'a bas" : st.phase === "study" ? "<b>İyi bak, aklında tut…</b>" : st.phase === "answer" ? (st.id === "rt-colors" ? `<b>Aynı sırayla</b> seç · ${st.pos}/${st.seq.length}` : "<b>Gördüklerini bul</b>") : st.phase === "done" ? "Bitti!" : "";
+const info = st.phase === "idle" ? "▶ Başlat'a bas" : st.phase === "study" ? "<b>İyi bak, aklında tut…</b>" : st.phase === "answer" ? (st.id === "rt-colors" ? `<b>Aynı sırayla</b> seç · ${st.pos}/${st.seq.length}` : st.id === "rt-shapes" && st.K === 1 ? "<b>Gördüğünü bul</b>" : "<b>Gördüklerini bul</b>")   /* tek öğeli düzeyde yönerge tekil kuralı (2026-12-24 a) */ : st.phase === "done" ? "Bitti!" : "";
 let body = "";
 if(st.id === "rt-shapes"){
 const list = st.phase === "study" ? st.targets : (st.phase === "idle" ? [] : st.options);
