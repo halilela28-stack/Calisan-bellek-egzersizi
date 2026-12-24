@@ -9,7 +9,7 @@
 .tone-k.lit{opacity:1 !important;filter:saturate(1.45) brightness(1.2) !important;transform:none !important;box-shadow:inset 0 0 0 5px rgba(255,255,255,.62), inset 0 0 26px 4px rgba(255,255,255,.42), 0 5px 0 rgba(0,0,0,.2) !important;position:relative;z-index:2}/* KURAL (yanan tuşun ışığı karenin içinde kalır, 2026-12-05; kullanıcı kararı): Fener / Simon ve ses–renk dizisi tuşlarında yanan tuş büyümez, ışığı dışarı taşmaz — parlaklık, beyaz iç çerçeve ve iç ışıltı karenin içindedir (önceden tuş %9 büyüyor, 26 px'lik ışık komşu karelerin üstüne taşıyordu) */
 
 /* ===== 05 · za-tap-css ===== */
-#board [data-mt], #board [data-mtbtn], #board [data-judge]{transition:transform .08s, box-shadow .08s, filter .08s} #board .za-tap-ring{box-shadow:0 0 0 4px rgba(20,105,163,.55), inset 0 0 0 2px #1469A3 !important;filter:brightness(.94)} #board .za-tap{transform:translateY(2px) !important;box-shadow:0 0 0 4px rgba(20,105,163,.55), inset 0 0 0 2px #1469A3 !important;filter:brightness(.94)}
+#board [data-mt], #board [data-mtbtn], #board [data-judge]{transition:transform .08s, box-shadow .08s, filter .08s} #board .za-tap-ring{box-shadow:0 0 0 calc(4px / var(--fbz, 1)) rgba(20,105,163,.55), inset 0 0 0 calc(2px / var(--fbz, 1)) #1469A3 !important;filter:brightness(.94)} #board .za-tap{transform:translateY(calc(2px / var(--fbz, 1))) !important;box-shadow:0 0 0 calc(4px / var(--fbz, 1)) rgba(20,105,163,.55), inset 0 0 0 calc(2px / var(--fbz, 1)) #1469A3 !important;filter:brightness(.94)}
 
 /* ===== 07 · za-exh-x ===== */
   .exh-top-x{justify-content:flex-end;margin-bottom:0} .exh-x{flex:none;width:40px;height:40px;border-radius:12px;border:2px solid #D7E2EA;background:#fff;color:#1C2B39;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation} .exh-x:active{background:#F1F6FC}
@@ -120,7 +120,8 @@ html:not(.calm) #board .ch-btn:active, html:not(.calm) #board .wm-btn:active, ht
 
 /* ===== 32 · visualStage3 ===== */
 @keyframes fbPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
-@keyframes fbRing{0%{box-shadow:0 0 0 0 rgba(31,164,99,.55)}100%{box-shadow:0 0 0 14px rgba(31,164,99,0)}}
+/* KURAL (dokunma halkaları büyütülmüş tahtada büyümez, 2026-12-24 e; kullanıcı — "basma hissi abartılı olmayacak" kuralının tableti): doğru halkası ve dokunma halkası tahtanın büyütme oranına bölünür (--fbz); tablette 2,2 kat büyütülmüş tahtada halka 31 px'e değil yine 14 px'e açılır */
+@keyframes fbRing{0%{box-shadow:0 0 0 0 rgba(31,164,99,.55)}100%{box-shadow:0 0 0 calc(14px / var(--fbz, 1)) rgba(31,164,99,0)}}
 @keyframes fbShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 #board .fb-still,#placeScreen .fb-still{animation:none !important}   /* doğru / yanlış işareti yeniden parlamaz kuralı: önceki çizimde de işaretli olan öğe yeniden canlanmaz */
 @media (prefers-reduced-motion: no-preference){

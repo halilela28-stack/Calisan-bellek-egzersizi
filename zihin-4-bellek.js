@@ -893,7 +893,22 @@ const opts = [`<b style="font-size:19px">${s}</b>`].concat(dis.map(d => `<b styl
 return qzMake(`<div style="font-size:30px;font-weight:900;color:var(--teal-dark)">${w}</div>`, opts, 0, { prompt:"<b>Eş anlamlısı</b> hangisi?", fixed:true, text:true, raw:true }); }); }
 const PW = [["tekerlek","araba"],["yaprak","ağaç"],["sayfa","kitap"],["parmak","el"],["kanat","kuş"],["yelken","gemi"],["kulp","fincan"],["ekran","telefon"],["çatı","ev"],["bilye","rulman"],["yüzgeç","balık"],["dal","ağaç"],["tuş","piyano"]].filter(p => p[0] !== "bilye");
 /* KURAL (Parça–Bütün okul öncesi 4 – 5 – 6 deneme, 2026-12-24 c; kullanıcı kararı): okul öncesinde soru sayısı Başlangıç 4, Orta 5, Zor 6'dır (önce 3 – 4 – 4). Dört resim çifti olduğundan aynı soru yinelenmesin diye çiftler iki yönden sorulur: Başlangıç'ta dört çift "… neyin parçası?" diye; Orta'da buna bir "Bunun parçası hangisi?" sorusu eklenir; Zor'da üç soru bir yönden, üç soru öteki yönden gelir (her çift en az bir kez). Aynı çift art arda sorulmaz. Yeni resim çiftleri gelince sorular çiftlerden kurulur */
-function pwBuildPre(){ const t = currentCombo().t, P = shuffleArray([0, 1, 2, 3]);
+/* KURAL (Parça–Bütün on çift, 2026-12-24 e; kullanıcı altı yeni çiftin resmini gönderdi): okul öncesinde on parça–bütün çifti vardır — araba–tekerlek, kuş–kanat, ağaç–yaprak, ev–kapı, fil–hortum, gömlek–düğme, ayakkabı–bağcık, yelkenli–yelken, çanta–fermuar, tren–vagon.
+   Bir oturumda 4 – 5 – 6 AYRI çift "… neyin parçası?" diye sorulur (ters soruya gerek kalmadı); çiftler oturumdan oturuma sırayla tüketilir (on çiftin hepsi gelmeden aynısı yeniden gelmez).
+   İki doğru cevap çıkmasın diye birbirinin parçasını taşıyan bütünler aynı soruda seçenek olmaz: tekerlek hem arabanın hem trenin, kapı hem evin hem arabanın hem trenin parçasıdır (PW_CAKISMA).
+   Yeni resim paketi henüz inmediyse oyun eski dört çiftle, iki yönden sorarak kurulur (aşağıdaki eski yol) */
+const PW_CAKISMA = [["araba", "ev"], ["araba", "tren"], ["ev", "tren"]];
+function pwPrePairs(){ const A = PART_PAIRS.map((q, i) => [q[0], q[1], PART_IMAGES[i * 2], PART_IMAGES[i * 2 + 1]]);
+  try{ if(typeof PW_IMG !== "undefined") [["fil", "hortum", "fil", "hortum"], ["gömlek", "düğme", "gomlek", "dugme"], ["ayakkabı", "bağcık", "ayakkabi", "bagcik"], ["yelkenli", "yelken", "yelkenli", "yelken"], ["çanta", "fermuar", "canta", "fermuar"], ["tren", "vagon", "tren", "vagon"]].forEach(q => { if(PW_IMG[q[2]] && PW_IMG[q[3]]) A.push([q[0], q[1], PW_IMG[q[2]], PW_IMG[q[3]]]); }); }catch(e){}
+  return A; }
+const _pwSira = []; let _pwSon = [];
+function pwBuildPre(){ const t = Math.max(0, Math.min(2, currentCombo().t)), A = pwPrePairs();
+if(A.length >= 8){ const N = [4, 5, 6][t], sec = [], cak = (i, j) => PW_CAKISMA.some(c => c.includes(A[i][0]) && c.includes(A[j][0]));
+  for(let g = 0; g < 200 && sec.length < N; g++){ if(!_pwSira.length){ const kal = A.map((_, i) => i).filter(i => !sec.includes(i)); shuffleArray(kal.filter(i => !_pwSon.includes(i))).concat(shuffleArray(kal.filter(i => _pwSon.includes(i)))).forEach(i => _pwSira.push(i)); }   /* sıra yeniden karılırken bir önceki oturumun çiftleri sona kalır: art arda iki oturumda aynı çift gelmez (4 ve 5 soruluk düzeylerde) */ const i = _pwSira.shift(); if(i < A.length && !sec.includes(i)) sec.push(i); }
+  _pwSon = sec.slice();
+  return sec.map(i => { const others = shuffleArray(A.map((_, x) => x).filter(x => x !== i && !cak(i, x))).slice(0, [2, 2, 3][t]);
+    return qzMake(`<div style="width:110px;height:110px;margin:0 auto">${qzPic(A[i][3])}</div>`, [i].concat(others).map(x => qzPic(A[x][2])), 0, { prompt:`<b>${cap(A[i][1])}</b> neyin parçası?`, raw:true, fixed:true, cell:96, say:`${cap(A[i][1])} neyin parçası?`, replay:true }); }); }
+const P = shuffleArray([0, 1, 2, 3]);
 let sor = t === 0 ? P.map(i => [i, false]) : t === 1 ? P.map(i => [i, false]).concat([[P[0], true]]) : [[P[0], false], [P[0], true], [P[1], false], [P[1], true], [P[2], false], [P[3], true]];
 { let g = 0; do{ sor = shuffleArray(sor); } while(g++ < 60 && sor.some((x, k) => k && x[0] === sor[k - 1][0])); }
 return sor.map(([i, rev]) => { const others = shuffleArray([0, 1, 2, 3].filter(x => x !== i)).slice(0, [2, 2, 3][t]);
@@ -933,13 +948,15 @@ for(let g = 0; g < 300 && out.length < N; g++){ const idx = tc().map(c => hc[c](
 return out.map(idx => ({ seq: idx.map(i => A[i][0]), pics: idx.map(i => A[i][1]), cards: swMix(idx.length) })); }
 /* KURAL (Sıraya Diz karışık, 2026-12-03): kartlar doğru sırada gelmez (okul sonrası Başlangıç'ta üç kartlık turların bir kısmı karışmadan geliyordu; Ardıl İşlemleme uyarlamasındaki gibi) */
 function swMix(n){ let c, g = 0; do{ c = shuffleArray(Array.from({length:n}, (_, i) => i)); } while(g++ < 40 && n > 1 && c.every((v, i) => v === i)); return c; }
-const _swSira = {};
+const _swSira = {}, _swSon = {};
 function swBuild(){ if(isPre()) return swBuildPre(); const t = currentCombo().t, L = [3, 4, 5][t];
 /* KURAL (Sıraya Diz oturumlar arası tekrar, 2026-12-24 c; kullanıcı — "oyun aynı görseller üstünden sürekli tekrar ediyor"): diziler oturumdan oturuma sırayla tüketilir — bir düzeyin bütün dizileri gelmeden aynı dizi yeniden gelmez
    (önce her oturum havuzdan baştan karılıyordu; Zor'da 10 diziden 6'sı seçilince art arda oturumlar büyük ölçüde aynıydı). Beş dizi altı öğeye uzatıldı: beş kartlık pencere iki ayrı yerden kesilir (10 → 15 soru) */
 const N = [4, 5, 6][Math.max(0, Math.min(2, t))], havuz = SEQW.filter(q => q.length >= L), kuy = _swSira[L] || (_swSira[L] = []), sec = [];
-for(let g = 0; g < 200 && sec.length < N; g++){ if(!kuy.length){ const y = shuffleArray(havuz.filter(q => !sec.includes(q))); if(!y.length) break; y.forEach(q => kuy.push(q)); } const q = kuy.shift(); if(!sec.includes(q)) sec.push(q); }
-return sec.map(q => {   /* Sıraya Diz 4 – 5 – 6 deneme kuralı (2026-12-24 c) */ const start = Math.floor(Math.random() * (q.length - L + 1)), seq = q.slice(start, start + L), yon = SEQW_DONGU[q[0]] ? `<b>${SEQW_DONGU[seq[0]]} başlayarak</b> diz` : SEQW_YON[q[0]]; return yon ? { seq, cards: swMix(seq.length), info: yon } : { seq, cards: swMix(seq.length) }; }); }
+for(let g = 0; g < 200 && sec.length < N; g++){ if(!kuy.length){ const kal = havuz.filter(q => !sec.includes(q)), son = _swSon[L] || [], y = shuffleArray(kal.filter(q => !son.includes(q))).concat(shuffleArray(kal.filter(q => son.includes(q)))); if(!y.length) break; y.forEach(q => kuy.push(q)); }   /* sıra yeniden karılırken bir önceki oturumun dizileri sona kalır (2026-12-24 e): sıra biterken de art arda iki oturumda aynı dizi gelmez */ const q = kuy.shift(); if(!sec.includes(q)) sec.push(q); }
+_swSon[L] = sec.slice();
+const kulSeq = new Set();   /* iki ayrı dizi aynı kesiti verebilir (pazartesi–cuma ile çarşamba–pazar: "çarşamba, perşembe, cuma"): oturumda aynı soru iki kez gelmez (2026-12-24 e; son denetimde bulundu) */
+return sec.map(q => {   /* Sıraya Diz 4 – 5 – 6 deneme kuralı (2026-12-24 c) */ let start = 0, seq = null; for(let g = 0; g < 12; g++){ start = Math.floor(Math.random() * (q.length - L + 1)); seq = q.slice(start, start + L); if(!kulSeq.has(seq.join("|"))) break; } kulSeq.add(seq.join("|")); const yon = SEQW_DONGU[q[0]] ? `<b>${SEQW_DONGU[seq[0]]} başlayarak</b> diz` : SEQW_YON[q[0]]; return yon ? { seq, cards: swMix(seq.length), info: yon } : { seq, cards: swMix(seq.length) }; }); }
 /* RHYME_TIPS: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
 /* (2026-11-02: Uyak Söyle çalışması kullanıcı isteğiyle silindi) */
 /* rhsRender: hiçbir yerde kullanılmıyordu, silindi (2026-11-09, 7. adım) */
