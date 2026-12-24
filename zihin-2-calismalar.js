@@ -3372,28 +3372,6 @@ example: () => ``
 ]
 },
 {
-id: "position-recall",
-readingLevel: ["pre","post"],
-label: "Konum Hatırlama",
-isRecall: true,
-attrs: ["lit"],
-dims: () => isPre() ? [{rows:2, cols:2}, {rows:2, cols:3}, {rows:2, cols:4}] : [{rows:2, cols:4}, {rows:2, cols:5}, {rows:3, cols:4}],
-randomItem: () => ({ lit: Math.random() < 0.4, color: randomItem(COLORS) }),
-renderItem: (item) => litCircleHTML(item.lit, item.color),
-stages: [
-{
-label: "Aşama 1 · Dolu Daireleri İncele",
-instruction: () => `Hangi dairelerin <b>dolu</b> olduğunu birlikte inceleyin. Süre dolunca bütün daireler boşalır — çocuktan dolu olanların yerini <b>parmağıyla göstermesini</b> isteyin, doğru gösterdiklerini Kontrol listesinde işaretleyin.`,
-example: () => ``
-},
-{
-label: "Aşama 2 · Sırayla Hatırlama",
-instruction: () => `Aynı şekilde inceleyin, çocuktan dolu dairelerin yerini <b>soldan sağa sırayla</b> parmağıyla göstermesini isteyin.`,
-example: () => ``
-}
-]
-},
-{
 id: "color-recall",
 readingLevel: ["pre","post"],
 label: "Renk Hatırlama",
