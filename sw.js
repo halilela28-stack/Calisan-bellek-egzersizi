@@ -5,7 +5,7 @@
    - Betikler (zihin-*.js) ve resim dosyaları: önce önbellek; yoksa ağdan alınıp saklanır; aynı dosyanın eski sürümleri silinir.
    - Diğer aynı kaynaklı istekler: önbellekten ver, arkada yenile.
    Sürüm değişince (SW_VERSION) eski önbellekler temizlenir. */
-const SW_VERSION = "2026.12.25-a";
+const SW_VERSION = "2026.12.25-b";
 const CACHE = "za-" + SW_VERSION;
 const CACHE_IMG = "za-img";   /* KURAL: resim paketleri sürüm değişince silinmez; yalnızca içeriği değişen paket (adresindeki özet değişir) yeniden indirilir */
 const CORE = ["./zihin-atolyesi.html", "./zihin-0-ortak.js", "./zihin-1-tahtalar.js", "./zihin-2-calismalar.js", "./zihin-3-akis.js", "./zihin-4-bellek.js", "./zihin-5-oyun-ici.js", "./zihin-6-ekran.js", "./zihin-7-adalar.js", "./zihin-8-aile.js", "./zihin-9-zaman.js", "./zihin-10-butun.js", "./zihin-11-plan.js", "./zihin-12-ses.js", "./zihin-13-sayi.js", "./zihin-14-sosyal.js", "./zihin-15-el.js", "./zihin-16-tur.js", "./zihin-17-odul.js", "./zihin-18-efekt.js", "./zihin-19-ses.js", "./zihin-stil.css", "./manifest.json"];
@@ -32,7 +32,7 @@ self.addEventListener("activate", (ev) => {
 
 const sameOrigin = (url) => url.origin === self.location.origin;
 const isHtml = (req, url) => req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
-const isScript = (url) => /\/zihin-[\w-]+\.(js|css)$/.test(url.pathname) || /\/zihin-ses-\d+\.bin$/.test(url.pathname);   /* KURAL (uygulama sesi, 2026-12-17): ses paketleri de resim paketleri gibi önce önbellekten (adresindeki özetle) */ /* 2026-11-09: zihin-stil.css de sürümlü ve önbellek-öncelikli */
+const isScript = (url) => /\/zihin-[\w-]+\.(js|css)$/.test(url.pathname) || /\/zihin-ses-\d+(?:(?:%20| )\d+)?\.bin$/.test(url.pathname);   /* KURAL (ekli adlı ses paketi de kalıcı önbellekte, 2026-12-25 b; kullanıcı bildirimi — "internet çekmediğinde sesler eski sese dönüyor"): “zihin-ses-20 2.bin” gibi ekli adla yüklenmiş paket de ses paketi sayılır — önce önbellekten verilir ve sürüm değişince silinmeyen resim / ses önbelleğinde durur. Önce ekli adlı paketler sıradan dosya sayılıyor, her açılışta ağdan yeniden indiriliyor (iki paket 16 MB) ve her uygulama güncellemesinde önbellekten siliniyordu; güncellemeden sonra internet zayıfsa o paketlerdeki 2.053 okuma cihaz sesine düşüyordu */   /* KURAL (uygulama sesi, 2026-12-17): ses paketleri de resim paketleri gibi önce önbellekten (adresindeki özetle) */ /* 2026-11-09: zihin-stil.css de sürümlü ve önbellek-öncelikli */
 
 /* Aynı yolun (sorgu dışı) eski kopyalarını sil: zihin-gorsel-1.js?v=eski gibi */
 async function pruneOld(cache, url){

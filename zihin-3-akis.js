@@ -613,6 +613,7 @@ if(elapsedMs < 50) ZA_LIFE.freshAttempt(currentExercise());
 timerStartedAt = Date.now() - elapsedMs;
 timerInterval = setInterval(tickTimer, 100);
 timerRunning = true; try{ document.documentElement.classList.add("za-running"); zaSessionRelayout(); }catch(e){};
+try{ if(elapsedMs < 50 && typeof oralAutoRead === "function") oralAutoRead(); }catch(e){}   /* sözlü sorularda hoparlör ve kendiliğinden okuma kuralı: Başlat'ta ilk soru okunur (arka plandan dönüşte yeniden okunmaz) */
 try{ if(ptActive() && (!ptRun || elapsedMs < 50)) ptBegin(); }catch(e){}   /* İleriye Dönük Bellek (Zaman) büyük resim kuralı: yeni denemede zaman noktaları baştan */
 const btn = document.getElementById("timerBtn");
 btn.textContent = "⏹ Bitir";

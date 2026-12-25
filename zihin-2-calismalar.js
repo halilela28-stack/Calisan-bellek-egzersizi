@@ -1065,7 +1065,7 @@ attrs: ["a"],
 randomItem: () => randomItem((isPre() ? [SIM_PRE0, SIM_PRE1, SIM_PRE2] : [SIMILARITY_PAIRS, SIM_FUNC, SIM_ABSTRACT])[currentCombo().t] || SIMILARITY_PAIRS),
 dims: () => isPre() ? ORAL_Q_DIMS.pre : ORAL_Q_DIMS.sim,
 uniqueFrom: () => ((isPre() ? [SIM_PRE0, SIM_PRE1, SIM_PRE2] : [SIMILARITY_PAIRS, SIM_FUNC, SIM_ABSTRACT])[currentCombo().t] || SIMILARITY_PAIRS).slice(), itemFrom: (x) => x,
-renderItem: (item) => `<div class="name-cell phrase-cell">${item.a} - ${item.b}</div>${oralAnsHTML(item.hint)}`,
+renderItem: (item) => `<div class="name-cell phrase-cell">${item.a} - ${item.b}</div>${oralAnsHTML(item.hint)}${oralSpk(oralSayText("similarities", item))}`,   /* sözlü sorularda hoparlör ve kendiliğinden okuma kuralı */
 oralKey: (item) => item && item.hint,   /* örnek cevap kelimenin altında yazar kuralı */
 stages: [
 {
@@ -1088,7 +1088,7 @@ attrs: ["word"],
 randomItem: () => randomItem((isPre() ? [VOCAB_PRE0, VOCAB_PRE1, VOCAB_PRE2] : [VOCAB_CONCRETE, VOCAB_WORDS.concat(VOCAB_ACTION), VOCAB_ABSTRACT])[currentCombo().t] || VOCAB_WORDS),
 dims: () => isPre() ? ORAL_Q_DIMS.pre : ORAL_Q_DIMS.voc,
 uniqueFrom: () => ((isPre() ? [VOCAB_PRE0, VOCAB_PRE1, VOCAB_PRE2] : [VOCAB_CONCRETE, VOCAB_WORDS.concat(VOCAB_ACTION), VOCAB_ABSTRACT])[currentCombo().t] || VOCAB_WORDS).slice(), itemFrom: (x) => x,
-renderItem: (item) => `<div class="name-cell">${item.word}</div>${oralAnsHTML(item.def)}`,
+renderItem: (item) => `<div class="name-cell">${item.word}</div>${oralAnsHTML(item.def)}${oralSpk(oralSayText("vocabulary", item))}`,   /* sözlü sorularda hoparlör ve kendiliğinden okuma kuralı */
 oralKey: (item) => item && item.def,   /* örnek cevap kelimenin altında yazar kuralı */
 stages: [
 {
@@ -1111,7 +1111,7 @@ attrs: ["q"],
 randomItem: () => randomItem((isPre() ? [COMP_PRE0, COMP_PRE1, COMP_PRE2] : [COMPREHENSION_QS, COMP_WHY, COMP_IF])[currentCombo().t] || COMPREHENSION_QS),
 dims: () => isPre() ? ORAL_Q_DIMS.pre : ORAL_Q_DIMS.comp,
 uniqueFrom: () => ((isPre() ? [COMP_PRE0, COMP_PRE1, COMP_PRE2] : [COMPREHENSION_QS, COMP_WHY, COMP_IF])[currentCombo().t] || COMPREHENSION_QS).slice(), itemFrom: (x) => x,
-renderItem: (item) => `<div class="name-cell phrase-cell">${item.q}</div>${oralAnsHTML(item.hint)}`,
+renderItem: (item) => `<div class="name-cell phrase-cell">${item.q}</div>${oralAnsHTML(item.hint)}${oralSpk(oralSayText("practical-reasoning", item))}`,   /* sözlü sorularda hoparlör ve kendiliğinden okuma kuralı */
 oralKey: (item) => item && item.hint,   /* örnek cevap kelimenin altında yazar kuralı */
 stages: [
 {

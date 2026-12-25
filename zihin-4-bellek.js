@@ -492,7 +492,8 @@ const opts = Array.from({length:max}, (_, i) => `<span style="display:block;whit
 return { stim: qzPic(x.src), opts, ans: s - 1, prompt:"Kaç hece? <b>El çırparak</b> say", say: x.n, replay:true, fixed:true }; }); },
 "sim-touch": () => { const C = qzCats(), t = currentCombo().t, N = qzOpts([3, 4, 5][t], [3, 3, 4][t]);
 const usedS = new Set();   /* KURAL (Hangisi Benziyor örnek tekrarsız, 2026-12-03): aynı örnek resim sayfada iki kez sorulmaz */
-return Array.from({length: isPre() ? 4 : QZ_N_BY_TIER[Math.max(0, Math.min(2, t))]}, () => { const keys = Object.keys(C); const a = randomItem(keys.filter(k => C[k].items.length >= 3));   /* dört çalışmada soru sayısı 6 – 8 – 10 kuralı */
+/* KURAL (Hangisi Benziyor? 4 – 5 – 6 deneme, 2026-12-25 b; kullanıcı kararı): soru sayısı iki dönemde Başlangıç 4, Orta 5, Zor 6 (önce okul öncesi hep 4, okul sonrası 6 – 8 – 10) */
+return Array.from({length: [4, 5, 6][Math.max(0, Math.min(2, t))]}, () => { const keys = Object.keys(C); const a = randomItem(keys.filter(k => C[k].items.length >= 3));
 let ex = shuffleArray(C[a].items), gS = 0; while(gS++ < 20 && usedS.has(ex[0].src)) ex = shuffleArray(C[a].items); usedS.add(ex[0].src); const shown = ex.slice(0, t === 0 ? 2 : 1), ans = ex[t === 0 ? 2 : 1];
 const others = shuffleArray(keys.filter(k => k !== a && QZ_KARISIR[a] !== k && (t === 2 && !isPre() ? true : QZ_CLOSE[a] !== k))).slice(0, N - 1).map(k => randomItem(C[k].items));
 if(t === 2 && !isPre() && QZ_CLOSE[a] && !others.some(o => C[QZ_CLOSE[a]].items.includes(o))) others[0] = randomItem(C[QZ_CLOSE[a]].items);
@@ -512,7 +513,8 @@ return qzMake("", opts, 0, { prompt:"<b>Dinle</b>, anlatılanı bul", say: QZ_DE
 "use-touch": () => { const t = currentCombo().t, N = qzOpts([3, 4, 5][t], [2, 3, 4][t]), items = qzUseItems();
 /* KURAL (Ne İşe Yarar? iki doğru olmaz, 2026-12-14 b; mantık denetimi): aynı işe yarayan iki eşya aynı soruda çıkmaz — kova ile sulama kabı ("Suyu neyle taşırız?" ve "Çiçekleri neyle sularız?" sorularına ikisi de uyar) */
 const ESI = [[(typeof HOUSE_IMAGES !== "undefined" && HOUSE_IMAGES.bucket) || "-", (typeof PAIR_IMAGES !== "undefined" && PAIR_IMAGES.wateringcan) || "-"]], esi = (a, b) => ESI.some(([p, r]) => (p === a && r === b) || (p === b && r === a));
-return shuffleArray(items).slice(0, isPre() ? 4 : QZ_N_BY_TIER[Math.max(0, Math.min(2, t))]).map(x => { const dis = shuffleArray(items.filter(y => y !== x && !esi(x.src, y.src))).slice(0, N - 1);
+/* KURAL (Ne İşe Yarar? okul öncesi 4 – 5 – 6 deneme, 2026-12-25 b; kullanıcı kararı): okul öncesinde soru sayısı Başlangıç 4, Orta 5, Zor 6 (önce her düzeyde 4); okul sonrası 6 – 8 – 10 kalır (okul öncesinin bir buçuk katı dolayında — "buna göre dengele") */
+return shuffleArray(items).slice(0, isPre() ? [4, 5, 6][Math.max(0, Math.min(2, t))] : QZ_N_BY_TIER[Math.max(0, Math.min(2, t))]).map(x => { const dis = shuffleArray(items.filter(y => y !== x && !esi(x.src, y.src))).slice(0, N - 1);
 const opts = [qzPic(x.src)].concat(dis.map(d => qzPic(d.src)));
 return qzMake("", opts, 0, { prompt: x.q, say: x.q, replay:true }); }); },
 "arrow-touch": () => { const t = currentCombo().t, dirs4 = ["up","down","left","right"], dirs8 = dirs4.concat(["up-left","up-right","down-left","down-right"]);
@@ -1273,7 +1275,8 @@ const ABSURD_POST = [
   ["Derya yemeği soğutmak istiyordu. Tencereyi yeniden ocağa koyup altını açtı.",false],
   ["Onur mektubunun ulaşmasını istiyordu. Zarfa adresi yazıp pul yapıştırdı.",true],
   ["Onur mektubunun ulaşmasını istiyordu. Zarfa adres yazmadan çekmecesine koydu.",false] ] ];
-function absBuild(){ const t = currentCombo().t, L = isPre() ? ABSURD.pre : ABSURD_POST[Math.min(t, 2)], N = isPre() ? [10, 12, 14][t] : [16, 20, 24][t];
+/* KURAL (Saçma mı? 6 – 8 – 10 / 8 – 10 – 12 deneme, 2026-12-25 b; kullanıcı kararı): okul öncesinde soru sayısı 6 – 8 – 10 (önce 10 – 12 – 14); okul sonrası buna göre 8 – 10 – 12 (önce 16 – 20 – 24). Yarısı doğru, yarısı saçma cümledir; aynı cümle oturumda iki kez gelmez */
+function absBuild(){ const t = Math.max(0, Math.min(2, currentCombo().t)), L = isPre() ? ABSURD.pre : ABSURD_POST[Math.min(t, 2)], N = isPre() ? [6, 8, 10][t] : [8, 10, 12][t];
 const yes = shuffleArray(L.filter(x => x[1])), no = shuffleArray(L.filter(x => !x[1])), out = [];
 for(let i = 0; i < N; i++){ const s = i % 2 ? yes[Math.floor(i / 2) % yes.length] : no[Math.floor(i / 2) % no.length];
 out.push({ stim: isPre() ? "" : `<div style="font-size:${!isPre() && t === 2 ? 17 : 19}px;font-weight:800;text-align:center;max-width:340px;margin:0 auto;line-height:1.35">${s[0]}</div>`, raw:true, opts:[`<b style="font-size:20px">✓ Doğru</b>`, `<b style="font-size:20px">✗ Saçma</b>`], ans: s[1] ? 0 : 1, say: s[0], replay:true, fixed:true, text:true, prompt: !isPre() && t === 2 ? "İki cümleyi oku: <b>davranış amaca uyuyor mu?</b>" : "Bu cümle <b>doğru mu, saçma mı?</b>" }); }
@@ -1512,13 +1515,14 @@ const ANALOGY_TXT = [
 { t:2, a:"asker", b:"ordu", c:"oyuncu", ans:"takım", lure:["maç", "top", "hakem", "saha"] } ];
 let anlUsed = new Set();
 function anlTrials(){ const t = currentCombo().t;
-if(isPre()){ const N = [3, 4, 4][t]; anlUsed = new Set();
+/* KURAL (Analoji Tamamla okul öncesi düzeyleri, 2026-12-25 b; kullanıcı — "başlangıç ile orta düzey arasında bir fark yok"): Başlangıç 3 soru ve İKİ seçenek (doğru yavru / yetişkin + başka hayvanınki), Orta 4 soru ve üç seçenek (aynı hayvanın öteki hâli de var), Zor 5 soru ve dört seçenek (önce 3 – 4 – 4 soru; Başlangıç ve Orta'da üçer seçenek) */
+if(isPre()){ const N = [3, 4, 5][t]; anlUsed = new Set();
 return Array.from({length:N}, (_, k) => { const tool = t === 2 && k === N - 1;
 if(tool){ const pr = Math.random() < 0.5 ? [["nail","hammer"],["screw","screwdriver"]] : [["screw","screwdriver"],["nail","hammer"]];
 const opts = [PAIR_IMAGES[pr[1][1]], PAIR_IMAGES[pr[0][1]], PAIR_IMAGES[pr[1][0]]].map(s => qzPic(s));
 return anlMake(PAIR_IMAGES[pr[0][0]], PAIR_IMAGES[pr[0][1]], PAIR_IMAGES[pr[1][0]], opts, "Üstteki ikili gibi eşleştir"); }
 let p, q, g2 = 0; do{ [p, q] = shuffleArray([0, 1, 2, 3, 4, 5]).slice(0, 2); } while((anlUsed.has(p + "-" + q) || anlUsed.has("q" + q)) && g2++ < 30); anlUsed.add(p + "-" + q); anlUsed.add("q" + q); const rev = t === 2 && Math.random() < 0.5;
-const oth = shuffleArray([0, 1, 2, 3, 4, 5].filter(i => i !== p && i !== q)), other = oth[0]; const opts = [ybImg(q, !rev), ybImg(q, rev), ybImg(other, !rev)].concat(t === 2 ? [ybImg(oth[1], rev)] : []).map(s => qzPic(s));
+const oth = shuffleArray([0, 1, 2, 3, 4, 5].filter(i => i !== p && i !== q)), other = oth[0]; const opts = (t === 0 ? [ybImg(q, !rev), ybImg(other, !rev)] : [ybImg(q, !rev), ybImg(q, rev), ybImg(other, !rev)].concat(t === 2 ? [ybImg(oth[1], rev)] : [])).map(s => qzPic(s));
 return anlMake(ybImg(p, rev), ybImg(p, !rev), ybImg(q, rev), opts, rev ? "Yavrudan yetişkine: sıradaki hangisi?" : "Yetişkinden yavruya: sıradaki hangisi?", rev ? `${cap(YB[p][1])}, ${YB[p][0]}. ${cap(YB[q][1])}…?` : `${cap(YB[p][0])}, ${YB[p][1]}. ${cap(YB[q][0])}…?`, rev ? [YB[p][1], YB[p][0], YB[q][1]] : [YB[p][0], YB[p][1], YB[q][0]]); }); }
 const pool = shuffleArray(shuffleArray(ANALOGY_TXT.filter(x => x.t <= t)).sort((a, b) => b.t - a.t).slice(0, QZ_N_BY_TIER[Math.max(0, Math.min(2, t))])), N = [3, 4, 5][t];   /* dört çalışmada soru sayısı 6 – 8 – 10 kuralı: önce düzeyin kendi benzetmeleri, eksik kalanlar bir alt düzeyden */
 /* KURAL (benzetme okunuşu ve iki satır, 2026-11-20; kullanıcı kararı): benzetme sorularında (Analoji Tamamla iki dönem; Eşini Seç'in okul öncesi parça–bütün benzetmesi) üç kelime tek seslendirmede art arda okunmaz — her kelime ayrı okunur, aralarında sabit bir sessizlik olur ("ayakkabı" · "ayak" · "eldiven"; kelimeler aralıklı okunur kuralındaki aralık). Önceden "ayakkabı, ayak. eldiven…?" tek seferde okunuyor, ses motoru virgül, nokta ve soru işaretinde farklı sürelerde durduğu için okuma dengesiz geliyordu. Yazılı benzetmede iki ikili iki ayrı satırdadır (üstte örnek ikili, altta soru işaretli ikili); ikili satır ortasında bölünmez (önceden "eldiven" üst satırda, "→ ?" alt satırda kalıyordu) */
