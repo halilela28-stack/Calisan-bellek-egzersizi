@@ -67,7 +67,7 @@ button.ana{ background:var(--mavi); color:#fff; } button.tur{ background:var(--t
     <div><b id="sAy">–</b>bu ay kullanılan</div>
     <div><b id="sSure">–</b>tahmini süre</div>
   </div>
-  <div class="not">Ücretsiz katmanda ayda 500.000 karakter ve dakikada 20 okuma üretilebilir. Liste: uygulamadaki yönergeler ve oyun cümleleri; ayrıca bu telefonda uygulamayı kullanırken sesi olmayan metinler (<span id="sEksik">0</span>) kendiliğinden eklenir.</div>
+  <div class="not">Ücretsiz katmanda ayda 500.000 karakter ve dakikada 20 okuma üretilebilir; bu ay kullanılan 500.000'e gelince üretim kendiliğinden durur. Liste: uygulamadaki yönergeler ve oyun cümleleri; ayrıca bu telefonda uygulamayı kullanırken sesi olmayan metinler (<span id="sEksik">0</span>) kendiliğinden eklenir.</div>
   <div class="sat" style="margin-top:10px"><button id="eksikKopya">Bu cihazın eksiklerini kopyala</button><button id="eksikEkle">Başka cihazdan ekle</button></div>
   <div class="not">Tablet gibi başka bir cihazda sesi olmayan metinler o cihazda birikir. O cihazda uygulamayı açıp Ayarlar'daki sürüm yazısına 5 kez dokunun, "Bu cihazın eksiklerini kopyala"ya dokunun, kopyalananı kendinize gönderin (Notlar, WhatsApp); bu telefonda "Başka cihazdan ekle"ye dokunup yapıştırın.</div>
   <div id="eksikDurum"></div>
@@ -89,7 +89,7 @@ button.ana{ background:var(--mavi); color:#fff; } button.tur{ background:var(--t
   <div class="not">Her dosyaya dokunup indirin (Dosyalar › İndirilenler). Sonra GitHub'da deponun ana klasörüne hepsini birlikte yükleyin: <b>zihin-ses-dizin.js</b> ve <b>zihin-ses-1.bin, zihin-ses-2.bin…</b> Uygulama bir sonraki açılışta sesleri indirir.</div>
 </div>
 
-<script src="zihin-ses-metinler.js?v=2026.12.24-f"></script>
+<script src="zihin-ses-metinler.js?v=2026.12.25-a"></script>
 <script>
 (function(){
 const $ = (id) => document.getElementById(id);
@@ -109,6 +109,13 @@ const hepsi = () => new Promise((res) => { const out = new Map(); const c = tx("
 const koy = (v) => new Promise((res) => { const r = tx("readwrite").put(v); r.onsuccess = () => res(true); r.onerror = () => res(false); });
 /* metin listesi: hazır liste + uygulamanın bu telefonda yazdığı eksikler */
 const metinler = () => { const set = new Map(); (typeof ZA_SES_METINLER !== "undefined" ? ZA_SES_METINLER : []).forEach(t => { const s = norm(t); if(s) set.set(anahtar(s), s); }); let eks = []; try{ eks = JSON.parse(localStorage.getItem(EKSIK_KEY) || "[]"); }catch(e){} $("sEksik").textContent = eks.length; eks.forEach(t => { const s = norm(t); if(s) set.set(anahtar(s), s); }); return set; };
+/* KURAL (aylık ücretsiz sınıra gelince üretim durur, 2026-12-25 a; kullanıcı bildirimi, ekran görüntüsü — “bu ay kullanılan 511.447”: “aylık üretim sınırını geçince durmamış sanırım”): Üretici bu ay gönderdiği karakteri kendisi sayar; sıradaki okuma 500.000'i aştıracaksa
+   istek GÖNDERİLMEDEN üretim durur ve nedenini yazar (önce yalnız Azure art arda “sınır doldu” derse duruyordu — Azure kesmezse üretim sürüyordu). Sınır dolmuşken “Üretmeye başla” da istek göndermez.
+   Sayaç bu cihaza özgüdür ve Azure'un kendi sayımıyla birebir örtüşmeyebilir; bu yüzden bilerek sürdürmek için ayrı bir düğme vardır (“Sınırı aşarak sürdür”) — yalnız o oturum için geçerlidir, sayfa yenilenince sınır yine korur */
+const AY_SINIR = 500000; let asimIzni = false, aySinir = false;
+const ayBasi = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" }); };
+const sinirYaz = (kalan) => { durum("uretDurum", `Bu ayın ücretsiz sınırı doldu: ${ayKullan(0).toLocaleString("tr-TR")} / ${AY_SINIR.toLocaleString("tr-TR")} karakter. Üretim durduruldu, yeni istek gönderilmiyor. Üretilenler bu telefonda saklı — 5. adımda paketleyip yükleyebilirsiniz.${kalan ? ` Kalan ${kalan.toLocaleString("tr-TR")} okuma ${ayBasi()} tarihinden sonra üretilebilir.` : ""}<div class="not" style="margin-top:8px">Sayaç bu telefondaki üretimi sayar. Ücretsiz (F0) katmanda Azure fazlasını kendisi reddeder; ücretli (S0) katmandaysanız fazlası ücretlendirilir. Yine de sürdürmek isterseniz: <button id="asim" type="button">Sınırı aşarak sürdür</button></div>`, "hata");
+  const b = $("asim"); if(b) b.onclick = () => { asimIzni = true; durum("uretDurum", "Sınır koruması bu oturum için kapatıldı. “Üretmeye başla”ya dokunursanız üretim sınırın üstünde sürer.", "hata"); }; };
 const ayKullan = (n) => { const ay = new Date().toISOString().slice(0, 7); let o = {}; try{ o = JSON.parse(localStorage.getItem(AY_KEY) || "{}"); }catch(e){} if(o.ay !== ay) o = { ay, n: 0 }; if(n){ o.n += n; localStorage.setItem(AY_KEY, JSON.stringify(o)); } return o.n; };
 const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const hazirla = (t) => norm(t).replace(/[“”"]/g, "").replace(/\s*·\s*/g, ", ").replace(/…/g, "...");
@@ -119,7 +126,7 @@ async function uret(metin, a){
   const b = await r.arrayBuffer(); if(b.byteLength < 200) throw new Error("boş ses"); return b; }
 const hataMetni = (e) => e.durum === 401 || e.durum === 403 ? "Anahtar ya da bölge yanlış. Azure › Keys and Endpoint sayfasındaki KEY 1 ve Location/Region ile karşılaştırın." : e.durum === 429 ? "Dakikalık sınır doldu; biraz bekleniyor." : e.durum ? `Azure hata verdi (${e.durum}).` : "Bağlantı kurulamadı. İnterneti denetleyin.";
 async function guncelle(){ const a = ayar(), ms = metinler(), var_ = await hepsi(); let hazir = 0, kalanK = 0, kalan = 0; ms.forEach((t, k) => { const v = var_.get(k); if(v && v.imza === imza(a)) hazir++; else { kalan++; kalanK += t.length; } });
-  $("sToplam").textContent = ms.size.toLocaleString("tr-TR"); $("sHazir").textContent = hazir.toLocaleString("tr-TR"); $("sKalan").textContent = kalan.toLocaleString("tr-TR"); $("sKarakter").textContent = kalanK.toLocaleString("tr-TR"); $("sAy").textContent = ayKullan(0).toLocaleString("tr-TR");
+  $("sToplam").textContent = ms.size.toLocaleString("tr-TR"); $("sHazir").textContent = hazir.toLocaleString("tr-TR"); $("sKalan").textContent = kalan.toLocaleString("tr-TR"); $("sKarakter").textContent = kalanK.toLocaleString("tr-TR"); $("sAy").textContent = ayKullan(0).toLocaleString("tr-TR"); $("sAy").style.color = ayKullan(0) >= AY_SINIR ? "#B42318" : "";
   const dk = Math.ceil(kalan * ARA_MS / 60000); $("sSure").textContent = dk >= 60 ? `${Math.floor(dk / 60)} sa ${dk % 60} dk` : `${dk} dk`; $("cubuk").style.width = (ms.size ? Math.round(hazir / ms.size * 100) : 0) + "%"; return { ms, var_, a }; }
 /* ayar düğmeleri */
 const secimKur = (id, alan) => { const a = ayar(); $(id).querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v === a[alan]); b.onclick = () => { ayarYaz({ [alan]: b.dataset.v }); secimKur(id, alan); guncelle(); }; }); };
@@ -142,13 +149,14 @@ $("eksikEkle").onclick = async () => { let tx = ""; try{ tx = await navigator.cl
 /* üretim döngüsü */
 let calisiyor = false, kilit = null, sinir = false;
 const bekle = (ms) => new Promise(r => setTimeout(r, ms));
-$("basla").onclick = async () => { const a = ayar(); if(!a.anahtar){ durum("uretDurum", "Önce anahtarı girin.", "hata"); return; } calisiyor = true; $("basla").disabled = true; $("durdur").disabled = false; durum("uretDurum", "");
+$("basla").onclick = async () => { const a = ayar(); if(!a.anahtar){ durum("uretDurum", "Önce anahtarı girin.", "hata"); return; } if(!asimIzni && ayKullan(0) >= AY_SINIR){ sinirYaz(+($("sKalan").textContent || "0").replace(/\D/g, "") || 0); return; }
+  calisiyor = true; $("basla").disabled = true; $("durdur").disabled = false; durum("uretDurum", "");
   try{ if(navigator.wakeLock) kilit = await navigator.wakeLock.request("screen"); }catch(e){}
   let { ms, var_ } = await guncelle(); let sira = [...ms].filter(([k]) => { const v = var_.get(k); return !(v && v.imza === imza(a)); });
   /* KURAL (öncelikli okumalar, 2026-12-23 zb; konuşmanın bütün varyasyonları kapsanır kuralıyla liste 7.800 yeni okumaya çıktı — telefonda yaklaşık 7 saat): önce öncelikli okumalar (son isteklerde adı geçen oyunların sözleri; zihin-ses-metinler.js › ZA_SES_ONCELIK) üretilir, sonra kalanlar; öncelikliler bitince haber verilir — kullanıcı o an durdurup paketleyebilir, kalanları sonra üretir */
   const oncL = typeof ZA_SES_ONCELIK === "string" ? ZA_SES_ONCELIK.split(" ") : [], onc = new Set(oncL), oncYer = new Map(oncL.map((k, i) => [k, i])), oncN = sira.filter(([k]) => onc.has(k)).length; if(oncN) sira = sira.filter(([k]) => onc.has(k)).sort((x, y) => oncYer.get(x[0]) - oncYer.get(y[0])).concat(sira.filter(([k]) => !onc.has(k)));   /* öncelikli okumalar listedeki sırayla üretilir (2026-12-24 c): en son istekteki oyunların sözleri en başta */
   let ust429 = 0, hataVar = false; durum("uretDurum", "");
-  for(let i = 0; i < sira.length && calisiyor; i++){ const [k, t] = sira[i]; $("son").textContent = `${i + 1} / ${sira.length} · ${i < oncN ? "★ öncelikli · " : ""}${t.slice(0, 90)}`; let ok = false;
+  for(let i = 0; i < sira.length && calisiyor; i++){ const [k, t] = sira[i]; if(!asimIzni && ayKullan(0) + hazirla(t).length > AY_SINIR){ calisiyor = false; aySinir = true; break; }   /* aylık ücretsiz sınıra gelince üretim durur */ $("son").textContent = `${i + 1} / ${sira.length} · ${i < oncN ? "★ öncelikli · " : ""}${t.slice(0, 90)}`; let ok = false;
     if(oncN && i === oncN) durum("uretDurum", `Öncelikli ${oncN} okuma bitti. İsterseniz şimdi “Durdur”a dokunup 5. adımda paketleyin; kalan ${sira.length - oncN} okuma üretilmeye devam ediyor.`, "iyi");
     for(let dene = 0; dene < 4 && calisiyor && !ok; dene++){ const t0 = Date.now();
       try{ const b = await uret(t, a); await koy({ k, t, b, imza: imza(a), at: Date.now() }); ayKullan(hazirla(t).length); ok = true; ust429 = 0; if(hataVar){ hataVar = false; durum("uretDurum", ""); } }
@@ -159,6 +167,7 @@ $("basla").onclick = async () => { const a = ayar(); if(!a.anahtar){ durum("uret
       await bekle(Math.max(0, ARA_MS - (Date.now() - t0))); }
     if(i % 10 === 9) guncelle(); }
   calisiyor = false; $("basla").disabled = false; $("durdur").disabled = true; try{ if(kilit) kilit.release(); }catch(e){} kilit = null; const g = await guncelle(); if($("sKalan").textContent === "0") durum("uretDurum", "Bütün metinler üretildi. Şimdi 5. adımda paketleri hazırlayın.", "iyi");
+  else if(aySinir){ aySinir = false; sinirYaz(+($("sKalan").textContent || "0").replace(/\D/g, "") || 0); }
   else if(sinir){ sinir = false; durum("uretDurum", "Azure sınırı dolmuş görünüyor (ücretsiz katmanda ayda 500.000 karakter). Üretim durduruldu; üretilenler bu telefonda saklı — 5. adımda paketleyip yükleyebilirsiniz. Kalanlar ay başında üretilebilir.", "hata"); } };
 $("durdur").onclick = () => { calisiyor = false; $("durdur").disabled = true; $("son").textContent = "Durduruluyor…"; };
 document.addEventListener("visibilitychange", async () => { try{ if(document.visibilityState === "visible" && calisiyor && navigator.wakeLock) kilit = await navigator.wakeLock.request("screen"); }catch(e){} });
