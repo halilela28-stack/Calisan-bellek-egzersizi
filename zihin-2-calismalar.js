@@ -5,6 +5,7 @@
 const DIGIT_DIMS = () => (stIx() === 1 ? (isPre() ? [2, 2, 3] : [2, 3, 4]) : (isPre() ? [2, 3, 4] : [3, 4, 5])).map(n => ({ rows:1, cols:n }));
 /* KURAL (sözlü soru sayısı, 2026-11-16): Benzerlik Bulma, Kelime Tanımlama ve Genel Kavrama'da madde sayısı düzeyle azalmaz ve hiçbir düzeyde eskisini aşmaz — okul öncesi 3 – 4 – 5; okul sonrası Benzerlik 6 – 8 – 10, Kelime 4 – 5 – 5, Genel Kavrama 3 – 4 – 5. Sayfa tekrarsız listedir; bankalara madde eklenmez. */
 const ORAL_Q_IDS = new Set(["similarities", "vocabulary", "practical-reasoning"]);
+const ORAL_SPK_IDS = new Set(["similarities", "vocabulary", "practical-reasoning", "suffix-complete", "how-to"]);   /* KURAL (sözlü sorularda hoparlör — Eki Tamamla ve Nasıl Yapılır?, 2026-12-25 c; kullanıcı kararı): hoparlörü ve kendiliğinden okuması olan sözlü soru tahtaları */
 const ORAL_Q_DIMS = { pre:[{rows:3, cols:1}, {rows:4, cols:1}, {rows:5, cols:1}], sim:[{rows:3, cols:2}, {rows:4, cols:2}, {rows:5, cols:2}], voc:[{rows:4, cols:1}, {rows:5, cols:1}, {rows:5, cols:1}], comp:[{rows:3, cols:1}, {rows:4, cols:1}, {rows:5, cols:1}] };   /* örnek cevap kelimenin altında yazar kuralı: dört maddelik tahtalar da tek sütun (önce 2 × 2) */
 /* KURAL (Kelime Listesi Hatırlama düzeyleri, 2026-11-17): okul sonrası 5 – 7 – 9 kelime, okul öncesi 2 – 3 – 4 kelime (12 – 16 – 20 yerine; kullanıcı kararı); çalışma okul öncesinde de var. Kelimeler liste gibi tek sütunda alt alta durur (yatayda yazı sığdırma kuralına göre yan yana), son satır eksik kalmaz. Okul öncesinde yetişkin kelimeleri çocuğa okur */
 const WORD_LIST_N = { post:[5, 7, 9], pre:[2, 3, 4] };
@@ -2981,7 +2982,7 @@ attrs: ["q"],   /* yeni çalışma (2026-11-22, Sözel Organizasyon): ek farkın
 randomItem: () => randomItem(EK_TIER()),
 dims: () => isPre() ? ORAL_Q_DIMS.pre : ORAL_Q_DIMS.comp,
 uniqueFrom: () => EK_TIER().slice(), itemFrom: (x) => x,
-renderItem: (item) => `<div class="name-cell phrase-cell">${item.q}</div>${oralAnsHTML(item.a)}`,
+renderItem: (item) => `<div class="name-cell phrase-cell">${item.q}</div>${oralAnsHTML(item.a)}${oralSpk(oralSayText("suffix-complete", item))}`,
 oralKey: (item) => item && item.a,
 stages: [ { label: "Eki Tamamla", instruction: () => ``, example: (item) => `${item.a}` } ]
 },
@@ -3003,7 +3004,7 @@ attrs: ["q"],   /* yeni çalışma (2026-11-22, Sözel Organizasyon): bir işin 
 randomItem: () => randomItem(NY_TIER()),
 dims: () => isPre() ? ORAL_Q_DIMS.pre : ORAL_Q_DIMS.comp,
 uniqueFrom: () => NY_TIER().slice(), itemFrom: (x) => x,
-renderItem: (item) => `<div class="name-cell phrase-cell ny-q">${item.q}</div>${oralAnsHTML(item.hint)}`,
+renderItem: (item) => `<div class="name-cell phrase-cell ny-q">${item.q}</div>${oralAnsHTML(item.hint)}${oralSpk(oralSayText("how-to", item))}`,
 oralKey: (item) => item && item.hint,
 stages: [ { label: "Adım Adım Anlat", instruction: () => ``, example: (item) => `${item.hint}` } ]
 },

@@ -182,7 +182,11 @@ button:not(.wm-pic):not(.qz-txt):not([data-po-a]) > svg:not([width]):not([class]
 @keyframes zaAttn{0%,100%{transform:none;box-shadow:0 0 0 0 rgba(15,88,139,0)}30%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(15,88,139,.35)}60%{transform:none;box-shadow:0 0 0 10px rgba(15,88,139,0)}}
 
 /* ===== 53 · kimliksiz ===== */
-@media (orientation: landscape) and (max-height: 520px){#board{overflow-y:auto !important;overscroll-behavior:contain}}#board .wm-wrap.za-scaled .wm-btns{position:static !important}#board .wm-btns:has([data-mtbtn$="-done"], [data-ecstep], [data-judge="9"]){position:sticky;bottom:0;z-index:6;padding:8px 0 6px;margin-bottom:0 !important;background:linear-gradient(to bottom, rgba(255,255,255,0), var(--card,#fff) 35%)}
+@media (orientation: landscape) and (max-height: 520px){#board{overflow-y:auto !important;overscroll-behavior:contain}}#board .wm-wrap.za-scaled .wm-btns{position:static !important}#board .wm-btns:has([data-mtbtn$="-done"], [data-ecstep], [data-judge="9"]){position:sticky;bottom:0;z-index:6;padding:8px 0 6px;margin-bottom:0 !important;background:linear-gradient(to bottom, transparent, var(--zemin,#fff) 35%)}
+/* KURAL (sözlü resim tahtasında resim büyük, Sonraki düğmesi küçük, 2026-12-25 d): yapışık düğmenin arkasındaki geçiş tahtanın kendi zemin rengindedir (önce beyazdı; renkli tahtada düğmenin arkasında beyaz bir kutu görünüyordu); tek başına duran Sonraki düğmesi küçük boydadır */
+#board .wm-btns.tek-sonraki{grid-template-columns:minmax(0,190px) !important;justify-content:center;padding:6px 0 4px}
+#board .wm-btns.tek-sonraki > .wm-btn{height:46px !important;min-height:0 !important;font-size:17px !important;border-radius:14px !important;box-shadow:0 4px 0 #157A49}
+@media (orientation:landscape) and (max-height:500px){#board .wm-btns.tek-sonraki{grid-template-columns:minmax(0,170px) !important}#board .wm-btns.tek-sonraki > .wm-btn{height:40px !important;font-size:16px !important}}
 
 /* ===== 54 · kimliksiz ===== */
 div:has(> img[style*="transform:scale("]){max-width:300px;max-height:300px;margin-left:auto;margin-right:auto}#placeScreen .ps-in:has(img):not(:has(img ~ img)):not(:has(.wm-grid)):not(:has(.ri-box)){max-width:340px;max-height:340px;margin-left:auto;margin-right:auto}
