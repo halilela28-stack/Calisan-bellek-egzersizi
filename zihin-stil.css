@@ -67,6 +67,8 @@ html:not(.calm) #board .wm-pic.qz-txt, html:not(.calm) #board .wm-grid > .wm-pic
    renk düğmelerinde (Renkleri Sırayla Seç, Planlama boncuk ve küpleri, hedef renk) sol üstte hafif parlama. Doğru / yanlış / yanan durumları değişmez.
    Dışarıda kalanlar: çizgi simgeler (fill="none"), çizim ve labirent tahtaları (.wm-wrap), Sayılara Sırayla Dokun bağlantı çizgileri, Renk Simon / ton tuşları (sönükken buğulu görünüyordu), Zihni ve oyun karakterleri, düğme simgeleri, emoji simgeleri. Sade görünümde eski hâli */
 html:not(.calm) #board svg:not([fill="none"]):not(svg svg):not(.wm-wrap > svg):not(.trl-area > svg):not(.rl-run svg):not(.pk-walker svg):not(.ip-wrap svg):not(button.wm-btn svg):not(.emo-ic svg) > :is(path, circle, rect, polygon, ellipse, g, text, line, polyline){ filter:url(#zaKabart); }
+/* KURAL (kabartma düz çizgiyi yok etmez, 2026-12-26 b): kutusu yassı olan şekil (tam dik / tam yatay çizgi) süzgeçle hiç çizilmez; böyle şekiller işaretlenir (zaKabartDuz, zihin-1-tahtalar.js) ve süzgeçsiz çizilir */
+#board svg > [data-duz]{ filter:none !important; }
 html:not(.calm) #board :is(.rt-sw, .pln-item, .pln-cube, .target-swatch){ background-image:radial-gradient(circle at 35% 25%, rgba(255,255,255,.48), rgba(255,255,255,0) 42%) !important; }
 
 /* ===== 26 · tabUiStyle ===== */

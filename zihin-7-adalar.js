@@ -263,7 +263,7 @@ function sfxZil(ctx, t0, f, dur, vol){ try{ const out = ctx.createGain(); out.ga
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol * a, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + d + 0.02); }); }catch(e){} }
 function sfx(kind){
 if(typeof soundEnabled !== "undefined" && !soundEnabled) return;
-try{ if(zaOzSus()) return; }catch(e){}
+try{ if(zaOzSus(kind)) return; }catch(e){}
 window.__zaSfxT = Date.now();   /* konuşma, efekt sesinin hemen ardından başlamaz (bkz. _ttsSpeak) */
 zaAudioPlay((ctx) => {   /* ses zamanında çalar kuralı: bağlam hazır değilse ses sıraya konmaz, kısa sürede açılmazsa atlanır */
 const t = ctx.currentTime + 0.005;
