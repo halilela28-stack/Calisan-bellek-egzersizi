@@ -118,7 +118,7 @@ function btSetsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [
 
 /* --- Resim Grafiği: oyuncakların sayısı resimli grafikte (her resim bir tane). Okul öncesi: en çok / en az hangisi, kaç tane; okul sonrası: farkı ve toplamı da sorulur --- */
 function btGraphTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], sig = new Set(), A = (typeof SZ_ACT !== "undefined" ? SZ_ACT : []).filter(a => szToy(a.k)); if(A.length < 4) return out;
-  const R = pre ? [3, 3, 4][t] : [3, 4, 4][t], MAX = pre ? [5, 6, 7][t] : [6, 8, 9][t];
+  const R = pre ? [2, 3, 4][t] : [3, 4, 4][t], MAX = pre ? [5, 6, 7][t] : [6, 8, 9][t];   /* KURAL (okul öncesinde seçenek sayısı 2 – 3 – 4, 2026-12-26 c; kullanıcı kararı — "3 – 3 – 4 seçenekli oyunları da 2 – 3 – 4 yapalım") */
   const kinds = pre ? [["cok","az"], ["cok","az","kac"], ["kac","cok","az"]][t] : [["cok","kac"], ["kac","fark"], ["fark","top","kac"]][t], kc = mkCycle(kinds);
   for(let g = 0; g < 400 && out.length < N; g++){ const toys = shuffleArray(A.slice()).slice(0, R), nums = shuffleArray(Array.from({length: MAX}, (_, i) => i + 1)).slice(0, R);
     const kind = kc(), nm = (a) => szActName(a), name = toys.map(nm);
@@ -128,7 +128,7 @@ function btGraphTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], 
     else { let v; if(kind === "kac"){ const j = Math.floor(Math.random() * R); v = nums[j]; q = `Kaç tane <b>${nm(toys[j])}</b> var?`; }
       else if(kind === "fark"){ const [a, b] = shuffleArray([0, 1, 2].slice(0, R)).slice(0, 2), hi = nums[a] >= nums[b] ? a : b, lo = hi === a ? b : a; if(nums[hi] === nums[lo]) continue; v = nums[hi] - nums[lo]; q = `<b>${szCap(nm(toys[hi]))}</b>, <b>${nm(toys[lo])}</b> oyuncağından kaç tane fazla?`; }
       else { const [a, b] = shuffleArray(Array.from({length: R}, (_, i) => i)).slice(0, 2); v = nums[a] + nums[b]; q = `<b>${szCap(nm(toys[a]))}</b> ve <b>${nm(toys[b])}</b> birlikte kaç tane?`; }
-      const ds = shuffleArray([v - 1, v + 1, v + 2, v - 2].filter(x => x > 0 && x !== v)).slice(0, (pre ? 2 : 3)); opts = [v].concat(ds).map(x => `<b style="font-size:22px">${x}</b>`); ans = 0; text = true; key = kind + q + nums.join(); }
+      const ds = shuffleArray([v - 1, v + 1, v + 2, v - 2].filter(x => x > 0 && x !== v)).slice(0, (pre ? [1, 2, 3][t] : 3)); opts = [v].concat(ds).map(x => `<b style="font-size:22px">${x}</b>`); ans = 0; text = true; key = kind + q + nums.join(); }
     if(sig.has(key)) continue; sig.add(key);
     out.push(qzMake(graph, opts, ans, Object.assign({ raw:true, fixed: kind === "cok" || kind === "az", cell: 90, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: true, btAns: ans }, text ? { text:true } : {}))); }
   return out; }
@@ -300,7 +300,7 @@ const btSpicSig = (parts) => parts.map(p => p[0] === "dik" ? "d" : p[0]).sort().
 function btSpicMut(parts){ const P = parts.map(p => p.slice()), sw = { kare:"daire", daire:"üçgen", üçgen:"kare", dik:"daire" }, r = Math.random();
   if(r < .45){ const i = Math.floor(Math.random() * P.length), q = P[i], nsh = sw[q[0]]; P[i] = [nsh, q[1], q[2], q[0] === "dik" ? Math.max(q[3], q[4]) * .8 : q[3]]; }
   else if(r < .75 && P.length > 2) P.splice(Math.floor(Math.random() * P.length), 1); else P.push(randomItem([["daire",50,50,8],["üçgen",50,50,9],["kare",50,50,8]])); return P; }
-function btSpicTrials(){ const t = yzT(), pre = isPre(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], nRev = pre ? [0, 1, 2][t] : [1, 2, 3][t], N = Math.min(YZ_N(), 8), keys = shuffleArray(Object.keys(BT_SPIC)), out = [];
+function btSpicTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], nRev = pre ? [0, 1, 2][t] : [1, 2, 3][t], N = Math.min(YZ_N(), 8), keys = shuffleArray(Object.keys(BT_SPIC)), out = [];
   keys.slice(0, N).forEach((k, i) => { const parts = BT_SPIC[k], rev = i < nRev;
     if(!rev){ const opts = [parts], sg = new Set([btSpicSig(parts)]); for(let g = 0; g < 50 && opts.length < K; g++){ const m = btSpicMut(parts), s0 = btSpicSig(m); if(!sg.has(s0)){ sg.add(s0); opts.push(m); } }
       out.push(qzMake(`<div style="width:min(44vw, calc(var(--zaIH,100vh) * 0.24), 170px);margin:0 auto">${btSpicPic(parts, "100%")}</div>`, opts.map(o => btSpicSet(o, "92%")), 0, { raw:true, prompt:"Bu resim <b>hangi şekillerden</b> yapılmış?", say:"Bu resim hangi şekillerden yapılmış?", replay: pre, btAns: "s" + k })); }

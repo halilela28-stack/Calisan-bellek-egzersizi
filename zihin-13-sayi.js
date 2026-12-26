@@ -34,7 +34,8 @@ function nmFrame(n, sz, col){ const k = n > 10 ? 2 : 1; let s = ""; for(let f = 
 /* ===================== SAYI HİSSİ ===================== */
 /* --- Bir Bakışta Kaç? (Bir Bakışta'dan uyarlama: bakışta hatırlamak yerine bakışta sayıyı kavramak). Noktalar kısa bir an görünür ve kapanır; kaç taneydi?
    Okul öncesi 1–4 / 2–5 / 3–6; okul sonrası 3–6 / 4–8 / 5–9. Görünme süresi 1,5 → 0,7 sn --- */
-function nmFlashTrials(){ const { t, pre } = nmLvl(), R = pre ? [[1, 4], [2, 5], [3, 6]][t] : [[3, 6], [4, 8], [5, 9]][t], ms = [1500, 1100, 750][t], K = pre ? [3, 3, 4][t] : [4, 4, 4][t], out = []; let last = -1;
+/* KURAL (okul öncesinde seçenek sayısı 2 – 3 – 4, 2026-12-26 c; kullanıcı kararı — "3 – 3 – 4 seçenekli oyunları da 2 – 3 – 4 yapalım"): sayı oyunlarında okul öncesi seçenek sayısı Başlangıç 2, Orta 3, Zor 4 (önce 3 – 3 – 4): Bir Bakışta Kaç?, Sayı–Miktar Eşle, Sayı Doğrusunda Nerede?, Sayı Bağları, Eşitle, Onluk Çerçeve, Toplama Kartları, Ekle–Çıkar Hikâyesi, Eşit Paylaştır, Eksik Sayı, Blokla Ölç */
+function nmFlashTrials(){ const { t, pre } = nmLvl(), R = pre ? [[1, 4], [2, 5], [3, 6]][t] : [[3, 6], [4, 8], [5, 9]][t], ms = [1500, 1100, 750][t], K = pre ? [2, 3, 4][t] : [4, 4, 4][t], out = []; let last = -1;
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ let n; do n = nmRng(R[0], R[1]); while(n === last); last = n; const opts = [n].concat(shuffleArray([n - 1, n + 1, n + 2, n - 2].filter(v => v > 0))).slice(0, K);
     out.push(qzMake("", opts.map(nmBig), 0, { text:true, frames:[`<div style="width:min(56vw, 200px);margin:0 auto">${nmDots(n, { col: NM_COL[g % 4] })}</div>`], frameMs: ms, blank:" ", prompt:"Kaç nokta <b>gördün</b>?", say:"Kaç nokta gördün?", nmAns: n })); }
   return out; }
@@ -63,7 +64,7 @@ function nmMoreTrials(){ const { t, pre } = nmLvl(), ratio = [0.5, 0.67, 0.75][t
   return out; }
 
 /* --- Sayı–Miktar Eşle: rakam verilir, o kadar nesneli resmi bul (Orta'da tersine: nesneler verilir, rakamı bul). Zor'da çeldiriciler bir eksik ve bir fazladır --- */
-function nmMatchTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmMatchTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const n = nmRng(1, max), k = NM_OBJ[g % NM_OBJ.length], rev = t === 1 || (t === 2 && g % 2); let dis = t === 2 ? [n - 1, n + 1, n + 2, n - 2] : shuffleArray(Array.from({length: max}, (_, i) => i + 1).filter(v => Math.abs(v - n) >= 2)).concat([n + 1, n - 1]);
     dis = [...new Set(dis.filter(v => v > 0 && v !== n && v <= Math.max(max, n + 2)))].slice(0, K - 1);
     if(rev) out.push(qzMake(nmObjs(n, k, n > 10 ? 22 : 28), [n].concat(dis).map(nmBig), 0, { raw:true, text:true, prompt:"<b>Kaç tane</b> var? Rakamını bul.", say:"Kaç tane var? Rakamını bul.", nmAns: n }));
@@ -75,7 +76,7 @@ function nmLineSvg(max, val, step, lab){ const X = (v) => 8 + 84 * v / max; let 
   for(let v = 0; v <= max; v += step) s += `<path d="M${X(v)} ${v % lab === 0 ? 23 : 26}V${v % lab === 0 ? 37 : 34}" stroke="#1F3A5C" stroke-width="${v % lab === 0 ? 2 : 1.2}"/>${v % lab === 0 ? `<text x="${X(v)}" y="48" text-anchor="middle" font-size="7" font-weight="800" fill="#1F3A5C">${v}</text>` : ""}`;
   if(val != null) s += `<path d="M${X(val)} 21L${X(val) - 4} 12H${X(val) + 4}Z" fill="#E5484D"/>`;
   return `<svg viewBox="0 0 100 52" style="width:min(88vw, 340px);height:auto;display:block;margin:auto">${s}</svg>`; }
-function nmLineTrials(){ const { t, pre } = nmLvl(), cfg = pre ? [[10, 1, 5], [10, 1, 5], [20, 1, 10]][t] : [[10, 1, 5], [20, 1, 10], [100, 10, 50]][t], [max, step, lab] = cfg, K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmLineTrials(){ const { t, pre } = nmLvl(), cfg = pre ? [[10, 1, 5], [10, 1, 5], [20, 1, 10]][t] : [[10, 1, 5], [20, 1, 10], [100, 10, 50]][t], [max, step, lab] = cfg, K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ let v; do v = max === 100 ? nmRng(1, 9) * 10 + (Math.random() < 0.4 ? 5 : 0) : nmRng(1, max - 1); while(v % lab === 0);
     const d = max === 100 ? [v - 5, v + 5, v - 10, v + 10] : [v - 1, v + 1, v - 2, v + 2]; const dis = [...new Set(d.filter(x => x > 0 && x < max && x !== v))].slice(0, K - 1);
     const step2 = max === 100 ? 5 : step; out.push(qzMake(nmLineSvg(max, v, step2, lab), [v].concat(dis).sort((a, b) => a - b).map(nmBigS), [v].concat(dis).sort((a, b) => a - b).indexOf(v), { raw:true, text:true, prompt:"Ok <b>hangi sayıyı</b> gösteriyor?", say:"Ok hangi sayıyı gösteriyor?", nmAns: v })); }
@@ -103,7 +104,7 @@ function nmSkipTrials(){ const { t, pre } = nmLvl(), steps = pre ? [[1], [1, 2],
   return out; }
 
 /* --- Sayı Bağları: bütün (üstte) ve iki parça (altta) dairelerde; biri boş. Hangi sayı gelir? Kolay: bütün 5'e kadar; Orta 10'a kadar; Zor okul sonrası 20'ye kadar ve bütün de boş olabilir --- */
-function nmBondTrials(){ const { t, pre } = nmLvl(), top = pre ? [5, 7, 10][t] : [10, 20, 20][t], K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmBondTrials(){ const { t, pre } = nmLvl(), top = pre ? [5, 7, 10][t] : [10, 20, 20][t], K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const W = nmRng(3, top), a = nmRng(1, W - 1), b = W - a, hole = t === 2 && !pre && g % 3 === 0 ? 0 : nmRng(1, 2), ans = [W, a, b][hole];
     const circ = (cx, cy, v, i) => `<circle cx="${cx}" cy="${cy}" r="15" fill="${i === hole ? "#FFF4E0" : "#fff"}" stroke="${i === hole ? "#F5A524" : "#1F3A5C"}" stroke-width="3" ${i === hole ? 'stroke-dasharray="4 3"' : ""}/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="900" fill="${i === hole ? "#B35C00" : "#1F3A5C"}">${i === hole ? "?" : v}</text>`;
     const svg = `<svg viewBox="0 0 120 92" style="width:min(56vw, 200px);height:auto;display:block;margin:auto"><path d="M60 34L32 62M60 34L88 62" stroke="#1F3A5C" stroke-width="3"/>${circ(60, 20, W, 0)}${circ(30, 72, a, 1)}${circ(90, 72, b, 2)}</svg>`;
@@ -125,7 +126,7 @@ function nmAbl(n){ if(n === 0) return "dan"; const u = n % 10, tens = Math.floor
 /* KURAL (sayı seçeneklerinde doğru cevap her sırada olabilir, 2026-12-14 d; tahminle geçme denetimi): seçenekler doğru sayının çevresinde ardışık bir dizi olur; doğru sayı dizinin başında, ortasında ya da sonunda gelir. Tuzak seçenek (soruda geçen başka bir sayı) yarı yarıya, aynı yandaki en uzak seçeneğin yerine girer — doğru cevabın sırası bozulmaz. Önce Eşitle ve Paylaştır'da "1, 2, 3" seçeneklerinde 3 neredeyse hiç doğru olmuyordu */
 function nmPencere(ans, K, tuzak, enAz){ const lo = enAz == null ? 1 : enAz, alt = Math.floor(Math.random() * K), w = []; for(let i = 1; w.length < alt && ans - i >= lo; i++) w.push(ans - i); for(let i = 1; w.length < K - 1; i++) w.push(ans + i);
   if(tuzak != null && tuzak >= lo && tuzak !== ans && !w.includes(tuzak) && Math.random() < 0.5){ const yan = w.filter(v => (v > ans) === (tuzak > ans)); if(yan.length){ const uz = yan.reduce((a, v) => Math.abs(v - ans) > Math.abs(a - ans) ? v : a, yan[0]); w[w.indexOf(uz)] = tuzak; } } return w; }
-function nmEqualTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmEqualTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const a = nmRng(3, max), b = nmRng(1, a - 1), take = !pre && t === 2 && g % 2, ans = a - b, k = NM_OBJ[g % NM_OBJ.length], c = Math.max(12, Math.min(26, Math.floor(300 / a) - 3));   /* KURAL: iki sıra ekrana sığar (20 nesne 375 px telefonda tek sırada) */
     const dis = nmPencere(ans, K, b);
     const stim = `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:0 auto;width:max-content;max-width:100%"><div style="display:flex;gap:3px">${Array.from({length: a}, () => `<span style="width:${c}px;height:${c}px;display:inline-block">${ppImgTag(k, c + "px")}</span>`).join("")}</div><div style="display:flex;gap:3px">${Array.from({length: b}, () => `<span style="width:${c}px;height:${c}px;display:inline-block">${ppImgTag(k, c + "px")}</span>`).join("")}</div></div>`;
@@ -134,7 +135,7 @@ function nmEqualTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t
   return out; }
 
 /* --- Onluk Çerçeve: çerçevede kaç nokta var? Orta: 10 olması için kaç tane daha gerekir? Zor okul sonrası: iki çerçeve (11–20) --- */
-function nmTenTrials(){ const { t, pre } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmTenTrials(){ const { t, pre } = nmLvl(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const two = !pre && t === 2, n = two ? nmRng(11, 19) : nmRng(pre && t === 0 ? 1 : 3, 9), ask = t === 1 || (t === 2 && pre) ? "more" : "count", ans = ask === "more" ? 10 - n : n;
     const dis = [...new Set([ans + 1, ans - 1, ans + 2, ask === "more" ? n : 10 - n].filter(v => v >= 0 && v !== ans && v <= 20))].slice(0, K - 1);
     const q = ask === "more" ? "<b>10</b> olması için kaç tane <b>daha</b> gerekir?" : "Çerçevede <b>kaç</b> nokta var?";
@@ -162,7 +163,7 @@ function nmPlaceTrials(){ const t = yzT(), K = [3, 4, 4][t], out = [];
 
 /* ===================== ZİHİNDEN İŞLEM VE PROBLEM ===================== */
 /* --- Toplama Kartları (Zihinden Hesap'tan uyarlama: sözlü işlem yerine nokta kartlarıyla toplama). Okul öncesi: iki nokta kartı (toplam 5 / 7 / 10); okul sonrası: Kolay kart, Orta rakam (20'ye kadar), Zor üç sayı --- */
-function nmAddTrials(){ const { t, pre } = nmLvl(), tot = pre ? [5, 7, 10][t] : [10, 20, 20][t], K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmAddTrials(){ const { t, pre } = nmLvl(), tot = pre ? [5, 7, 10][t] : [10, 20, 20][t], K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ const three = !pre && t === 2, parts = three ? [nmRng(1, 7), nmRng(1, 7), nmRng(1, 6)] : (() => { const a = nmRng(1, tot - 1); return [a, nmRng(1, tot - a)]; })(), s = parts.reduce((x, y) => x + y, 0);
     const dis = [...new Set([s + 1, s - 1, s + 2, s - 2, s + 10].filter(v => v > 0 && v !== s))].slice(0, K - 1), dots = pre || t === 0;
     const card = (n, i) => dots ? `<div style="width:min(26vw, 92px);padding:4px;border:3px solid #9FB3C8;border-radius:12px;background:#fff">${nmDots(n, { col: NM_COL[i], frame:false })}</div>` : `<span style="font-size:40px;font-weight:900;color:#1F3A5C">${n}</span>`;
@@ -187,7 +188,7 @@ function nmLeftTrials(){ const { t, pre } = nmLvl(), max = Math.min(15, nmLvl().
 /* --- Ekle–Çıkar Hikâyesi: kısa bir hikâye okunur ve resimle desteklenir; sonuç kaç? Okul öncesi 10'a kadar ve resim; okul sonrası Zor iki adımlı --- */
 const NM_STORY = [ { k:"apple", n:"elma", p:"elması", add:"Annesi {b} elma daha verdi.", sub:"{b} elmayı arkadaşına verdi." }, { k:"ball", n:"top", p:"topu", add:"Dedesi {b} top daha aldı.", sub:"{b} topu kayboldu." }, { k:"fish", n:"balık", p:"balığı", add:"Akvaryuma {b} balık daha koydular.", sub:"{b} balık başka akvaryuma taşındı." }, { k:"car", n:"araba", p:"arabası", add:"Doğum gününde {b} araba daha hediye geldi.", sub:"{b} arabayı kardeşine verdi." } ];
 const NM_KID = ["Ali","Ayşe","Can","Elif","Mert","Zeynep"];
-function nmStoryTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmStoryTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const S = NM_STORY[g % NM_STORY.length], kid = randomItem(NM_KID), add = g % 2 === 0; let a = nmRng(2, max - 1), b = add ? nmRng(1, max - a) : nmRng(1, a - 1); if(b < 1) continue;
     let txt = `${kid}'${nmKidSuf(kid)} ${a} ${S.p} vardı. ${(add ? S.add : S.sub).replace("{b}", b)}`, ans = add ? a + b : a - b;
     if(!pre && t === 2){ const c = nmRng(1, Math.max(1, Math.min(5, ans - 1))); txt += ` Sonra ${c} tane ${add ? "kayboldu" : "daha buldu"}.`; ans = add ? ans - c : ans + c; }
@@ -198,7 +199,7 @@ function nmStoryTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t
 const nmKidSuf = (n) => ({ "Ali":"nin", "Ayşe":"nin", "Can":"ın", "Elif":"in", "Mert":"in", "Zeynep":"in" })[n] || "in";
 
 /* --- Eşit Paylaştır: nesneler çocuklara eşit paylaştırılır; her biri kaç tane alır? Okul öncesi 2 çocuk, 10'a kadar; okul sonrası 3–4 çocuk, Zor'da 24'e kadar --- */
-function nmShareTrials(){ const { t, pre } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmShareTrials(){ const { t, pre } = nmLvl(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const kids = pre ? (t === 2 ? 3 : 2) : [2, 3, 4][t], each = nmRng(1, pre ? [3, 4, 3][t] : [5, 5, 6][t]), n = kids * each, k = NM_OBJ[g % NM_OBJ.length];
     const dis = nmPencere(each, K, randomItem([n, kids]));
     const kidsRow = `<div style="display:flex;gap:6px;justify-content:center">${Array.from({length: kids}, (_, i) => `<svg viewBox="0 0 30 34" style="width:30px;height:34px"><circle cx="15" cy="9" r="7" fill="#FFD7B0" stroke="#1F3A5C" stroke-width="1.5"/><path d="M4 33Q4 18 15 18Q26 18 26 33Z" fill="${NM_COL[i]}" stroke="#1F3A5C" stroke-width="1.5"/></svg>`).join("")}</div>`;
@@ -206,7 +207,7 @@ function nmShareTrials(){ const { t, pre } = nmLvl(), K = pre ? [3, 3, 4][t] : [
   return out; }
 
 /* --- Eksik Sayı: işlemde bir sayı eksik (3 + ? = 7). Okul öncesinde noktalar da var; okul sonrası Zor'da çıkarmada eksik sayı --- */
-function nmMissTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmMissTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let g = 0, _a = 0; out.length < NM_N() && _a < 400; _a++, g = out.length){ const sub = !pre && t === 2 && g % 2, s = nmRng(3, max), a = nmRng(1, s - 1), b = s - a; let eq, ans;
     if(sub){ eq = `${s} − <b style="color:#B35C00">?</b> = ${a}`; ans = b; } else if(g % 2){ eq = `<b style="color:#B35C00">?</b> + ${b} = ${s}`; ans = a; } else { eq = `${a} + <b style="color:#B35C00">?</b> = ${s}`; ans = b; }
     const dis = [...new Set([ans + 1, ans - 1, s, s + (sub ? a : a), ans + 2].filter(v => v > 0 && v !== ans))].slice(0, K - 1);
@@ -216,7 +217,7 @@ function nmMissTrials(){ const { t, pre, max } = nmLvl(), K = pre ? [3, 3, 4][t]
   return out; }
 
 /* --- Blokla Ölç: kalem (çubuk) blok sırasının yanında; kaç blok uzunluğunda? Kolay bloklar çubuğun altında dizili; Orta tek blok örnek verilir; Zor okul sonrası iki çubuğun farkı --- */
-function nmMeasureTrials(){ const { t, pre } = nmLvl(), K = pre ? [3, 3, 4][t] : [3, 4, 4][t], out = [];
+function nmMeasureTrials(){ const { t, pre } = nmLvl(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [];
   for(let _a = 0; out.length < NM_N() && _a < 400; _a++){ const L = nmRng(2, pre ? 7 : 9), u = 22, diff = !pre && t === 2, L2 = diff ? nmRng(1, L - 1) : 0, ans = diff ? L - L2 : L;
     const bar = (len, y, col) => `<rect x="10" y="${y}" width="${len * u}" height="12" rx="6" fill="${col}" stroke="#1F3A5C" stroke-width="1.5"/>`;
     let s = bar(L, 6, "#F28C28"); if(diff) s += bar(L2, 26, "#2E9E4F");

@@ -158,7 +158,8 @@ function phOddTrials(){ const t = yzT(), pre = isPre(), n = !pre && t === 2 ? 4 
   return out; }
 
 /* --- Kaç Kez Duydun?: kelimeler arka arkaya okunur; resimdeki kelimeyi kaç kez duydun? Kolay 4 kelime, Orta 6, Zor 8 ve araya kafiyeli bir kelime (top – kop gibi değil, gerçek: buz – muz) karışır --- */
-function phCountTrials(){ const t = yzT(), pre = isPre(), L = [5, 7, 8][t], K = pre ? [3, 3, 4][t] : [3, 4, 4][t], B = phBank(), out = [], sig = new Set(), nc = mkCycle(Array.from({length: K}, (_, i) => i + 1));   /* 2026-12-14 d: kelime 1'den seçenek sayısına kadar her sayıda eşit sıklıkta duyulur; dizi bir kelime uzadı (aynı kelime art arda gelmesin) */
+function phCountTrials(){ const t = yzT(), pre = isPre(), L = [5, 7, 8][t], K = pre ? [2, 3, 4][t] : [3, 4, 4][t],   /* KURAL (okul öncesinde seçenek sayısı 2 – 3 – 4, 2026-12-26 c; kullanıcı kararı — "3 – 3 – 4 seçenekli oyunları da 2 – 3 – 4 yapalım") */
+  B = phBank(), out = [], sig = new Set(), nc = mkCycle(Array.from({length: K}, (_, i) => i + 1));   /* 2026-12-14 d: kelime 1'den seçenek sayısına kadar her sayıda eşit sıklıkta duyulur; dizi bir kelime uzadı (aynı kelime art arda gelmesin) */
   for(let g = 0; g < 300 && out.length < PH_N(); g++){ const x = randomItem(B.filter(y => phSyl(y.w).length <= 2)); if(sig.has(x.w) && g < 150) continue; sig.add(x.w);
     const n = nc(), rhy = B.filter(y => y.w !== x.w && phRk(y.w) === phRk(x.w)), fill = shuffleArray(B.filter(y => y.w !== x.w && phRk(y.w) !== phRk(x.w))).slice(0, L - n).map(y => y.w);
     if(t === 2 && rhy.length) fill[0] = randomItem(rhy).w; let seq = shuffleArray(Array(n).fill(x.w).concat(fill)); for(let z = 0; z < 20 && seq.some((w, i) => i && w === x.w && seq[i - 1] === x.w); z++) seq = shuffleArray(seq);
@@ -178,7 +179,7 @@ function phToneTrials(kind){ const t = yzT(), pre = isPre(), n = !pre && t === 2
   return out; }
 
 /* --- Gürültüde Dinle: arkada hışırtı varken bir kelime okunur; resmini bul. Gürültü düzeyle artar; Zor'da çeldiricilerden biri kafiyelidir (buz – muz) --- */
-function phNoiseTrials(){ const t = yzT(), pre = isPre(), K = pre ? [3, 3, 4][t] : [4, 4, 4][t], B = phBank(), out = [], sig = new Set();
+function phNoiseTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 4][t] : [4, 4, 4][t], B = phBank(), out = [], sig = new Set();
   for(let g = 0; g < 400 && out.length < PH_N(); g++){ const x = randomItem(B); if(sig.has(x.w)) continue; let pool = B.filter(y => y !== x); if(t === 2){ const r = pool.filter(y => phRk(y.w) === phRk(x.w)); if(!r.length) continue; pool = shuffleArray(r).slice(0, 1).concat(shuffleArray(pool)); } else pool = shuffleArray(pool);
     const dis = pool.filter((y, i, A) => A.findIndex(z => z.w === y.w) === i).slice(0, K - 1); if(dis.length < K - 1) continue; sig.add(x.w);
     out.push(phQ(phEar(), [x].concat(dis).map(phPic), 0, { raw:true, prompt:"Gürültünün içinde <b>hangi kelimeyi</b> duydun?", say:"Dinle.", phNoise:{ sec: 2.6, vol: [0.10, 0.17, 0.25][t], word: x.w }, replay:true, phAns: x.w })); }

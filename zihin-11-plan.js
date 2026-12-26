@@ -548,7 +548,7 @@ function ppStepsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], 
   shuffleArray(pool.slice()).slice(0, N).forEach(([ctx, st]) => { const steps = st.map(x => x[0]), skip = 1 + Math.floor(Math.random() * (st.length - 1)), who = randomItem(PP_NAMES), told = st.filter((_, i) => i !== skip);
     const story = `${who} ${ctx} önce ` + told.map(x => x[1]).join(", sonra ").replace(/, sonra ([^,]*)$/, ", en son $1") + ".";
     const list = pre && t === 0 ? `<div style="display:flex;flex-direction:column;gap:2px;max-width:320px;margin:6px auto 0">${steps.map((s, i) => `<div style="font-size:14px;font-weight:700">${i + 1}. ${s}</div>`).join("")}</div>` : "";
-    const others = shuffleArray(steps.filter((_, i) => i !== skip)), opts = [steps[skip]].concat(others.slice(0, pre && t < 2 ? 2 : 3));
+    const others = shuffleArray(steps.filter((_, i) => i !== skip)), opts = [steps[skip]].concat(others.slice(0, pre ? [1, 2, 3][t] : 3));   /* KURAL (okul öncesinde seçenek sayısı 2 – 3 – 4, 2026-12-26 c; kullanıcı kararı — "3 – 3 – 4 seçenekli oyunları da 2 – 3 – 4 yapalım") */
     out.push(soTextQ(soStory(story) + list, story + " Hangi adımı atladı?", opts, 0, { prompt: `${who} <b>hangi adımı atladı</b>?`, ppAns: ctx + skip })); });
   return out; }
 

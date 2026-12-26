@@ -1541,7 +1541,7 @@ cols: 5   /* deneme sayısı ortak kuraldan (SEL_N) */
 };
 const STROOP_T = [{ c:ACC.kirmizi, n:"KIRMIZI" }, { c:ACC.mavi, n:"MAVİ" }, { c:ACC.yesil, n:"YEŞİL" }, { c:ACC.turuncu, n:"TURUNCU" }, { c:ACC.mor, n:"MOR" }];
 CHOICE["stroop-touch"] = {
-setup: () => { const k = (isPre() ? [3, 3, 4] : [3, 4, 5])[Math.min(currentCombo().t, 2)]; const set = shuffleArray(STROOP_T.slice(0, 4)).slice(0, Math.min(k, 4)).concat(k >= 5 ? [STROOP_T[4]] : []); return { order: shuffleArray(set), set }; },   /* renk sayısı düzeyle büyür */
+setup: () => { const k = (isPre() ? [2, 3, 4] : [3, 4, 5])[Math.min(currentCombo().t, 2)];   /* KURAL (okul öncesinde seçenek sayısı 2 – 3 – 4, 2026-12-26 c; kullanıcı kararı — "3 – 3 – 4 seçenekli oyunları da 2 – 3 – 4 yapalım") */ const set = shuffleArray(STROOP_T.slice(0, 4)).slice(0, Math.min(k, 4)).concat(k >= 5 ? [STROOP_T[4]] : []); return { order: shuffleArray(set), set }; },   /* renk sayısı düzeyle büyür */
 trials_make: (n, c) => { const set = (c && c.set) || STROOP_T.slice(0, 4); const inks = balancedSeq(n, set.map((x, i) => i), 1);   /* aynı mürekkep rengi art arda gelmez */
   const nCong = Math.round(n * 0.25), cong = balancedSeq(n, [true, false], 1, [nCong, n - nCong]); const a = []; let pw = -1;
   for(let i = 0; i < n; i++){ const ik = inks[i]; let wk = ik; if(!cong[i] || pw === ik){ const cand = set.map((x, j) => j).filter(j => j !== ik && j !== pw && (i === 0 || j !== inks[i - 1])); wk = cand.length ? randomItem(cand) : set.map((x, j) => j).find(j => j !== ik && j !== pw); if(wk === undefined) wk = set.map((x, j) => j).find(j => j !== ik); } pw = wk; a.push({ ink: set[ik].c, word: set[wk].n, cong: wk === ik }); }
