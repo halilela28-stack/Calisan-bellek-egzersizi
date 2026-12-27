@@ -3168,3 +3168,8 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 .ll-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(46,84,111,.18)}
 .ll-btn.ll-next{background:#2E546F;border-color:#2E546F;color:#fff;box-shadow:0 3px 0 #1D3A4F}
 .ll-word.say{border-color:#2E546F;box-shadow:0 0 0 3px rgba(46,84,111,.22)}
+
+/* KURAL (Yirmi Soru'da hedef ekranda yazmaz, 2026-12-27 a): "Hedefi gör" yetişkin düğmesidir — Soru +1 ve Buldu'nun altında, tam genişlikte, ince ve sakin (beyaz zemin, koyu yazı); çocuğun dikkatini çekmez ama okunur */
+#board .wm-btns .wm-btn.twq-hedef{ flex:1 1 100%; grid-column:1 / -1; width:100%; max-width:none; min-height:40px; height:auto; padding:6px 10px; font-size:14px; font-weight:800; line-height:1.2; background:#fff; color:#2B3A4A; border:2px solid #C9D4E0; box-shadow:none; text-shadow:none; }
+#board .wm-btns .wm-btn.twq-hedef.twq-dar{ flex:0 0 auto; grid-column:auto; width:auto; min-width:0; padding:6px 10px; font-size:13px; white-space:nowrap; align-self:stretch; }
+#board .wm-btns:has(.twq-dar) .wm-btn:not(.twq-hedef){ min-width:0; width:auto; padding-left:6px; padding-right:6px; white-space:nowrap; font-size:clamp(14px, 4.6vw, 19px); }

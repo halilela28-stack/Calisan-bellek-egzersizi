@@ -816,10 +816,32 @@ function zaAudioWake(ctx){ try{ if(ctx && ctx.state !== "running" && ctx.state !
 const _zaAudioQ = []; let _zaAudioEver = false;
 function zaAudioFlush(){ try{ const ctx = audioCtx; if(!ctx || ctx.state !== "running" || !_zaAudioQ.length) return; const now = performance.now(), q = _zaAudioQ.splice(0, _zaAudioQ.length); q.forEach(it => { try{ if(now <= it.until) it.fn(ctx); else if(it.drop) it.drop(); }catch(e){} }); }catch(e){} }
 function zaAudioExpire(hepsi){ try{ const now = performance.now(); for(let i = _zaAudioQ.length - 1; i >= 0; i--){ if(hepsi || now > _zaAudioQ[i].until){ const it = _zaAudioQ.splice(i, 1)[0]; try{ if(it.drop) it.drop(); }catch(e){} } } }catch(e){} }
-function zaAudioPlay(fn, lateMs, onDrop){ const ctx = getAudioCtx(); if(!ctx){ try{ if(onDrop) onDrop(); }catch(e){} return; }
+/* KURAL (ses tanılama, 2026-12-27 a; kullanıcı — "seslerle ilgili farklı bir analiz yapıp sorunu farklı yerde arayabilir misin"): sesin gelmediği durumlar yalnız gerçek cihazda görülür (iPhone'un ses oturumu, sessiz anahtarı, okuma sesinin araya girmesi); uygulama bunları bu cihazda sayar: çalan / geç çalan / atılan efekt sesi ve atılma nedeni (ses bağlamı askıda, kesilmiş, donuk, yok; önizleme susturması), kayıtlı sesle okunan / kaydı olduğu hâlde cihaz sesine düşen okuma ve nedeni (izin verilmedi, paket gelmedi, dosya hatası), kaydı olmayan okuma, ses öğesinin ilk dokunuşta açılıp açılmadığı. Ayarlar > "Ses tanılama" özeti gösterir. Yalnız sayı ve neden tutulur (okunan metin, kişi bilgisi tutulmaz; en çok son 12 olay); kayıt bu cihazda kalır */
+const ZA_TANI_KEY = "za_ses_tani_v1"; let _zaTani = null, _zaTaniT = 0;
+function zaTaniAl(){ if(_zaTani) return _zaTani; try{ _zaTani = JSON.parse(localStorage.getItem(ZA_TANI_KEY) || "null"); }catch(e){ _zaTani = null; } if(!_zaTani || typeof _zaTani !== "object" || !_zaTani.s || !Array.isArray(_zaTani.son)) _zaTani = { bas: Date.now(), s: {}, son: [] }; return _zaTani; }
+function zaTani(ad, ayrinti){ try{ const d = zaTaniAl(); d.s[ad] = (d.s[ad] || 0) + 1; if(ayrinti != null){ d.son.push([Date.now(), ad, String(ayrinti).slice(0, 48)]); if(d.son.length > 12) d.son.splice(0, d.son.length - 12); } if(!_zaTaniT) _zaTaniT = setTimeout(() => { _zaTaniT = 0; try{ localStorage.setItem(ZA_TANI_KEY, JSON.stringify(_zaTani)); }catch(e){} }, 1500); }catch(e){} }
+function zaTaniSil(){ try{ _zaTani = { bas: Date.now(), s: {}, son: [] }; localStorage.removeItem(ZA_TANI_KEY); }catch(e){} }
+function zaTaniOkuma(){ try{ const b = window.__zaSesBitti || 0; return (window.speechSynthesis && speechSynthesis.speaking) ? "okuma sürerken" : b ? "okumadan " + Math.min(99999, Math.round(performance.now() - b)) + " ms sonra" : "okuma yok"; }catch(e){ return ""; } }
+function zaTaniOzet(){ const d = zaTaniAl(), s = d.s, n = (k) => s[k] || 0, grup = (on, adlar) => Object.keys(s).filter(k => k.indexOf(on) === 0).map(k => (adlar[k.slice(on.length)] || k.slice(on.length)) + " " + s[k]).join(" · ") || "yok";
+  const saat = (ms) => { const x = new Date(ms), i = (v) => String(v).padStart(2, "0"); return i(x.getDate()) + "." + i(x.getMonth() + 1) + " " + i(x.getHours()) + ":" + i(x.getMinutes()); };
+  const AT = { suspended:"bağlam askıda", interrupted:"bağlam kesilmiş", donuk:"ses saati donuk", yok:"bağlam yok", closed:"bağlam kapalı" }, DU = { "ret:NotAllowedError":"izin verilmedi", "ret:AbortError":"yarıda kesildi", "ret:NotSupportedError":"dosya çalınamadı", paket:"paket gelmedi", dilim:"dosya okunamadı", hata:"dosya hatası" };
+  const atilan = Object.keys(s).filter(k => k.indexOf("ef_at:") === 0).reduce((a, k) => a + s[k], 0), dusen = Object.keys(s).filter(k => k.indexOf("ok_cihaz:") === 0).reduce((a, k) => a + s[k], 0);
+  let tur = "—", otur = "—", bag = "—"; try{ if(navigator.audioSession){ tur = navigator.audioSession.type; otur = navigator.audioSession.state || "—"; } }catch(e){} try{ bag = audioCtx ? audioCtx.state : "kurulmadı"; }catch(e){}
+  const AD = { ef_gec:"efekt geç çaldı", ef_sus:"efekt susturuldu", ac_ret:"ses açılışı reddedildi" };
+  const son = d.son.slice(-6).map(x => saat(x[0]).slice(6) + " " + (x[1].indexOf("ef_at:") === 0 ? "efekt atıldı (" + (AT[x[1].slice(6)] || x[1].slice(6)) + ")" : x[1].indexOf("ok_cihaz:") === 0 ? "cihaz sesi (" + (DU[x[1].slice(9)] || x[1].slice(9)) + ")" : (AD[x[1]] || x[1])) + (x[2] ? " — " + x[2] : "")).join("\n");
+  return "Ses tanılama\n" + [
+    "Efekt sesi: çalan " + n("ef_cal") + " · geç çalan " + n("ef_gec") + " · atılan " + atilan + " · susturulan " + n("ef_sus"),
+    "Atılma nedeni: " + grup("ef_at:", AT),
+    "Okuma: kayıtlı ses " + n("ok_kayit") + " · kaydı varken cihaz sesi " + dusen + " · kaydı yok " + n("ok_yok"),
+    "Cihaz sesine düşme nedeni: " + grup("ok_cihaz:", DU),
+    "Ses açılışı: tamam " + n("ac_tamam") + " · reddedilen " + n("ac_ret"),
+    "Durum: tür " + tur + " · oturum " + otur + " · bağlam " + bag,
+    "Sayım başlangıcı: " + saat(d.bas),
+    son ? "Son olaylar:\n" + son : "Son olay yok" ].join("\n"); }
+function zaAudioPlay(fn, lateMs, onDrop){ const ctx = getAudioCtx(); if(!ctx){ zaTani("ef_at:yok", ""); try{ if(onDrop) onDrop(); }catch(e){} return; }
 const donuk = zaAudioStalled(ctx);
-if(ctx.state === "running" && !donuk){ try{ fn(ctx); }catch(e){} return; }
-const ms = lateMs || 160; _zaAudioQ.push({ fn, until: performance.now() + ms, drop: onDrop }); if(donuk) zaAudioKick(ctx); else zaAudioWake(ctx); setTimeout(() => zaAudioExpire(false), ms + 40); }
+if(ctx.state === "running" && !donuk){ zaTani("ef_cal"); try{ fn(ctx); }catch(e){} return; }
+const ms = lateMs || 160, durum = donuk ? "donuk" : ctx.state, an = zaTaniOkuma(); _zaAudioQ.push({ fn: (c) => { zaTani("ef_gec"); fn(c); }, until: performance.now() + ms, drop: () => { zaTani("ef_at:" + durum, an); if(onDrop) onDrop(); } }); if(donuk) zaAudioKick(ctx); else zaAudioWake(ctx); setTimeout(() => zaAudioExpire(false), ms + 40); }
 /* KURAL (donmuş ses saati, 2026-11-17): iPhone'da ses bağlamı "çalışıyor" görünüp ses saati ilerlemeyebilir (kilit ekranı, arama, Siri sonrası) — o zaman sesler hiç duyulmaz. Parmak değdiğinde ses saati yoklanır; 80 ms sonra hâlâ aynı yerdeyse bağlam kapatılıp yeniden açılır (sıfırlanır), ses ancak saat yeniden yürüyünce çalar */
 let _zaClk = null;
 function zaAudioProbe(ctx){ try{ _zaClk = (ctx && ctx.state === "running") ? { t: ctx.currentTime, at: performance.now() } : null; }catch(e){ _zaClk = null; } }
