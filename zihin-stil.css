@@ -69,6 +69,19 @@ html:not(.calm) #board .wm-pic.qz-txt, html:not(.calm) #board .wm-grid > .wm-pic
 html:not(.calm) #board svg:not([fill="none"]):not(svg svg):not(.wm-wrap > svg):not(.trl-area > svg):not(.rl-run svg):not(.pk-walker svg):not(.ip-wrap svg):not(button.wm-btn svg):not(.emo-ic svg) > :is(path, circle, rect, polygon, ellipse, g, text, line, polyline){ filter:url(#zaKabart); }
 /* KURAL (kabartma düz çizgiyi yok etmez, 2026-12-26 b): kutusu yassı olan şekil (tam dik / tam yatay çizgi) süzgeçle hiç çizilmez; böyle şekiller işaretlenir (zaKabartDuz, zihin-1-tahtalar.js) ve süzgeçsiz çizilir */
 #board svg > [data-duz]{ filter:none !important; }
+/* 27 Aralık (27-a, 27-b) tahta kuralları: tahta ve oyun stilleri dosyanın başındaki bu bölümdedir — sondaki "ÖTEKİ EKRANLAR" bloğuna yama eklenmez (madde 508) */
+/* KURAL (Yirmi Soru'da hedef ekranda yazmaz, 2026-12-27 a): "Hedefi gör" yetişkin düğmesidir — Soru +1 ve Buldu'nun altında, tam genişlikte, ince ve sakin (beyaz zemin, koyu yazı); çocuğun dikkatini çekmez ama okunur */
+html body #board .wm-btns .wm-btn.twq-hedef{ flex:1 1 100%; grid-column:1 / -1; width:100%; max-width:none; min-height:40px; height:auto; padding:6px 10px; font-size:14px; font-weight:800; line-height:1.2; background:#fff; color:#2B3A4A; border:2px solid #C9D4E0; box-shadow:none; text-shadow:none; }
+html body #board .wm-btns .wm-btn.twq-hedef.twq-dar{ flex:0 0 auto; grid-column:auto; width:auto; min-width:0; padding:6px 10px; font-size:13px; white-space:nowrap; align-self:stretch; }
+html body #board .wm-btns:has(.twq-dar) .wm-btn:not(.twq-hedef){ min-width:0; width:auto; padding-left:6px; padding-right:6px; white-space:nowrap; font-size:clamp(14px, 4.6vw, 19px); }
+
+/* Terazi'de soru her soruda değişmez kuralı (2026-12-27 b): soru değiştiği anda soru yazısı bir kez büyüyüp küçülür (sakin modda oynamaz) */
+@keyframes qzYeniSoru{ 0%{ transform:scale(1); } 35%{ transform:scale(1.22); } 100%{ transform:scale(1); } }
+#board .wm-info .qz-yeni{ display:inline-block; animation:qzYeniSoru .7s ease-out 1; transform-origin:center; }
+html.calm #board .wm-info .qz-yeni{ animation:none; }
+
+/* KURAL (oyunda sayfanın altında boş pay kalmaz, 2026-12-27 b; açık bulgu — 375 × 667 ekranda Ne Eksik? oyun modunda sayfa 83 px kayıyordu): sayfanın altındaki 90 px'lik pay alttaki Önceki / Karıştır / Sonraki çubuğu içindir; oyun modunda (Zihin Adaları, Tüm Oyunlar, Testler) o çubuk yoktur, pay ise duruyordu — tahta ekrana sığdığı hâlde sayfa ekrandan uzun kalıyor ve parmakla kayıyordu. Oyun modunda dikeyde alt pay yalnız güvenli alan + 4 px'tir */
+@media (orientation: portrait){ html.game-mode #mainApp.app{ padding-bottom:calc(4px + env(safe-area-inset-bottom, 0px)); } html.game-mode.run-focus #mainApp #board{ margin-bottom:4px !important; } }   /* tahta ekrana sığacak kadar büyür (altında 10 px kalır); tahtanın 28 px alt boşluğu da sayfayı uzatıyordu */
 html:not(.calm) #board :is(.rt-sw, .pln-item, .pln-cube, .target-swatch){ background-image:radial-gradient(circle at 35% 25%, rgba(255,255,255,.48), rgba(255,255,255,0) 42%) !important; }
 
 /* ===== 26 · tabUiStyle ===== */
@@ -2186,6 +2199,8 @@ html.game-mode #lsInstructionBox.ls-spk-dar > #lsInstrSpk svg{width:66%;height:6
 /* KURAL (oyun sürerken dokunma hedefi sayfayı kaydırmaz, 2026-12-20 o; kullanıcı bildirimi — "Dokunmatik oyunlarda hemen algılamıyabiliyor"): oyun sürerken (Bitir düğmesi görünürken) tahtadaki dokunulan kartlar, resimler ve düğmeler ile oyun düğmeleri (Başlat / Bitir, Önceki, Karıştır, Sonraki) parmak biraz kayınca sayfayı kaydırmaz. Önceden sayfa tahtanın altındaki yazılar yüzünden kaydırılabildiği için (küçük telefonda neredeyse her oyunda) parmak birkaç piksel kayınca tarayıcı dokunuşu kaydırma sayıyor, dokunuşu iptal ediyordu; çocuk ikinci kez dokunmak zorunda kalıyordu. Sayfa, kartların arasındaki boşluktan ve tahtanın dışından yine kaydırılır; tahtanın kendisi kaydırılabiliyorsa (uzun yazılı tahtalar, sınıf "za-kayar") bu kural uygulanmaz */
 body:has(#timerBtn.running) #board:not(.za-kayar) :is([data-mt],[data-mtbtn],[data-judge],[data-ch],[data-rt],[data-ans],[data-pic],[data-box],[data-osr],[data-osc],[data-o],[data-i],[data-pad],[data-cup],[data-cat],[data-code],[data-rc],[data-g],.trl-node,.srh-item,.srh-no,.srt-ref,.pln-peg,.pln-cube,.cell,button){touch-action:none}
 #timerBtn,#prevBtn,#reshuffleBtn,#nextBtn{touch-action:none}
+/* KURAL (süre yazısı Başlat'a yapışmaz, 2026-12-27 b; denetim bulgusu): 375 px ve daha dar ekranda oyun modunda "00:00.0" yazısı Başlat düğmesine değiyordu (geri al düğmesi 74 px yer tutuyordu); süre ile düğmeler arasında en az 8 px kalır, geri al düğmesi daralır */
+@media (max-width: 380px){ html.game-mode .timer-btns{ margin-left:8px; } html.game-mode .timer-btns #timerResetBtn{ padding-left:12px; padding-right:12px; min-width:44px; } }
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
 .gr-line.gx{color:#7A5600}
@@ -3168,8 +3183,3 @@ html.calm #placeScreen .pl-ring > i{animation:none;opacity:0}
 .ll-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(46,84,111,.18)}
 .ll-btn.ll-next{background:#2E546F;border-color:#2E546F;color:#fff;box-shadow:0 3px 0 #1D3A4F}
 .ll-word.say{border-color:#2E546F;box-shadow:0 0 0 3px rgba(46,84,111,.22)}
-
-/* KURAL (Yirmi Soru'da hedef ekranda yazmaz, 2026-12-27 a): "Hedefi gör" yetişkin düğmesidir — Soru +1 ve Buldu'nun altında, tam genişlikte, ince ve sakin (beyaz zemin, koyu yazı); çocuğun dikkatini çekmez ama okunur */
-#board .wm-btns .wm-btn.twq-hedef{ flex:1 1 100%; grid-column:1 / -1; width:100%; max-width:none; min-height:40px; height:auto; padding:6px 10px; font-size:14px; font-weight:800; line-height:1.2; background:#fff; color:#2B3A4A; border:2px solid #C9D4E0; box-shadow:none; text-shadow:none; }
-#board .wm-btns .wm-btn.twq-hedef.twq-dar{ flex:0 0 auto; grid-column:auto; width:auto; min-width:0; padding:6px 10px; font-size:13px; white-space:nowrap; align-self:stretch; }
-#board .wm-btns:has(.twq-dar) .wm-btn:not(.twq-hedef){ min-width:0; width:auto; padding-left:6px; padding-right:6px; white-space:nowrap; font-size:clamp(14px, 4.6vw, 19px); }
