@@ -24,7 +24,7 @@ gameStoreSave(d);
 function gameStars(exId){ return gameRecord(exId).stars.filter(Boolean).length; }
 function gameNextTier(exId){
 const r = gameRecord(exId);
-{ const exU = exerciseById(exId); if(exU && exU.maxTier === 3 && r.stars.every(Boolean) && !r.crown) return 3; }
+{ const exU = exerciseById(exId); if(exU && exU.maxTier === 3 && gameLevelFor(exId) !== "pre" && r.stars.every(Boolean) && !r.crown) return 3; }   /* okul öncesinde Usta düzeyi yok kuralı */
 if(!r.plays && !r.stars.some(Boolean)){ const pt = placedTierFor(exId, gameProfile()); if(pt != null){ const ex0 = exerciseById(exId); return Math.max(pt, (ex0 && ex0.minTier) || 0); } }
 const i = r.stars.findIndex(x => !x);
 let t = i < 0 ? 2 : i;

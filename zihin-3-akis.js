@@ -495,11 +495,16 @@ function dsBar(){ const board = document.getElementById("board"); let el = docum
   if(!el){ el = document.createElement("div"); el.id = "dsBar"; el.className = "ds-bar"; board.insertAdjacentElement("afterend", el); }
   const N = dsRun.seqs.length, last = dsRun.k >= N - 1;
   const nm = dsNoun(), Nm = nm[0].toLocaleUpperCase("tr-TR") + nm.slice(1), look = dsDigit() ? (currentExercise().id === "ar-span" ? "Harflere bakın…" : "Rakamlara bakın…") : dsSet() ? (currentExercise().id === "color-recall" ? "Renklere bakın…" : currentExercise().id === "position-recall" ? "Dairelere bakın…" : "Şekillere bakın…") : recallListen() ? "Dinleyin…" : currentExercise().id === "sentence-repeat" ? "Öbeklere bakın…" : "Kelimelere bakın…";
-  el.innerHTML = `<span class="ds-n">${Nm} <b>${dsRun.k + 1}</b> / ${N}</span>` + (!dsRun.hidden ? `<span class="ds-look">${look}</span>` : last ? `<button type="button" class="ds-btn" data-dsend="1">Bitir ✓</button>` : `<button type="button" class="ds-btn" data-dsnext="1">Sonraki ${nm} ▶</button>`); }
+  const spk = (dsDigit() && !recallListen()) ? `<button type="button" class="ds-spk" data-dssay="1" aria-label="Diziyi dinlet">🔊</button>` : "";   /* dizi hoparlörü kuralı: Harf Dizisi ve Sayı Dizisi'nde dizi görünürken çubukta 🔊 */
+  el.innerHTML = `<span class="ds-n">${Nm} <b>${dsRun.k + 1}</b> / ${N}</span>` + (!dsRun.hidden ? spk + `<span class="ds-look">${look}</span>` : last ? `<button type="button" class="ds-btn" data-dsend="1">Bitir ✓</button>` : `<button type="button" class="ds-btn" data-dsnext="1">Sonraki ${nm} ▶</button>`); }
+/* dizi hoparlörü kuralı: çubuktaki 🔊 görünen harfleri / rakamları sırayla okur; dizi okuma bitene kadar (bitince 1,5 sn daha) açık kalır, okuma yarıda kalsa da kapanır */
+function dsOku(){ if(!timerRunning || !dsIs() || !dsRun || dsRun.hidden) return; const k0 = dsRun.k, W = [].concat(...(currentGrid || [])).map(x => x && x.number != null ? String(x.number) : "").filter(Boolean); if(!W.length) return;
+  const kapat = (ms) => { clearTimeout(recallHideTimeout); recallHideTimeout = setTimeout(() => { if(dsRun && dsRun.k === k0 && !dsRun.hidden) hideRecallItems(); }, ms); };
+  kapat(W.length * 2600 + 3000); zaListeOku(W, { ok: () => timerRunning && dsRun && dsRun.k === k0 && !dsRun.hidden, done: () => kapat(1500) }); }
 function dsNext(){ if(!timerRunning || !dsIs() || !dsRun || !dsRun.hidden || dsRun.k >= dsRun.seqs.length - 1) return; clearTimeout(_rcDoneT);
   dsRun.k++; dsRun.hidden = false; currentGrid = dsRun.seqs[dsRun.k]; removeRecallChecklist(); renderBoard(); dsBar();
   recallPresent(); if(posShow()) [0, 120, 420].forEach(ms => setTimeout(posBarSee, ms)); }
-document.addEventListener("click", (ev) => { try{ if(ev.target.closest("#dsBar [data-dsnext]")) dsNext(); else if(ev.target.closest("#dsBar [data-dsend]") && timerRunning){ window._manualStop = true; stopTimer(); } }catch(e){ console.error(e); } });
+document.addEventListener("click", (ev) => { try{ if(ev.target.closest("#dsBar [data-dssay]")) dsOku(); else if(ev.target.closest("#dsBar [data-dsnext]")) dsNext(); else if(ev.target.closest("#dsBar [data-dsend]") && timerRunning){ window._manualStop = true; stopTimer(); } }catch(e){ console.error(e); } });
 
 function recallListen(){ try{ const st = currentExercise().stages[currentStageIndex]; return !!(currentExercise().isRecall && st && st.listen); }catch(e){ return false; } }
 function recallWords(){ return [].concat(...currentGrid).map(x => x && (x.word || x.phrase)).filter(Boolean); }
@@ -1319,12 +1324,13 @@ function wmSeqTemaIlerle(){ const son = window.__zaSeqSira || null; let d = wind
 function wmSeqSrc(k){ const st = wmState || {}; return st.fr ? FRUIT_VEG_IMAGES[k] : st.tema === "hayvan" ? animalImg(k) : st.tema === "tasit" ? VEHICLE_IMAGES[k + "_f"] : TOY_IMAGES[k]; }
 function wmSeqRound(){
 const st = wmState;
-const onceki = st.seqAd || null; if(st.round === 0 && !st.fr && !st._temaIlerledi){ st._temaIlerledi = true; try{ wmSeqTemaIlerle(); }catch(e){} } if(st.havuz && st.round > 0) st.pics = shuffleArray(st.havuz).slice(0, st.K || st.pics.length);   /* Sırayı Hatırla çeşitliliği kuralı: her tur yeni resimler */
-st.seq = []; const K = st.pics.length;
-for(let g = 0; g < 30; g++){ st.seq = [];
+const onceki = st.seqAd || null; if(st.round === 0 && !st.fr && !st._temaIlerledi){ st._temaIlerledi = true; try{ wmSeqTemaIlerle(); }catch(e){} } /* KURAL (Parlayan Meyveler / Sırayı Hatırla: resimler sırayla döner, dizi yinelenmez, 2026-12-28 b; kullanıcı — "Parlayan Meyveler oyununun varyasyonlarını kontrol et"; her dizi yeni kuralının bu oyundaki karşılığı): her turun resimleri havuzdan rastgele çekiliyordu — aynı meyve art arda turlarda yeniden geliyor, havuzdaki bazı resimler bir oyunda hiç görünmüyordu; yalnız bir önceki turun dizisi yasaktı, parlayan yer art arda aynı köşeden başlayabiliyordu. Artık resimler karılmış desteden sırayla çekilir (havuzdaki bütün resimler görünmeden hiçbiri yeniden gelmez), bir oyunda aynı dizi (aynı resimler aynı sırada) ikinci kez gelmez ve art arda iki tur aynı yerden başlamaz. Resim sayısı ve dizi uzunluğu değişmez */
+if(st.havuz && st.round > 0){ const Kc = st.K || st.pics.length; if(!st._deste) st._deste = shuffleArray(st.havuz.filter(x => st.pics.indexOf(x) < 0)); const yeni = []; while(yeni.length < Kc){ if(!st._deste.length){ st._deste = shuffleArray(st.havuz.filter(x => yeni.indexOf(x) < 0)); if(!st._deste.length) break; } const x = st._deste.shift(); if(yeni.indexOf(x) < 0) yeni.push(x); } st.pics = yeni.length === Kc ? shuffleArray(yeni) : shuffleArray(st.havuz).slice(0, Kc); }   /* Sırayı Hatırla çeşitliliği kuralı: her tur yeni resimler */
+st.seq = []; const K = st.pics.length; st._dizler = st._dizler || [];
+for(let g = 0; g < 60; g++){ st.seq = []; if(g && g % 6 === 0 && st.havuz && st.round > 0) st.pics = shuffleArray(st.pics);   /* yeni dizi ancak aynı yerden başlayabiliyorsa resimlerin yeri değişir */
 if(st.len <= K){ st.seq = shuffleArray(Array.from({length: K}, (_, i) => i)).slice(0, st.len); } else { while(st.seq.length < st.len){ const i = Math.floor(Math.random() * K); if(st.seq[st.seq.length-1] !== i) st.seq.push(i); } }
-if(!onceki || st.seq.map(i => st.pics[i]).join("|") !== onceki) break; }
-st.seqAd = st.seq.map(i => st.pics[i]).join("|");   /* KURAL: resim sayısı yettikçe dizide her resim bir kez geçer (aynı resim iki kez yanmaz) */
+const ad = st.seq.map(i => st.pics[i]).join("|"); if((g >= 45 || st._dizler.indexOf(ad) < 0) && ad !== onceki && (g >= 30 || K < 3 || st._ilkYer == null || st.seq[0] !== st._ilkYer)) break; }
+st.seqAd = st.seq.map(i => st.pics[i]).join("|"); st._dizler.push(st.seqAd); st._ilkYer = st.seq[0];   /* KURAL: resim sayısı yettikçe dizide her resim bir kez geçer (aynı resim iki kez yanmaz) */
 st.pos = 0; st.tapped = {}; st.nums = {}; st.phase = "show"; st.lit = null; renderWmBoard();
 const on = isPre() ? 850 : 700, off = 300;
 st.seq.forEach((pi, k) => {

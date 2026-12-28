@@ -24,7 +24,8 @@ const TIERS = [
 {label:"Zor Düzey", rows:5, cols:5, eyeDurationMs:25000, eyeSpeedMs:1800, studyDurationMs:16000},
 {label:"Usta", rows:5, cols:5, eyeDurationMs:25000, eyeSpeedMs:1500, studyDurationMs:16000},
 ];
-const tierMax = (ex) => ex && ex.maxTier === 3 ? 3 : 2;
+/* KURAL (okul öncesinde Usta düzeyi yok, 2026-12-28 a; kullanıcı kararı — "okul öncesindeki usta seviyelerini kaldır"): dördüncü düzey (Usta) yalnız okul sonrasında vardır; okul öncesinde on iki oyunda da (Labirent, Aynı İkiliyi Bul, Konum N-Geri, Say ve Hatırla, Yolu Hatırla, Farkları Bul, Resimli Sudoku, Sayı Örüntüsü, Renk Simon, Deniz Feneri Işıkları, Tavşanın Yolu, Şekil Simon) en üst düzey Zor'dur — düzey seçicide Usta görünmez, sayfa sırası Usta'ya geçmez, hatırlanan / ödevde yazılı Usta düzeyi Zor olarak açılır, Zihin Adaları'nda üç yıldızdan sonra Usta denemesi gelmez. Daha önce kazanılmış Usta tacı silinmez. Usta Adası (özel ada; oyunları Zor düzeyinde) bu kuralın dışındadır */
+const tierMax = (ex) => ex && ex.maxTier === 3 && !isPre() ? 3 : 2;
 
 function randomItem(arr){
 if(isPre()){
@@ -238,14 +239,14 @@ const mode = stage.answerMode || "same";
 const withDelay = !!stage.delay;
 const note = withDelay
 ? "Diziyi okuyun, ardından ⏱ düğmesine basın. Düğme “Söyle!” olunca çocuk söylesin."
-: currentExercise().id === "ar-words" ? "Her diziyi tek tek, saniyede bir isim hızında sesli okuyun; bitince çocuk söylesin." : "Her diziyi tek tek, saniyede bir kelime hızında sesli okuyun; bitince çocuk söylesin.";
+: currentExercise().id === "ar-words" ? "Her diziyi tek tek, saniyede bir isim hızında sesli okuyun ya da 🔊 ile dinletin; bitince çocuk söylesin." : "Her diziyi tek tek, saniyede bir kelime hızında sesli okuyun ya da 🔊 ile dinletin; bitince çocuk söylesin.";
 board.innerHTML = `<div class="aud-list"><div class="aud-note">${note} Yanlış söylenen dizileri hata sayısına ekleyin.</div>` +
 currentGrid.map((tr, i) => {
 const ans = audAnswer(tr, mode);
 const key = mode === "same" ? "" : `<div class="aud-key">Doğru cevap: <b>${ans.join(" – ")}</b></div>`;
 const btn = withDelay ? `<button class="aud-delay" data-i="${i}">⏱ ${AUD_DELAY_MS/1000} sn</button>` : "";
 return `<div class="aud-row" data-row="${i}"><div class="aud-num">${i+1}</div>` +
-`<div class="aud-body"><div class="aud-words">${tr.words.join(" – ")}</div>${key}</div>${btn}</div>`;
+`<div class="aud-body"><div class="aud-words">${tr.words.join(" – ")}</div>${key}</div>${btn}${sayBtnSeq(tr.words)}</div>`;   /* dizi hoparlörü kuralı */
 }).join("") + `</div>`;
 board.querySelectorAll(".aud-delay").forEach(btn => {
 btn.addEventListener("click", () => {

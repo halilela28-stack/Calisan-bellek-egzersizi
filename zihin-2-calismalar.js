@@ -1456,7 +1456,7 @@ label: "Harf-Sayı Sıralama",
 isAuditory: true, attrs: [],
 audTrials: () => uniqSeqs(5, () => makeLnsSeq(lnsLen())).map(words => ({ words, ranks: [] })),   /* turlarda aynı içerik gelmez kuralı */
 audRender: (trials) => `<div class="aud-list"><div class="aud-note">Her diziyi saniyede bir öğe hızında okuyun; çocuk istenen sırayla söylesin. Yanlış söylenen dizileri hata sayısına ekleyin.</div>` +
-trials.map((tr, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">${tr.words.join(" – ")}</div><div class="aud-key">Doğru cevap: <b>${lnsAnswer(tr.words, currentStageIndex === 1).join(" – ")}</b></div></div></div>`).join("") + `</div>`,
+trials.map((tr, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">${tr.words.join(" – ")}</div><div class="aud-key">Doğru cevap: <b>${lnsAnswer(tr.words, currentStageIndex === 1).join(" – ")}</b></div></div>${sayBtnSeq(tr.words)}</div>`).join("") + `</div>`,
 randomItem: () => ({}),
 stages: [ { label: "Aşama 1 · Önce Sayılar, Sonra Harfler", instruction: () => ``, example: () => `` }, { label: "Aşama 2 · Sıralı (1-2-3, A-B-C)", instruction: () => ``, example: () => `` } ]
 },
@@ -1494,7 +1494,7 @@ label: "Sondakileri Hatırla (sözlü)",
 isAuditory: true, attrs: [],
 audTrials: () => makeRunStreams(isPre() ? 3 : 5).map(s => ({ words: s.map(x => x.n), ranks: [] })),
 audRender: (trials) => `<div class="aud-list"><div class="aud-note">Kelimeleri saniyede bir okuyun; kaç kelime olacağını söylemeyin. Bitince çocuk ${runLast() === 1 ? "<b>son</b> kelimeyi" : `<b>son ${runLast()}</b> kelimeyi sırayla`} söylesin. Yanlış dizileri hata sayısına ekleyin.</div>` +
-trials.map((tr, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">${tr.words.join(" – ")}</div><div class="aud-key">Doğru cevap: <b>${tr.words.slice(-runLast()).join(" – ")}</b></div></div></div>`).join("") + `</div>`,
+trials.map((tr, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">${tr.words.join(" – ")}</div><div class="aud-key">Doğru cevap: <b>${tr.words.slice(-runLast()).join(" – ")}</b></div></div>${sayBtnSeq(tr.words)}</div>`).join("") + `</div>`,
 randomItem: () => ({}),
 stages: [ { label: "Son Kelimeler", instruction: () => ``, example: () => `` } ]
 },
@@ -1532,7 +1532,7 @@ label: "Market Listesi (sözlü)",
 isAuditory: true, attrs: [],
 audTrials: () => { const tk = shuffleArray((isPre() ? MK_DISTRACT_PRE : MK_DISTRACT).slice()); return makeMarketRounds(3).map((r, i) => ({ list: r.list, task: tk[i % tk.length] })); },   /* KURAL (Liste + Ara Görev, 2026-12-02): üç turun ara görevleri farklı; okul öncesinde yaşa uygun ara görevler */
 audRender: (rs) => `<div class="aud-list"><div class="aud-note">Listeyi okuyun, sonra çocuğa araya giren görevi yaptırın; bitince listedekileri söylesin (sıra önemli değil). Eksik ya da yanlış söylediği listeleri hata sayısına ekleyin.</div>` +
-rs.map((r, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">🛒 ${r.list.map(x => x.n).join(", ")}</div><div class="aud-key">Araya giren görev: <b>${r.task}</b></div></div></div>`).join("") + `</div>`,
+rs.map((r, i) => `<div class="aud-row"><div class="aud-num">${i + 1}</div><div class="aud-body"><div class="aud-words">🛒 ${r.list.map(x => x.n).join(", ")}</div><div class="aud-key">Araya giren görev: <b>${r.task}</b></div></div>${sayBtnSeq(r.list.map(x => x.n))}</div>`).join("") + `</div>`,
 randomItem: () => ({}),
 stages: [ { label: "Liste + Ara Görev", instruction: () => ``, example: () => `` } ]
 },
@@ -1561,9 +1561,9 @@ label: "Karışık Dizi",
 isAuditory: true, attrs: [],
 audTrials: () => makeMixedSeqs(),
 audRender: (tr) => currentStageIndex === 1 ? `<div class="aud-list"><div class="aud-note" style="border-color:#E0A100;background:#FFF8E5">💡 <b>Strateji · Parçala:</b> Diziyi gruplar hâlinde okuyun; grupların arasında kısa bir durak verin. Çocuğa söyleyin: <b>"Küçük parçalar hâlinde aklında tut, sen de parça parça söyle."</b> Uzayan dizi kuralı aynı. Sonucu Aşama 1 ile karşılaştırın.</div>` +
-tr.map(t => `<div class="aud-row"><div class="aud-num">${t.L}</div><div class="aud-body"><div class="aud-words">${chunkSeq(t.words).map(g => g.join(" – ")).join(` <span style="color:#E0A100;font-weight:900">&nbsp;|&nbsp;</span> `)}</div></div></div>`).join("") + `</div>` :
+tr.map(t => `<div class="aud-row"><div class="aud-num">${t.L}</div><div class="aud-body"><div class="aud-words">${chunkSeq(t.words).map(g => g.join(" – ")).join(` <span style="color:#E0A100;font-weight:900">&nbsp;|&nbsp;</span> `)}</div></div>${sayBtnSeq(t.words)}</div>`).join("") + `</div>` :
 `<div class="aud-list"><div class="aud-note">Her diziyi saniyede bir öğe hızında okuyun; çocuk <b>verildiği sırayla</b> tekrar etsin. Her uzunlukta iki dizi var: <b>aynı uzunluktaki iki dizinin ikisi de yanlışsa durun</b>; doğru tekrarlanan en uzun diziyi not edin. Yanlış dizileri hata sayısına ekleyin.</div>` +
-tr.map((t, i) => `<div class="aud-row"><div class="aud-num">${t.L}</div><div class="aud-body"><div class="aud-words">${t.words.join(" – ")}</div></div></div>`).join("") + `</div>`,
+tr.map((t, i) => `<div class="aud-row"><div class="aud-num">${t.L}</div><div class="aud-body"><div class="aud-words">${t.words.join(" – ")}</div></div>${sayBtnSeq(t.words)}</div>`).join("") + `</div>`,
 randomItem: () => ({}),
 stages: [ { label: "Uzayan Dizi", instruction: () => ``, example: () => `` } ]
 },
@@ -3283,7 +3283,7 @@ renderItem: (item) => numberHTML(item.number, item.color),
 stages: [
 {
 label: "Aşama 1 · Rakamları İncele",
-instruction: () => `Rakamları birlikte okuyun. Her dizi 5 saniye görünür, sonra kapanır (Başlangıç 4, Orta 6, Zor 8 dizi art arda) — çocuktan <b>gördüğü sırayla</b> tekrar etmesini isteyin, Kontrol listesinde doğruları işaretleyip Sonraki dizi'ye basın.`,
+instruction: () => `Rakamları birlikte okuyun ya da 🔊 ile dinletin. Her dizi 5 saniye görünür, sonra kapanır (Başlangıç 4, Orta 6, Zor 8 dizi art arda) — çocuktan <b>gördüğü sırayla</b> tekrar etmesini isteyin, Kontrol listesinde doğruları işaretleyip Sonraki dizi'ye basın.`,
 example: () => ``
 },
 {
@@ -3483,7 +3483,7 @@ renderItem: (item) => numberHTML(item.number, item.color),
 stages: [
 {
 label: "Aşama 1 · Harfleri İncele",
-instruction: () => `Harfleri birlikte okuyun. Her dizi 5 saniye görünür, sonra kapanır (Başlangıç 4, Orta 6, Zor 8 dizi art arda) — çocuktan <b>gördüğü sırayla</b> tekrar etmesini isteyin, Kontrol listesinde doğruları işaretleyip Sonraki dizi'ye basın.`,
+instruction: () => `Harfleri birlikte okuyun ya da 🔊 ile dinletin. Her dizi 5 saniye görünür, sonra kapanır (Başlangıç 4, Orta 6, Zor 8 dizi art arda) — çocuktan <b>gördüğü sırayla</b> tekrar etmesini isteyin, Kontrol listesinde doğruları işaretleyip Sonraki dizi'ye basın.`,
 example: () => ``
 },
 {

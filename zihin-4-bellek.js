@@ -308,7 +308,7 @@ if(zaOzSus()) return;   /* örnek tahta kurulurken (Başlat'tan önce) oyunun se
 { const ma = document.getElementById("mainApp"); if(!ma || getComputedStyle(ma).display === "none") return; } /* etkinlik ekranı kapalıyken (haritaya/ana sayfaya dönülmüşse) gecikmeli yönerge okunmaz */
 if(captionOn() || !ttsUsable()) showCaption(t);
 if(!("speechSynthesis" in window)) return;
-try{ zaSpeakMark(); }catch(e){} const u = new SpeechSynthesisUtterance(ttsPrep(t).join(" ")); if(typeof zaSesIsaret === "function") zaSesIsaret(u, t, rate || 0.85); u.lang = "tr-TR"; u.rate = (rate || 0.85) * voiceRateMul(); u.pitch = voicePitch(1.0);
+try{ zaSpeakMark(); }catch(e){} const u = new SpeechSynthesisUtterance(ttsPrep(t).join(" ")); { const ts = window.__zaTekSes, tek = !!(ts && ts.tok === window._saySeqTok && Date.now() < ts.son);   /* dizi hoparlörü kuralı: dizinin bütün öğeleri kayıtlı değilse dizi tek (cihaz) sesle okunur */ if(typeof zaSesIsaret === "function" && !tek) zaSesIsaret(u, t, rate || 0.85); } u.lang = "tr-TR"; u.rate = (rate || 0.85) * voiceRateMul(); u.pitch = voicePitch(1.0);
 _trVoice = _trVoice || pickTurkishVoice(); if(_trVoice) u.voice = _trVoice; ttsCaptionOnFail(u, t); _ttsSpeak(u);   /* altyazı yalnız ses gelmezse kuralı */
 }catch(e){}
 }
@@ -1126,7 +1126,9 @@ const rounds = Array.from({length: WHO_ROUNDS}, (_, r) => { const kay = Math.flo
 return { ppl, rounds, ri: 0, study: rounds[0].study, test: rounds[0].test, all: [].concat(...rounds.map(r => r.test)), mode }; }
 function rhyTrials(){ const t = currentCombo().t, L = (isPre() ? [3, 4, 5] : [4, 5, 6])[t];
 let onc = "";   /* dizi ve yapım oyunlarında soru sayısı düzeyle artar kuralı: okul öncesi 3 – 4 – 5, okul sonrası 4 – 5 – 6 ritim; aynı ritim art arda gelmez */
-return Array.from({length: (isPre() ? [3, 4, 5] : [4, 5, 6])[t]}, () => { let iv, g = 0; do{ iv = Array.from({length: L - 1}, () => Math.random() < 0.4 ? 2 : 1); } while((!(iv.includes(1) && iv.includes(2)) || iv.join() === onc) && g++ < 200); onc = iv.join(); return { L, iv }; }); }
+/* KURAL (Ritim Tekrarı: bir oyunda aynı ritim iki kez gelmez, 2026-12-28 b; her dizi yeni kuralının taramasında bulundu): bir oyunun ritimleri birbirinden farklıdır (kalıp sayısı yettikçe; yalnız art arda değil, oyunun bütününde). Düz ritim yine kullanılmaz (her ritimde hem kısa hem uzun aralık bulunur) — bu yüzden 3 vuruşlu ritimde (okul öncesi Başlangıç) yalnız iki kalıp vardır (hızlı–yavaş, yavaş–hızlı) ve üç soruluk oyunda biri yinelenir; aynı ritim art arda gelmez */
+const gor = [];
+return Array.from({length: (isPre() ? [3, 4, 5] : [4, 5, 6])[t]}, () => { let iv, g = 0; do{ iv = Array.from({length: L - 1}, () => Math.random() < 0.4 ? 2 : 1); } while((!(iv.includes(1) && iv.includes(2)) || iv.join() === onc || (g < 150 && gor.indexOf(iv.join()) >= 0)) && g++ < 200); onc = iv.join(); gor.push(onc); return { L, iv }; }); }
 /* KURAL (uyaran sesi, 2026-11-15): çocuğun duyup sayması ya da izlemesi gereken sesler (İki İş Birden bipleri, Ritim Tekrarı ve Ritim Davulu vuruşları, Ton Dizisi, Renk Simon) ses efektlerinden ayrı, güçlü bir yoldan çalınır — genel efekt sıkıştırıcısından ve 0,75 kısmadan geçmez, yalnız taşmayı önleyen bir sınırlayıcıdan geçer; telefon hoparlörünün iyi duyurduğu üst ses (2. harmonik) eklenir. Tepe seviyesi en az 0,6; ses efektleri kapalı olsa da çalar (çalışmanın kendisidir) */
 let _stimBus = null;
 function stimBus(ctx){ if(_stimBus && _stimBus.context === ctx) return _stimBus; try{ const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 2; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.1; const g = ctx.createGain(); g.gain.value = 1; g.connect(lim); lim.connect(ctx.destination); _stimBus = g; return g; }catch(e){ return ctx.destination; } }
@@ -1903,9 +1905,9 @@ function anaResimli(tur, kacSec, gor){ const kart = (h) => `<div class="wm-card"
   const dizi = (a, b, c) => `<div style="display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap">${kart(a)}<b>→</b>${kart(b)}<span style="width:10px"></span>${kart(c)}<b>→</b>${soru}</div>`, P = "İlk ikili gibi: <b>soru işaretine</b> hangisi gelir?";
   if(tur === "parca"){ const A = pwPrePairs(), cak = (i, j) => pwCak(A, i, j), sira = shuffleArray(A.map((x, i) => i)), p2 = sira.find(i => !gor.has("p" + i) && !gor.has("i:" + A[i][2])); if(p2 == null) return null; gor.add("p" + p2); gor.add("i:" + A[p2][2]);   /* aynı resim (kuş, balık) turda bir kez sorulur: parça ve hayvan → evi türleri ortak resim kullanır (27-d) */
     const p1 = sira.find(i => i !== p2), dig = sira.filter(i => i !== p2 && i !== p1 && !cak(i, p2)), sec = [qzPic(A[p2][3]), qzPic(A[p2][2])].concat(dig.slice(0, Math.max(0, kacSec - 2)).map(i => qzPic(A[i][3])));
-    /* KURAL (benzetme yalnız kayıtlı sesle okunur, 2026-12-27 a): yeni çiftlerin bazı kelimelerinin (hortum, düğme, bağcık, yelken, fermuar, vagon…) kaydı Ocak'ta üretilecek; kayıtlı ses kullanılırken kaydı tam olmayan benzetme cihaz sesiyle ("eski ses") okunmaz — soru resimle sorulur, kayıt gelince kendiliğinden okunur. Kayıtlı ses yoksa (paket inmemiş) eskisi gibi cihaz sesi okur */
-    const soz = `${cap(A[p1][0])}, ${A[p1][1]}. ${cap(A[p2][0])}…?`; let okunur = true; try{ if(typeof zaSesAcik === "function" && zaSesAcik() && typeof zaSesSayisi === "function" && zaSesSayisi() > 0) okunur = !!zaSesPlan(soz) && [A[p1][0], A[p1][1], A[p2][0]].every(w => !!zaSesPlan(w)); }catch(e){}
-    return qzMake(dizi(qzPic(A[p1][2]), qzPic(A[p1][3]), qzPic(A[p2][2])), sec.slice(0, kacSec), 0, Object.assign({ prompt:"Bütün → parçası: <b>soru işaretine</b> hangisi gelir?", raw:true, fixed:true, cell:96 }, okunur ? { say:soz, sayParts:[A[p1][0], A[p1][1], A[p2][0]], replay:true } : {})); }   /* benzetme okunuşu ve iki satır kuralı */
+    /* KURAL (parça benzetmesi her zaman okunur, 2026-12-28 a; kullanıcı kararı — "Eşini Seç'te parça benzetmesini de Ocak'a kadar eski sesle okut: evet"): benzetme ("Fil, hortum. Kedi…?") her soruda okunur; kelimelerinden birinin kaydı yoksa (pervane, kuyruk, ibik… Ocak'ta üretilecek) kayıt gelene kadar cihaz sesi okur. 27-a'da kaydı tam olmayan benzetme okunmuyordu (yalnız resimle soruluyordu) */
+    const soz = `${cap(A[p1][0])}, ${A[p1][1]}. ${cap(A[p2][0])}…?`;
+    return qzMake(dizi(qzPic(A[p1][2]), qzPic(A[p1][3]), qzPic(A[p2][2])), sec.slice(0, kacSec), 0, { prompt:"Bütün → parçası: <b>soru işaretine</b> hangisi gelir?", raw:true, fixed:true, cell:96, say:soz, sayParts:[A[p1][0], A[p1][1], A[p2][0]], replay:true }); }   /* benzetme okunuşu ve iki satır kuralı */
   if(tur === "renk"){ const F = shuffleArray(AN_RENK()); for(const f of F){ const ob = shuffleArray(f.ob), y = ob.find(o => !gor.has("r" + o)); if(!y) continue; const x = ob.find(o => o !== y); gor.add("r" + y); const u = f.ucuncu(y);
       const sec = [qzPic(f.src(y, f.b)), qzPic(f.src(y, f.a)), qzPic(f.src(x, f.b))].concat(u ? [qzPic(f.src(y, u))] : []);
       return qzMake(dizi(qzPic(f.src(x, f.a)), qzPic(f.src(x, f.b)), qzPic(f.src(y, f.a))), sec.slice(0, kacSec), 0, { prompt:P, raw:true, fixed:true, cell:96 }); } return null; }
@@ -2258,7 +2260,7 @@ return { items, ms, test: shuffleArray(items.slice()), nOpt: pre ? 3 : 4 }; }); 
 function zaDizilisci(){ const kul = new Set(); let iki = 0, ilk = Math.random() < 0.5;
   return (n) => { if(n < 2) return [0]; if(n === 2){ iki++; return (iki === 1 ? ilk : iki === 2 ? !ilk : Math.random() < 0.5) ? [1, 0] : [0, 1]; }
     let c, g = 0; do{ c = shuffleArray(Array.from({length: n}, (_, i) => i)); } while(g++ < 80 && (c.every((v, i) => v === i) || (g < 60 && kul.has(c.join())))); kul.add(c.join()); return c; }; }
-function poTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 5][t], lures = (!pre && t === 2) ? 2 : (t === 2 ? 1 : 0), diz = zaDizilisci();
+function poTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 5][t], lures = (!pre && t === 2) ? 2 : 0   /* Sırayla Geçenler okul öncesi Zor'da 4 kart kuralı: aynı oyun mantığı (Resim Sırası) da okul öncesi Zor'da 4 kartla sorulur, çeldirici kart yok */, diz = zaDizilisci();
 return Array.from({length: dzSay(3, 3)}, () => { const pool = shuffleArray(picPool()), seq = pool.slice(0, K), opts = diz(K).map(i => seq[i]); pool.slice(K, K + lures).forEach(x => opts.splice(Math.floor(Math.random() * (opts.length + 1)), 0, x));   /* Resim Sırası karışık kuralı (2026-12-02) → diziliş tahmin edilemez kuralı: çeldiriciler rastgele araya girer */
 return { seq, opts, ms: pre ? 1300 : 1000 }; }); }
 function ftTrials(){ const t = currentCombo().t, pre = isPre(), dur = (pre ? [11, 9, 8] : [9, 7, 6])[t], R = pre ? 46 : [40, 34, 30][t];
@@ -4050,9 +4052,10 @@ body = dots + `<div class="wm-grid" style="grid-template-columns:repeat(${d.cols
 } else if(st.kind === "route"){
 const tr = st.trials[ti], n = tr.n, w = Math.min(isLs ? H - 30 : 280 * tabletScale(), W - 20);
 info = st.phase === "show" ? (st.hop ? "<b>Tavşanı izle…</b>" : "<b>Yolu izle…</b>") : st.reveal ? "Yol buydu" : `Yolu <b>aynı sırayla</b> tekrarla: yeşilden başla · ${Math.max(0, st.pos - 1)}/${tr.path.length - 1}`;
+/* KURAL (Tavşanın Yolu: tavşan yalnız yoldaki karede görünür, 2026-12-28 b; kullanıcı — "yolu izleyip bitirdikten sonra farklı biçimlerde tavşanlar hızlıca görünüp kayboluyor, çok dikkat dağıtıcı"): her yolun başında (adım henüz başlamamışken, adım = -1) yolda OLMAYAN bütün karelerin sırası da -1 olduğu için o an hepsinde tavşan çiziliyordu — her yeni yoldan önce ve Başlat'tan önceki soluk önizlemede ekran bir an tavşanla doluyordu. Tavşan yalnız yolun o anki karesinde çizilir (sıra 0 ve üstü); yol başlamadan önce hiçbir karede tavşan yoktur. Yol gösteren öteki oyunlar (Rota Belleği) aynı çiziciyi kullanır */
 const cell = (i) => { const k = tr.path.indexOf(i); let bg = "#fff"; if(st.phase === "show" && k >= 0 && k <= st.step) bg = st.hop ? (k === st.step ? "#BFD9FF" : "#DCEBFF") : k === st.step ? "#F5A524" : "#FFE2A8";
 if(st.phase !== "show"){ if(i === tr.path[0]) bg = "#1FA463"; else if(k > 0 && k < st.pos) bg = "#1FA463"; if(st.reveal && k > 0) bg = "#FFE2A8"; }
-return `<div ${st.phase === "input" ? `data-mt="${i}"` : ""} style="position:relative;min-width:0;min-height:0;background:${bg};border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900;color:#2B3A4A">${st.hop && st.phase === "show" && k === st.step ? `<img src="${st.hop}" alt="" style="position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain;pointer-events:none">` : st.reveal && k >= 0 ? k + 1 : ""}</div>`; };
+return `<div ${st.phase === "input" ? `data-mt="${i}"` : ""} style="position:relative;min-width:0;min-height:0;background:${bg};border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900;color:#2B3A4A">${st.hop && st.phase === "show" && k >= 0 && k === st.step ? `<img src="${st.hop}" alt="" style="position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain;pointer-events:none">` : st.reveal && k >= 0 ? k + 1 : ""}</div>`; };
 body = dots + `<div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:4px;width:${w}px;height:${w}px;margin:0 auto;background:#C9D3DE;padding:4px;border-radius:12px">${Array.from({length: n * n}, (_, i) => cell(i)).join("")}</div>`;
 } else if(st.kind === "sbuild"){
 const tr = st.trials[ti], L = tr.w.length;
@@ -5172,18 +5175,33 @@ const arOpt = (src, name) => `<div style="display:flex;flex-direction:column;ali
 
 /* --- 1. Kim Kime Ne Yaptı?: cümledeki sözcük sırası ve ekler dinlenir; soruya göre doğru hayvan seçilir (cümle soruları). Başlangıç: "Kedi köpeği itti." → "Kim itti?"; Orta: soru yapan da olabilir yapılan da, cümle başı nesne olabilir ("Köpeği kedi itti."); Zor: edilgen ("… tarafından itildi") ve iki eylemli cümle --- */
 const AR_KK_V = [["itti","itildi"],["kovaladı","kovalandı"],["yakaladı","yakalandı"],["çekti","çekildi"],["öptü","öpüldü"],["gıdıkladı","gıdıklandı"],["korkuttu","korkutuldu"],["selamladı","selamlandı"]];
-const AR_KK_CFG = { pre:{ tpl:[["SOV"], ["SOV","SOVp"], ["SOV","OSV"]], k:[2, 2, 3] }, post:{ tpl:[["SOV","OSV"], ["OSV","PAS"], ["PAS","IKI"]], k:[3, 3, 3] } };
-function arKkTrials(){ const t = yzT(), c = AR_KK_CFG[isPre() ? "pre" : "post"], A = arAnimals(), N = YZ_N(), tc = mkCycle(c.tpl[t]), vc = mkCycle(AR_KK_V), out = [], sig = new Set(); if(A.length < 4) return out;
-  for(let g = 0; g < 300 && out.length < N; g++){ const tp = tc(), v = vc(), v2 = vc(), [a, b, cc, d] = shuffleArray(A.slice()).slice(0, 4); let tx, q, right, said;
-    if(tp === "SOV"){ tx = `${arCap(a.n)} ${b.acc} ${v[0]}.`; q = `Kim ${v[0]}?`; right = a; said = [a, b]; }
-    else if(tp === "SOVp"){ tx = `${arCap(a.n)} ${b.acc} ${v[0]}.`; q = `Kim ${v[1]}?`; right = b; said = [a, b]; }
-    else if(tp === "OSV"){ tx = `${arCap(b.acc)} ${a.n} ${v[0]}.`; const ag = Math.random() < 0.5; q = ag ? `Kim ${v[0]}?` : `Kim ${v[1]}?`; right = ag ? a : b; said = [a, b]; }
-    else if(tp === "PAS"){ tx = `${arCap(b.n)}, ${a.n} tarafından ${v[1]}.`; const ag = Math.random() < 0.6; q = ag ? `Kim ${v[0]}?` : `Kim ${v[1]}?`; right = ag ? a : b; said = [a, b]; }
-    else { if(v2 === v) continue; tx = `${arCap(a.n)} ${b.acc} ${v[0]}; sonra ${b.n} ${cc.acc} ${v2[0]}.`; const k = Math.random() < 0.5; q = k ? `${arCap(cc.acc)} kim ${v2[0]}?` : `${arCap(b.acc)} kim ${v[0]}?`; right = k ? b : a; said = [a, b, cc]; }
-    const key = tx + q; if(sig.has(key)) continue; sig.add(key);
-    const dis = said.filter(x => x !== right).concat([d]).slice(0, c.k[t] - 1);
-    out.push(qzMake(skTxt(tx), [right].concat(dis).map(x => arOpt(x.src, x.n)), 0, { prompt:`<b>${q}</b>`, say:`${tx} ${q}`, replay:true, raw:true, fixed:true, cell:100, kkTpl: tp, kkAns: right.n })); }
+/* KURAL (Kim Kime Ne Yaptı: değişen sıralar, dengeli cevap, kaydedilebilir cümleler, 2026-12-28 b; kullanıcı — "mantık hatası var, doğru yanlış olarak göründü; oyun oynanırken eski ses var, kaydet; bir de varyasyonlu sıralarda gelsin"):
+   (1) Sıra: okul öncesi Başlangıç'ta bütün cümleler "Papağan ayıyı selamladı. Kim selamladı?" kalıbındaydı — cevap hep İLK söylenen hayvandı. Artık her düzeyde cümle sırası değişir (yapan başta: "Papağan ayıyı selamladı." · yapılan başta: "Ayıyı papağan selamladı."); Başlangıç'ta hep yapan sorulur ama cevap yarı yarıya ilk / ikinci söylenen hayvandır. Orta'da yapan da yapılan da sorulur ("Kim selamlandı?"), Zor'da seçenek üçe çıkar. Okul sonrası: Başlangıç iki sıra + iki soru, Orta yapılan başta + edilgen, Zor edilgen + iki eylemli cümle. Kalıplar ve hayvanlar desteden çekilir: bir oyunda bütün kalıplar dengeli gelir, hayvanlar tükenmeden yinelenmez, aynı cümle iki kez sorulmaz.
+   (2) Doğru cevap: her kalıpta doğru hayvan kalıbın kendisinden hesaplanır (yapan / yapılan), soru ile cevap aynı yerde kurulur; test her kalıbı ve düzeyi oynayıp doğru hayvana dokununca "doğru" yazıldığını denetler.
+   (3) Ses: cümle ile soru rastgele hayvan × hayvan × eylem birleşimiydi (binlerce ayrı cümle) — kayda alınamıyor, cihaz sesi okuyordu. Artık her hayvan çiftinin eylemi sabittir (AR_KK_FIIL): cümle kümesi sonludur (her kalıpta 210 cümle) ve TAMAMI Ses Üretici listesindedir; sorular da ("Kim itti?", "Kim itildi?", "Fili kim itti?") listededir. Kayıt bitene kadar cümle ve soru birlikte aynı (cihaz) sesle okunur */
+const AR_KK_CFG = { pre:{ tpl:[["SOV","OSV"], ["SOV","OSV","SOVp","OSVp"], ["SOV","OSV","SOVp","OSVp"]], k:[2, 2, 3] }, post:{ tpl:[["SOV","OSV","SOVp","OSVp"], ["OSV","OSVp","PAS","PASp"], ["PAS","PASp","IKI","IKIb"]], k:[3, 3, 3] } };
+const arKkIx = (x) => AR_ANIM.findIndex(q => q[0] === x.n);
+const AR_KK_FIIL = (a, b) => AR_KK_V[(arKkIx(a) * 3 + arKkIx(b) * 5) % AR_KK_V.length];   /* çiftin eylemi sabit: cümleler kaydedilebilir */
+function arKkCumle(tp, a, b, c){ const v = AR_KK_FIIL(a, b);
+  if(tp === "SOV") return { tx:`${arCap(a.n)} ${b.acc} ${v[0]}.`, q:`Kim ${v[0]}?`, right:a, said:[a, b] };
+  if(tp === "SOVp") return { tx:`${arCap(a.n)} ${b.acc} ${v[0]}.`, q:`Kim ${v[1]}?`, right:b, said:[a, b] };
+  if(tp === "OSV") return { tx:`${arCap(b.acc)} ${a.n} ${v[0]}.`, q:`Kim ${v[0]}?`, right:a, said:[a, b] };
+  if(tp === "OSVp") return { tx:`${arCap(b.acc)} ${a.n} ${v[0]}.`, q:`Kim ${v[1]}?`, right:b, said:[a, b] };
+  if(tp === "PAS") return { tx:`${arCap(b.n)}, ${a.n} tarafından ${v[1]}.`, q:`Kim ${v[0]}?`, right:a, said:[a, b] };
+  if(tp === "PASp") return { tx:`${arCap(b.n)}, ${a.n} tarafından ${v[1]}.`, q:`Kim ${v[1]}?`, right:b, said:[a, b] };
+  const v2 = AR_KK_FIIL(b, c); if(v2 === v) return null; const tx = `${arCap(a.n)} ${b.acc} ${v[0]}; sonra ${b.n} ${c.acc} ${v2[0]}.`;
+  return tp === "IKI" ? { tx, q:`${arCap(c.acc)} kim ${v2[0]}?`, right:b, said:[a, b, c] } : { tx, q:`${arCap(b.acc)} kim ${v[0]}?`, right:a, said:[a, b, c] }; }
+/* iki eylemli cümlenin üçüncü hayvanı da sabittir (a, b'den hesaplanır): cümle kümesi sonlu kalır */
+function arKkUcuncu(A, a, b){ const n = AR_ANIM.length, s0 = (arKkIx(a) + arKkIx(b) * 2 + 1) % n; for(let k = 0; k < n; k++){ const ad = AR_ANIM[(s0 + k) % n][0], c = A.find(x => x.n === ad); if(c && c !== a && c !== b && AR_KK_FIIL(b, c) !== AR_KK_FIIL(a, b)) return c; } return null; }
+function arKkTrials(){ const t = yzT(), c = AR_KK_CFG[isPre() ? "pre" : "post"], A = arAnimals(), N = YZ_N(), tc = mkCycle(c.tpl[t]), ac = mkCycle(A), out = [], sig = new Set(); if(A.length < 4) return out; let sonFiil = null;
+  for(let g = 0; g < 400 && out.length < N; g++){ const tp = tc(), a = ac(); let b = ac(), k = 0; while((b === a || (g < 300 && AR_KK_FIIL(a, b) === sonFiil)) && k++ < 20) b = ac(); if(b === a) continue;
+    const iki = tp === "IKI" || tp === "IKIb", cc = iki ? arKkUcuncu(A, a, b) : null; if(iki && !cc) continue; const r = arKkCumle(tp, a, b, cc); if(!r) continue;
+    const key = r.tx; if(sig.has(key)) continue; sig.add(key); sonFiil = AR_KK_FIIL(a, b);
+    const d = shuffleArray(A.filter(x => r.said.indexOf(x) < 0))[0], dis = r.said.filter(x => x !== r.right).concat([d]).slice(0, c.k[t] - 1);
+    out.push(qzMake(skTxt(r.tx), [r.right].concat(dis).map(x => arOpt(x.src, x.n)), 0, { prompt:`<b>${r.q}</b>`, say:`${r.tx} ${r.q}`, replay:true, raw:true, fixed:true, cell:100, kkTpl: tp, kkAns: r.right.n })); }
   return out; }
+/* Ses Üretici listesi için: oyunun bütün cümleleri ve soruları (sonlu küme) */
+function arKkTumSozler(){ const A = AR_ANIM.map(([n, acc, abl]) => ({ n, acc, abl })), S = new Set(); A.forEach(a => A.forEach(b => { if(a === b) return; ["SOV","SOVp","OSV","OSVp","PAS","PASp"].forEach(tp => { const r = arKkCumle(tp, a, b); S.add(r.tx); S.add(r.q); }); const cc = arKkUcuncu(A, a, b); if(cc) ["IKI","IKIb"].forEach(tp => { const r = arKkCumle(tp, a, b, cc); if(r){ S.add(r.tx); S.add(r.q); } }); })); return Array.from(S); }
 
 /* --- 2. Okların Sırası: oklar tek tek görünür (yön: sağ, sol, yukarı, aşağı); sonra gördüğün sırayı gösteren şerit seçilir. Çeldiriciler aynı oklardan: yan yana iki ok yer değiştirmiş, dizi ters, bir ok farklı. Okul öncesi sağ / sol ile başlar --- */
 const AR_OK_ROT = { R:0, D:90, L:180, U:270 };
@@ -5281,12 +5299,15 @@ const arCatPool = (cats) => { let W = []; try{ W = picPoolWide(); }catch(e){} re
 const arUniqSets = (R, make) => { const seen = new Set(), out = []; for(let g = 0; g < 200 && out.length < R; g++){ const s = make(), k = s.map(x => x.n || x).join(); if(seen.has(k)) continue; seen.add(k); out.push(s); } return out; };
 
 /* Harf Dizisi (Rakam Dizisi mantığı): okul öncesi 8 kolay harf, okul sonrası 16 harf; birbirine benzeyen sesler (B–P, D–T, M–N) aynı takımda yok */
+/* KURAL (Ardıl İşlemleme sözleri ses listesinde, 2026-12-28 b; kullanıcı — "Önce–Sonra Cümleleri oyunun içinde eski ses kullanıyor, düzeltmek için kaydet", "Kim Kime Ne Yaptı'da eski ses var, kaydet"): Önce–Sonra Cümleleri'nin bütün cümleleri (AR_SENT_BANK), İsim Sırası'nın bütün isimleri (AR_NAMES_POST), Harf Dizisi'nin harfleri (AR_LET_PRE / AR_LET_POST) ve Kim Kime Ne Yaptı'nın bütün cümle ve soruları (arKkTumSozler) Ses Üretici listesindedir (zihin-ses-metinler.js); yeni cümle, isim ya da harf eklenince listeye de eklenir. Kayıt üretilene kadar bu sözleri cihaz sesi okur */
 const AR_LET_PRE = ["A","E","O","U","K","M","S","T"], AR_LET_POST = ["A","B","D","E","F","K","L","M","O","R","S","T","U","Y","Z","İ"];
 
 /* İsim Sırası (Kelime Sıralama mantığı): kişi adları; okul öncesi bir – iki heceli adlar */
 const AR_NAMES_PRE = ["Ali","Ece","Can","Elif","Efe","Nil","Cem","Ada","Mert","Su","Ege","İnci","Kaan","Oya","Umut","Naz","Deniz","Selin","Emre","Zehra"];
 const AR_NAMES_POST = AR_NAMES_PRE.concat(["Yasemin","Mustafa","Zeynep","Hakan","Melike","Serkan","Feride","Kerem","Gülşen","Tarık","Nazlı","Burak","Sevgi","Onur","Derya","Çağan"]);
-function arNameTrials(){ const n = audLen(), N = audTrialCount(), cyc = mkCycle(isPre() ? AR_NAMES_PRE : AR_NAMES_POST), out = [];
+/* dizi hoparlörü kuralı: uygulama sesi açıkken isimler kaydı olanlardan seçilir (en az 10 kayıtlı isim varsa) — 🔊 bütün satırları aynı sesle okur; kayıtlar tamamlanınca havuzun tamamı kullanılır */
+function arAdHavuz(){ const H = isPre() ? AR_NAMES_PRE : AR_NAMES_POST; try{ const K = H.filter(x => zaSesHazir(x)); if(K.length >= 10) return K; }catch(e){} return H; }
+function arNameTrials(){ const n = audLen(), N = audTrialCount(), cyc = mkCycle(arAdHavuz()), out = [];
   for(let i = 0; i < N; i++){ const w = []; let g = 0; while(w.length < n && g++ < 300){ const x = cyc(); if(!w.includes(x)) w.push(x); } out.push({ words: w, ranks: w.map(() => 0) }); }
   return out; }
 
@@ -5321,7 +5342,8 @@ function arRhyTrials(){ const t = Math.min(2, currentCombo().t), cyc = mkCycle(A
   return Array.from({length: isPre() ? 3 : 4}, () => { const grp = cyc(), g = grp.split("-").map(Number), iv = []; g.forEach((n, gi) => { for(let i = 1; i < n; i++) iv.push(1); if(gi < g.length - 1) iv.push(2); }); return { L: iv.length + 1, iv, grp }; }); }
 
 /* Sırayla Geçenler (Resim Sırası mantığı): taşıtlar ve deniz canlıları */
-function arPoTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 5][t], lures = (!pre && t === 2) ? 2 : (t === 2 ? 1 : 0), P = arCatPool(["vehicle","sea"]);
+/* KURAL (Sırayla Geçenler okul öncesi Zor'da 4 kart, 2026-12-28 b; kullanıcı — "zor seviyede seçimleri 5 yerine 4 kartlı yap"): okul öncesinde seçilecek kart sayısı Başlangıç 2, Orta 3, Zor 4'tür — Zor'da geçen dört resim gelir, araya geçmemiş (çeldirici) beşinci kart konmaz. Okul sonrası değişmez (3 – 4 kart, Zor'da 5 resim + 2 çeldirici) */
+function arPoTrials(){ const t = currentCombo().t, pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 5][t], lures = (!pre && t === 2) ? 2 : 0, P = arCatPool(["vehicle","sea"]);
   return Array.from({length:3}, () => { const pool = shuffleArray(P.slice()), seq = pool.slice(0, K); return { seq, opts: shuffleArray(seq.concat(pool.slice(K, K + lures))), ms: pre ? 1300 : 1000 }; }); }
 
 /* Şekil Simon ve Zil Dizisi: tuş takımları (renk, ses, şekil) */
