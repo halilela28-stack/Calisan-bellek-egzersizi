@@ -41,7 +41,7 @@ function phNoise(sec, vol){ phNoiseStop(); zaAudioPlay((ctx) => { try{ const len
   src.connect(lp); lp.connect(g); g.connect(stimBus(ctx)); src.start(t0); src.stop(t0 + sec + 0.05); _phNoise = src; }catch(e){} }, 400); }
 const _phQzSay0 = qzSay;
 qzSay = function(tr, force){ const st = mtState; if(tr && (tr.phTones || tr.phNoise)){ const ti = st && st.ti, ok = () => mtState === st && st.ti === ti;
-    window._saySeqTok = (window._saySeqTok || 0) + 1; const sy = tr.say && zaSayOnce(tr.say); if(sy) sayTask(tr.say, 0.9); const wait = sy ? sayDur(tr.say, 0.9) + 350 : 150;   /* tekrarlı yönerge yok kuralı (2026-12-03) */
+    window._saySeqTok = (window._saySeqTok || 0) + 1; const sy = tr.say && (zaSayDeg(st) || zaSayOnce(tr.say)); if(sy) sayTask(tr.say, 0.9);   /* değişen soru her soruda okunur (2026-12-29 d) */ const wait = sy ? sayDur(tr.say, 0.9) + 350 : 150;   /* tekrarlı yönerge yok kuralı (2026-12-03) */
     mtLater(() => { if(!ok()) return; if(tr.phTones) phTones(tr.phTones); else { phNoise(tr.phNoise.sec, tr.phNoise.vol); mtLater(() => { if(ok()) sayTask(tr.phNoise.word, 0.85); }, 700); } }, wait); return; }
   return _phQzSay0(tr, force); };
 

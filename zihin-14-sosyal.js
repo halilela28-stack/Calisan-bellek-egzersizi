@@ -562,7 +562,7 @@ function soSeeTap(o){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !==
   if(o === tr.ans){ st.phase = "fb"; st.bad = null; gameSfx("correct"); renderMtBoard(); mtLater(NEW_MT.next, 1000); } else { st.bad = o; mtErr(); renderMtBoard(); } }
 if(!NEW_MT_KINDS.includes("sosee")) NEW_MT_KINDS.push("sosee"); if(typeof MT_UNIQ_IDS !== "undefined" && !MT_UNIQ_IDS.includes("so-see")) MT_UNIQ_IDS.push("so-see");
 NEW_MT.build["so-see"] = () => { mtState = { kind:"sosee", trials: soSeeTrials(), ti:0, wrong:0, phase:"idle" }; return mtState.trials; };
-NEW_MT.start.sosee = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ const q = SO_SEE_Q[tr.q].replace(/<[^>]+>/g, ""); if(zaSayOnce(q)) speakText(q); }catch(e){} };
+NEW_MT.start.sosee = function(){ const st = mtState, tr = st.trials[st.ti]; st.phase = "ask"; st.bad = null; renderMtBoard(); try{ const q = SO_SEE_Q[tr.q].replace(/<[^>]+>/g, ""); if(zaSayDeg(st, x => SO_SEE_Q[x.q]) || zaSayOnce(q)) speakText(q); }catch(e){} };   /* değişen soru her soruda okunur (2026-12-29 d) */
 NEW_MT.tap.sosee = (i) => soSeeTap(i); SZ_RENDER.sosee = soSeeRender;
 Object.assign(INSTR_SHORT, { "so-see":[() => "Odaya yukarıdan bakıyoruz. Üstte bir çocuk var, aşağı bakıyor. Ortada bir duvar var, sen de alttasın. Duvar neyi kapatıyor? Sorulana dokun."] });
 Object.assign(STRATEGIES, { "so-see":[0, "Onun Yerine Geç", "Kendini çocuğun yerine koy: duvarın arkasında kalanı görebilir misin?"] });
