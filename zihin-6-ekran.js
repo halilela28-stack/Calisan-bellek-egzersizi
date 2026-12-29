@@ -407,14 +407,19 @@ document.addEventListener("click", (e) => { try{ const h = document.documentElem
 function zaL5(){ try{ return !document.documentElement.classList.contains("game-mode") && (matchMedia("(orientation:landscape) and (max-height:520px)").matches || matchMedia("(min-width:1000px) and (orientation:landscape) and (min-height:600px)").matches); }catch(e){ return false; } }
 
 /* KURAL (tahta zemini ada / alan renginde, 2026-12-16; kullanıcı kararı — taslak A, "alanın rengini alsın"): oyun tahtasının zemini düz beyaz değil, açık bir renktir:
-   Zihin Adaları, Tüm Oyunlar ve Testler'de oyunun adasının rengi, Bilişsel Etkinlik'te alanın rengi — beyazla %22 karıştırılmış düz renk (desen yok). Tahtadaki beyaz kartlar, düğmeler ve uyaranlar değişmez.
+   Zihin Adaları, Tüm Oyunlar ve Testler'de oyunun adasının rengi, Bilişsel Etkinlik'te alanın rengi — o rengin aydınlık pasteli (2026-12-29 b'den beri; önce beyazla %22 karışımıydı), düz renk (desen yok). Tahtadaki beyaz kartlar, düğmeler ve uyaranlar değişmez.
    Ada, oyunun kimliğiyle bulunur (ada listesi ya da adanın alanı); bulunamazsa alanın rengi. "Sade görünüm"de tahta beyaz kalır */
+function zaZeminPastel(r, g, b){ const R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), d = mx - mn, l = (mx + mn) / 2; let h = 0, s = 0;
+  if(d > 0){ s = d / (1 - Math.abs(2 * l - 1)); h = mx === R ? ((G - B) / d + (G < B ? 6 : 0)) : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; h /= 6; }
+  const L = 0.91, S = d > 0 ? Math.max(0.70, Math.min(0.92, s * 1.6)) : 0, q = L + S - L * S, p = 2 * L - q, f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(v * 255)); }
 function zaZeminRengi(){ let c = null; try{ const gm = document.documentElement.classList.contains("game-mode"); const ex = typeof currentExercise === "function" ? currentExercise() : null, kat = currentCategory();
   if(gm && typeof GAME_ISLANDS !== "undefined"){ let isl = ex ? GAME_ISLANDS.find(i => i.color && (i.ids || []).includes(ex.id)) : null; if(!isl && kat) isl = GAME_ISLANDS.find(i => i.color && i.fromCategory === kat.id); if(!isl && typeof gameIsland !== "undefined" && gameIsland) isl = GAME_ISLANDS.find(i => i.id === gameIsland && !i.special); if(isl) c = isl.color; }
   if(!c && kat) c = kat.color; }catch(e){}
   if(!c || !/^#[0-9a-f]{6}$/i.test(c)){ document.documentElement.style.removeProperty("--zemin"); document.documentElement.style.removeProperty("--ada-k"); return null; }
-  const r = parseInt(c.slice(1,3), 16), g = parseInt(c.slice(3,5), 16), b = parseInt(c.slice(5,7), 16), k = 0.22, t = (v) => Math.round(255 + (v - 255) * k);
-  const z = `rgb(${t(r)}, ${t(g)}, ${t(b)})`; document.documentElement.style.setProperty("--zemin", z);
+  const r = parseInt(c.slice(1,3), 16), g = parseInt(c.slice(3,5), 16), b = parseInt(c.slice(5,7), 16);
+  /* KURAL (tahta zemini iç açıcı, 2026-12-29 b; kullanıcı — "tahtaların zemin renkleri daha iç açıcı olsun; İşlemleme Hızı rengi gri ve olumlu bir renk değil"): zemin, alan / ada renginin beyazla %22 karışımıydı — koyu ya da soluk alan renklerinde (lacivert, gri-mavi, mor-gri) tahta grimsi, kirli bir tonda kalıyordu. Artık zemin aynı renk TONUNUN aydınlık, canlı pastelidir: ton korunur, açıklık hep %91, doygunluk rengin 1,6 katı (en az %70, en çok %92). Gri tahta olmaz; her alan kendi tonunda ferah bir zemin alır. İşlemleme Hızı'nın alan rengi de koyu gri-maviden canlı yeşile çevrildi (#5DB02E) */
+  const zh = zaZeminPastel(r, g, b), z = `rgb(${zh[0]}, ${zh[1]}, ${zh[2]})`; document.documentElement.style.setProperty("--zemin", z);
   document.documentElement.style.setProperty("--ada-k", `rgb(${Math.round(r * 0.78)}, ${Math.round(g * 0.78)}, ${Math.round(b * 0.78)})`);   /* yazı ve sayı taşlarının alt kenarı: aynı rengin koyusu */
   return z; }
 function renderAll(){ try{
@@ -1858,7 +1863,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.29-a";
+const APP_VERSION = "2026.12.29-b";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */

@@ -17,7 +17,7 @@ readingLevel:["post"],
 label:"İşlemleme Hızı",
 sub:"Hızlı Adlandırma · Hızlı Dokunma · Simge Arama · Hızlı Karar",
 purpose:"Görsel bilgiyi hızlı ve doğru biçimde tarama, eşleme, isimlendirme ve karar verme becerisini çalıştırır; bu beceriler okuma akıcılığıyla ilişkilendirilir.",
-color:"#2E546F",
+color:"#5DB02E",   /* tahta zemini iç açıcı kuralı (2026-12-29 b): İşlemleme Hızı koyu gri-mavi (#2E546F) değil, canlı yeşil */
 group:"Hız ve Dikkat",
 exerciseIds:["shape-color","cat-cold","trail-numbers","object-name","cat-living","fruit-veg","touch-card","pairs-touch","number-color","cat-fruit","ran-letter","pair-match","taste-name","dot-count","search-symbol","hot-cold","sdmt-touch","symbol-image","sem-decide","choice-reaction","quick-sort","origin-order","living-nonliving","sent-verify","number-find","search-letter","search-object","search-shape"] /* KURAL (karışık sıra, 2026-11-09): İşlemleme Hızı'nda dokunmalı ve söylemeli çalışmalar dönüşümlü dizilir; aynı biçim art arda 3'ten fazla gelmez (Doğru-Yanlış Eşleşme silinince dokunmalılar sona yığılmıştı) */,
 exerciseGroups:[["Hızlı Adlandırma", ["shape-color", "object-name", "fruit-veg", "number-color", "ran-letter", "taste-name", "hot-cold", "symbol-image", "choice-reaction", "living-nonliving"]], ["Hızlı Dokunma", ["cat-cold", "trail-numbers", "cat-living", "sdmt-touch", "quick-sort", "touch-card", "pairs-touch", "cat-fruit"]], ["Simge Arama", ["search-object", "pair-match", "search-symbol", "search-shape", "search-letter"]], ["Hızlı Karar", ["dot-count", "number-find", "origin-order", "sem-decide", "sent-verify"]]]
