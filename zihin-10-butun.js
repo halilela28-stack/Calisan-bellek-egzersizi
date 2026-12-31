@@ -3,7 +3,7 @@
    Hiçbir sayfası başka alanla ortak değildir. Hedef 24 sayfa. Alan yeterli sayfaya (en az 15, her bölümde en az 3) ulaşana kadar gizlidir (BT_HIDDEN): Bilişsel Etkinlik'te, Tüm Oyunlar'da ve adalarda görünmez.
    Resimler zihin-gorsel-8.js (BT_IMAGES). */
 const BT_CAT = "eszamanli", BT_HIDDEN = false;   /* 2026-11-30 i sürümü: 15 sayfa (her bölümde en az 3) — alan açıldı; 2026-12-01 b: 17 sayfa (Parçalardan Ne Olur?, Kroki Eşle); 2026-12-01 e: 22 sayfa */
-const btSrc = (k) => { try{ return (typeof BT_IMAGES !== "undefined" && BT_IMAGES && BT_IMAGES[k]) || (typeof ODA_IMG !== "undefined" && ODA_IMG && ODA_IMG[k]) || ""; }catch(e){ return ""; } };   /* 2026-12-13 e: Kroki Eşle'nin yeni odaları 14. pakette (ODA_IMG) */
+const btSrc = (k) => { try{ return (typeof BT_IMAGES !== "undefined" && BT_IMAGES && BT_IMAGES[k]) || (typeof ODA_IMG !== "undefined" && ODA_IMG && ODA_IMG[k]) || (typeof KK_IMG !== "undefined" && KK_IMG && KK_IMG[k]) || ""; }catch(e){ return ""; } };   /* 2026-12-13 e: Kroki Eşle'nin yeni odaları 14. pakette (ODA_IMG) */
 const btPic = (k) => skImg(btSrc(k));
 
 /* ===================== UZAMSAL İLİŞKİLER ===================== */
@@ -102,7 +102,32 @@ function btFamRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots
 const BT_SH = { daire:"M50 14a36 36 0 1 0 .1 0Z", kare:"M16 16H84V84H16Z", ucgen:"M50 12L88 84H12Z", yildiz:"M50 8L61 38H93L67 57L77 89L50 70L23 89L33 57L7 38H39Z" };
 const BT_SHN = { daire:"yuvarlak", kare:"kare", ucgen:"üçgen", yildiz:"yıldız" }, BT_CN = ["kırmızı","mavi","sarı","yeşil"];
 const btShape = (s, c, sz, outline) => `<svg viewBox="0 0 100 100" style="width:${sz};height:${sz};display:block;margin:auto"><path d="${BT_SH[s]}" fill="${outline ? "none" : BT_COLS[c]}" stroke="${outline ? "#1F3A5C" : "rgba(0,0,0,.35)"}" stroke-width="${outline ? 7 : 3}" stroke-linejoin="round"/></svg>`;
-function btSetsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [], sig = new Set(), SH = Object.keys(BT_SH);
+/* KURAL (Kesişen Kümeler okul öncesinde yeniden kuruldu, 2026-12-30 d; kullanıcı: "Kesişen kümeler oyunu okul öncesi için zor. Mantığını, oynanış biçimini, zorluk seviyelerini gözden geçir, basitleştirerek yeniden oluştur"):
+   okul öncesinde oyun tek halkadan başlar ve kural ÖRNEKLE gösterilir — halkanın içinde kurala uyan iki örnek şekil durur, üstünde renk lekesi ya da şekil çizgisi vardır; yazılı seçenek yoktur (önceden Zor'da dört yazılı seçenek vardı: "Yalnız sol halkaya" …, okuyamayan çocuk seçemiyordu).
+   • Başlangıç: tek halka, kural RENK (içinde aynı renkte iki ayrı şekil). "Halkanın içine hangisi girer?" — iki seçenek: o renkte bir şekil ve başka renkte bir şekil.
+   • Orta: tek halka, kural bir oyunda sırayla RENK ve ŞEKİL (şekil halkasında aynı şeklin iki ayrı rengi). Üç seçenek; çeldiricilerden biri ilgisiz özelliği doğru cevapla paylaşır (renk halkasında aynı şekil, şekil halkasında aynı renk).
+   • Zor: iki halka (sol renk, sağ şekil; her halkada bir örnek, ortada soru işareti). "İki halkanın ortasına hangisi gelir?" — dört seçenek: ikisine de uyan, yalnız renge uyan, yalnız şekle uyan, hiçbirine uymayan.
+   Önceden Başlangıç doğrudan iki halkanın ortasıydı, Orta'da "yalnız sol / yalnız sağ halka", Zor'da "nereye gider" (dört bölge, yazılı) soruluyordu. Okul sonrası değişmedi. Bilişsel Etkinlik, Zihin Adaları, Tüm Oyunlar ve Testler aynı üreticiyi kullanır */
+function btSetsPre(t, N){ const out = [], sig = new Set(), SH = Object.keys(BT_SH), tc = mkCycle(t === 0 ? ["renk"] : t === 1 ? ["renk","sekil"] : ["orta"]), cc = mkCycle([0, 1, 2, 3]), sc = mkCycle(SH), K = [2, 3, 4][t];
+  const leke = (c) => `<span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:${BT_COLS[c]};border:2px solid #fff;box-shadow:0 0 0 2px ${BT_COLS[c]}"></span>`, cizgi = (sh) => `<span style="display:inline-block;width:28px;height:28px">${btShape(sh, 0, "28px", true)}</span>`;
+  const ornek = (o, x, y) => `<div style="position:absolute;left:${x - 19}px;top:${y - 19}px;width:38px;height:38px">${btShape(o.s, o.c, "38px")}</div>`;
+  let tur = tc();
+  for(let g = 0; g < 600 && out.length < N; g++){ const col = cc(), sh = sc(), baska = (L, x) => shuffleArray(L.filter(y => y !== x));
+    let stim, opts, q, key;
+    if(tur === "orta"){ const oc = baska([0, 1, 2, 3], col), os = baska(SH, sh);
+      stim = `<div data-kume="orta" data-kc="${col}" data-ks="${sh}" style="position:relative;width:250px;height:150px;margin:0 auto"><svg viewBox="0 0 250 150" width="250" height="150" style="position:absolute;left:0;top:0"><circle cx="92" cy="85" r="60" fill="${BT_COLS[col]}22" stroke="${BT_COLS[col]}" stroke-width="4"/><circle cx="158" cy="85" r="60" fill="#1F3A5C14" stroke="#1F3A5C" stroke-width="4"/></svg><div style="position:absolute;left:44px;top:0">${leke(col)}</div><div style="position:absolute;right:44px;top:0">${cizgi(sh)}</div>${ornek({ s: os[0], c: col }, 56, 88)}${ornek({ s: sh, c: oc[0] }, 194, 88)}<div style="position:absolute;left:107px;top:68px;width:36px;height:36px;border:3px dashed #F5A524;border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#B35C00;background:#fff">?</div></div>`;
+      opts = [{ s: sh, c: col }, { s: os[1], c: col }, { s: sh, c: oc[1] }, { s: os[2] || os[0], c: oc[2] || oc[0] }]; q = "<b>İki halkanın ortasına</b> hangisi gelir?"; key = "o" + col + sh; }
+    else if(tur === "renk"){ const ss = shuffleArray(SH.slice()), oc = baska([0, 1, 2, 3], col);   /* halkada: o renkte iki ayrı şekil */
+      stim = `<div data-kume="renk" data-kc="${col}" style="position:relative;width:250px;height:150px;margin:0 auto"><svg viewBox="0 0 250 150" width="250" height="150" style="position:absolute;left:0;top:0"><circle cx="125" cy="85" r="60" fill="${BT_COLS[col]}22" stroke="${BT_COLS[col]}" stroke-width="4"/></svg><div style="position:absolute;left:113px;top:0">${leke(col)}</div>${ornek({ s: ss[0], c: col }, 100, 88)}${ornek({ s: ss[1], c: col }, 150, 88)}</div>`;
+      opts = [{ s: ss[2], c: col }, { s: ss[2], c: oc[0] }, { s: ss[3], c: oc[1] }].slice(0, K); if(K === 2 && Math.random() < 0.5) opts[1] = { s: ss[3], c: oc[0] };   /* Başlangıç: çeldirici bazen aynı şekil, bazen başka şekil — hep başka renk */
+      q = "Halkanın içine <b>hangisi</b> girer?"; key = "r" + col + ss[2]; }
+    else { const cs = shuffleArray([0, 1, 2, 3]), os = baska(SH, sh);   /* halkada: o şeklin iki ayrı rengi */
+      stim = `<div data-kume="sekil" data-ks="${sh}" style="position:relative;width:250px;height:150px;margin:0 auto"><svg viewBox="0 0 250 150" width="250" height="150" style="position:absolute;left:0;top:0"><circle cx="125" cy="85" r="60" fill="#1F3A5C14" stroke="#1F3A5C" stroke-width="4"/></svg><div style="position:absolute;left:111px;top:0">${cizgi(sh)}</div>${ornek({ s: sh, c: cs[0] }, 100, 88)}${ornek({ s: sh, c: cs[1] }, 150, 88)}</div>`;
+      opts = [{ s: sh, c: cs[2] }, { s: os[0], c: cs[2] }, { s: os[1], c: cs[3] }].slice(0, K); q = "Halkanın içine <b>hangisi</b> girer?"; key = "s" + sh + cs[2]; }
+    if(sig.has(key)) continue; sig.add(key);
+    out.push(qzMake(stim, opts.map(x => btShape(x.s, x.c, "78%")), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: true, btAns: opts[0].s + opts[0].c, btKume: tur })); tur = tc(); }
+  return out; }
+function btSetsTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], out = [], sig = new Set(), SH = Object.keys(BT_SH); if(pre) return btSetsPre(t, N);
   const kinds = t === 0 ? ["orta"] : t === 1 ? ["orta","sol","sag"] : ["nere"];
   const kc = mkCycle(kinds), rc = mkCycle([0, 1, 2, 3]);   /* KURAL (her seçenek eşit sıklıkta doğru, 2026-12-14 d; tahminle geçme denetimi): "Bu şekil nereye gider?" sorusunda şekil önce bölgeye göre seçilir — rastgele şekilde "Hiçbir halkaya" %57 doğru oluyordu, çocuk hep onu seçerek geçebiliyordu */
   for(let g = 0; g < 300 && out.length < N; g++){ const col = Math.floor(Math.random() * 4), sh = randomItem(SH), kind = kc(), A = (s, c) => ({ s, c }), all = []; SH.forEach(s => [0, 1, 2, 3].forEach(c => all.push(A(s, c))));
@@ -144,14 +169,27 @@ function btGraphTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [], 
 const BT_KK = [ { k:"kk_ust_on", kedi:"üstünde", top:"önünde" }, { k:"kk_ic_yan", kedi:"içinde", top:"yanında" }, { k:"kk_yan_kon", kedi:"yanında", top:"önünde" },
   { k:"kk_on_ic", kedi:"önünde", top:"içinde" }, { k:"kk_arka_ust", kedi:"arkasında", top:"üstünde" }, { k:"kk_ust_yan", kedi:"üstünde", top:"yanında" },
   { k:"kk_on_ust", kedi:"önünde", top:"üstünde" }, { k:"kk_on_yan", kedi:"önünde", top:"yanında" } ];   /* 2026-12-01 b: takımın 7. ve 8. kareleri geldi (8 resim) */
-function btSentTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], N = YZ_N(), out = [], sig = new Set(), P = BT_KK.filter(x => btSrc(x.k)); if(P.length < 4) return out;
+/* KURAL (Cümleye Uyan Resim yeni resim takımı, 2026-12-30 e; kullanıcı 12 kareyi gönderdi — "görsellerdeki ön ve yanda mantık hatası var ve çok da belirgin görseller değil"): 19. görsel paketi (KK_IMG) inince oyun yalnız yeni 12 kareyi kullanır; eski sekiz kare hiçbir soruda görünmez (paket inmeden eski kareler ve 30-d'deki karışan resim ayrımı sürer).
+   Yeni karelerde kamera tam karşıdandır: top "önünde" kutunun ön yüzünün ortasında, "yanında" kutunun sağında ve arada boşluk vardır; kedi "üstünde" kapalı kutunun üstünde, "içinde" açık kutunun içindedir — bu ayrımlar artık çeldirici olabilir (soru tam da bunu ölçer).
+   Tek çekince: "kedi arkasında, top yanında" karesinde kedi kutunun arkasından yandan bakar (ky); bu kare, kedinin yeri sorulurken "kedi yanında" kareleriyle aynı soruda karşılaşmaz.
+   Üç seçenekli düzeyde resimler 2 + 1 dizilebilir (içi kalabalık resimli seçenek kuralı, tr.bosOk): kedi, kutu ve top küçük resimde seçilmez.
+   Beş yeni cümle (içinde – önünde, arkasında – önünde, arkasında – yanında, yanında – üstünde, yanında – içinde) Ses Üretici listesindedir; kayıtları üretilene kadar iki kayıtlı parçadan ("Kedi kutunun içinde." + "Top kutunun önünde.") okunur */
+const BT_KK2 = [ { k:"kk2_ust_on", kedi:"üstünde", top:"önünde" }, { k:"kk2_ust_yan", kedi:"üstünde", top:"yanında" }, { k:"kk2_ic_on", kedi:"içinde", top:"önünde" }, { k:"kk2_ic_yan", kedi:"içinde", top:"yanında" },
+  { k:"kk2_on_ust", kedi:"önünde", top:"üstünde" }, { k:"kk2_on_yan", kedi:"önünde", top:"yanında" }, { k:"kk2_on_ic", kedi:"önünde", top:"içinde" }, { k:"kk2_arka_on", kedi:"arkasında", top:"önünde" },
+  { k:"kk2_arka_yan", kedi:"arkasında", top:"yanında", ky:true }, { k:"kk2_yan_ust", kedi:"yanında", top:"üstünde" }, { k:"kk2_yan_on", kedi:"yanında", top:"önünde" }, { k:"kk2_yan_ic", kedi:"yanında", top:"içinde" } ];
+const btKKYeni = () => BT_KK2.every(x => btSrc(x.k)), btKK = () => btKKYeni() ? BT_KK2 : BT_KK.filter(x => btSrc(x.k));
+function btSentTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], N = YZ_N(), out = [], sig = new Set(), yeni = btKKYeni(), P = btKK(); if(P.length < 4) return out;
   const pc = mkCycle(P.map((_, i) => i));
   for(let g = 0; g < 300 && out.length < N; g++){ const it = P[pc()], both = !(pre && t === 0), onlyTop = !pre && t === 2 && Math.random() < 0.4;
     const fits = (x) => onlyTop ? x.top === it.top : both ? (x.kedi === it.kedi && x.top === it.top) : x.kedi === it.kedi;
-    const dis = shuffleArray(P.filter(x => !fits(x))); let D = dis; if(both && !onlyTop){ const near = dis.filter(x => x.kedi === it.kedi || x.top === it.top); D = shuffleArray(near).concat(dis.filter(x => !near.includes(x))); }
+    /* KURAL (Cümleye Uyan Resim: karışan resimler çeldirici olmaz, 2026-12-30 d; kullanıcı: "görsellerdeki ön ve yanda mantık hatası var ve çok da belirgin görseller değil" — yeni resim takımı istendi, gelene kadar): bugünkü resimlerde topun "önünde" ve "yanında" durduğu kareler ile kedinin kutunun "üstünde" ve "içinde" olduğu kareler birbirinden ayırt edilemiyor. Doğru resimle yalnız bu ayrımlarla farklılaşan resim seçeneklere girmez — her seçenek doğru resimden açıkça ayrılan bir yer farkı taşır */
+    const ks = (v) => v === "üstünde" || v === "içinde" ? "U" : v, tsn = (v) => v === "önünde" || v === "yanında" ? "X" : v, kyy = (x) => x.ky ? ["arkasında","yanında"] : [x.kedi], kkes = (x) => kyy(x).some(v => kyy(it).indexOf(v) >= 0);
+    const karisir = yeni ? ((x) => onlyTop ? false : both ? (kkes(x) && x.top === it.top) : kkes(x))   /* yeni takım (30-e): yalnız yandan bakan "arkasında" karesi "yanında" kareleriyle karşılaşmaz */
+      : ((x) => onlyTop ? tsn(x.top) === tsn(it.top) : both ? (ks(x.kedi) === ks(it.kedi) && tsn(x.top) === tsn(it.top)) : ks(x.kedi) === ks(it.kedi));
+    const dis = shuffleArray(P.filter(x => !fits(x) && !karisir(x))); let D = dis; if(both && !onlyTop){ const near = dis.filter(x => x.kedi === it.kedi || x.top === it.top); D = shuffleArray(near).concat(dis.filter(x => !near.includes(x))); }
     D = D.slice(0, K - 1); if(D.length < K - 1) continue;
     const tx = onlyTop ? `Top kutunun ${it.top}.` : both ? `Kedi kutunun ${it.kedi}, top kutunun ${it.top}.` : `Kedi kutunun ${it.kedi}.`, key = tx + it.k + D.map(x => x.k).sort().join();   /* 30-c (denetim bulgusu): aynı cümle aynı resimlerle — yalnız sırası değişik — bir oyunda iki kez gelebiliyordu; imza seçeneklerin sırasına bakmaz */ if(sig.has(key) && g < 200) continue; sig.add(key);
-    out.push(qzMake(skTxt(`<b>${tx}</b>`, 19), [it].concat(D).map(x => btPic(x.k)), 0, { raw:true, prompt:"Cümleye uyan resim hangisi?", say: tx + " Bu cümleye uyan resim hangisi?", replay:true, btAns: it.k })); }
+    out.push(qzMake(skTxt(`<b>${tx}</b>`, 19), [it].concat(D).map(x => btPic(x.k)), 0, { raw:true, bosOk:true, prompt:"Cümleye uyan resim hangisi?", say: tx + " Bu cümleye uyan resim hangisi?", replay:true, btAns: it.k })); }   /* bosOk (30-e): resimler çok nesneli sahnedir — üç seçenekte 2 + 1 dizilim resmi en az %20 büyütüyorsa kullanılır */
   return out; }
 
 /* --- Parçalardan Ne Olur? (2026-12-01 b; kullanıcının gönderdiği parçalar–bütün takımı): dağınık parçalara bak, birleşince ne olur? Okul sonrası Orta'dan, okul öncesi Zor'da ters soru da gelir:
@@ -257,23 +295,36 @@ function btShelfRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDo
   const info = st.phase === "fb" ? (st.pick === tr.ans ? "<b>Doğru yere koydun!</b>" : "Doğrusu yeşil olan") : "Söylenen <b>boş rafa</b> dokun";
   return { info, body: dots + btAskBody(isLs, W, btAskQ(tr), shelf) }; }
 /* Oturma Planı */
-const BT_SEAT_ROLES = ["dede","nine","baba","anne","amca","teyze","kiz","ogul"];
-function btSeatTrials(){ const t = yzT(), pre = isPre(), n = pre ? [3, 4, 5][t] : [4, 5, 6][t], N = YZ_N(), out = [], seen = new Set(); if(!BT_SEAT_ROLES.every(r => btSrc(BT_FAM[r].k))) return out;
-  for(let g = 0; g < 900 && out.length < N; g++){ const people = shuffleArray(BT_SEAT_ROLES.slice()), X = people[0], seats = Array(n).fill(null), empt = pre && t === 0 ? 2 : Math.max(2, Math.min(3, n - 2));
-    shuffleArray([...Array(n).keys()]).slice(0, n - empt).forEach((s, i) => { seats[s] = people[1 + i]; }); const E = [...Array(n).keys()].filter(i => !seats[i]);
-    const nb = (i) => [i - 1, i + 1].filter(j => j >= 0 && j < n), emptyNb = (j) => E.filter(f => nb(f).includes(j)), kind = pre ? (t < 2 ? "yan" : randomItem(["yan","ara"])) : randomItem(t === 0 ? ["yan","ara"] : ["ara","yan2","bas"]);
+/* KURAL (Oturma Planı: görülen kişi, tek cümle, dengeli ipucu, 2026-12-30 d; kullanıcı: "oturma planı oyunundaki varyasyonları gözden geçir. Aynı zamanda oyunun genel mantığını da gözden geçir"):
+   • Okul öncesinde ipucu ADLA değil GÖRÜNEN KİŞİYLE verilir ("Kız, dedenin yanına oturacak"): çocuk resimlerin altındaki adı okuyamadığı için "Deniz'in yanında" ipucunda Deniz'in kim olduğunu bilemiyordu — tahmin ediyordu. Okul öncesinde yalnız bakınca ayırt edilen altı kişi oturur (dede, nine, baba, anne, kız, oğlan; amca ve teyze baba ve anneyle karıştığı için yok), resimlerin altında da bu sözler yazar. Okul sonrasında adlar sürer (ad okumak görevin parçası).
+   • İpucu tek cümledir ve yapılacak işi söyler: "… yanına oturacak", "… ile … arasına oturacak", "sıranın ucuna oturacak" (önceden "yanında oturuyor. … nereye oturur?": kişi henüz oturmamışken "oturuyor" deniyordu, soru da her denemede yineleniyordu).
+   • İpucu türleri desteden gelir (rastgele değil): okul öncesi Başlangıç yalnız "yanına"; Orta "yanına" + "arasına"; Zor "yanına" + "arasına" + "ucuna". Okul sonrası Başlangıç "yanına" + "arasına"; Orta ve Zor "arasına" + "yanına ama ucuna değil" + "ucuna". Önceden okul öncesi Başlangıç ve Orta yalnız "yanında" idi (düzeyler aynı özellikteydi).
+   • Oturacak kişi desteden gelir (her kişi sırayla); doğru yerin sandalyesi de desteden gelir (30-e: uçtaki sandalyeler de ortadakiler kadar sık doğru olur); doğru yer art arda üç kez aynı sandalye olmaz; "arasına" ipucunda iki kişi hep aynı sırayla söylenir (ses kaydı sayısı yarıya iner).
+   • Okul öncesi sıra 4 – 5 – 5 sandalyedir (önceden 3 – 4 – 5): üç sandalyeli sırada "yanına" ipucunun cevabı HER ZAMAN ortadaki sandalyeydi — çocuk ipucunu dinlemeden ortaya dokunarak geçebiliyordu. Dört sandalyede doğru yer dört sandalyeden biri olabilir.
+   • Her ipucuna tek boş yer uyar ve en az bir boş yer uymaz (eszaman-sahne ipucunu cümleden yeniden çözer) */
+const BT_SEAT_ROLES = ["dede","nine","baba","anne","amca","teyze","kiz","ogul"], BT_SEAT_PRE = ["dede","nine","baba","anne","kiz","ogul"];
+const BT_ROL = { dede:["Dede","dedenin"], nine:["Nine","ninenin"], baba:["Baba","babanın"], anne:["Anne","annenin"], kiz:["Kız","kızın"], ogul:["Oğlan","oğlanın"] };
+const btSeatAd = (r, pre) => pre ? BT_ROL[r][0] : BT_FAM[r].n, btSeatGen = (r, pre) => pre ? BT_ROL[r][1] : BT_FAM[r].g, btSeatIc = (r, pre) => pre ? BT_ROL[r][0].toLocaleLowerCase("tr-TR") : BT_FAM[r].n;   /* cümle içinde: "dede ile ninenin" / "Hasan ile Ayten'in" */
+function btSeatTrials(){ const t = yzT(), pre = isPre(), n = pre ? [4, 5, 5][t] : [4, 5, 6][t], N = YZ_N(), out = [], seen = new Set(), R = pre ? BT_SEAT_PRE : BT_SEAT_ROLES; if(!R.every(r => btSrc(BT_FAM[r].k))) return out;
+  const kinds = pre ? [["yan"], ["yan","ara"], ["yan","ara","uc"]][t] : [["yan","ara"], ["ara","yan2","uc"], ["ara","yan2","uc"]][t], kc = mkCycle(kinds), xc = mkCycle(R), ac = mkCycle([...Array(n).keys()]); let kind = kc(), X = xc(), kac = 0, hedef = ac(), hk = 0;   /* hedef: doğru yerin geleceği sandalye — desteden (her sandalye sırayla) */
+  for(let g = 0; g < 6000 && out.length < N; g++){ if(++kac > 260){ kind = kc(); kac = 0; hk = 0; }   /* bu türle kurulamadıysa sıradaki türe geçilir */
+    const people = shuffleArray(R.filter(r => r !== X)), seats = Array(n).fill(null), empt = n <= 4 ? 2 : randomItem([2, 3]);
+    shuffleArray([...Array(n).keys()]).slice(0, n - empt).forEach((s, i) => { seats[s] = people[i]; }); const E = [...Array(n).keys()].filter(i => !seats[i]);
+    const nb = (i) => [i - 1, i + 1].filter(j => j >= 0 && j < n), emptyNb = (j) => E.filter(f => nb(f).includes(j)), ad = (r) => btSeatAd(r, pre), gen = (r) => btSeatGen(r, pre);
     let ans = -1, say = "";
-    if(kind === "yan"){ const Ys = [...Array(n).keys()].filter(j => seats[j] && emptyNb(j).length === 1); if(!Ys.length) continue; const Y = randomItem(Ys); ans = emptyNb(Y)[0]; say = `${BT_FAM[X].n}, ${BT_FAM[seats[Y]].g} yanında oturuyor.`; }
-    else if(kind === "ara"){ const c = E.filter(e => e > 0 && e < n - 1 && seats[e - 1] && seats[e + 1]); if(!c.length) continue; ans = randomItem(c); say = `${BT_FAM[X].n}, ${BT_FAM[seats[ans - 1]].n} ile ${BT_FAM[seats[ans + 1]].g} arasında oturuyor.`; }
+    if(kind === "yan"){ const Ys = [...Array(n).keys()].filter(j => seats[j] && emptyNb(j).length === 1); if(!Ys.length) continue; const Y = randomItem(Ys); ans = emptyNb(Y)[0]; say = `${ad(X)}, ${gen(seats[Y])} yanına oturacak.`; }
+    else if(kind === "ara"){ const c = E.filter(e => e > 0 && e < n - 1 && seats[e - 1] && seats[e + 1]); if(!c.length) continue; ans = randomItem(c); const [A, B] = [seats[ans - 1], seats[ans + 1]].sort((a, b) => R.indexOf(a) - R.indexOf(b)); say = `${ad(X)}, ${btSeatIc(A, pre)} ile ${gen(B)} arasına oturacak.`; }
     else if(kind === "yan2"){ const Ys = [...Array(n).keys()].filter(j => seats[j] && emptyNb(j).length === 2 && emptyNb(j).filter(f => f === 0 || f === n - 1).length === 1); if(!Ys.length) continue;
-      const Y = randomItem(Ys); ans = emptyNb(Y).find(f => f !== 0 && f !== n - 1); say = `${BT_FAM[X].n}, ${BT_FAM[seats[Y]].g} yanında ama sıranın ucunda değil.`; }
-    else { const c = E.filter(e => e === 0 || e === n - 1); if(c.length !== 1) continue; ans = c[0]; say = `${BT_FAM[X].n}, sıranın bir ucunda oturuyor.`; }
-    if(ans < 0) continue; const key = seats.join() + ans; if(seen.has(key)) continue; seen.add(key);
-    out.push({ seats, ans, X, prompt: say.replace(/\.$/, "") + `. <b>${BT_FAM[X].n}</b> nereye oturur?`, say: say + ` ${BT_FAM[X].n} nereye oturur?`, qimg: `<img src="${btSrc(BT_FAM[X].k)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px">` }); }
+      const Y = randomItem(Ys); ans = emptyNb(Y).find(f => f !== 0 && f !== n - 1); say = `${ad(X)}, ${gen(seats[Y])} yanına oturacak ama sıranın ucuna değil.`; }
+    else { const c = E.filter(e => e === 0 || e === n - 1); if(c.length !== 1) continue; ans = c[0]; say = `${ad(X)}, sıranın ucuna oturacak.`; }
+    if(ans < 0) continue; { const uc = hedef === 0 || hedef === n - 1, olur = kind === "uc" ? uc : (kind === "ara" || kind === "yan2") ? !uc : true; if(olur && ans !== hedef && hk++ < 120) continue; }   /* doğru yer sandalyelere dengeli dağılır: dört sandalyede "yanına" ipucunun cevabı rastgele kurulunca altıda beş ortadaki iki sandalyeydi */
+    const L = out.length; if(L >= 2 && out[L - 1].ans === ans && out[L - 2].ans === ans && g < 5000) continue;   /* doğru yer art arda üç kez aynı sandalye olmaz */
+    const key = seats.join() + ans + kind; if(seen.has(key)) continue; seen.add(key);
+    out.push({ seats, ans, X, pre, tur: kind, prompt: say.replace(/^([^,]+),/, "<b>$1</b>,").replace(/\.$/, ""), say, qimg: `<img src="${btSrc(BT_FAM[X].k)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px">` }); kind = kc(); X = xc(); kac = 0; hedef = ac(); hk = 0; }
   return out; }
 function btSeatRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), n = tr.seats.length, cw = Math.floor(Math.max(46, Math.min(((isLs ? W * 0.62 : W) - 20) / n - 6, 96 * tabletScale())));
   const row = `<div style="display:flex;gap:6px;justify-content:center;padding:10px 8px 0;background:#F4F7FA;border-radius:14px;width:max-content;margin:0 auto">${tr.seats.map((r, i) => { const mk = btMk(st, i, tr), who = r || (st.phase === "fb" && i === tr.ans ? tr.X : null);
-    return `<div style="display:flex;flex-direction:column;align-items:center"><div class="wm-pic${mk}" data-mt="${i}" style="width:${cw}px;height:${cw + 16}px;padding:2px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;${r ? "" : "border-style:dashed"}">${who ? `<img src="${btSrc(BT_FAM[who].k)}" alt="" style="width:${cw - 8}px;height:${cw - 8}px;object-fit:cover;border-radius:8px"><b style="font-size:12px;line-height:16px;white-space:nowrap">${BT_FAM[who].n}</b>` : `<span style="margin:auto;font-size:13px;font-weight:800;color:#9FB3C8">boş</span>`}</div><div style="width:${cw + 4}px;height:10px;background:#B98B5E;border-radius:0 0 6px 6px;margin-top:2px"></div></div>`; }).join("")}</div>`;
+    return `<div style="display:flex;flex-direction:column;align-items:center"><div class="wm-pic${mk}" data-mt="${i}" style="width:${cw}px;height:${cw + 16}px;padding:2px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;${r ? "" : "border-style:dashed"}">${who ? `<img src="${btSrc(BT_FAM[who].k)}" alt="" style="width:${cw - 8}px;height:${cw - 8}px;object-fit:cover;border-radius:8px"><b style="font-size:12px;line-height:16px;white-space:nowrap">${btSeatAd(who, tr.pre)}</b>` : `<span style="margin:auto;font-size:13px;font-weight:800;color:#9FB3C8">boş</span>`}</div><div style="width:${cw + 4}px;height:10px;background:#B98B5E;border-radius:0 0 6px 6px;margin-top:2px"></div></div>`; }).join("")}</div>`;
   const info = st.phase === "fb" ? (st.pick === tr.ans ? "<b>Buldun!</b>" : "Doğrusu yeşil olan") : "İpucuna uyan <b>boş yere</b> dokun";
   return { info, body: dots + btAskBody(isLs, W, btAskQ(tr), row) }; }
 /* Fotoğraf Yapbozu */
@@ -294,23 +345,42 @@ function btPuzTap(i){ const st = mtState; if(!st || st.phase !== "ask") return; 
 const BT_SPIC = {
   ev:[["kare",50,62,22],["üçgen",50,28,26],["dik",50,72,7,12]], ağaç:[["daire",50,36,24],["dik",50,74,8,16]], roket:[["dik",50,52,11,26],["üçgen",50,18,14],["üçgen",33,78,10],["üçgen",67,78,10]],
   araba:[["dik",50,50,32,12],["kare",50,32,12],["daire",30,66,9],["daire",70,66,9]], dondurma:[["daire",50,32,20],["üçgen",50,70,20,"ters"]],
-  tren:[["kare",30,48,16],["dik",64,54,22,10],["daire",22,72,8],["daire",44,72,8],["daire",72,72,8]], gemi:[["dik",50,70,32,8],["üçgen",50,38,22],["dik",50,58,3,4]], robot:[["kare",50,26,14],["dik",50,58,18,18],["daire",44,24,3],["daire",56,24,3]] };
-function btSpicPart(p, col){ const [sh, x, y, a, b] = p, S = 'stroke="#1F3A5C" stroke-width="2" stroke-linejoin="round"';
+  tren:[["kare",30,48,16],["dik",64,54,22,10],["daire",22,72,8],["daire",44,72,8],["daire",72,72,8]], gemi:[["dik",50,70,32,8],["üçgen",50,38,22],["dik",50,58,3,4]], robot:[["kare",50,26,14],["dik",50,58,18,18],["daire",44,24,3],["daire",56,24,3]],
+  /* 2026-12-30 d: düzeylere yetecek kadar resim — iki parçalı dört yeni resim (kulübe, kalem, çamaşır makinesi, bayrak), üç parçalı iki (kardan adam, lamba), dört parçalı bir (trafik lambası), beş parçalı bir (kale) */
+  kulübe:[["kare",50,64,24],["üçgen",50,22,26]], kalem:[["dik",50,42,9,30],["üçgen",50,82,10,"ters"]], makine:[["kare",50,50,32],["daire",50,56,17]], bayrak:[["dik",28,50,3,38],["kare",49,30,18]],
+  kardanadam:[["daire",50,74,20],["daire",50,43,14],["daire",50,21,9]], lamba:[["üçgen",50,30,24],["dik",50,66,3,17],["dik",50,88,17,4]],
+  trafik:[["dik",50,50,17,42],["daire",50,24,10],["daire",50,50,10],["daire",50,76,10]], kale:[["dik",50,66,30,20],["kare",22,36,10],["kare",78,36,10],["üçgen",22,14,12],["üçgen",78,14,12]] };
+/* KURAL (Şekillerden Resim kademeli, 2026-12-30 d; kullanıcı: "Şekillerden resim oyunu okul öncesine göre zor. Zorluğu zorluk seviyelerine göre okul öncesinde kademeli olarak düşür. Okul sonrasını da buna göre ayarla"):
+   önceden her düzeyde sekiz resmin hepsi (iki – beş parça) geliyor, seçenekler doğru takımdan TEK şekli değişmiş takımlardı — okul öncesi Başlangıç'ta beş parçalı tren ve tek şekil farkı soruluyordu.
+   • Okul öncesi Başlangıç: yalnız İKİ parçalı resimler (ağaç, dondurma, kulübe, kalem, çamaşır makinesi, bayrak); iki seçenek; yanlış seçenek başka bir resmin takımıdır ve doğru takımla hiç ortak şekli yoktur (varsa). Tersi sorulmaz.
+   • Orta: iki – üç parçalı resimler; üç seçenek; yanlış seçenekler başka resimlerin takımlarıdır (tek şekil farkı yok). Bir soru tersinden ("bu şekillerle hangi resim yapılır?").
+   • Zor: üç – dört parçalı resimler; dört seçenek; yanlışlardan yalnız BİRİ tek şekli değişmiş takımdır, ötekiler başka resimlerin takımları. İki soru tersinden.
+   • Okul sonrası: Başlangıç üç – dört parça, üç seçenek; Orta üç – beş parça, dört seçenek; Zor üç – beş parça, dört seçenek ve çeldiricilerde yalnız şekil değişir (parça sayısı aynı kalır — saymak yetmez). Çeldiriciler tek şekil farklıdır.
+   Bir oyunda aynı resim iki kez sorulmaz. kac: düzeyin parça sayısı aralığı, mut: tek şekli değişmiş çeldirici sayısı */
+const BT_SPIC_DUZ = { pre:{ kac:[[2, 2], [2, 3], [3, 4]], mut:[0, 0, 1] }, post:{ kac:[[3, 4], [3, 5], [3, 5]], mut:[2, 3, 3] } };
+function btSpicPart(p, col){ const [sh, x, y, a, b] = p, S = 'stroke="#1F3A5C" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"';   /* 30-d: takımda büyütülen küçük parçanın çizgisi kalınlaşmaz */
   if(sh === "dik") return `<rect x="${x - a}" y="${y - b}" width="${2 * a}" height="${2 * b}" fill="${col}" ${S}/>`; if(sh === "kare") return `<rect x="${x - a}" y="${y - a}" width="${2 * a}" height="${2 * a}" fill="${col}" ${S}/>`;
   if(sh === "daire") return `<circle cx="${x}" cy="${y}" r="${a}" fill="${col}" ${S}/>`; return b === "ters" ? `<path d="M${x - a} ${y - a}H${x + a}L${x} ${y + a}Z" fill="${col}" ${S}/>` : `<path d="M${x} ${y - a}L${x + a} ${y + a * .8}H${x - a}Z" fill="${col}" ${S}/>`; }
 /* KURAL (renk körlüğünde ayırt edilen renkler, 2026-12-14 e; renk körlüğü denetimi): rengiyle ayırt edilmesi gereken görevlerde (kapı, küme, ok, iz, parça renkleri) kırmızı, yeşil ve mor uygulamanın ana paletindeki (ACC) tonlardır — önceki açık kırmızı (#E5484D) ile yeşil (#2E9E4F) yeşil-kırmızı renk körlüğünde (döteranopi, erkek çocukların yaklaşık %5'i) neredeyse aynı görünüyordu (benzetimde ΔE 4,5); mavi ile mor da karışıyordu. Doğru / yanlış geri bildirim renkleri değişmedi (✓ / ✗ işaretiyle birlikte). Ölçüm: renk_paleti.py */ const BT_SPIC_COL = ["#F5B700","#AD0003","#2E6FD8","#0C6E4E","#4B1F7A","#F2780C"];
 const btSpicPic = (parts, w) => `<svg viewBox="0 0 100 100" width="${w}" height="${w}" style="display:block;margin:auto">${parts.map((p, i) => btSpicPart(p, BT_SPIC_COL[i % 6])).join("")}</svg>`;
-const btSpicSet = (parts, w) => { const k = parts.length, cols = Math.min(k, 3), cw = 100 / cols, rows = Math.ceil(k / cols), rh = 100 / rows;   /* parçalar ayrı ayrı, büyüklük oranları korunarak */
-  return `<svg viewBox="0 0 100 100" width="${w}" height="${w}" style="display:block;margin:auto">${parts.map((p, i) => { const c = i % cols, r = Math.floor(i / cols), sc = Math.min(cw, rh) / 62; return `<g transform="translate(${elF(c * cw + cw / 2)} ${elF(r * rh + rh / 2)}) scale(${elF(sc)}) translate(${-p[1]} ${-p[2]})">${btSpicPart(p, BT_SPIC_COL[i % 6])}</g>`; }).join("")}</svg>`; };
+/* KURAL (şekil takımı okunur boyda, 2026-12-30 d; denetim — dört seçenekli düzeyde takımdaki küçük parçalar 5 – 10 px çiziliyordu, "belirgin değil"): seçeneklerdeki şekil takımında parçalar iki – dört parçada 2 sütun, beş ve üstünde 3 sütun dizilir; en büyük parça karesinin %85'ini, en küçük parça en az %55'ini doldurur (büyük–küçük farkı görülür ama küçük parça kaybolmaz) */
+const btSpicBoy = (p) => p[0] === "dik" ? Math.max(p[3], p[4]) : p[3];
+const btSpicSet = (parts, w) => { const k = parts.length, cols = k <= 2 ? k : k <= 4 ? 2 : 3, cw = 100 / cols, rows = Math.ceil(k / cols), rh = 100 / rows, em = Math.max(...parts.map(btSpicBoy)), kare = Math.min(cw, rh);
+  return `<svg viewBox="0 0 100 100" width="${w}" height="${w}" style="display:block;margin:auto">${parts.map((p, i) => { const c = i % cols, r = Math.floor(i / cols), e = btSpicBoy(p), sc = kare * (0.55 + 0.3 * e / em) / (2 * e); return `<g data-sp="${p[0]}" transform="translate(${elF(c * cw + cw / 2)} ${elF(r * rh + rh / 2)}) scale(${elF(sc)}) translate(${-p[1]} ${-p[2]})">${btSpicPart(p, BT_SPIC_COL[i % 6])}</g>`; }).join("")}</svg>`; };
 const btSpicSig = (parts) => parts.map(p => p[0] === "dik" ? "d" : p[0]).sort().join();
-function btSpicMut(parts){ const P = parts.map(p => p.slice()), sw = { kare:"daire", daire:"üçgen", üçgen:"kare", dik:"daire" }, r = Math.random();
+function btSpicMut(parts, yalnizDegis){ const P = parts.map(p => p.slice()), sw = { kare:"daire", daire:"üçgen", üçgen:"kare", dik:"daire" }, r = yalnizDegis ? 0 : Math.random();
   if(r < .45){ const i = Math.floor(Math.random() * P.length), q = P[i], nsh = sw[q[0]]; P[i] = [nsh, q[1], q[2], q[0] === "dik" ? Math.max(q[3], q[4]) * .8 : q[3]]; }
   else if(r < .75 && P.length > 2) P.splice(Math.floor(Math.random() * P.length), 1); else P.push(randomItem([["daire",50,50,8],["üçgen",50,50,9],["kare",50,50,8]])); return P; }
-function btSpicTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], nRev = pre ? [0, 1, 2][t] : [1, 2, 3][t], N = Math.min(YZ_N(), 8), keys = shuffleArray(Object.keys(BT_SPIC)), out = [];
-  keys.slice(0, N).forEach((k, i) => { const parts = BT_SPIC[k], rev = i < nRev;
-    if(!rev){ const opts = [parts], sg = new Set([btSpicSig(parts)]); for(let g = 0; g < 50 && opts.length < K; g++){ const m = btSpicMut(parts), s0 = btSpicSig(m); if(!sg.has(s0)){ sg.add(s0); opts.push(m); } }
-      out.push(qzMake(`<div style="width:min(44vw, calc(var(--zaIH,100vh) * 0.24), 170px);margin:0 auto">${btSpicPic(parts, "100%")}</div>`, opts.map(o => btSpicSet(o, "92%")), 0, { raw:true, prompt:"Bu resim <b>hangi şekillerden</b> yapılmış?", say:"Bu resim hangi şekillerden yapılmış?", replay: pre, btAns: "s" + k })); }
-    else { const others = shuffleArray(Object.keys(BT_SPIC).filter(x => x !== k && btSpicSig(BT_SPIC[x]) !== btSpicSig(parts))).slice(0, K - 1);
+function btSpicTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 4][t] : [3, 4, 4][t], nRev = pre ? [0, 1, 2][t] : [1, 2, 3][t], D = BT_SPIC_DUZ[pre ? "pre" : "post"], [lo, hi] = D.kac[t], nMut = D.mut[t];
+  const havuz = Object.keys(BT_SPIC).filter(k => BT_SPIC[k].length >= lo && BT_SPIC[k].length <= hi), N = Math.min(YZ_N(), 8, havuz.length), keys = shuffleArray(havuz), out = [];
+  keys.slice(0, N).forEach((k, i) => { const parts = BT_SPIC[k], rev = i < nRev, sg0 = btSpicSig(parts), ortak = (a) => { const A = btSpicSig(a).split(","), B = sg0.split(","); let n = 0; A.forEach(x => { const j = B.indexOf(x); if(j >= 0){ n++; B.splice(j, 1); } }); return n; };
+    if(!rev){ const opts = [parts], sg = new Set([sg0]), ekle = (m) => { const s0 = btSpicSig(m); if(sg.has(s0)) return; sg.add(s0); opts.push(m); };
+      for(let g = 0; g < 60 && opts.length < Math.min(K, 1 + nMut); g++) ekle(btSpicMut(parts, !pre && t === 2));   /* tek şekli değişmiş takımlar */
+      const diger = shuffleArray(havuz.filter(x => x !== k)).map(x => BT_SPIC[x]).sort((a, b) => pre && t === 0 ? ortak(a) - ortak(b) : Math.abs(a.length - parts.length) - Math.abs(b.length - parts.length));   /* başka resimlerin takımları: Başlangıç'ta ortak şekli en az olan, öteki düzeylerde parça sayısı en yakın olan önce */
+      for(const d of diger){ if(opts.length >= K) break; ekle(d); }
+      for(let g = 0; g < 60 && opts.length < K; g++) ekle(btSpicMut(parts));
+      out.push(qzMake(`<div style="width:min(44vw, calc(var(--zaIH,100vh) * 0.24), 170px);margin:0 auto">${btSpicPic(parts, "100%")}</div>`, opts.map(o => btSpicSet(o, "92%")), 0, { raw:true, prompt:"Bu resim <b>hangi şekillerden</b> yapılmış?", say:"Bu resim hangi şekillerden yapılmış?", replay: pre, btAns: "s" + k, btOpts: opts.map(btSpicSig) })); }
+    else { let others = shuffleArray(havuz.filter(x => x !== k && btSpicSig(BT_SPIC[x]) !== sg0)).slice(0, K - 1); if(others.length < K - 1) others = others.concat(shuffleArray(Object.keys(BT_SPIC).filter(x => x !== k && others.indexOf(x) < 0 && btSpicSig(BT_SPIC[x]) !== sg0))).slice(0, K - 1);
       out.push(qzMake(`<div style="width:min(44vw, calc(var(--zaIH,100vh) * 0.24), 170px);margin:0 auto">${btSpicSet(parts, "100%")}</div>`, [k].concat(others).map(x => btSpicPic(BT_SPIC[x], "92%")), 0, { raw:true, prompt:"Bu şekillerle <b>hangi resim</b> yapılır?", say:"Bu şekillerle hangi resim yapılır?", replay: pre, btAns: "r" + k })); } });
   return shuffleArray(out); }
 /* Haritada Kesişim (okul öncesinde yok) */
@@ -365,17 +435,26 @@ function btPatchTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t]
   return out; }
 
 /* --- Parçanın Yeri: üstte resmin küçük hâli; altta boş ızgara. Gösterilen parçanın yerine dokun. Okul öncesi Kolay 2 × 2, okul sonrası Zor 4 × 4 --- */
-function btPlaceTrials(){ const t = yzT(), pre = isPre(), n = pre ? [2, 3, 3][t] : [3, 3, 4][t], N = YZ_N(), out = [], sig = new Set(), P = btPhotos(); if(P.length < 4) return out;
-  for(let g = 0; g < 300 && out.length < N; g++){ const k = randomItem(P), i = Math.floor(Math.random() * n * n), key = k + i; if(sig.has(key) || !btDetail(k, n, i)) continue; sig.add(key); out.push({ k, n, ans: i, ghost: pre && t < 2 }); }
+/* KURAL (Parçanın Yeri okul öncesi Zor: resimli kareler, iki parça, 2026-12-30 d; kullanıcı: "zor seviyede ipucu görselli değil, dokuz karede beyaz. Bunun yerine kareler orta düzeydeki gibi resimli olsun ama zor seviyenin farkı olarak iki tane seçim yapsın her denemede"): okul öncesinde üç düzeyde de karelerde resmin soluk hâli görünür. Zor'da her denemede İKİ parça gösterilir; çocuk iki parçanın karesine de dokunur (sırası serbest). İlk doğru kare yeşil kalır ve üstteki parçası soluklaşır; ikinci doğruyla deneme biter. Yanlış kareye dokunuş hata sayılır, doğru kareler gösterilir. Aynı resim bir oyunda desteden gelir (art arda aynı resim gelmez). Okul sonrası değişmedi (beyaz kareler, tek parça) */
+function btPlaceTrials(){ const t = yzT(), pre = isPre(), n = pre ? [2, 3, 3][t] : [3, 3, 4][t], cift = pre && t === 2, N = YZ_N(), out = [], sig = new Set(), P = btPhotos(); if(P.length < 4) return out; const pc = mkCycle(P);
+  for(let g = 0; g < 400 && out.length < N; g++){ const k = pc(), i = Math.floor(Math.random() * n * n); if(!btDetail(k, n, i)) continue;
+    if(cift){ const j = randomItem([...Array(n * n).keys()].filter(x => x !== i && btDetail(k, n, x))); if(j == null) continue; const key = k + Math.min(i, j) + "-" + Math.max(i, j); if(sig.has(key)) continue; sig.add(key); out.push({ k, n, ans: i, ans2: j, ghost: true }); continue; }
+    const key = k + i; if(sig.has(key)) continue; sig.add(key); out.push({ k, n, ans: i, ghost: pre }); }
   return out; }
-function btPlaceRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), n = tr.n, Hh = yzFit(isLs, H), ref = isLs ? Math.min(150, Hh * 0.42) : Math.min(120, Hh * 0.2);
+function btPlaceTap(i){ const st = mtState, tr = st.trials[st.ti]; if(st.phase !== "ask") return; if(tr.ans2 == null) return szPickTap(q => q.ans)(i);
+  st.bulunan = (st.bulunanTi === st.ti && st.bulunan) || []; st.bulunanTi = st.ti; if(st.bulunan.indexOf(i) >= 0) return;
+  if(i === tr.ans || i === tr.ans2){ st.bulunan.push(i); gameSfx("correct"); if(st.bulunan.length >= 2){ st.pick = i; st.phase = "fb"; renderMtBoard(); mtLater(NEW_MT.next, 700); } else renderMtBoard(); return; }
+  st.pick = i; st.phase = "fb"; mtErr(); renderMtBoard(); mtLater(NEW_MT.next, 1600); }
+function btPlaceRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), n = tr.n, Hh = yzFit(isLs, H), ref = Math.floor(Math.min(isLs ? Math.min(150, Hh * 0.42) : Math.min(120, Hh * 0.2), tr.ans2 != null ? (isLs ? 110 : (W - 44) / 3) : 999));   /* iki parçada üç kutu yan yana sığar */
   const G = Math.floor(Math.max(150, Math.min(isLs ? Hh - 10 : Hh - ref - 40, (isLs ? W * 0.55 : W) - 10, 320 * tabletScale()))), cs = Math.floor((G - (n - 1) * 3) / n);
-  const piece = `<div style="width:${ref}px;height:${ref}px;border:3px solid #F5A524;border-radius:10px;padding:3px;box-sizing:border-box;background:#fff">${btPiece(tr.k, n, tr.ans)}</div>`;
+  const cift = tr.ans2 != null, bul = (cift && st.bulunanTi === st.ti && st.bulunan) || [], hedef = cift ? [tr.ans, tr.ans2] : [tr.ans], tamam = st.phase === "fb" && (cift ? hedef.every(x => bul.indexOf(x) >= 0) : st.pick === tr.ans);
+  const kutu = (x) => `<div data-btpar="${x}" style="width:${ref}px;height:${ref}px;border:3px solid #F5A524;border-radius:10px;padding:3px;box-sizing:border-box;background:#fff;${bul.indexOf(x) >= 0 ? "opacity:.35" : ""}">${btPiece(tr.k, n, x)}</div>`;
+  const piece = cift ? `<div style="display:flex;gap:6px;justify-content:center">${hedef.map(kutu).join("")}</div>` : kutu(tr.ans);
   const mini = `<div style="width:${ref}px;height:${ref}px;border:2px solid var(--line);border-radius:10px;padding:3px;box-sizing:border-box;background:#fff">${skImg(btPhotoSrc(tr.k))}</div>`;
-  const grid = `<div style="display:grid;grid-template-columns:repeat(${n}, ${cs}px);gap:3px;justify-content:center;position:relative">${Array.from({length: n * n}, (_, j) => { const mk = st.phase === "fb" ? (j === tr.ans ? " ok" : j === st.pick ? " bad" : "") : "";
-    return `<div class="wm-pic${mk}" data-mt="${j}" style="width:${cs}px;height:${cs}px;padding:0;box-sizing:border-box;overflow:hidden;position:relative">${st.phase === "fb" && j === tr.ans ? btPiece(tr.k, n, j) : tr.ghost ? btPiece(tr.k, n, j, "opacity:.22") : ""}</div>`; }).join("")}</div>`;
-  const top = `<div style="display:flex;gap:12px;justify-content:center;align-items:center;margin:0 auto 8px"><div style="text-align:center"><div style="font-size:12px;font-weight:800;color:var(--ink-soft)">resim</div>${mini}</div><div style="text-align:center"><div style="font-size:12px;font-weight:800;color:#B35C00">bu parça</div>${piece}</div></div>`;
-  const info = st.phase === "fb" ? (st.pick === tr.ans ? "<b>Buldun!</b>" : "Parçanın yeri yeşil olan kare") : "Parça <b>nereye</b> gelir? O kareye dokun";
+  const grid = `<div style="display:grid;grid-template-columns:repeat(${n}, ${cs}px);gap:3px;justify-content:center;position:relative">${Array.from({length: n * n}, (_, j) => { const acik = bul.indexOf(j) >= 0 || (st.phase === "fb" && hedef.indexOf(j) >= 0), mk = acik ? " ok" : st.phase === "fb" && j === st.pick ? " bad" : "";
+    return `<div class="wm-pic${mk}" data-mt="${j}" style="width:${cs}px;height:${cs}px;padding:0;box-sizing:border-box;overflow:hidden;position:relative">${acik ? btPiece(tr.k, n, j) : tr.ghost ? btPiece(tr.k, n, j, "opacity:.22") : ""}</div>`; }).join("")}</div>`;
+  const top = `<div style="display:flex;gap:12px;justify-content:center;align-items:center;margin:0 auto 8px"><div style="text-align:center"><div style="font-size:12px;font-weight:800;color:var(--ink-soft)">resim</div>${mini}</div><div style="text-align:center"><div style="font-size:12px;font-weight:800;color:#B35C00">${cift ? "bu iki parça" : "bu parça"}</div>${piece}</div></div>`;
+  const info = st.phase === "fb" ? (tamam ? "<b>Buldun!</b>" : cift ? "Parçaların yeri yeşil olan kareler" : "Parçanın yeri yeşil olan kare") : cift ? (bul.length ? "Bir parça kaldı: <b>nereye</b> gelir?" : "İki parça <b>nereye</b> gelir? Karelerine dokun") : "Parça <b>nereye</b> gelir? O kareye dokun";
   return { info, body: dots + (isLs ? `<div style="display:flex;gap:16px;align-items:center;justify-content:center"><div style="display:flex;flex-direction:column;gap:6px">${top.replace("display:flex;gap:12px", "display:flex;flex-direction:column;gap:8px")}</div>${grid}</div>` : top + grid) }; }
 
 /* ===================== YENİ SAYFALAR (resimsiz, 2026-11-30) ===================== */
@@ -408,14 +487,15 @@ function btTabTrials(){ const t = yzT(), c = BT_TAB[isPre() ? "pre" : "post"], R
 
 /* --- Satır–Sütun Bulmacası (← Resimli Sudoku): her satırda ve her sütunda her şekil bir kez. Okul öncesi 3 × 3, okul sonrası 4 × 4.
    Kolay: satıra bakmak yeter. Orta: satırda iki boş kare var, sütuna da bakılır. Zor: satır da sütun da tek başına yetmez, ikisi birlikte cevabı verir --- */
-const BT_SUD = { pre:{ n:3, bl:[1, 2, 3] }, post:{ n:4, bl:[2, 4, 6] } }, BT_SUDC = { daire:0, kare:1, ucgen:2, yildiz:3 };
-function btSudTrials(){ const t = yzT(), c = BT_SUD[isPre() ? "pre" : "post"], n = c.n, N = YZ_N(), out = [], sig = new Set(), I = Array.from({length: n * n}, (_, i) => i);
+/* KURAL (Satır–Sütun Bulmacası kademeli, 2026-12-30 d; kullanıcı: "Satır sütun bulmacası okul öncesine göre zor. Basitleştirelim. Okul sonrasını ona göre planlayalım"): okul öncesinde Başlangıç 2 × 2 tahtadır (iki şekil, bir boş kare: satırdaki öteki şekle bakmak yeter, iki seçenek); Orta 3 × 3 tahtada yalnız soru karesi boştur (satıra bakmak yeter, üç seçenek); Zor 3 × 3 tahtada satırda iki boş kare vardır (sütuna da bakılır). Önceden üç düzey de 3 × 3'tü ve Zor'da satır da sütun da tek başına yetmiyordu. Okul sonrası bir basamak aşağıdan başlar: Başlangıç 3 × 3 (satır + sütun birlikte), Orta 4 × 4 (satırda iki boş kare), Zor 4 × 4 (beş boş kare, satır + sütun birlikte). n: tahta boyu, bl: boş kare sayısı, m: düşünme biçimi (0 satır yeter · 1 satırda iki boş, sütun gerekir · 2 satır da sütun da tek başına yetmez) */
+const BT_SUD = { pre:{ n:[2, 3, 3], bl:[1, 1, 2], m:[0, 0, 1] }, post:{ n:[3, 4, 4], bl:[3, 3, 5], m:[2, 1, 2] } }, BT_SUDC = { daire:0, kare:1, ucgen:2, yildiz:3 };
+function btSudTrials(){ const t = yzT(), c = BT_SUD[isPre() ? "pre" : "post"], n = c.n[t], M = c.m[t], N = YZ_N(), out = [], sig = new Set(), I = Array.from({length: n * n}, (_, i) => i);
   for(let g = 0; g < 500 && out.length < N; g++){ const sym = shuffleArray(Object.keys(BT_SH)).slice(0, n), rp = shuffleArray(I.slice(0, n)), cp = shuffleArray(I.slice(0, n));
     const L = I.map(i => sym[(rp[Math.floor(i / n)] + cp[i % n]) % n]), h = Math.floor(Math.random() * n * n), hr = Math.floor(h / n), hc = h % n;
     const oth = shuffleArray(I.filter(i => i !== h)), inR = oth.filter(i => Math.floor(i / n) === hr), inC = oth.filter(i => i % n === hc), rest = oth.filter(i => Math.floor(i / n) !== hr && i % n !== hc);
-    const bl = new Set([h]); if(t >= 1) bl.add(inR[0]); if(t === 2) bl.add(inC[0]); rest.forEach(i => { if(bl.size < c.bl[t]) bl.add(i); });
+    const bl = new Set([h]); if(M >= 1) bl.add(inR[0]); if(M === 2) bl.add(inC[0]); rest.forEach(i => { if(bl.size < c.bl[t]) bl.add(i); });
     const rowG = new Set(I.filter(i => Math.floor(i / n) === hr && !bl.has(i)).map(i => L[i])), colG = new Set(I.filter(i => i % n === hc && !bl.has(i)).map(i => L[i])), uni = new Set([...rowG, ...colG]);
-    if(uni.size !== n - 1) continue; if(t >= 1 && rowG.size >= n - 1) continue; if(t === 2 && colG.size >= n - 1) continue;   /* tek doğru cevap ve seviyenin istediği düşünme */
+    if(uni.size !== n - 1) continue; if(M === 0 && rowG.size !== n - 1) continue; if(M >= 1 && rowG.size >= n - 1) continue; if(M === 2 && colG.size >= n - 1) continue;   /* tek doğru cevap ve seviyenin istediği düşünme */
     const key = L.join() + [...bl].join(); if(sig.has(key)) continue; sig.add(key);
     const grid = `<div style="display:grid;grid-template-columns:repeat(${n}, 1fr);grid-template-rows:repeat(${n}, 1fr);width:${BT_FIT};aspect-ratio:1/1;margin:0 auto;gap:2px;background:#9AA9B8;border:3px solid #1F3A5C;border-radius:8px;overflow:hidden">${I.map(i => i === h ? btHole() : bl.has(i) ? btCell("", "background:#fff") : btCell(btShp(L[i], BT_SUDC[L[i]]), "background:#fff")).join("")}</div>`;
     const q = "Her satırda ve her sütunda her şekil <b>bir kez</b> var. <b>?</b> yerine hangisi gelir?";
@@ -547,7 +627,7 @@ Object.assign(NEW_MT.build, {
 ["bttall","btfam","btplace"].forEach(k => { if(!NEW_MT_KINDS.includes(k)) NEW_MT_KINDS.push(k); });
 ["bt-tall","bt-family","bt-place"].forEach(id => { if(!MT_UNIQ_IDS.includes(id)) MT_UNIQ_IDS.push(id); });
 Object.assign(NEW_MT.start, { btplace(){ const st = mtState; st.phase = "ask"; st.pick = null; renderMtBoard(); }, bttall(){ const st = mtState; st.phase = "ask"; st.pick = null; renderMtBoard(); qzSay(st.trials[st.ti]); }, btfam(){ const st = mtState; st.phase = "ask"; st.pick = null; renderMtBoard(); qzSay(st.trials[st.ti]); } });
-Object.assign(NEW_MT.tap, { btplace: szPickTap(tr => tr.ans), bttall: szPickTap(tr => tr.ans), btfam: szPickTap(tr => tr.ans) });
+Object.assign(NEW_MT.tap, { btplace: btPlaceTap, bttall: szPickTap(tr => tr.ans), btfam: szPickTap(tr => tr.ans) });
 Object.assign(SZ_RENDER, { btplace: btPlaceRender, bttall: btTallRender, btfam: btFamRender });
 
 const BT_EX = [ ["bt-top", "Üstten Görünüş", "Üstten Bak", 7], ["bt-mirror", "Ayna Görüntüsü", "Aynaya Bak", 8], ["bt-tall", "En Uzun Kim?", "Boyları Karşılaştır", 8],
@@ -577,11 +657,11 @@ Object.assign(INSTR_SHORT, {
   "bt-mirror": [() => Q("Soldaki desen aynaya bakıyor. Aynada nasıl görünür? Aynadaki görüntüyü bul ve ona dokun.")],
   "bt-tall":   [() => Q(isPre() ? "Çocuklar yan yana duruyor. Soruyu dinle; boylarına bak ve doğru çocuğa dokun." : "Çocukların boylarına bak ya da cümleleri oku. Soruyu cevaplayan çocuğa dokun.")],
   "bt-family": [() => Q("Bu bir aile ağacı: en üstte dede ile nine, ortada çocukları ve eşleri, en altta torunlar. Soruyu oku ve ağaçta doğru kişiye dokun.")],
-  "bt-sets":   [() => Q(isPre() ? "İki halka var: biri bir renk, diğeri bir şekil için. Soruyu dinle; halkalara uyan şekli bul ve ona dokun." : "İki halka var: biri bir renk, diğeri bir şekil için. Ortaları ikisine birden uyanlar içindir. Soruyu oku ve doğru cevaba dokun.")],
+  "bt-sets":   [() => Q(isPre() ? (yzT() < 2 ? "Halkanın bir kuralı var. İçindeki şekillere bak: halkaya girecek şekli bul ve ona dokun." : "İki halka var: biri bir renk, diğeri bir şekil için. Soruyu dinle; halkalara uyan şekli bul ve ona dokun.") : "İki halka var: biri bir renk, diğeri bir şekil için. Ortaları ikisine birden uyanlar içindir. Soruyu oku ve doğru cevaba dokun.")],
   "bt-sentence": [() => Q(isPre() ? "Cümleyi dinle: kedi ve top nerede? Cümleye uyan resme dokun." : "Cümleyi oku: kedi ve top nerede? Cümleye uyan resme dokun.")],
   "bt-zoom":   [() => Q("Büyüteçte bir resmin küçük bir parçası var. Bu parça hangi resimden? Doğru resme dokun.")],
   "bt-patch":  [() => Q("Resimden bir kare çıkarılmış. Boşluğa uyan parçayı bul ve ona dokun.")],
-  "bt-place":  [() => Q("Üstte resim ve bir parçası var. Parça resmin neresinden? Alttaki ızgarada doğru kareye dokun.")],
+  "bt-place":  [() => Q(isPre() && yzT() === 2 ? "Üstte resim ve iki parçası var. Parçalar resmin neresinden? Alttaki ızgarada iki parçanın karesine de dokun." : "Üstte resim ve bir parçası var. Parça resmin neresinden? Alttaki ızgarada doğru kareye dokun.")],
   "bt-graph":  [() => Q("Grafikte her resim bir oyuncak. Satırlardaki resimleri say, soruyu dinle ve doğru cevaba dokun.")],
   "bt-table":  [() => Q("Tabloda her satırın bir rengi, her sütunun bir şekli var. Boş kareye hangi şekil, hangi renkte gelir? Ona dokun.")],
   "bt-sudoku": [() => Q("Her satırda ve her sütunda her şekil bir kez olur. Soru işaretinin yerine gelen şekli bul ve ona dokun.")],
