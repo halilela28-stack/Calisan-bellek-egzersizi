@@ -532,8 +532,8 @@ const EL_IMG_AR = { kel_sari:225/300, kel_kirmizi:225/300, kel_mavi:225/300, kel
 const EL_KEL = [["kel_sari","sarı"], ["kel_kirmizi","kırmızı"], ["kel_mavi","mavi"], ["kel_yesil","yeşil"], ["kel_mor","mor"]];
 const elDefs = (keys) => `<defs>${keys.map(k => `<image id="elI_${k}" href="${elImg(k)}" width="100" height="${elF(100 * EL_IMG_AR[k])}" preserveAspectRatio="none"/>`).join("")}</defs>`;
 /* Kelebekleri Yakala (elfly) */
-function elFlyTrials(){ if(!EL_KEL.every(([k]) => elImg(k))) return []; const t = yzT(), pre = isPre(), col = pre ? t === 2 : true;
-  return Array.from({length: EL_N(true)}, () => ({ col: col ? randomItem(EL_KEL) : null, m: elTier([4, 5, 5], [5, 6, 7]), n: elTier([3, 4, 5], [4, 5, 6]), v: elTier([9, 13, 16], [13, 17, 22]), r: elTier([12, 10.5, 9.5], [10.5, 9, 7.5]) })); }
+function elFlyTrials(){ if(!EL_KEL.every(([k]) => elImg(k))) return []; const t = yzT(), pre = isPre(), col = pre ? t === 2 : true, rc = mkCycle(EL_KEL.map((_, i) => i));   /* KURAL (bir oyunda aynı soru iki kez gelmez, 2026-12-31 b; varyasyon denetimi): Kelebekleri Yakala'da turların hedef rengi desteden gelir — iki – dört turluk oyunda aynı renk iki kez istenmez (önce her tur rastgeleydi) */
+  return Array.from({length: EL_N(true)}, () => ({ col: col ? EL_KEL[rc()] : null, m: elTier([4, 5, 5], [5, 6, 7]), n: elTier([3, 4, 5], [4, 5, 6]), v: elTier([9, 13, 16], [13, 17, 22]), r: elTier([12, 10.5, 9.5], [10.5, 9, 7.5]) })); }
 function elFlyNew(tr, st, i){ const need = tr.col && !st.B.some((b, j) => j !== i && b && b.c === tr.col[0]), c = need || (tr.col && Math.random() < .45) ? tr.col[0] : randomItem(EL_KEL)[0], a = Math.random() * Math.PI * 2;
   return { c, x: tr.r + Math.random() * (100 - 2 * tr.r), y: tr.r + Math.random() * (100 - 2 * tr.r), a, ph: Math.random() * 6 }; }
 function elFlyRender(st, W, H, isLs){ const tr = st.trials[st.ti], dots = yzDots(st), side = elSide(W, H, isLs);
