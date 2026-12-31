@@ -16,28 +16,44 @@ const ppImgTag = (k, sz, extra) => `<img src="${ppSrc(k)}" alt="" draggable="fal
 /* --- Hangi Kapının Arkasında? (Yirmi Soru'dan uyarlama: soru sorarak eleme yerine ipuçlarıyla eleme). Renkli kapıların arkasında hayvanlar saklı; ipuçları hem okunur hem resimle gösterilir.
    İpucu türleri: "X, şu kapının arkasında değil" · "X, Y'nin hemen sağında" · "X en sağda / en solda". Sorulan hayvanın yeri ipuçlarıyla tek türlü belirlenir; Orta ve Zor'da tek ipucu yetmez --- */
 const PP_AN = [ { k:"cat", n:"kedi", g:"kedinin" }, { k:"dog", n:"köpek", g:"köpeğin" }, { k:"rabbit", n:"tavşan", g:"tavşanın" }, { k:"fish", n:"balık", g:"balığın" } ];
-const PP_DOOR = { pre:{ n:[2, 3, 3], c:[1, 2, 3] }, post:{ n:[3, 3, 4], c:[2, 3, 4] } };
+/* KURAL (Hangi Kapının Arkasında? kademeli, 2026-12-31 a; kullanıcı: "okul öncesi seviyesinde zorluk düzeylerini seviyelere göre düşür. Okul sonrası seviyesini bu duruma göre dengele"):
+   önceden okul öncesi Başlangıç'ta bile ipucu BAŞKA hayvan için ve olumsuzdu ("Köpek kırmızı kapının arkasında değil" → kedi nerede?: iki adımlı çıkarım), Orta ve Zor'da üç kapıda karışık ipuçları birlikte düşünülüyordu.
+   • Okul öncesi Başlangıç (m 0): iki kapı, tek ipucu, ipucu SORULAN hayvan için: "Kedi kırmızı kapının arkasında değil." → öteki kapı (tek adım).
+   • Orta (m 1): üç kapı, iki ipucu, ikisi de sorulan hayvan için ve olumsuz: iki kapı elenir, kalan kapı cevaptır (yalnız eleme).
+   • Zor (m 2): üç kapı, iki ipucu: biri başka bir hayvanın YERİNİ söyler ("Köpek mavi kapının arkasında." / "Köpek en soldaki kapıda."), öteki sorulan hayvan için bir kapıyı eler — iki ipucu birlikte düşünülür.
+   • Okul sonrası (m 3): Başlangıç üç kapı iki ipucu, Orta üç kapı üç ipucu, Zor dört kapı dört ipucu; her düzeyde tek ipucu yetmez (önceden Başlangıç'ta tek ipucu yetebiliyordu). İpucu türleri: "değil" · "arkasında" · "hemen sağında" · "en sağda / en solda".
+   Her soruda sorulan hayvanın yeri ipuçlarıyla tek türlü belirlenir; sorulan hayvan ve doğru kapının yeri desteden gelir */
+const PP_DOOR = { pre:{ n:[2, 3, 3], c:[1, 2, 2], m:[0, 1, 2] }, post:{ n:[3, 3, 4], c:[2, 3, 4], m:[3, 3, 3] } };
 const ppDoorSvg = (col, sz, mark) => `<svg viewBox="0 0 60 90" style="width:${sz};height:auto;display:block;margin:auto"><rect x="6" y="4" width="48" height="82" rx="6" fill="${col}" stroke="#1F3A5C" stroke-width="3"/><rect x="13" y="12" width="34" height="28" rx="3" fill="rgba(255,255,255,.28)"/><rect x="13" y="48" width="34" height="30" rx="3" fill="rgba(255,255,255,.18)"/><circle cx="45" cy="47" r="3.6" fill="#FFD54A" stroke="#1F3A5C" stroke-width="1.5"/>${mark || ""}</svg>`;
 function ppPerms(n){ const r = []; const go = (a, rest) => { if(!rest.length) return r.push(a); rest.forEach((x, i) => go(a.concat([x]), rest.filter((_, j) => j !== i))); }; go([], Array.from({length: n}, (_, i) => i)); return r; }
-function ppDoorTrials(){ const t = yzT(), c = PP_DOOR[isPre() ? "pre" : "post"], n = c.n[t], C = c.c[t], N = YZ_N(), out = [], sig = new Set(), P = ppPerms(n);
-  const ok = (p, cl) => { const pos = (a) => p.indexOf(a); return cl.type === "not" ? pos(cl.a) !== cl.d : cl.type === "right" ? pos(cl.a) === pos(cl.b) + 1 : cl.type === "end" ? pos(cl.a) === (cl.side ? n - 1 : 0) : true; };
-  for(let g = 0; g < 600 && out.length < N; g++){ const doors = shuffleArray([0, 1, 2, 3]).slice(0, n), an = shuffleArray([0, 1, 2, 3]).slice(0, n), sol = shuffleArray(an.slice()), ask = randomItem(an);   /* sol[i] = i. kapının arkasındaki hayvan */
-    const cand = []; an.forEach(a => { for(let d = 0; d < n; d++) if(sol.indexOf(a) !== d) cand.push({ type:"not", a, d }); });
-    if(n >= 3) an.forEach(a => an.forEach(b => { if(a !== b && sol.indexOf(a) === sol.indexOf(b) + 1) cand.push({ type:"right", a, b }); }));
-    if(n >= 3) an.forEach(a => { const p = sol.indexOf(a); if(p === 0) cand.push({ type:"end", a, side:0 }); if(p === n - 1) cand.push({ type:"end", a, side:1 }); });
-    const cl = shuffleArray(cand).filter(x => !(x.type === "end" && x.a === ask)).slice(0, C), fits = P.map(p => p.map(i => an[i])).filter(p => cl.every(x => ok(p, x)));
-    const where = new Set(fits.map(p => p.indexOf(ask))); if(where.size !== 1) continue;
-    if(t >= 1 && cl.some(x => new Set(P.map(p => p.map(i => an[i])).filter(p => ok(p, x)).map(p => p.indexOf(ask))).size === 1)) continue;   /* tek ipucu yetmesin: ipuçları birlikte düşünülür */
-    const key = sol.join() + doors.join() + ask; if(sig.has(key)) continue; sig.add(key);
+function ppDoorTrials(){ const t = yzT(), c = PP_DOOR[isPre() ? "pre" : "post"], n = c.n[t], C = c.c[t], M = c.m[t], N = YZ_N(), out = [], sig = new Set(), P = ppPerms(n), askC = mkCycle([0, 1, 2, 3]), yerC = mkCycle([...Array(n).keys()]);
+  const ok = (p, cl) => { const pos = (a) => p.indexOf(a); return cl.type === "not" ? pos(cl.a) !== cl.d : cl.type === "at" ? pos(cl.a) === cl.d : cl.type === "right" ? pos(cl.a) === pos(cl.b) + 1 : cl.type === "end" ? pos(cl.a) === (cl.side ? n - 1 : 0) : true; };
+  let hedef = yerC(), ask = askC();   /* sorulan hayvan ve doğru kapının yeri desteden gelir; soru tutmazsa aynı hayvan ve yerle yeniden denenir */
+  for(let g = 0; g < 3000 && out.length < N; g++){ const doors = shuffleArray([0, 1, 2, 3]).slice(0, n), an = [ask].concat(shuffleArray([0, 1, 2, 3].filter(x => x !== ask)).slice(0, n - 1)), yer = hedef, sol = shuffleArray(an.slice(1)); sol.splice(yer, 0, ask);   /* sol[i] = i. kapının arkasındaki hayvan */
+    let cl;
+    if(M === 0) cl = [{ type:"not", a: ask, d: 1 - yer }];
+    else if(M === 1) cl = shuffleArray([...Array(n).keys()].filter(d => d !== yer)).map(d => ({ type:"not", a: ask, d }));
+    else if(M === 2){ const b = randomItem(an.filter(x => x !== ask)), pb = sol.indexOf(b), kalan = [...Array(n).keys()].filter(d => d !== yer && d !== pb)[0], uc = pb === 0 || pb === n - 1;
+      cl = shuffleArray([uc && Math.random() < 0.5 ? { type:"end", a: b, side: pb === 0 ? 0 : 1 } : { type:"at", a: b, d: pb }, { type:"not", a: ask, d: kalan }]); }
+    else { const cand = []; an.forEach(a => { for(let d = 0; d < n; d++) if(sol.indexOf(a) !== d) cand.push({ type:"not", a, d }); });
+      an.forEach(a => an.forEach(b => { if(a !== b && sol.indexOf(a) === sol.indexOf(b) + 1) cand.push({ type:"right", a, b }); }));
+      an.forEach(a => { const p = sol.indexOf(a); if(a !== ask && p === 0) cand.push({ type:"end", a, side:0 }); if(a !== ask && p === n - 1) cand.push({ type:"end", a, side:1 }); if(a !== ask) cand.push({ type:"at", a, d: p }); });
+      cl = shuffleArray(cand).slice(0, C); if(cl.filter(x => x.type === "at" || x.type === "end").length > 1 && n < 4) continue;   /* üç kapıda iki hayvanın yeri söylenirse soru kendiliğinden çözülür */ }
+    const hepsi = P.map(p => p.map(i => an[i])), fits = hepsi.filter(p => cl.every(x => ok(p, x)));
+    const where = new Set(fits.map(p => p.indexOf(ask))); if(where.size !== 1 || !where.has(yer)) continue;
+    if(M >= 2 && cl.some(x => new Set(hepsi.filter(p => ok(p, x)).map(p => p.indexOf(ask))).size === 1)) continue;   /* tek ipucu yetmesin: ipuçları birlikte düşünülür */
+    if(M === 3 && cl.length > 1 && cl.some((x, i) => new Set(hepsi.filter(p => cl.every((y, j) => j === i || ok(p, y))).map(p => p.indexOf(ask))).size === 1)) continue;   /* boşa ipucu olmaz: her ipucu gereklidir */
+    const key = sol.join() + doors.join() + ask + cl.map(x => x.type + x.a + (x.d != null ? x.d : "") + (x.b != null ? x.b : "")).sort().join(); if(sig.has(key)) continue;
     const A = (i) => PP_AN[i], dr = (d) => PP_CN[doors[d]];
-    const txt = cl.map(x => x.type === "not" ? `${szCap(A(x.a).n)} ${dr(x.d)} kapının arkasında değil.` : x.type === "right" ? `${szCap(A(x.a).n)}, ${A(x.b).g} hemen sağındaki kapıda.` : `${szCap(A(x.a).n)} en ${x.side ? "sağdaki" : "soldaki"} kapıda.`);
+    const txt = cl.map(x => x.type === "not" ? `${szCap(A(x.a).n)} ${dr(x.d)} kapının arkasında değil.` : x.type === "at" ? `${szCap(A(x.a).n)} ${dr(x.d)} kapının arkasında.` : x.type === "right" ? `${szCap(A(x.a).n)}, ${A(x.b).g} hemen sağındaki kapıda.` : `${szCap(A(x.a).n)} en ${x.side ? "sağdaki" : "soldaki"} kapıda.`);
+    const soz = txt.slice().sort().join(" ") + A(ask).n; if(sig.has(soz)) continue; sig.add(key); sig.add(soz);   /* okunan ipuçları aynı olan soru turda iki kez gelmez */
     const mini = (i) => `<span style="display:inline-block;width:34px;height:34px;vertical-align:middle">${ppImgTag(A(i).k, "34px")}</span>`, dmini = (d) => `<span style="display:inline-block;width:22px;vertical-align:middle">${ppDoorSvg(PP_COL[doors[d]], "22px")}</span>`;
-    const vis = cl.map(x => x.type === "not" ? `${mini(x.a)}<b style="color:#C62828;font-size:20px;margin:0 4px">✗</b>${dmini(x.d)}` : x.type === "right" ? `<span style="display:inline-flex;gap:2px;padding:2px 6px;border:2px solid #9FB3C8;border-radius:8px;background:#fff">${mini(x.b)}${mini(x.a)}</span><b style="font-size:13px;margin-left:4px">yan yana</b>` : `${x.side ? "" : `<b style="font-size:18px">⇤</b>`}${mini(x.a)}${x.side ? `<b style="font-size:18px">⇥</b>` : ""}<b style="font-size:13px;margin-left:4px">en ${x.side ? "sağda" : "solda"}</b>`);
+    const vis = cl.map(x => x.type === "not" ? `${mini(x.a)}<b style="color:#C62828;font-size:20px;margin:0 4px">✗</b>${dmini(x.d)}` : x.type === "at" ? `${mini(x.a)}<b style="color:#1B8A4B;font-size:20px;margin:0 4px">✓</b>${dmini(x.d)}` : x.type === "right" ? `<span style="display:inline-flex;gap:2px;padding:2px 6px;border:2px solid #9FB3C8;border-radius:8px;background:#fff">${mini(x.b)}${mini(x.a)}</span><b style="font-size:13px;margin-left:4px">yan yana</b>` : `${x.side ? "" : `<b style="font-size:18px">⇤</b>`}${mini(x.a)}${x.side ? `<b style="font-size:18px">⇥</b>` : ""}<b style="font-size:13px;margin-left:4px">en ${x.side ? "sağda" : "solda"}</b>`);
     const stim = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">
       <div style="display:flex;justify-content:center;gap:10px">${doors.map(d => `<div style="width:44px">${ppDoorSvg(PP_COL[d], "44px")}</div>`).join("")}</div>
       <div style="display:flex;flex-direction:column;gap:4px;align-items:stretch;max-width:340px">${cl.map((x, i) => `<div style="display:flex;align-items:center;gap:6px;background:#F4F7FB;border-radius:10px;padding:3px 8px"><span style="flex:0 0 auto;display:flex;align-items:center">${vis[i]}</span><span style="font-size:13px;font-weight:700;color:#1C2B39;line-height:1.25">${txt[i]}</span></div>`).join("")}</div></div>`;
-    const right = [...where][0], q = `<b>${szCap(A(ask).n)}</b> hangi kapının arkasında?`;
-    out.push(qzMake(stim, [right].concat(Array.from({length: n}, (_, d) => d).filter(d => d !== right)).map(d => ppDoorSvg(PP_COL[doors[d]], "62%")), 0, { raw:true, prompt: q, say: txt.join(" ") + " " + szCap(A(ask).n) + " hangi kapının arkasında?", replay:true, ppAns: right })); }
+    const q = `<b>${szCap(A(ask).n)}</b> hangi kapının arkasında?`;
+    out.push(qzMake(stim, [yer].concat(Array.from({length: n}, (_, d) => d).filter(d => d !== yer)).map(d => ppDoorSvg(PP_COL[doors[d]], "62%")), 0, { raw:true, prompt: q, say: txt.join(" ") + " " + szCap(A(ask).n) + " hangi kapının arkasında?", replay:true, ppAns: yer, ppIpucu: cl.map(x => x.type), ppM: M })); hedef = yerC(); ask = askC(); }
   return out; }
 
 /* --- Eksik Malzeme: bir iş için gerekenlerden biri masada yok; eksik olanı bul. Kolay: iki parçalı işler. Orta: üç parçalı. Zor: masada işe yaramayan bir eşya da var, seçeneklerde masadakiler de bulunur --- */
@@ -116,15 +132,25 @@ function ppLgTrials(){ const t = yzT(), K = PP_LG.k[t], ops = PP_LG.ops[t], N = 
 /* ===================== KENDİNİ DENETLEME ===================== */
 /* --- Kaç Hamlede Biter? (Bilişsel Tahmin'den uyarlama: sayıyı tahmin etmek yerine adımları önceden hesaplamak). Kurbağa taşlarda hep aynı sayıda atlar; çiçeğe kaç zıplamada varır?
    Kolay: birer atlar. Orta: ikişer. Zor: üçer, ve okul sonrasında yol daha uzun --- */
-const PP_FROG = { pre:{ j:[[1], [1, 2], [2, 3]], L:[[3, 6], [4, 8], [6, 12]] }, post:{ j:[[2], [2, 3], [3, 4, 5]], L:[[6, 16], [6, 15], [10, 21]] } };   /* KURAL (Kaç Hamlede Biter? tekrarsız, 2026-12-03; Planlama ve Problem Çözme denetimi): her düzeyde turdaki soru sayısı kadar ayrı (atlayış, yol uzunluğu) çifti var; turda aynı soru iki kez gelmez — önceden okul sonrası her düzeyde yalnız 3 ayrı yol vardı, 6–10 soruluk turda aynı soru 2–3 kez geliyordu. Orta'da ikişer ya da üçer, Zor'da üçer, dörder ya da beşer atlar */
-function ppFrogTrials(){ const t = yzT(), c = PP_FROG[isPre() ? "pre" : "post"], [lo, hi] = c.L[t], K = isPre() ? [2, 3, 3][t] : [3, 4, 4][t], N = YZ_N(), out = [], sig = new Set();
-  for(let g = 0; g < 400 && out.length < N; g++){ const J = randomItem(c.j[t]), steps = Math.ceil(lo / J) + Math.floor(Math.random() * (Math.floor(hi / J) - Math.ceil(lo / J) + 1)), L = steps * J; if(L < lo || L > hi || sig.has(J + ":" + L) && g < 300) continue; sig.add(J + ":" + L);
-    const w = Math.min(28, Math.floor(300 / (L + 1))), gap = 3, Wd = (L + 1) * (w + gap) + 20, cy = 54;
+/* KURAL (Kaç Hamlede Biter? tekrarsız, 2026-12-03; Planlama ve Problem Çözme denetimi): her düzeyde turdaki soru sayısı kadar ayrı (atlayış, yol uzunluğu) çifti var; turda aynı soru iki kez gelmez.
+   KURAL (Kaç Hamlede Biter? kademeli, 2026-12-31 a; kullanıcı: "düzeylere göre zorluğunu okul öncesi ve okul sonrasında yeniden gözden geçir. Okul öncesinde basitleştir biraz. Okul sonrasını ona göre dengele"):
+   • Okul öncesi Başlangıç: birer birer atlar, yol 2–6 taş, bütün zıplayışlar çizilidir (zıplayışları saymak yeter), iki seçenek.
+   • Orta: birer (5–7 taş) ya da ikişer (4–8 taş) atlar; bütün zıplayışlar çizilidir, üç seçenek.
+   • Zor: ikişer (4–10 taş) ya da üçer (6–9 taş) atlar; yalnız İLK zıplayış çizilidir — gerisini çocuk kendi hesaplar (önceden yol 12 taşa çıkıyordu).
+   • Okul sonrası: Başlangıç ikişer–üçer 6–12 taş (önceden yalnız ikişer, 16 taşa kadar), Orta ikişer–üçer–dörder 8–16 taş, Zor üçer–dörder–beşer 10–21 taş; hep yalnız ilk zıplayış çizilidir.
+   L: [atlayış, en kısa yol, en uzun yol]; hep: bütün zıplayışlar çizilsin mi */
+const PP_FROG = { pre:{ L:[[[1, 2, 6]], [[1, 5, 7], [2, 4, 8]], [[2, 4, 10], [3, 6, 9]]], hep:[true, true, false], K:[2, 3, 3] }, post:{ L:[[[2, 6, 12], [3, 6, 12]], [[2, 8, 16], [3, 9, 15], [4, 8, 16]], [[3, 12, 21], [4, 12, 20], [5, 10, 20]]], hep:[false, false, false], K:[3, 4, 4] } };
+function ppFrogTrials(){ const t = yzT(), c = PP_FROG[isPre() ? "pre" : "post"], K = c.K[t], hep = c.hep[t], N = YZ_N(), out = [];
+  const cift = []; c.L[t].forEach(([J, lo, hi]) => { for(let L = lo; L <= hi; L++) if(L % J === 0) cift.push([J, L]); });
+  const jc = mkCycle(c.L[t].map(x => x[0])), kalan = shuffleArray(cift.slice());
+  for(let g = 0; g < 200 && out.length < N && kalan.length; g++){ const Jh = jc(); let ix = kalan.findIndex(x => x[0] === Jh); if(ix < 0) ix = 0; const [J, L] = kalan.splice(ix, 1)[0], steps = L / J;   /* atlayış sayıları turda dengeli sırayla gelir */
+    const w = Math.min(28, Math.floor(300 / (L + 1))), gap = 3, Wd = (L + 1) * (w + gap) + 20, cy = 54, X = (i) => 10 + i * (w + gap) + w / 2;
     let svg = `<rect x="0" y="${cy - 14}" width="${Wd}" height="40" rx="12" fill="#BFE3F5"/>`;
-    for(let i = 0; i <= L; i++){ const x = 10 + i * (w + gap) + w / 2; svg += `<ellipse cx="${x}" cy="${cy + 6}" rx="${w / 2}" ry="${w / 3.4}" fill="${i === L ? "#FFD7E5" : "#8FBF6A"}" stroke="#4E7A35" stroke-width="1.5"/>`; if(i === L) svg += `<circle cx="${x}" cy="${cy + 2}" r="${w / 4}" fill="#E5487B"/>`; }
-    const x0 = 10 + w / 2, x1 = 10 + J * (w + gap) + w / 2; svg += `<path d="M${x0} ${cy - 6}Q${(x0 + x1) / 2} ${cy - 40} ${x1} ${cy - 6}" fill="none" stroke="#1F3A5C" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ppAr)"/><circle cx="${x0}" cy="${cy - 2}" r="${w / 2.6}" fill="#3FA34D" stroke="#1F3A5C" stroke-width="1.5"/><circle cx="${x0 - w / 7}" cy="${cy - 6}" r="2" fill="#fff"/><circle cx="${x0 + w / 7}" cy="${cy - 6}" r="2" fill="#fff"/>`;
-    const stim = `<div style="width:min(92vw, 380px);margin:0 auto"><svg viewBox="0 0 ${Wd} 80" style="width:100%;height:auto;display:block"><defs><marker id="ppAr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F3A5C"/></marker></defs>${svg}</svg></div>`;
-    const near = shuffleArray([steps - 2, steps - 1, steps + 1, steps + 2, L].filter(v => v > 0 && v !== steps)); const dis = [...new Set(near)].slice(0, K - 1); if(dis.length < K - 1) continue;
+    for(let i = 0; i <= L; i++){ const x = X(i); svg += `<ellipse cx="${x}" cy="${cy + 6}" rx="${w / 2}" ry="${w / 3.4}" fill="${i === L ? "#FFD7E5" : "#8FBF6A"}" stroke="#4E7A35" stroke-width="1.5"/>`; if(i === L) svg += `<circle cx="${x}" cy="${cy + 2}" r="${w / 4}" fill="#E5487B"/>`; }
+    const x0 = X(0); for(let z = 0; z < (hep ? steps : 1); z++){ const a = X(z * J), b = X((z + 1) * J); svg += `<path data-zipla="1" d="M${a} ${cy - 6}Q${(a + b) / 2} ${cy - (J === 1 ? 30 : 40)} ${b} ${cy - 6}" fill="none" stroke="#1F3A5C" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ppAr)"/>`; }
+    svg += `<circle cx="${x0}" cy="${cy - 2}" r="${w / 2.6}" fill="#3FA34D" stroke="#1F3A5C" stroke-width="1.5"/><circle cx="${x0 - w / 7}" cy="${cy - 6}" r="2" fill="#fff"/><circle cx="${x0 + w / 7}" cy="${cy - 6}" r="2" fill="#fff"/>`;
+    const stim = `<div data-frog="${J}:${L}" style="width:min(92vw, 380px);margin:0 auto"><svg viewBox="0 0 ${Wd} 80" style="width:100%;height:auto;display:block"><defs><marker id="ppAr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F3A5C"/></marker></defs>${svg}</svg></div>`;
+    const near = shuffleArray([steps - 2, steps - 1, steps + 1, steps + 2].concat(J > 1 ? [L] : []).filter(v => v > 0 && v !== steps)); const dis = [...new Set(near)].slice(0, K - 1); if(dis.length < K - 1) continue;
     const q = `Kurbağa her zıplayışta <b>${J} taş</b> ilerler. Çiçeğe <b>kaç zıplamada</b> varır?`;
     out.push(qzMake(stim, [steps].concat(dis).map(String), 0, { raw:true, text:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay:true, ppAns: steps })); }
   return out; }
@@ -155,7 +181,14 @@ function ppRuleTrials(){ const t = yzT(), c = PP_RL[isPre() ? "pre" : "post"], n
 /* ===================== PLANLAMA ===================== */
 /* --- İki Hedefli Labirent (Labirent'ten uyarlama: yolu çizmek yerine yolları değerlendirmek; iki hedef sırayla). Çocuk önce anahtarı alıp sonra kapıya gitmeli; hangi yol doğru?
    Çeldiriciler: anahtarı almadan kapıya giden · önce kapıya giden · duvardan geçen yol. Zor'da doğru iki yoldan kısa olanı seçilir --- */
-const PP_MZ = { pre:{ n:[4, 5, 5], w:[3, 5, 6], k:[2, 3, 3], short:[false, false, true] }, post:{ n:[5, 5, 6], w:[5, 6, 8], k:[3, 3, 4], short:[false, true, true] } };
+/* KURAL (İki Hedefli Labirent kademeli, 2026-12-31 a; kullanıcı: "okul öncesi ve okul sonrası zorluk seviyelerini zorluk düzeylerine göre gözden geçirelim. Okul öncesi düzey oldukça zor. Okul sonrasını da buna göre planlayalım"):
+   önceden okul öncesi Başlangıç 4×4 (3 duvar), Orta ve Zor 5×5 (5–6 duvar) idi ve Zor'da "doğru yollardan en kısası" soruluyordu.
+   • Okul öncesi Başlangıç: 3×3 kare, tek duvar, iki seçenek; yanlış yol ya anahtarı almadan kapıya gider ya da anahtarda kalır (tek bakışta görülen hata).
+   • Orta: 4×4 kare, iki duvar, üç seçenek; yanlışlar: anahtarsız yol, anahtarda kalan yol, duvardan geçen yol.
+   • Zor: 4×4 kare, üç duvar, üç seçenek; bunlara "önce kapı, sonra anahtar" yolu da katılır. Okul öncesinde "en kısa yol" sorulmaz.
+   • Okul sonrası: Başlangıç 5×5 dört duvar üç seçenek; Orta 5×5 altı duvar, doğru yollardan en kısası; Zor 6×6 sekiz duvar, dört seçenek, en kısası.
+   tip: o düzeyde çıkabilecek yanlış yol türleri (a: anahtarsız, y: anahtarda kalır, d: duvardan geçer, k: önce kapı) */
+const PP_MZ = { pre:{ n:[3, 4, 4], w:[1, 2, 3], k:[2, 3, 3], short:[false, false, false], tip:["ay", "ayd", "aydk"] }, post:{ n:[5, 5, 6], w:[4, 6, 8], k:[3, 3, 4], short:[false, true, true], tip:["aydk", "aydk", "aydk"] } };
 function ppBfs(n, wall, a, b){ const prev = new Map([[a, -1]]), Q = [a]; while(Q.length){ const u = Q.shift(); if(u === b) break; const x = u % n, y = Math.floor(u / n); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const X = x + dx, Y = y + dy, v = Y * n + X; if(X < 0 || Y < 0 || X >= n || Y >= n || wall.has(v) || prev.has(v)) return; prev.set(v, u); Q.push(v); }); }
   if(!prev.has(b)) return null; const p = []; for(let u = b; u !== -1; u = prev.get(u)) p.unshift(u); return p; }
 function ppMzSvg(n, wall, s, k, d, path, col, sz){ const u = 20; let r = `<rect x="0" y="0" width="${n * u}" height="${n * u}" rx="4" fill="#FFFDF7" stroke="#1F3A5C" stroke-width="2"/>`;
@@ -166,7 +199,7 @@ function ppMzSvg(n, wall, s, k, d, path, col, sz){ const u = 20; let r = `<rect 
   r += ic(k, `<circle cx="7" cy="10" r="4.2" fill="#F5B700" stroke="#1F3A5C" stroke-width="1.3"/><path d="M11 10H18M15.5 10V13.5M17.5 10V12.5" stroke="#1F3A5C" stroke-width="1.8" stroke-linecap="round"/>`);
   r += ic(d, `<rect x="4" y="2" width="12" height="16" rx="2" fill="#2F6FDE" stroke="#1F3A5C" stroke-width="1.3"/><circle cx="13" cy="10.5" r="1.2" fill="#FFD54A"/>`);
   return `<svg viewBox="-2 -2 ${n * u + 4} ${n * u + 4}" style="width:${sz};height:${sz};display:block;margin:auto">${r}</svg>`; }
-function ppMzTrials(){ const t = yzT(), c = PP_MZ[isPre() ? "pre" : "post"], n = c.n[t], Wn = c.w[t], K = c.k[t], sh = c.short[t], N = YZ_N(), out = [], sig = new Set(), I = Array.from({length: n * n}, (_, i) => i);
+function ppMzTrials(){ const t = yzT(), c = PP_MZ[isPre() ? "pre" : "post"], n = c.n[t], Wn = c.w[t], K = c.k[t], sh = c.short[t], tip = c.tip[t], N = YZ_N(), out = [], sig = new Set(), I = Array.from({length: n * n}, (_, i) => i);
   for(let g = 0; g < 600 && out.length < N; g++){ const [s, k, d] = shuffleArray(I).slice(0, 3); const wall = new Set(shuffleArray(I.filter(i => ![s, k, d].includes(i))).slice(0, Wn));
     /* KURAL (labirentte yol çizimi tek anlamlıdır, 2026-12-04; kullanıcı bildirimi — anahtar ve kapı çocuğun dibindeyken doğru yol çocuktan iki yana çıkan iki kısa çizgiydi, yanlış seçenek ise "önce anahtar, sonra kapı" gibi görünüyordu): çizgi sırayı göstermez; sıra ancak çizgi çocuktan başlayıp hiçbir kareden iki kez geçmeden ilerlerse okunur. Bu yüzden (1) çocuk, anahtar ve kapı birbirine bitişik olmaz (her parça görünür uzunluktadır); (2) doğru yol anahtara giderken kapıdan geçmez ve hiçbir kareden iki kez geçmez; (3) çeldirici yollar da hiçbir kareden iki kez geçmez — "önce kapı" yolu kapıdan anahtara geri dönmeden gider; (4) seçeneklerin çizimleri birbirinden farklıdır */
     const man = (a, b) => Math.abs(a % n - b % n) + Math.abs(Math.floor(a / n) - Math.floor(b / n)); if(man(s, k) < 2 || man(k, d) < 2 || man(s, d) < 2) continue;
@@ -174,10 +207,11 @@ function ppMzTrials(){ const t = yzT(), c = PP_MZ[isPre() ? "pre" : "post"], n =
     const sk = ppBfs(n, new Set([...wall, d]), s, k), kd = sk && ppBfs(n, new Set([...wall, ...sk.slice(0, -1)]), k, d), sd = ppBfs(n, new Set([...wall, k]), s, d), dk = sd && ppBfs(n, new Set([...wall, ...sd.slice(0, -1)]), d, k); if(!sk || !kd || !sd) continue;
     const good = sk.concat(kd.slice(1)); if(!simple(good)) continue;
     const cand = [];
-    cand.push(sd);                                  /* anahtarı almadan kapıya */
-    if(dk) cand.push(sd.concat(dk.slice(1)));       /* önce kapı, sonra anahtar (geri dönmeden) */
-    { const wl = [...wall].filter(w => { const x = w % n, y = Math.floor(w / n); return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => good.includes((y + dy) * n + x + dx) && x + dx >= 0 && x + dx < n); });   /* duvardan geçen kısa yol */
-      const w0 = randomItem(wl); if(w0 !== undefined){ const w2 = new Set(wall); w2.delete(w0); const a = ppBfs(n, w2, s, k), b = ppBfs(n, w2, k, d); if(a && b){ const p = a.concat(b.slice(1)); if(p.includes(w0) && simple(p)) cand.push(p); } } }
+    if(tip.includes("a")) cand.push(Object.assign(sd.slice(), { tip:"a" }));                       /* anahtarı almadan kapıya */
+    if(tip.includes("y")) cand.push(Object.assign(sk.slice(), { tip:"y" }));                       /* anahtarı alır ama kapıya varmaz (İki Hedefli Labirent kademeli kuralı) */
+    if(dk && tip.includes("k")) cand.push(Object.assign(sd.concat(dk.slice(1)), { tip:"k" }));     /* önce kapı, sonra anahtar (geri dönmeden) */
+    if(tip.includes("d")){ const wl = [...wall].filter(w => { const x = w % n, y = Math.floor(w / n); return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => good.includes((y + dy) * n + x + dx) && x + dx >= 0 && x + dx < n); });   /* duvardan geçen kısa yol */
+      const w0 = randomItem(wl); if(w0 !== undefined){ const w2 = new Set(wall); w2.delete(w0); const a = ppBfs(n, w2, s, k), b = ppBfs(n, w2, k, d); if(a && b){ const p = a.concat(b.slice(1)); if(p.includes(w0) && simple(p)) cand.push(Object.assign(p, { tip:"d" })); } } }
     let ans = good, extra = [];
     if(sh){ /* Zor: uzun ama doğru bir yol da var */ const mids = shuffleArray(I.filter(i => !wall.has(i) && ![s, k, d].includes(i) && !good.includes(i))); let longP = null;
       for(const m of mids.slice(0, 12)){ const a = ppBfs(n, wall, s, m), b = a && ppBfs(n, wall, m, k); if(a && b){ const p = a.concat(b.slice(1), kd.slice(1)); if(p.length > good.length + 1 && simple(p) && !p.slice(0, p.indexOf(k)).includes(d)){ longP = p; break; } } }
@@ -187,7 +221,7 @@ function ppMzTrials(){ const t = yzT(), c = PP_MZ[isPre() ? "pre" : "post"], n =
     const pool = []; extra.concat(shuffleArray(cand)).forEach(p => { if(p.join() !== ans.join() && fark(p, ans) >= 2 && pool.every(q => fark(p, q) >= 2)) pool.push(p); }); const dis = pool.slice(0, K - 1); if(dis.length < K - 1) continue;
     const key = [s, k, d, ...wall].join(); if(sig.has(key)) continue; sig.add(key);
     const q = sh ? "Önce <b>anahtar</b>, sonra <b>kapı</b>. Doğru yollardan <b>en kısa</b> olanı hangisi?" : "Çocuk önce <b>anahtarı</b> alıp sonra <b>kapıya</b> gitmeli. Hangi yol doğru?";
-    out.push(qzMake(ppMzSvg(n, wall, s, k, d, null, "", "min(46vw, 150px)"), [ans].concat(dis).map(p => ppMzSvg(n, wall, s, k, d, p, "#E5487B", "92%")), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: isPre(), ppAns: ans.join() })); }
+    out.push(qzMake(ppMzSvg(n, wall, s, k, d, null, "", "min(46vw, 150px)"), [ans].concat(dis).map(p => ppMzSvg(n, wall, s, k, d, p, "#E5487B", "92%")), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: isPre(), bosOk:true, cell: 170, stimYd: (px) => ppMzSvg(n, wall, s, k, d, null, "", px + "px"),   /* yatay tahta düzeni: labirent yatayda başlığın altındaki yüksekliğe kadar büyür */ ppAns: ans.join(), ppMz: { n, w: wall.size, tip: dis.map(p => p.tip || "u") } })); }
   return out; }
 
 /* --- Alışveriş Rotası: evden çıkıp listedeki dükkânlara uğra; hangi sırayla gidersen en az yürürsün? Kolay: iki dükkân. Orta: üç dükkân. Zor: üç dükkân ve eve dönüş.
@@ -318,21 +352,38 @@ function ppDayTrials(){ const t = yzT(), N = YZ_N(), out = [], sig = new Set(), 
 
 /* --- Süre Kontrolü (Üç İş Bir Süre'den uyarlama: süreyi paylaştırmak yerine işlerin süreye sığıp sığmadığını önceden denetlemek). Süre ve işler kare şeritlerle gösterilir (okul öncesi de okuyabilir).
    Kolay: hangi iş süreye sığar? Orta: hangi iki iş birlikte sığar? Zor: iki çift sığar; süreyi tam dolduranı seç --- */
-const PP_ACT = [ { k:"toothbrush", n:"diş fırçalamak" }, { k:"notebook", n:"ödev yapmak" }, { k:"ball", n:"top oynamak" }, { k:"broom", n:"süpürmek" }, { k:"paint", n:"resim yapmak" }, { k:"teddy", n:"oyuncakla oynamak" }, { k:"cup", n:"süt içmek" } ];
+/* KURAL (Süre Kontrolü çeşitliliği, 2026-12-31 a; kullanıcı: "alttaki örnekler tekrarlı geliyor. Bu oyundaki tüm varyasyon tiplerini gözden geçir ve yenile"):
+   önceden yalnız 7 iş vardı (her soruda aynı resimler dönüyordu) ve her düzeyde tek soru türü soruluyordu. Şimdi 22 iş var; işler görülme sırasıyla gelir (görülme sırası destesi kuralı: bir iş, ötekiler kullanılmadan yeniden gelmez; art arda iki soruda aynı iş resmi olmaz) ve altı soru türü var:
+   A "Hangi iş zamanına sığar?" · B "Hangi iş zamanına sığmaz?" · C "Hangi iş zamanını tam doldurur?" · D "Hangi iki iş birlikte zamanına sığar?" · E "İki çift sığıyor. Zamanını tam dolduran çift hangisi?" · F "Hangi iki iş birlikte zamanına sığmaz?"
+   Okul öncesi: Başlangıç A–B (iki seçenek) · Orta C–D · Zor D–F–E. Okul sonrası: Başlangıç A–B–C · Orta D–F · Zor E–F (dört seçenek). Soru türleri turda sırayla (desteden) gelir; her soruda doğru cevap tektir */
+const PP_ACT = [ { k:"toothbrush", n:"diş fırçalamak" }, { k:"notebook", n:"ödev yapmak" }, { k:"ball", n:"top oynamak" }, { k:"broom", n:"süpürmek" }, { k:"paint", n:"resim yapmak" }, { k:"teddy", n:"oyuncakla oynamak" }, { k:"cup", n:"süt içmek" },
+  { k:"comb", n:"saç taramak" }, { k:"puzzle", n:"yapboz yapmak" }, { k:"drum", n:"davul çalmak" }, { k:"kite", n:"uçurtma uçurmak" }, { k:"wateringcan", n:"çiçek sulamak" }, { k:"pencil", n:"yazı yazmak" }, { k:"tv", n:"çizgi film izlemek" },
+  { k:"bread", n:"kahvaltı etmek" }, { k:"shoe", n:"ayakkabı giymek" }, { k:"scissors", n:"kesme yapmak" }, { k:"ball_basket", n:"basket oynamak" }, { k:"train", n:"trenle oynamak" }, { k:"bucket", n:"kumda oynamak" }, { k:"pillow", n:"uyumak" }, { k:"bag", n:"çanta hazırlamak" } ];
+const PP_TIME = { pre:{ tur:[["A", "B"], ["C", "D"], ["D", "F", "E"]], K:[2, 3, 3], T:[[3, 5], [4, 6], [5, 7]] }, post:{ tur:[["A", "B", "C"], ["D", "F"], ["E", "F"]], K:[3, 3, 4], T:[[3, 5], [5, 7], [5, 8]] } };
+const PP_TIME_Q = { A:"Hangi iş <b>zamanına sığar</b>?", B:"Hangi iş zamanına <b>sığmaz</b>?", C:"Hangi iş zamanını <b>tam doldurur</b>?", D:"Hangi <b>iki iş</b> birlikte zamanına sığar?", E:"İki çift sığıyor. Zamanını <b>tam dolduran</b> çift hangisi?", F:"Hangi <b>iki iş</b> birlikte zamanına <b>sığmaz</b>?" };
 const ppBar = (n, col, cell) => `<span style="display:inline-flex;gap:2px">${Array.from({length: n}, () => `<span style="width:${cell}px;height:${cell}px;border-radius:3px;background:${col};display:inline-block;border:1px solid rgba(0,0,0,.25)"></span>`).join("")}</span>`;
 /* KURAL (Süre Kontrolü tur uzunluğu, 2026-12-03; Planlama ve Problem Çözme denetimi): uygun soru bulmak için 6000 deneme yapılır — Zor'daki "iki çift sığıyor, biri tam dolduruyor" koşulu seyrek tuttuğu için 500 denemede tur 4 soruda kalıyor, Orta'dan (8) kısa oluyordu */
-function ppTimeTrials(){ const t = yzT(), N = YZ_N(), pre = isPre(), out = [], sig = new Set(), K = pre ? [2, 3, 3][t] : [3, 3, 4][t];
-  for(let g = 0; g < 6000 && out.length < N; g++){ const T = (t === 0 ? 3 : 5) + Math.floor(Math.random() * 3), acts = shuffleArray(PP_ACT.slice()).slice(0, t === 0 ? K : 4).map(a => Object.assign({ d: 1 + Math.floor(Math.random() * (t === 0 ? T + 2 : T - 1)) }, a));
+function ppTimeTrials(){ const t = yzT(), N = YZ_N(), c = PP_TIME[isPre() ? "pre" : "post"], K = c.K[t], [Tlo, Thi] = c.T[t], out = [], sig = new Set(), turC = mkCycle(c.tur[t]), pool = PP_ACT.filter(a => ppSrc(a.k));
+  if(pool.length < 8) return out; const sira = ppGorSira("act", pool); let sn = 0;   /* Süre Kontrolü çeşitliliği + görülme sırası destesi kuralları: işler en uzun süredir gösterilmeyenlerden, sırayla alınır — art arda iki soruda aynı iş resmi olmaz */
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), sum = (p) => p[0].d + p[1].d;
+  let tur = turC(), isler = null;
+  for(let g = 0; g < 8000 && out.length < N; g++){ const tek = "ABC".includes(tur), kac = tek ? K : 4, T = rnd(Tlo, Thi);
+    if(!isler || isler.length !== kac){ isler = []; for(let z = 0; z < kac; z++) isler.push(sira[(sn++) % sira.length]); }
+    const acts = isler.map(a => Object.assign({}, a, { d: tek ? rnd(1, T + 2) : rnd(1, T - 1) }));
     let opts, ans;
-    if(t === 0){ const fit = acts.filter(a => a.d <= T); if(fit.length !== 1) continue; ans = fit[0]; opts = [ans].concat(acts.filter(a => a !== ans)).map(a => [a]); }
-    else { const pairs = []; for(let i = 0; i < 4; i++) for(let j = i + 1; j < 4; j++) pairs.push([acts[i], acts[j]]); const fit = pairs.filter(p => p[0].d + p[1].d <= T);
-      if(t === 1){ if(fit.length !== 1) continue; ans = fit[0]; } else { if(fit.length !== 2 || fit.filter(p => p[0].d + p[1].d === T).length !== 1) continue; ans = fit.find(p => p[0].d + p[1].d === T); }
-      const rest = shuffleArray(pairs.filter(p => p !== ans)); if(t === 2){ const other = fit.find(p => p !== ans); rest.sort((a, b) => (b === other) - (a === other)); } opts = [ans].concat(rest.slice(0, K - 1)); }
-    const key = T + acts.map(a => a.k + a.d).sort().join(); if(sig.has(key)) continue; sig.add(key);   /* Süre Kontrolü tur uzunluğu kuralı: işlerin sırası soruyu yeni yapmaz (turda aynı soru yok) */
-    const stim = `<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;border-radius:14px;background:#EAF4FF;border:3px solid #6FA8DC;max-width:340px;margin:0 auto"><span style="font-size:24px">⏳</span><div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:13px;color:#1F3A5C">Zamanın</b>${ppBar(T, "#2F6FDE", 16)}</div></div>`;
-    const card = (as) => `<div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start">${as.map(a => `<div style="display:flex;align-items:center;gap:4px"><span style="width:30px;height:30px;display:inline-block;flex:0 0 auto">${ppImgTag(a.k, "30px")}</span>${ppBar(a.d, "#F5A524", 11)}</div>`).join("")}</div>`;
-    const q = t === 0 ? "Hangi iş <b>zamanına sığar</b>?" : t === 1 ? "Hangi <b>iki iş</b> birlikte zamanına sığar?" : "İki çift sığıyor. Zamanını <b>tam dolduran</b> çift hangisi?";
-    out.push(qzMake(stim, opts.map(card), 0, { raw:true, text:true, prompt: q, say: q.replace(/<[^>]+>/g, "") + " Her kare bir parça zaman.", replay:true, ppAns: key })); }
+    if(tek){ const uy = tur === "A" ? acts.filter(a => a.d <= T) : tur === "B" ? acts.filter(a => a.d > T) : acts.filter(a => a.d === T); if(uy.length !== 1) continue; ans = uy[0];
+      if(tur === "C" && K > 2 && !(acts.some(a => a.d < T) && acts.some(a => a.d > T))) continue;   /* tam dolduran: bir kısa bir uzun iş de vardır (yalnız "en uzunu seç" olmasın) */
+      if(new Set(acts.map(a => a.d)).size < acts.length) continue; opts = [ans].concat(acts.filter(a => a !== ans)).map(a => [a]); }
+    else { const pairs = []; for(let i = 0; i < 4; i++) for(let j = i + 1; j < 4; j++) pairs.push([acts[i], acts[j]]); const sec = shuffleArray(pairs).slice(0, K), fit = sec.filter(p => sum(p) <= T);
+      if(tur === "D"){ if(fit.length !== 1) continue; ans = fit[0]; }
+      else if(tur === "F"){ if(fit.length !== K - 1) continue; ans = sec.find(p => sum(p) > T); if(sum(ans) > T + 3) continue; }
+      else { if(fit.length !== 2 || fit.filter(p => sum(p) === T).length !== 1) continue; ans = fit.find(p => sum(p) === T); }
+      opts = [ans].concat(sec.filter(p => p !== ans)); }
+    const key = tur + T + acts.map(a => a.k + a.d).sort().join(); if(sig.has(key)) continue; sig.add(key);   /* Süre Kontrolü tur uzunluğu kuralı: işlerin sırası soruyu yeni yapmaz (turda aynı soru yok) */
+    const stim = `<div data-sure="${tur}:${T}" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;border-radius:14px;background:#EAF4FF;border:3px solid #6FA8DC;max-width:340px;margin:0 auto"><span style="font-size:24px">⏳</span><div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:13px;color:#1F3A5C">Zamanın</b>${ppBar(T, "#2F6FDE", 16)}</div></div>`;
+    const card = (as) => `<div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start">${as.map(a => `<div data-is="${a.k}" data-d="${a.d}" style="display:flex;align-items:center;gap:4px"><span style="width:30px;height:30px;display:inline-block;flex:0 0 auto">${ppImgTag(a.k, "30px")}</span>${ppBar(a.d, "#F5A524", 11)}</div>`).join("")}</div>`;
+    const q = PP_TIME_Q[tur];
+    out.push(qzMake(stim, opts.map(card), 0, { raw:true, text:true, prompt: q, say: q.replace(/<[^>]+>/g, "") + " Her kare bir parça zaman.", replay:true, ppAns: key, ppTur: tur, komsu: acts.map(a => a.k), gorul: ((ks) => () => ppGorIsle("act", ks))(acts.map(a => a.k)) })); tur = turC(); isler = null; }
   return out; }
 
 /* --- Strateji Seç (okul öncesinde yok): bir durumda en iyi yol hangisi? Düzenli arama, işi parçalara bölme, liste yapma, denetleme, yanlıştan ders alma gibi stratejiler --- */
@@ -420,13 +471,43 @@ const ppJugBtn = (kind, i) => () => { const st = mtState; if(!st || st.kind !== 
 /* KURAL (Planlama, beş yeni sayfa, 2026-12-01 e): Elinde Ne Var? (okul öncesinde soruna uyan eşya resmi; okul sonrasında eşyanın başka bir kullanımı), İki Çözüm (dört kartın ikisi soruna çözümdür; ikisini bul, her yanlış kart hata),
    Hedef Koy (gerçekçi hedefi seç / hedefe kaç kaldı), Ne Kadar Emindin? (OÖ yok; önce soruyu cevapla, sonra ne kadar emin olduğunu seç — eminken yanılmak ayrıca gösterilir), Adımları İşaretle (bir işin adımları; anlatılanda atlanan adımı bul).
    Yazılı seçenekler numaralı ve sesle okunur (Sosyal Biliş'teki gibi) */
-const PP_USE_PRE = [["Yerdeki tozu toplaman gerek.","süpürge"], ["Kâğıdı ikiye ayırman gerek.","makas"], ["Çiçekleri sulayacaksın, musluk uzakta.","kova"], ["Saçın karmakarışık oldu.","tarak"], ["Oda karanlık, kitap okuyacaksın.","lamba"],
-  ["Okula geç kalmamak için zamanı bilmen gerek.","saat"], ["Uykun geldi, başını koyacak bir şey arıyorsun.","yastık"], ["Sıcak ıhlamur içeceksin.","fincan"],
-  ["Rüzgârlı havada ipinden tutup bir şey uçurmak istiyorsun.","uçurtma"],
-  ["Arkadaşlarınla maç yapacaksın.","top"],
-  ["Ritim tutup müzik yapmak istiyorsun.","davul"],
-  ["Parçaları birleştirip bir resim tamamlamak istiyorsun.","yapboz"],
-  ["Tavşanını beslemek istiyorsun.","havuç"] ];
+/* KURAL (Elinde Ne Var? geniş havuz, 2026-12-31 a; kullanıcı: "resim ve yönergeler tekrar edebiliyor. Daha fazla görsel ve sözel olasılık oluştur. Ayrıca … maç yaparsın diyor ama görsellerde plaj topu var, futbol topu yok"):
+   okul öncesi havuzu 13 eşyadan 52 eşyaya çıktı (uygulamadaki aynı tarzda eşya resimleri — yeni resim gerekmedi) ve her eşyanın İKİ ayrı sorun cümlesi var (104 cümle). "Maç yapacaksın" sorusunun cevabı futbol topudur; plaj topunun ve basket topunun kendi cümleleri var.
+   Eşyalar görülme sırasıyla gelir (görülme sırası destesi kuralı): bir eşya, öteki eşyalar sorulmadan yeniden sorulmaz; eşyanın iki cümlesi sırayla kullanılır. Aynı işe yarayabilecek eşyalar (lamba – el feneri, şemsiye – çizme, kova – sulama kabı – kürek, bardak – termos – pipet, toplar, bere – mont – şapka …) aynı soruda seçenek olmaz (g: karışma öbeği) — her soruya tek eşya uyar.
+   k: resim anahtarı (ppSrc; "havuç" eşya adıyla), s: iki sorun cümlesi */
+const PP_USE_PRE = [
+  { k:"broom", g:"süpür", s:["Yerdeki tozu toplaman gerek.", "Yere dökülen kırıntıları süpüreceksin."] }, { k:"dustpan", g:"süpür", s:["Süpürdüğün tozu yerden alıp çöpe atacaksın.", "Topladığın çöpü içine doldurup çöp kutusuna götüreceksin."] },
+  { k:"scissors", s:["Kâğıdı ikiye ayırman gerek.", "Bir resmi kâğıttan kesip çıkaracaksın."] }, { k:"bucket", g:"su", s:["Kumdan kale yapmak için kum taşıyacaksın.", "Musluktan su doldurup taşıman gerek."] },
+  { k:"shovel", g:"su", s:["Kumu kazıp çukur açmak istiyorsun.", "Saksıya toprak dolduracaksın."] }, { k:"wateringcan", g:"su", s:["Saksıdaki çiçek susamış.", "Bahçedeki çiçeklere su vereceksin."] },
+  { k:"comb", s:["Saçın karmakarışık oldu.", "Okula gitmeden önce saçını düzeltmek istiyorsun."] }, { k:"lamp", g:"ışık", s:["Oda karanlık, kitap okuyacaksın.", "Akşam oldu, masanı aydınlatman gerek."] },
+  { k:"flashlight", g:"ışık", s:["Elektrik kesildi, karanlıkta yolunu bulman gerek.", "Gece kampta çadırın içini aydınlatacaksın."] }, { k:"clock", s:["Okula geç kalmamak için zamanı bilmen gerek.", "Sabah erken uyanmak istiyorsun, seni uyandıracak bir şey lazım."] },
+  { k:"pillow", g:"yumuşak", s:["Uykun geldi, başını koyacak bir şey arıyorsun.", "Yatağında başının altına yumuşak bir şey koymak istiyorsun."] }, { k:"cup", g:"içecek", s:["Sıcak ıhlamur içeceksin.", "Süt içmek için bir şeye ihtiyacın var."] },
+  { k:"thermos", g:"içecek", s:["Pikniğe giderken çayın sıcak kalsın istiyorsun.", "Yolda içeceğin su soğuk kalsın istiyorsun."] }, { k:"straw", g:"içecek", s:["Meyve suyunu şişeden çekerek içmek istiyorsun.", "Kutudaki sütü dökmeden içmek istiyorsun."] },
+  { k:"kite", s:["Rüzgârlı havada ipinden tutup bir şey uçurmak istiyorsun.", "Parkta gökyüzüne bir şey uçurmak istiyorsun."] }, { k:"ball_soccer", g:"top", s:["Arkadaşlarınla maç yapacaksın.", "Kaleye gol atmak istiyorsun."] },
+  { k:"ball_basket", g:"top", s:["Potaya basket atmak istiyorsun.", "Arkadaşınla basketbol oynayacaksın."] }, { k:"ball_beach", g:"top", s:["Denizde arkadaşınla atıp tutmak için hafif bir şey arıyorsun.", "Kumsalda elinle vurarak oynayacağın bir şey lazım."] },
+  { k:"drum", s:["Ritim tutup müzik yapmak istiyorsun.", "Çubuklarla vurup ses çıkarmak istiyorsun."] }, { k:"puzzle", s:["Parçaları birleştirip bir resim tamamlamak istiyorsun.", "Parçaları yerine oturtarak oynayacağın bir oyun arıyorsun."] },
+  { k:"havuç", g:"yiyecek", s:["Tavşanını beslemek istiyorsun.", "Salataya turuncu bir sebze doğrayacaksın."] }, { k:"key", s:["Kapı kilitli, içeri girmen gerek.", "Evden çıkarken kapıyı kilitleyeceksin."] },
+  { k:"toothbrush", s:["Yatmadan önce dişlerini temizleyeceksin.", "Yemekten sonra dişlerin kirlendi."] }, { k:"umbrella", g:"yağmur", s:["Yağmur yağıyor, ıslanmadan yürümek istiyorsun.", "Dışarı çıkacaksın, yağmur başladı."] },
+  { k:"boots_yellow", g:"yağmur", g2:"ayak", s:["Su birikintilerine basınca ayakların ıslanmasın istiyorsun.", "Çamurlu yolda yürüyeceksin, ayakların kuru kalmalı."] }, { k:"hammer", s:["Duvara çivi çakacaksın.", "Tahtaya çivi çakman gerek."] },
+  { k:"screwdriver", s:["Gevşeyen vidayı sıkacaksın.", "Oyuncağın pil kapağındaki vidayı açacaksın."] }, { k:"pencil", g:"çizim", s:["Defterine adını yazacaksın.", "Kâğıda bir şeyler yazman gerek."] },
+  { k:"sharpener", s:["Kalemin ucu kırıldı.", "Kalemin ucu köreldi, sivriltmen gerek."] }, { k:"phone", s:["Uzaktaki anneanneni arayıp konuşmak istiyorsun.", "Babana haber vermek için onu araman gerek."] },
+  { k:"glasses", s:["Küçük yazıları net görmek için gözüne takacağın bir şey lazım.", "Deden gazeteyi okurken yazıları bulanık görüyor."] }, { k:"fan", s:["Oda çok sıcak, serinlemek istiyorsun.", "Yazın evde esinti olsun istiyorsun."] },
+  { k:"rope", s:["Sandalı iskeleye bağlaman gerek.", "Arkadaşlarınla ip çekme oyunu oynayacaksınız."] }, { k:"magnet", s:["Yere dökülen toplu iğneleri kolayca toplamak istiyorsun.", "Demir çivileri dokunmadan çekip almak istiyorsun."] },
+  { k:"box", g:"taşı", s:["Eski oyuncaklarını içine koyup kaldıracaksın.", "Kitapları içine dizip başka odaya taşıyacaksınız."] }, { k:"bag", g:"taşı", s:["Okula kitaplarını ve beslenmeni götüreceksin.", "Defterlerini sırtında taşıman gerek."] },
+  { k:"helmet", g:"baş", s:["Bisiklete binerken başını koruman gerek.", "Kaykayla kayarken başın güvende olsun istiyorsun."] }, { k:"paintbrush", g:"çizim", s:["Duvarı boyayacaksın.", "Boyayı kâğıda sürmek için bir şey arıyorsun."] },
+  { k:"paint", g:"çizim", s:["Resmini renklendirmek istiyorsun.", "Suluboya resim yapacaksın, renkler lazım."] }, { k:"notebook", g:"çizim", s:["Öğretmenin söylediklerini yazacak bir yer lazım.", "Ödevini yazacak sayfalara ihtiyacın var."] },
+  { k:"envelope", s:["Yazdığın mektubu postaya vereceksin.", "Mektubunu içine koyup göndermek istiyorsun."] }, { k:"shoe", g:"ayak", s:["Dışarı çıkacaksın, ayakların çıplak.", "Parkta koşacaksın, ayağına giyecek bir şey lazım."] },
+  { k:"beanie_red", g:"giysi", g2:"baş", s:["Hava çok soğuk, kulakların üşüyor.", "Kar yağıyor, başın üşümesin istiyorsun."] }, { k:"jacket", g:"giysi", s:["Dışarısı serin, üstüne bir şey giymen gerek.", "Rüzgâr esiyor, kolların üşüyor."] },
+  { k:"cap_blue", g:"giysi", g2:"baş", s:["Güneş gözüne giriyor.", "Yazın güneş başını yakmasın istiyorsun."] }, { k:"teddy", g:"yumuşak", s:["Uyurken sarılacak yumuşak bir arkadaş istiyorsun.", "Kucağına alıp sarılacağın bir oyuncak arıyorsun."] },
+  { k:"train", g:"taşıt", s:["Rayların üstünde gidecek bir oyuncak arıyorsun.", "Vagonlarını peş peşe takıp oynamak istiyorsun."] }, { k:"car", g:"taşıt", s:["Tekerlekli bir oyuncağı yerde sürmek istiyorsun.", "Oyuncak yolda yarış yaptıracaksın."] },
+  { k:"chair", s:["Yoruldun, oturacak bir şey arıyorsun.", "Masada yemek yiyeceksin, oturman gerek."] }, { k:"bread", g:"yiyecek", s:["Karnın acıktı, peynirle yiyecek bir şey arıyorsun.", "Sandviç yapacaksın."] },
+  { k:"tv", s:["Çizgi film izlemek istiyorsun.", "Maçı evde seyretmek istiyorsun."] }, { k:"fridge", s:["Süt bozulmasın, soğuk bir yerde durmalı.", "Dondurman erimesin istiyorsun."] } ];
+const ppUseSrc = (k) => ppSrc(k) || (typeof btObjSrc === "function" ? btObjSrc(k) : "");
+/* KURAL (görülme sırası destesi, 2026-12-31 a; Elinde Ne Var? ve Süre Kontrolü — "resim ve yönergeler tekrar edebiliyor", "örnekler tekrarlı geliyor"): bir oyunun soru listesi tahta açılırken birçok kez üretilir (önizleme, yeniden çizim); üretimde ilerleyen bir deste birkaç açılışta tükenir ve aynı eşyalar yine erken gelir. Bu yüzden her eşyanın / işin EN SON NE ZAMAN GÖSTERİLDİĞİ tutulur (soru çocuğa sorulduğunda işlenir, cihazda saklanır: za_pp_gor_v1 — yalnız eşya adı ve sıra numarası, kişisel veri yok) ve sorular en uzun süredir gösterilmeyenlerden seçilir: bir eşya, ötekiler sorulmadan yeniden sorulmaz; oyun kapatılıp açılsa da sıra sürer */
+const PP_GOR_K = "za_pp_gor_v1"; let _ppGor = null;
+function ppGor(){ if(!_ppGor){ _ppGor = { n: 0, use: {}, act: {}, soz: {} }; try{ const o = JSON.parse(localStorage.getItem(PP_GOR_K) || "null"); if(o && typeof o.n === "number" && o.use && o.act && o.soz) _ppGor = o; }catch(e){} } return _ppGor; }
+function ppGorIsle(alan, keys, soz){ const G = ppGor(); keys.forEach(k => { G[alan][k] = ++G.n; }); if(soz) G.soz[soz[0]] = soz[1]; try{ localStorage.setItem(PP_GOR_K, JSON.stringify(G)); }catch(e){} }
+function ppGorSira(alan, pool){ const G = ppGor()[alan]; return shuffleArray(pool.slice()).sort((a, b) => (G[a.k] || 0) - (G[b.k] || 0)); }   /* en uzun süredir gösterilmeyen önce; hiç gösterilmeyenler kendi içinde karışık */
 const PP_USE_POST = [["Kova","Ters çevirip üstüne basarak yükseğe uzanmak","Saçını taramak, sonra da güzelce örgüsünü yapmak","Saatin kaç olduğunu öğrenmek"],
   ["Yastık","Kaleyi kurarken kale direği yapmak","Kâğıdı makas gibi düzgünce ikiye kesmek","Musluktan bahçeye içinde su taşımak"],
   ["Makas","Paketin bandını kesmek","Karanlık odayı aydınlatmak","Uzanıp dinlenmek"],
@@ -450,8 +531,12 @@ const PP_USE_POST = [["Kova","Ters çevirip üstüne basarak yükseğe uzanmak",
 /* KURAL (yazı boyu ipucu vermez, 2026-12-14 d; tahminle geçme denetimi): yazılı seçenekli sorularda doğru seçenek hep en uzun (ya da en kısa) yazı olmaz — çocuk okumadan en uzun seçeneği seçerek geçemez. Elinde Ne Var?'da doğru kullanım cümleydi, yanlışlar iki kelimeydi (doğru seçenek %96 en uzundu); yanlışlar da cümle oldu, boylar karıştı. Ölçüm: tahmin.py (doğru seçeneğin en uzun / en kısa olma oranı beklenenin yakınında) */
 /* KURAL (soru havuzu dar kalmaz, 2026-12-13 b): Ne Yaparsın? (yazılı) 11 → 24, Hedef Koy 6 → 20, Elinde Ne Var? okul sonrası 8 → 20 ve okul öncesi 8 → 13 (var olan resimlerle), Adımları İşaretle 8 → 20 (okul öncesi 5 → 13). Havuz her düzeyde oturumun en az iki katı; okul sonrası en az 20, okul öncesi en az 12 kayıt. Yeni kayıt eklenirken var olanlar silinmez; ölçüm: soru_havuzu.py */
 function ppUseTrials(){ const t = yzT(), pre = isPre(), N = YZ_N(), out = [];
-  if(pre){ const pool = PP_USE_PRE.filter(([, n]) => btObjSrc(n)), K = [2, 3, 4][t]; shuffleArray(pool.slice()).slice(0, N).forEach(([q, n]) => { const dis = shuffleArray(pool.filter(x => x[1] !== n)).slice(0, K - 1).map(x => x[1]);
-      out.push(qzMake(soStory(q), [n].concat(dis).map(x => `<img src="${btObjSrc(x)}" alt="" style="width:100%;height:100%;object-fit:contain">`), 0, { raw:true, prompt:"Hangisi <b>işine yarar</b>?", say: q + " Hangisi işine yarar?", replay:true, ppAns: n })); }); return out; }
+  if(pre){ const pool = PP_USE_PRE.filter(x => ppUseSrc(x.k)), K = [2, 3, 4][t]; if(pool.length < 8) return out;
+    const karisir = (a, b) => [a.g, a.g2].some(x => x && (x === b.g || x === b.g2)), G = ppGor(), sor = shuffleArray(ppGorSira("use", pool).slice(0, N + 3)).slice(0, N);   /* Elinde Ne Var? geniş havuz + görülme sırası destesi kuralları */
+    sor.forEach(it => { if(G.soz[it.k] == null) G.soz[it.k] = Math.floor(Math.random() * it.s.length); const si = G.soz[it.k] % it.s.length, q = it.s[si];
+      const dis = shuffleArray(pool.filter(x => x.k !== it.k && !karisir(x, it))), sec = []; dis.forEach(x => { if(sec.length < K - 1 && sec.every(y => !karisir(x, y))) sec.push(x); }); if(sec.length < K - 1) return;
+      out.push(qzMake(soStory(q), [it].concat(sec).map(x => `<img src="${ppUseSrc(x.k)}" alt="" data-esya="${x.k}" style="width:100%;height:100%;object-fit:contain">`), 0, { raw:true, prompt:"Hangisi <b>işine yarar</b>?", say: q + " Hangisi işine yarar?", replay:true, ppAns: it.k, gorul: () => ppGorIsle("use", [it.k], [it.k, (si + 1) % it.s.length]) })); });
+    return out; }
   shuffleArray(PP_USE_POST.slice()).slice(0, N).forEach(([o, good, ...bad]) => { const opts = [good].concat(bad.slice(0, t === 0 ? 1 : 2)), q = `${o} asıl işinden başka <b>ne için</b> kullanılabilir?`;
     out.push(soTextQ(soStory(`Elinde bir <b>${o.toLocaleLowerCase("tr")}</b> var.`), `Elinde bir ${o.toLocaleLowerCase("tr")} var. ${q.replace(/<[^>]+>/g, "")}`, opts, 0, { prompt: q, ppAns: o })); });
   return out; }
@@ -726,7 +811,7 @@ Object.assign(INSTR_SHORT, {
   "pp-visit":  [() => PQ("Postacı bütün evlere uğramalı, hiçbirine iki kez girmemeli. Yolları incele, doğru yola dokun.")],
   "pp-bag":    [() => PQ("Nereye gidiyoruz? Gereken her şey içinde olan, fazlası ya da eksiği olmayan çantayı bul.")],
   "pp-day":    [() => PQ("Saatleri ve işlerin ne kadar sürdüğünü düşün. Doğru saate dokun.")],
-  "pp-time":   [() => PQ("Mavi kareler zamanın; turuncu kareler işin ne kadar süreceği. Zamanına sığan işi bul.")],
+  "pp-time":   [() => PQ("Mavi kareler zamanın; turuncu kareler işin ne kadar süreceği. Soruyu dinle, doğru olana dokun.")],   /* Süre Kontrolü çeşitliliği kuralı: soru türleri değiştiği için yönerge tek türe ("sığan işi bul") bağlı kalmaz */
   "pp-uses":   [() => PQ(isPre() ? "Bir sorun var. Elindeki eşyalardan hangisi işine yarar? Ona dokun." : "Elinde bir eşya var. Bu eşya asıl işinden başka ne için kullanılabilir? Doğru cevaba dokun.")],   /* KURAL (Planlama yönergeleri döneme uyar, 2026-12-03; Planlama ve Problem Çözme denetimi): okul öncesi yönergesi okul sonrası görevini anlatmaz; okul öncesinde "oku" yerine "dinle" denir (Kuralı Koru, İki Çözüm) */
   "pp-two":    [() => PQ(isPre() ? "Sorunu dinle. Dört karttan ikisi sorunu çözer. İki çözümü de bul ve onlara dokun." : "Sorunu oku. Dört karttan ikisi sorunu çözer. İki çözümü de bul ve onlara dokun.")],
   "pp-goal":   [() => PQ("Hedefe ne kadar kaldı? Ya da hangisi iyi bir hedef: ne çok kolay ne de olmayacak kadar zor olan.")],

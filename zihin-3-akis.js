@@ -843,7 +843,8 @@ function zaTaniOzet(){ const d = zaTaniAl(), s = d.s, n = (k) => s[k] || 0, grup
     "Durum: tür " + tur + " · oturum " + otur + " · bağlam " + bag,
     "Sayım başlangıcı: " + saat(d.bas),
     son ? "Son olaylar:\n" + son : "Son olay yok" ].join("\n"); }
-function zaAudioPlay(fn, lateMs, onDrop){ const ctx = getAudioCtx(); if(!ctx){ zaTani("ef_at:yok", ""); try{ if(onDrop) onDrop(); }catch(e){} return; }
+function zaAudioPlay(fn, lateMs, onDrop){ try{ if(typeof window.__zaYonSus === "function" && window.__zaYonSus()){ zaTani("ef_sus"); if(onDrop) onDrop(); return; } }catch(e){}   /* telefon sessizdeyken yalnız yönerge duyulur kuralı (2026-12-31 a): yönerge okunurken efekt çalınmaz */
+  const ctx = getAudioCtx(); if(!ctx){ zaTani("ef_at:yok", ""); try{ if(onDrop) onDrop(); }catch(e){} return; }
 const donuk = zaAudioStalled(ctx);
 if(ctx.state === "running" && !donuk){ zaTani("ef_cal"); try{ fn(ctx); }catch(e){} return; }
 const ms = lateMs || 160, durum = donuk ? "donuk" : ctx.state, an = zaTaniOkuma(); _zaAudioQ.push({ fn: (c) => { zaTani("ef_gec"); fn(c); }, until: performance.now() + ms, drop: () => { zaTani("ef_at:" + durum, an); if(onDrop) onDrop(); } }); if(donuk) zaAudioKick(ctx); else zaAudioWake(ctx); setTimeout(() => zaAudioExpire(false), ms + 40); }

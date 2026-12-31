@@ -493,7 +493,7 @@ function corsiJudgeArea(area, W, isLs, board){ try{ if(isLs) return Math.max(110
 function corsiJudgeBody(areaHtml, answer, count, isLs){ const txt = `<div class="aud-key" style="text-align:${isLs ? "center" : "left"}">Doğru cevap: <b>${answer}</b> · dizi <b>${count}</b></div><div class="aud-key" style="text-align:${isLs ? "center" : "left"};margin-top:3px">Yetişkin: dizi yanlışsa <b>Hata sayısı +</b></div>`, btn = `<div class="wm-btns" style="position:static;display:block;width:auto;max-width:none;padding:0;margin:0;background:none;flex:0 0 auto"><button type="button" class="wm-btn same" data-judge="9" style="height:52px;padding:0 16px;font-size:17px;white-space:nowrap">Sonraki ▶</button></div>`;
 return isLs ? `<div style="display:flex;align-items:center;justify-content:center;gap:22px;width:100%">${areaHtml.replace("margin:0 auto;", "margin:0;")}<div style="display:flex;flex-direction:column;align-items:center;gap:10px;max-width:300px">${txt}${btn}</div></div>` : areaHtml + `<div style="display:flex;align-items:center;gap:10px;width:100%;max-width:420px;margin:0 auto"><div style="flex:1 1 auto;min-width:0">${txt}</div>${btn}</div>`; }
 const AR_ND_INFO = "Sayı kartlarına <b>duyduğun sırayla</b> dokun";   /* Duyduğun Rakamlar yönerge satırı (iki çizim yolu aynı metni kullanır) */
-function renderMtBoard(){ try{ const st = mtState; if(st && (st.kind === "quiz" || st.kind === "wseen" || st.kind === "bag") && !st._balanced && Array.isArray(st.trials)){ const exId = (currentExercise() || {}).id; const __kendi = exId === "sem-decide";   /* KURAL (Anlam Kararı soru düzeni, 2026-12-02): Anlam Kararı sayfasını kendisi dengeli kurar; tekrar ayıklama ve dizi kırma başka sorulardan öğe getirdiği için uygulanmaz */ if(st.kind === "quiz" && !__kendi) qzDedupe(st, exId); qzBalancePos(st.trials, exId); if(st.kind === "quiz" && !["syl-touch","sem-decide","absurd-touch","rhyme-touch","sent-verify","arrow-touch","balance","nm-big"].includes(exId)) qzBalanceNum(st.trials);   /* Hangisi Büyük?: cevap en büyük sayıdır, ardışık pencereye çevrilmez (Sayı cevap yeri torbası kuralı) */ if(st.kind === "quiz" && !__kendi){ qzBreakRuns(st.trials, 0); qzFixRuns(st, exId); } try{ if(st.kind === "quiz" && typeof nmRunFix === "function" && /^nm-/.test(exId || "")) nmRunFix(st.trials, exId); }catch(e){} try{ if(st.kind === "quiz" && !__kendi) qzUcluKir(st.trials); }catch(e){}   /* 2026-12-26 c: son geçiş — üçlü kalmaz */ try{ if(exId === "balance" && typeof balBlokla === "function") balBlokla(st.trials); }catch(e){}   /* Terazi'de soru her soruda değişmez kuralı */ try{ st.trials.forEach(q => { if(q && typeof q.numOpt === "function" && Array.isArray(q.opts)){ const v = q.opts.map(o => +String(o).replace(/<[^>]+>/g, "").trim()); if(v.every(x => x === x) && v.some((x, i) => i && x <= v[i - 1])){ const ord = v.map((x, i) => i).sort((i, j) => v[i] - v[j]), eski = q.opts.slice(); q.opts = ord.map(i => eski[i]); q.ans = ord.indexOf(q.ans); } } }); }catch(e){}   /* çizimli sayı seçeneği kendi çizimiyle gelir kuralı: son geçiş — çizimli sayı kartları her durumda küçükten büyüğe durur (sonradan yerine konan sorularda da) */ st._balanced = true; } }catch(e){} /* soru düzeni dengeleme (eski sarmalayıcı, 7. adımda içeri alındı) */  zaFitReset(); try{
+function renderMtBoard(){ try{ const st = mtState; if(st && (st.kind === "quiz" || st.kind === "wseen" || st.kind === "bag") && !st._balanced && Array.isArray(st.trials)){ const exId = (currentExercise() || {}).id; const __kendi = exId === "sem-decide";   /* KURAL (Anlam Kararı soru düzeni, 2026-12-02): Anlam Kararı sayfasını kendisi dengeli kurar; tekrar ayıklama ve dizi kırma başka sorulardan öğe getirdiği için uygulanmaz */ if(st.kind === "quiz" && !__kendi) qzDedupe(st, exId); qzBalancePos(st.trials, exId); if(st.kind === "quiz" && !["syl-touch","sem-decide","absurd-touch","rhyme-touch","sent-verify","arrow-touch","balance","nm-big"].includes(exId)) qzBalanceNum(st.trials);   /* Hangisi Büyük?: cevap en büyük sayıdır, ardışık pencereye çevrilmez (Sayı cevap yeri torbası kuralı) */ if(st.kind === "quiz" && !__kendi){ qzBreakRuns(st.trials, 0); qzFixRuns(st, exId); } try{ if(st.kind === "quiz" && typeof nmRunFix === "function" && /^nm-/.test(exId || "")) nmRunFix(st.trials, exId); }catch(e){} try{ if(st.kind === "quiz" && !__kendi) qzUcluKir(st.trials); }catch(e){}   /* 2026-12-26 c: son geçiş — üçlü kalmaz */ try{ if(st.kind === "quiz") qzKomsuAyir(st.trials); }catch(e){}   /* art arda iki soruda aynı resim olmaz kuralı (2026-12-31 a) */ try{ if(exId === "balance" && typeof balBlokla === "function") balBlokla(st.trials); }catch(e){}   /* Terazi'de soru her soruda değişmez kuralı */ try{ st.trials.forEach(q => { if(q && typeof q.numOpt === "function" && Array.isArray(q.opts)){ const v = q.opts.map(o => +String(o).replace(/<[^>]+>/g, "").trim()); if(v.every(x => x === x) && v.some((x, i) => i && x <= v[i - 1])){ const ord = v.map((x, i) => i).sort((i, j) => v[i] - v[j]), eski = q.opts.slice(); q.opts = ord.map(i => eski[i]); q.ans = ord.indexOf(q.ans); } } }); }catch(e){}   /* çizimli sayı seçeneği kendi çizimiyle gelir kuralı: son geçiş — çizimli sayı kartları her durumda küçükten büyüğe durur (sonradan yerine konan sorularda da) */ st._balanced = true; } }catch(e){} /* soru düzeni dengeleme (eski sarmalayıcı, 7. adımda içeri alındı) */  zaFitReset(); try{
 const board = document.getElementById("board");
 board.style.display = "block"; board.style.minHeight = ""; board.style.padding = landscapeMQ.matches ? "6px 8px" : "12px";
 board.style.gridTemplateColumns = ""; board.style.gridTemplateRows = ""; board.classList.remove("wide-grid");
@@ -501,7 +501,7 @@ if(!mtState) return;
 const st = mtState, isLs = landscapeMQ.matches;
 zaInsOne();   /* yatayda yönerge tek satır (Simetri) — açıklaması zaInsOne işlevinde */
 const W = (board.clientWidth || 360) - 24, H = isLs ? Math.max(160, (document.documentElement.classList.contains("run-focus") && window._rfMax) ? window._rfMax : Math.floor(window.innerHeight - board.getBoundingClientRect().top - 8)) - 60 : Math.min(460 * tabletScale(), window.innerHeight - 330); /* KURAL (yatay ekran, 2026-11-07): yatay ekranda tahta yüksekliği, tahtanın o anki içeriğine göre değil ekranda kalan yere göre hesaplanır — önceden küçük içerik küçük tahta, küçük tahta küçük içerik doğuruyordu (resimler 12–40 px kalıyordu) */
-let info = "", body = "";
+let info = "", body = "", ydCls = "";   /* yatay tahta düzeni (2026-12-31 a) */
 if(st.kind === "corsi" || st.kind === "corsi-verbal"){
 corsiLayout();
 const cvJ = st.kind === "corsi-verbal" && st.phase === "judge"; let area = Math.min(W, isLs ? H : 420 * tabletScale()) * (window._fitK || 1);
@@ -564,7 +564,7 @@ const cueHtml = `<div class="wm-card" style="width:${cue}px;height:${cue}px;bord
 body = dots + (isLs ? `<div style="display:flex;gap:16px;align-items:center;justify-content:center">${cueHtml}${grid}</div>` : cueHtml + grid);
 }
 } else if(st.kind === "quiz"){
-const r = qzRender(st, W, H, isLs); info = r.info; body = r.body;
+const r = qzRender(st, W, H, isLs); info = r.info; body = r.body; ydCls = r.yd ? " za-yd" : "";
 } else if(NEW_MT_KINDS.includes(st.kind)){
 const r = NEW_MT.render(st, W, H, isLs); info = r.info; body = r.body;
 } else if(st.kind === "picsay" && st.phase === "judge"){
@@ -640,8 +640,8 @@ const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${face(items[i])}${num}</div>`; }).join("") + `</div>`;
 }
 }
-board.innerHTML = `<div class="wm-wrap">${st.kind === "sym" && isLs && !info ? "" : `<div class="wm-info">${info}</div>`}${body}</div>`;   /* Simetri yatayda büyük kare kuralı: yönerge satırı ızgaranın yanında, üstte boş satır kalmaz */
-}finally{ try{ zaPicGrow(renderMtBoardCore, this, arguments); }catch(e){} try{ ssGrow(renderMtBoardCore, this, arguments); }catch(e){} try{ qzSceneFit(); }catch(e){}   /* Soruyu Anla tek ekran kuralı */ try{ zaTapRestore(); }catch(e){}  try{ const b = document.getElementById("board"); if(b){ emojiFix(b); emojiStrip(b); } }catch(e){} syncJudgePause(); try{ zaFitBoardContent(); requestAnimationFrame(zaFitBoardContent); }catch(e){} } }
+board.innerHTML = `<div class="wm-wrap${ydCls}">${st.kind === "sym" && isLs && !info ? "" : `<div class="wm-info">${info}</div>`}${body}</div>`;   /* Simetri yatayda büyük kare kuralı: yönerge satırı ızgaranın yanında, üstte boş satır kalmaz */
+}finally{ try{ zaYdOlc(renderMtBoardCore, this, arguments); }catch(e){}   /* yatay tahta düzeni: uyaran eni ve başlık boyu ölçülür, tahta bu ölçülerle yeniden çizilir */ try{ zaPicGrow(renderMtBoardCore, this, arguments); }catch(e){} try{ ssGrow(renderMtBoardCore, this, arguments); }catch(e){} try{ qzSceneFit(); }catch(e){}   /* Soruyu Anla tek ekran kuralı */ try{ zaTapRestore(); }catch(e){}  try{ const b = document.getElementById("board"); if(b){ emojiFix(b); emojiStrip(b); } }catch(e){} syncJudgePause(); try{ zaFitBoardContent(); requestAnimationFrame(zaFitBoardContent); }catch(e){} } }
 /* zaPicGrow için kancasız yeniden çizim (sarmalayıcıların kaldırılması, 2026-11-09) */
 function renderMtBoardCore(){
 const board = document.getElementById("board");
@@ -651,7 +651,7 @@ if(!mtState) return;
 const st = mtState, isLs = landscapeMQ.matches;
 zaInsOne();   /* yatayda yönerge tek satır (Simetri) — kancasız çizimde de */
 const W = (board.clientWidth || 360) - 24, H = isLs ? Math.max(160, (document.documentElement.classList.contains("run-focus") && window._rfMax) ? window._rfMax : Math.floor(window.innerHeight - board.getBoundingClientRect().top - 8)) - 60 : Math.min(460 * tabletScale(), window.innerHeight - 330); /* KURAL (yatay ekran, 2026-11-07): yatay ekranda tahta yüksekliği, tahtanın o anki içeriğine göre değil ekranda kalan yere göre hesaplanır — önceden küçük içerik küçük tahta, küçük tahta küçük içerik doğuruyordu (resimler 12–40 px kalıyordu) */
-let info = "", body = "";
+let info = "", body = "", ydCls = "";   /* yatay tahta düzeni (2026-12-31 a) */
 if(st.kind === "corsi" || st.kind === "corsi-verbal"){
 corsiLayout();
 const cvJ = st.kind === "corsi-verbal" && st.phase === "judge"; let area = Math.min(W, isLs ? H : 420 * tabletScale()) * (window._fitK || 1);
@@ -714,7 +714,7 @@ const cueHtml = `<div class="wm-card" style="width:${cue}px;height:${cue}px;bord
 body = dots + (isLs ? `<div style="display:flex;gap:16px;align-items:center;justify-content:center">${cueHtml}${grid}</div>` : cueHtml + grid);
 }
 } else if(st.kind === "quiz"){
-const r = qzRender(st, W, H, isLs); info = r.info; body = r.body;
+const r = qzRender(st, W, H, isLs); info = r.info; body = r.body; ydCls = r.yd ? " za-yd" : "";
 } else if(NEW_MT_KINDS.includes(st.kind)){
 const r = NEW_MT.render(st, W, H, isLs); info = r.info; body = r.body;
 } else if(st.kind === "picsay" && st.phase === "judge"){
@@ -790,7 +790,7 @@ const num = "";
 return `<div class="wm-pic${mk ? " " + mk : ""}" data-mt="${i}" style="width:${d.cell}px;height:${d.cell}px;">${face(items[i])}${num}</div>`; }).join("") + `</div>`;
 }
 }
-board.innerHTML = `<div class="wm-wrap">${st.kind === "sym" && isLs && !info ? "" : `<div class="wm-info">${info}</div>`}${body}</div>`;   /* Simetri yatayda büyük kare kuralı: yönerge satırı ızgaranın yanında, üstte boş satır kalmaz */
+board.innerHTML = `<div class="wm-wrap${ydCls}">${st.kind === "sym" && isLs && !info ? "" : `<div class="wm-info">${info}</div>`}${body}</div>`;   /* Simetri yatayda büyük kare kuralı: yönerge satırı ızgaranın yanında, üstte boş satır kalmaz */
 }
 
 function handleMtTap(ev){
@@ -1612,6 +1612,7 @@ function zaGrowWhole(bd, c0){ try{ const limit = zaBoardLimit(bd), cs = getCompu
 function zaBoardGrow(){ try{ zaBoardGrowCore(); }finally{ try{ if(landscapeMQ.matches) zaFitBoardContent(); }catch(e){} } }
 function zaBoardGrowCore(){ try{ const bd = document.getElementById("board"); if(!bd) return; if(bd.dataset.zs && (!zaFitActive() || bd.dataset.zs !== zaExId())) delete bd.dataset.zs; const c0 = bd.firstElementChild; if(c0 && c0.dataset.zw){ c0.style.zoom = ""; delete c0.dataset.zw; if(c0.dataset.zm){ c0.style.marginLeft = ""; c0.style.marginRight = ""; delete c0.dataset.zm; } const zi = c0.querySelector(":scope > [data-zi]"); if(zi){ zi.style.zoom = ""; delete zi.dataset.zi; } } if(c0 && c0.dataset.zgw){ c0.style.zoom = ""; c0.style.width = ""; c0.style.marginLeft = ""; c0.style.marginRight = ""; delete c0.dataset.zgw; } const sl = bd.querySelector(":scope > .srh-list"); if(sl){ zaSearchGrow(bd, sl, zaBoardLimit(bd)); return; } const w = bd.querySelector(":scope > .wm-wrap"); if(!w){ if(c0 && c0.classList.contains("srt-wrap") && timerRunning && zaGrowWhole(bd, c0)) return; zaShrinkWhole(bd, c0); return; } const st = typeof mtState !== "undefined" ? mtState : null;
   zaSideInfo(w, false); if(w.classList.contains("za-scaled")){ w.style.transform = ""; w.style.marginBottom = ""; w.classList.remove("za-scaled"); }   /* ölçüm küçültülmemiş tahtada yapılır; yatayda sığdırma en sonda yeniden uygulanır (zaBoardGrow) */
+  if(w.classList.contains("za-yd")){ w.querySelectorAll("[data-zyb]").forEach(e => { e.style.zoom = ""; e.style.width = ""; delete e.dataset.zyb; }); w.style.minHeight = ""; }   /* yatay tahta düzeni: ölçüm büyütülmemiş gövdede yapılır; büyütme zaFitBoardContent'te yeniden uygulanır */
   const kids = [...w.children].filter(e => !e.classList.contains("wm-info") && !e.classList.contains("wm-dots"));
   kids.forEach(e => { if(e.dataset.zg || e.dataset.zk){ e.style.zoom = ""; delete e.dataset.zg; delete e.dataset.zk; } });   /* zg: büyütme, zk: küçültme (yalnız oyun alanı), zw: küçültme (bütün içerik) */
   zaTallReset(w); if(w.dataset.zmh){ w.style.minHeight = ""; delete w.dataset.zmh; }
@@ -1623,7 +1624,7 @@ function zaBoardGrowCore(){ try{ const bd = document.getElementById("board"); if
   const gr = g.getBoundingClientRect(), wr = w.getBoundingClientRect();
   const rest = wr.height - gr.height, kOf = (r) => Math.min(w.clientWidth / gr.width, (limit - r - 6) / gr.height, 1.7); let k = kOf(rest);
   if(landscapeMQ.matches && timerRunning){ const inf = w.querySelector(":scope > .wm-info"), dt = w.querySelector(":scope > .wm-dots"), gap = parseFloat(getComputedStyle(w).rowGap) || 12; const cost = (inf && inf.offsetHeight > 0 ? inf.offsetHeight + gap : 0) + (dt && dt.offsetHeight > 0 ? dt.offsetHeight + gap : 0);
-    if(inf && inf.textContent.trim() && cost > 0){ const k1 = Math.min(kOf(rest - cost), (w.clientWidth - 2 * 136) / gr.width), room = (w.clientWidth - gr.width * Math.max(1, k1)) / 2 - 16, sw = Math.floor(Math.min(240, room));   /* yazı kutusu oyun alanının hemen solunda durur (en çok 240 px); dar ekranda oyun alanı, iki yanında 120 px'lik yazı yeri kalacak kadar büyür */
+    if(inf && inf.textContent.trim() && cost > 0 && !w.classList.contains("za-yd")){   /* yatay tahta düzeninde soru yazısı üst başlıkta kalır, yana alınmaz */ const k1 = Math.min(kOf(rest - cost), (w.clientWidth - 2 * 136) / gr.width), room = (w.clientWidth - gr.width * Math.max(1, k1)) / 2 - 16, sw = Math.floor(Math.min(240, room));   /* yazı kutusu oyun alanının hemen solunda durur (en çok 240 px); dar ekranda oyun alanı, iki yanında 120 px'lik yazı yeri kalacak kadar büyür */
       if(k1 - k >= 0.06 && sw >= 120){ zaSideInfo(w, true, sw, Math.max(0, Math.floor(room - sw))); if(inf.offsetHeight + (dt ? dt.offsetHeight + 8 : 0) <= limit - 12) k = k1; else zaSideInfo(w, false); } } }
   try{ const im = [...w.querySelectorAll(".ch-btn img")].filter(e => !g.contains(e)).map(e => e.getBoundingClientRect().height).filter(x => x > 0); if(im.length){ const kMax = Math.max(...im) * 3.2 / gr.height; if(kMax < k) k = Math.max(1, kMax); } }catch(e){}   /* seçenek resimleri orantılı kuralı: gösterim kartı, seçenek resminin 3,2 katından fazla büyümez */
   /* KURAL (büyütme eşiğinde gidip gelmez, 2026-12-22 v; tam denetim bulgusu — Kelime–Resim, Parçaları Birleştir, Aynı mı? yatayda tahta ara ara bir-iki kare 13 – 50 px büyüyüp küçülüyordu): büyütme katsayısı tam eşikte (1,08) kalan tahtalarda ölçüm yarım piksel oynadıkça her çağrıda bir büyütülüp bir büyütülmüyordu. Aynı oyunda (aynı yön, aynı en) son karar hatırlanır: büyütülmüş tahta katsayı 1,05'in altına inmedikçe ve ölçü 0,03'ten fazla değişmedikçe aynı ölçüde kalır; büyütülmemiş tahta katsayı 1,11'i geçmedikçe büyütülmez */

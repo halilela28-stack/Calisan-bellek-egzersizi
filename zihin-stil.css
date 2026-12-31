@@ -407,6 +407,17 @@ html.ins-xs .sdmt-pair > div{width:36px;height:36px;padding:4px}   /* küçük t
   #board .wm-wrap > .qz-ls.za-gen .qz-txt-grid{flex:0 1 auto;width:max-content;max-width:100%;margin:0}
   #board .wm-wrap > .qz-ls > .qz-ls-r{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;flex:0 1 auto}
   #board .wm-wrap > .qz-ls > .qz-ls-r > .qz-replay{margin-bottom:0}
+  /* KURAL (yatay tahta düzeni, 2026-12-31 a): başlık tek satır — solda ilerleme noktaları, ortada soru yazısı, sağda "Bir daha dinle"; altındaki bütün alan uyaran ve seçeneklerin (açıklaması zihin-4-bellek.js qzRender'da) */
+  #board .wm-wrap.za-yd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"nok soru dinle" "govde govde govde";grid-template-rows:auto 1fr;align-items:center;justify-items:center;column-gap:12px;row-gap:8px;padding:2px 0 0;box-sizing:border-box}
+  #board .wm-wrap.za-yd > .wm-info{grid-area:soru;margin:0;min-height:0;line-height:1.3}
+  #board .wm-wrap.za-yd > .wm-dots{grid-area:nok;width:auto;max-width:150px;margin:0;justify-self:start;padding:0}
+  #board .wm-wrap.za-yd > .qz-replay{grid-area:dinle;justify-self:end;margin:0 !important;padding:7px 14px !important;font-size:14px !important;min-height:40px !important;white-space:nowrap;box-shadow:0 3px 0 #1F4E9A}
+  #board .wm-wrap.za-yd > .qz-ls, #board .wm-wrap.za-yd > .wm-grid, #board .wm-wrap.za-yd > .qz-txt-grid{grid-area:govde}
+  #board .wm-wrap.za-yd > .qz-ls{width:100%;min-width:0;box-sizing:border-box}
+  #board .wm-wrap.za-yd > .qz-ls:not(.qz-yd-tek) > div:first-child{flex:0 0 auto;max-width:62%}
+  #board .wm-wrap.za-yd > .qz-ls.qz-yd-dik > div:first-child{max-width:100%}
+  #board .wm-wrap.za-yd > .qz-ls[data-zyb] > div:first-child{max-width:none}
+  #board .wm-wrap.za-yd > .qz-ls .wm-grid{margin:0}
   #board .wm-wrap.za-tek{position:relative}
   #board .wm-wrap.za-tek > .wm-dots{position:absolute;right:0;width:auto;margin:0;align-items:center}
   #board .wm-wrap.za-tek > .wm-info{align-self:flex-start;text-align:left;max-width:calc(100% - var(--zaTekW,160px))}
