@@ -1863,7 +1863,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2026.12.31-d";
+const APP_VERSION = "2026.12.31-e";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
@@ -2373,10 +2373,12 @@ function zaOzetVeri(me){ try{ me = me || famProfile(); if(!me || me === "Oyuncu"
   const thisW = mine.filter(r => r.t >= ws && r.t < we), prevW = mine.filter(r => r.t >= ps && r.t < ws); if(!thisW.length) return null;
   const gun = [...new Set(thisW.map(r => (new Date(r.t).getDay() + 6) % 7))].sort(), dk = Math.max(1, Math.round(thisW.reduce((a, r) => a + (r.ms || 0), 0) / 6e4));
   const exOf = (r) => { if(r.exId){ const e = exerciseById(r.exId); if(e) return e; } for(const c of CATEGORIES){ for(const id of c.exerciseIds){ const e = exerciseById(id); if(e && e.label === r.exerciseLabel) return e; } } return null; };
-  const say = {}; thisW.forEach(r => { const ex = exOf(r), c = ex && CATEGORIES.find(c => !c.hidden && c.exerciseIds.includes(ex.id)); if(c && ZA_BILIM[c.id]) say[c.id] = (say[c.id] || 0) + 1; });
+  const _oc = new Map(), catOf = (ex) => { if(!_oc.has(ex.id)) _oc.set(ex.id, CATEGORIES.find(c => !c.hidden && c.exerciseIds.includes(ex.id)) || null); return _oc.get(ex.id); };   /* kayıt çokken sayfa ağırlaşmaz kuralı (2026-12-31 e): alan araması ve etiket gruplaması kayıt başına yinelenmez */
+  const say = {}; thisW.forEach(r => { const ex = exOf(r), c = ex && catOf(ex); if(c && ZA_BILIM[c.id]) say[c.id] = (say[c.id] || 0) + 1; });
   const top = Object.keys(say).sort((a, b) => say[b] - say[a])[0], B = (top && ZA_BILIM[top]) || {};
   const kisa = (l) => { const i = l.indexOf(": "); return i >= 0 ? l.slice(i + 2) : l; }, tierIdx = (lbl) => Math.max(0, TIERS.findIndex(t => t.label === lbl));
-  const cand = []; [...new Set(thisW.map(r => r.exerciseLabel))].forEach(l => { const a = thisW.filter(r => r.exerciseLabel === l), b = prevW.filter(r => r.exerciseLabel === l); if(!b.length) return;
+  const grp = (A) => { const m = new Map(); A.forEach(r => { const k = r.exerciseLabel; if(!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; }, gT = grp(thisW), gP = grp(prevW);
+  const cand = []; [...gT.keys()].forEach(l => { const a = gT.get(l), b = gP.get(l) || []; if(!b.length) return;
     const sp = (x) => x.reduce((s, r) => s + r.ms / Math.max(1, r.itemCount || 1), 0) / x.length, er = (x) => x.reduce((s, r) => s + (r.errors || 0), 0) / x.length, mt = (x) => Math.max(...x.map(r => tierIdx(r.tier)));
     if(mt(a) > mt(b)) cand.push([3, `${kisa(l)} çalışmasında ${TIERS[mt(a)].label} düzeyine geçti`]);
     else if(sp(a) < sp(b) * 0.9 && er(a) <= er(b)) cand.push([2, `${kisa(l)} çalışmasında geçen haftadan daha hızlı`]);

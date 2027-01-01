@@ -84,16 +84,22 @@ function ppMisTrials(){ const t = yzT(), c = PP_MIS[isPre() ? "pre" : "post"], s
   return out; }
 
 /* --- Yol Kapalı: sokak haritasında evden okula üç renkli yol; bir sokak kapalı (bariyer). Kolay: iki yol, biri kapalı. Orta: üç yol, ikisi kapalı. Zor: bir yol kapalı, açık iki yoldan kısa olanı bulunur --- */
-const PP_RD = { pre:{ k:[2, 3, 3], mode:["one","one","short"] }, post:{ k:[3, 3, 3], mode:["one","one","short"] } };
+/* KURAL (Yol Kapalı düzey farkı, 2026-12-31 e; kullanıcı — "okul öncesi ve okul sonrası seviyeleri gözden geçir; oyunu okul öncesi için biraz basitleştir, okul sonrasını da ona göre dengele"): okul öncesi Başlangıç küçük harita (2 × 2 sokak), birbirine hiç değmeyen iki yol, bir kapalı sokak; Orta 3 × 2 harita, üç yol, bir kapalı sokak (iki yolu birden keser); Zor üç yol, İKİ kapalı sokak (her biri bir yolu keser). Okul öncesinde bütün yollar dolambaçsızdır ve "en kısa yol" sorusu yoktur. Okul sonrası Başlangıç üç yol / bir kapalı sokak, Orta üç yol / iki kapalı sokak, Zor bir kapalı sokak ve açık iki yoldan en kısası (önce Başlangıç ile Orta aynıydı). Yollar daha geniş çizilir, yan yana giden renkli çizgiler birbirinden ayrılır */
+const PP_RD = { pre:{ k:[2, 3, 3], mode:["ayri","one","two"], w:[2, 3, 3], dolambac:false }, post:{ k:[3, 3, 3], mode:["one","two","short"], w:[3, 3, 3], dolambac:true } };
 function ppRoadPaths(W, H){ /* (0,0) → (W,H) arası, sokak kavşaklarından geçen basit yollar: önce sağ/sonra aşağı karışımları ve bir dolambaçlı yol */
   const P = []; const mk = (moves) => { let x = 0, y = 0; const pts = [[0, 0]]; for(const m of moves){ if(m === "R") x++; else if(m === "L") x--; else if(m === "D") y++; else y--; if(x < 0 || y < 0 || x > W || y > H) return null; pts.push([x, y]); } return x === W && y === H ? pts : null; };
   for(let z = 0; z < 60; z++){ const mv = shuffleArray(Array(W).fill("R").concat(Array(H).fill("D"))); const p = mk(mv); if(p) P.push(p); }
   for(let z = 0; z < 40; z++){ const extra = randomItem([["U","D"],["L","R"]]), mv = shuffleArray(Array(W).fill("R").concat(Array(H).fill("D"))), i = Math.floor(Math.random() * mv.length); const m2 = mv.slice(0, i).concat([extra[0]], mv.slice(i), [extra[1]]); const p = mk(shuffleArray([0]).length ? m2 : m2); if(p && new Set(p.map(q => q.join())).size === p.length) P.push(p); }
   const seen = new Set(); return P.filter(p => { const k = p.map(q => q.join()).join("|"); if(seen.has(k)) return false; seen.add(k); return true; }); }
 const ppEdges = (p) => p.slice(1).map((q, i) => [p[i], q].map(a => a.join()).sort().join("~"));
-function ppRoadTrials(){ const t = yzT(), c = PP_RD[isPre() ? "pre" : "post"], K = c.k[t], mode = c.mode[t], N = YZ_N(), out = [], sig = new Set(), W = 3, H = 2, LC = ["#E5484D","#2F6FDE","#F5B700"], LN = ["kırmızı","mavi","sarı"];
-  for(let g = 0; g < 400 && out.length < N; g++){ const P = shuffleArray(ppRoadPaths(W, H)); if(P.length < 4) continue;
-    let pick, block;
+function ppRoadTrials(){ const t = yzT(), c = PP_RD[isPre() ? "pre" : "post"], K = c.k[t], mode = c.mode[t], N = YZ_N(), out = [], sig = new Set(), W = c.w[t], H = 2, LC = ["#E5484D","#2F6FDE","#F5B700"], LN = ["kırmızı","mavi","sarı"];
+  for(let g = 0; g < 600 && out.length < N; g++){ const P = shuffleArray(ppRoadPaths(W, H).filter(p => c.dolambac || p.length === W + H + 1)); if(P.length < 4) continue;
+    let pick, block, bloklar = null;
+    if(mode === "ayri"){ const good = P[0], ge = new Set(ppEdges(good)), bad = P.slice(1).find(p => ppEdges(p).every(e => !ge.has(e))); if(!bad) continue; pick = [good, bad]; block = randomItem(ppEdges(bad)); }   /* iki yol hiçbir sokağı paylaşmaz */
+    else if(mode === "two"){ const good = P[0], ge = new Set(ppEdges(good)), oth = P.slice(1).filter(p => ppEdges(p).some(e => !ge.has(e))); let bul = null;
+      for(let i = 0; i < oth.length && !bul; i++) for(let j = i + 1; j < oth.length && !bul; j++){ const ei = new Set(ppEdges(oth[i])), ej = new Set(ppEdges(oth[j])), bi = shuffleArray([...ei].filter(e => !ge.has(e) && !ej.has(e))), bj = shuffleArray([...ej].filter(e => !ge.has(e) && !ei.has(e))); if(bi.length && bj.length) bul = [oth[i], oth[j], bi[0], bj[0]]; }   /* her kapalı sokak yalnız bir yolu keser */
+      if(!bul) continue; pick = [good, bul[0], bul[1]]; bloklar = [bul[2], bul[3]]; block = bloklar.join("+"); }
+    else
     if(mode === "one"){ const good = P[0], ge = new Set(ppEdges(good)); const others = P.slice(1).filter(p => ppEdges(p).some(e => !ge.has(e))); if(others.length < K - 1) continue;
       /* kapalı sokak: iyi yolda olmayan, öteki yolların hepsinde olan bir sokak; yoksa her biri için ortak bir kapalı sokak aranır */
       const bad = []; let blk = null; for(const o of others){ const cands = ppEdges(o).filter(e => !ge.has(e)); const b = blk && cands.includes(blk) ? blk : (bad.length === 0 ? randomItem(cands) : null); if(b && (!blk || b === blk)){ blk = b; bad.push(o); } if(bad.length === K - 1) break; }
@@ -103,17 +109,17 @@ function ppRoadTrials(){ const t = yzT(), c = PP_RD[isPre() ? "pre" : "post"], K
       const ge = new Set(ppEdges(good).concat(ppEdges(lng))), bad = shortP.slice(1).find(p => ppEdges(p).some(e => !ge.has(e))); if(!bad) continue;
       block = randomItem(ppEdges(bad).filter(e => !ge.has(e))); pick = [good, lng, bad]; }
     const key = pick.map(p => p.join("|")).join("/") + block; if(sig.has(key)) continue; sig.add(key);
-    const ord = shuffleArray(pick.map((_, i) => i)), S = 70, ox = 34, oy = 30, X = (x) => ox + x * S, Y = (y) => oy + y * S, off = [-6, 0, 6];
-    let svg = ""; for(let y = 0; y <= H; y++) svg += `<path d="M${X(0)} ${Y(y)}H${X(W)}" stroke="#C5CFDA" stroke-width="14" stroke-linecap="round"/>`; for(let x = 0; x <= W; x++) svg += `<path d="M${X(x)} ${Y(0)}V${Y(H)}" stroke="#C5CFDA" stroke-width="14" stroke-linecap="round"/>`;
-    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) svg += `<rect x="${X(x) + 11}" y="${Y(y) + 11}" width="${S - 22}" height="${S - 22}" rx="6" fill="#DDEFD9"/>`;
-    ord.forEach((pi, li) => { const p = pick[pi]; svg += `<polyline points="${p.map(([x, y]) => `${X(x) + off[li]},${Y(y) + off[li]}`).join(" ")}" fill="none" stroke="${LC[li]}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`; });
-    const [a, b] = block.split("~").map(s => s.split(",").map(Number)), mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2, hz = a[1] === b[1];
-    svg += `<g transform="translate(${mx} ${my}) rotate(${hz ? 90 : 0})"><rect x="-17" y="-6" width="34" height="12" rx="3" fill="#fff" stroke="#C62828" stroke-width="2.5"/><path d="M-12 -6L-4 6M-1 -6L7 6M10 -6L14 0" stroke="#C62828" stroke-width="3"/></g>`;
+    const ord = shuffleArray(pick.map((_, i) => i)), S = 70, ox = 34, oy = 30, X = (x) => ox + x * S, Y = (y) => oy + y * S, off = pick.length === 2 ? [-5, 5] : [-7, 0, 7];
+    let svg = ""; for(let y = 0; y <= H; y++) svg += `<path d="M${X(0)} ${Y(y)}H${X(W)}" stroke="#C5CFDA" stroke-width="22" stroke-linecap="round"/>`; for(let x = 0; x <= W; x++) svg += `<path d="M${X(x)} ${Y(0)}V${Y(H)}" stroke="#C5CFDA" stroke-width="22" stroke-linecap="round"/>`;
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) svg += `<rect x="${X(x) + 14}" y="${Y(y) + 14}" width="${S - 28}" height="${S - 28}" rx="6" fill="#DDEFD9"/>`;
+    ord.forEach((pi, li) => { const p = pick[pi]; svg += `<polyline points="${p.map(([x, y]) => `${X(x) + off[li]},${Y(y) + off[li]}`).join(" ")}" fill="none" stroke="${LC[li]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`; });
+    (bloklar || [block]).forEach(bl => { const [a, b] = bl.split("~").map(s => s.split(",").map(Number)), mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2, hz = a[1] === b[1];
+      svg += `<g data-bariyer="1" transform="translate(${mx} ${my}) rotate(${hz ? 90 : 0})"><rect x="-19" y="-7" width="38" height="14" rx="3" fill="#fff" stroke="#C62828" stroke-width="2.5"/><path d="M-13 -7L-4 7M-1 -7L8 7M11 -7L16 1" stroke="#C62828" stroke-width="3"/></g>`; });
     svg += `<image href="${ppSrc("b_ev")}" x="${X(0) - 28}" y="${Y(0) - 30}" width="44" height="44"/><image href="${ppSrc("b_okul")}" x="${X(W) - 16}" y="${Y(H) - 18}" width="46" height="46"/>`;
     const stim = `<div style="width:min(80vw, 300px, max(calc((var(--zaIH,100vh) - 470px) * 1.45), calc((100vw - var(--zaIH,100vh)) * .75)));margin:0 auto"><svg viewBox="0 0 ${X(W) + 34} ${Y(H) + 32}" style="width:100%;height:auto;display:block">${svg}</svg></div>`;
-    const right = ord.indexOf(0), q = mode === "short" ? "Bir sokak <b>kapalı</b>. Okula giden <b>en kısa</b> açık yol hangisi?" : "Bir sokak <b>kapalı</b>. Okula hangi yoldan gidersin?";
+    const right = ord.indexOf(0), q = mode === "short" ? "Bir sokak <b>kapalı</b>. Okula giden <b>en kısa</b> açık yol hangisi?" : mode === "two" ? "İki sokak <b>kapalı</b>. Okula hangi yoldan gidersin?" : "Bir sokak <b>kapalı</b>. Okula hangi yoldan gidersin?";
     const sw = (li) => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg viewBox="0 0 60 20" style="width:56px;height:20px"><path d="M4 10H56" stroke="${LC[li]}" stroke-width="8" stroke-linecap="round"/></svg><b style="font-size:14px">${LN[li]}</b></div>`;
-    out.push(qzMake(stim, [right].concat(ord.map((_, li) => li).filter(li => li !== right)).map(sw), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: isPre(), ppAns: right })); }
+    out.push(qzMake(stim, [right].concat(ord.map((_, li) => li).filter(li => li !== right)).map(sw), 0, { raw:true, prompt: q, say: q.replace(/<[^>]+>/g, ""), replay: isPre(), ppAns: right, ppMod: mode, ppHarita: W + "x" + H, ppBariyer: (bloklar || [block]).length, ppYol: pick.map(p => p.length - 1), ppGeo: { yol: pick, blok: bloklar || [block] } })); }
   return out; }
 
 /* --- Mantık Kapıları (okul öncesinde yok): çantadaki anahtarlarla hangi kapı açılır? Kapı koşulları: tek anahtar · iki anahtar birlikte (VE) · ikisinden biri (YA DA) · bir anahtar olmadan (OLMADAN). Tam bir kapı açılır --- */
@@ -354,9 +360,11 @@ function ppBagTrials(){ const t = yzT(), c = PP_BG[isPre() ? "pre" : "post"], m 
     for(let z = 0; z < 80 && dis.length < K - 1; z++){ const b = need.slice(), i = Math.floor(Math.random() * m), mode = t === 0 ? "swap" : randomItem(["swap","swap","drop"]);
       if(mode === "drop" && m > 2) b.splice(i, 1); else b[i] = randomItem(others); const k = b.slice().sort().join(); if(seen.has(k) || b.some(x => !ppSrc(x))) continue; seen.add(k); dis.push(shuffleArray(b)); }
     if(dis.length < K - 1) continue;
-    const bag = (items) => `<div style="display:flex;flex-direction:column;align-items:center"><div style="width:36%;height:10px;border:3px solid #6D4C41;border-bottom:0;border-radius:10px 10px 0 0"></div><div style="display:flex;gap:3px;justify-content:center;padding:5px 6px;border:3px solid #6D4C41;border-radius:12px;background:#FCE9C8;min-height:44px;min-width:110px;box-sizing:border-box">${items.map(x => `<span style="width:38px;height:38px;background:#fff;border-radius:8px;display:inline-block">${ppImgTag(x, "36px", "margin-top:1px")}</span>`).join("")}</div></div>`;
+    /* KURAL (Çantayı Hazırla eşyaları büyük, 2026-12-31 e; kullanıcı bildirimi — "görseller küçük kalıyor"): çantadaki eşya resimleri sabit 36 px değildir; karta ve ekrana göre büyür (dikey telefonda 88 px e kadar, yatayda 50 px dolayında), dar kartta küçülür ama kareliği bozulmaz. Dikeyde çantalar alt alta, tam genişlikte dizilir (yan yana iki dar kart yerine); yatayda yan yana kalır; kısa ekranda (iPhone SE boyu) dört çanta alt alta sığmadığından iki sütun olur ve eşyalar çantanın içinde iki sıraya dizilir (zihin-stil.css, .pp-canta[data-k="4"]) — eşyalar eskisinden küçük olmaz. Eşya boyu seçenek sayısına ve ekran yüksekliğine göre hesaplanır — dört çanta da ekrana sığar */
+    const esyaBoy = `clamp(40px, max(calc((var(--zaIH,100vh) - 360px) / ${K} - 44px), calc((100vw - var(--zaIH,100vh)) * .11)), 88px)`;
+    const bag = (items) => `<div class="pp-canta" data-k="${K}" style="display:flex;flex-direction:column;align-items:center;width:100%;min-width:0"><div style="width:30%;max-width:96px;height:12px;border:4px solid #6D4C41;border-bottom:0;border-radius:12px 12px 0 0;box-sizing:border-box"></div><div class="pp-canta-ic" style="display:flex;gap:5px;justify-content:center;padding:6px 8px;border:4px solid #6D4C41;border-radius:14px;background:#FCE9C8;box-sizing:border-box;max-width:100%;min-width:0">${items.map(x => `<span data-esya="1" style="flex:0 1 ${esyaBoy};width:${esyaBoy};min-width:0;aspect-ratio:1 / 1;background:#fff;border-radius:10px;display:block;overflow:hidden">${ppImgTag(x, "100%")}</span>`).join("")}</div></div>`;
     const q = `${A.n}. <b>Hangi çanta hazır?</b>`;
-    out.push(qzMake("", [shuffleArray(need.slice())].concat(dis).map(bag), 0, { text:true, prompt: q, say: A.n + ". Hangi çanta hazır?", replay:true, ppAns: A.n })); }
+    out.push(qzMake("", [shuffleArray(need.slice())].concat(dis).map(bag), 0, { text:true, tekSutunDik:true, prompt: q, say: A.n + ". Hangi çanta hazır?", replay:true, ppAns: A.n })); }
   return out; }
 
 /* --- Günü Planla (okul öncesinde yok): saatlerle küçük plan soruları. Kolay: bir işin ne zaman biteceği. Orta: bir işe en geç ne zaman başlanmalı. Zor: iki iş art arda — ne kadar zaman kalır? Saatler tam ve buçuk --- */
@@ -915,7 +923,7 @@ Object.assign(INSTR_SHORT, {
   "pp-route":  [() => PQ("Haritada ev ve dükkânlar var. Hangi sırayla gidersen en az yürürsün? O sıraya dokun.")],
   "pp-door":   [() => PQ("İpuçlarını dinle ve hepsini birlikte düşün. Hayvan hangi kapının arkasında? O kapıya dokun.")],
   "pp-missing":[() => PQ("Yapacağımız iş için masada bir şey eksik. Eksik olanı bul ve ona dokun.")],
-  "pp-road":   [() => PQ("Bir sokak kapalı. Renkli yollara bak; kapalı sokaktan geçmeyen yolu seç.")],
+  "pp-road":   [() => { let iki = false; try{ iki = PP_RD[isPre() ? "pre" : "post"].mode[currentCombo().t] === "two"; }catch(e){} return PQ(iki ? "Bazı sokaklar kapalı. Renkli yollara bak; kapalı sokaktan geçmeyen yolu seç." : "Bir sokak kapalı. Renkli yollara bak; kapalı sokaktan geçmeyen yolu seç."); }],
   "pp-logic":  [() => PQ("Kapıların üstünde hangi anahtarlarla açıldıkları yazıyor. Çantandaki anahtarlarla açılan kapıyı bul.")],
   "pp-frog":   [() => PQ("Kurbağa her seferinde aynı sayıda taş atlar. Çiçeğe kaç zıplamada varır? Önce hesapla, sonra dokun.")],
   "pp-rule":   [() => PQ(isPre() ? "Kuralı dinle. Sıraları tek tek denetle ve kurala uyan sırayı seç." : "Kuralı oku. Sıraları tek tek denetle ve kurala uyan sırayı seç.")] });

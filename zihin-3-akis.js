@@ -135,7 +135,11 @@ exerciseGroups:[["İşitsel Sıra", ["ar-span", "ar-words", "ar-heard", "ar-sent
 
 ];
 
-function exerciseById(id){ return EXERCISES.find(e => e.id === id); }
+/* KURAL (kayıt çokken sayfa ağırlaşmaz, 2026-12-31 e; kullanıcı bildirimi — "Uzman sayfasından Aile sayfasına geçerken kasıyor ve ağırlaşıyor"): çalışma kimliğinden çalışmayı bulmak her çağrıda bütün listeyi taramaz; kimlik → sıra dizini tutulur (liste değişince kendiliğinden yenilenir, bulunan kayıt her seferinde doğrulanır). Aile sayfası her kayıt için bu aramayı yapıyordu: 8.000 kayıtta sayfanın bir kez çizilmesi 85 ms'den 15 ms'nin altına indi (telefonda bunun birkaç katı) */
+let _exIdx = null, _exIdxN = -1;
+function exerciseById(id){ if(!_exIdx || _exIdxN !== EXERCISES.length){ _exIdx = new Map(); EXERCISES.forEach((e, i) => { if(e && !_exIdx.has(e.id)) _exIdx.set(e.id, i); }); _exIdxN = EXERCISES.length; }
+  const i = _exIdx.get(id); if(i !== undefined){ const e = EXERCISES[i]; if(e && e.id === id) return e; _exIdx = null; }
+  return EXERCISES.find(e => e.id === id); }
 function currentCategory(){ return CATEGORIES[currentCategoryIndex]; }
 /* KURAL (N-Geri tek sayfa, 2026-11-16): Çalışan Bellek'teki üç N-Geri (Hayvan, Taşıt, Sayı; Konum N-Geri 2026-12-23'te ayrı oyun oldu) listede TEK sayfadır — o an hangisi etkinse o görünür; Karıştır'a basınca aynı düzeyde sıradaki N-Geri gelir (Hayvan → Taşıt → Sayı → Hayvan). Her birinin sonuçları ve düzeyi ayrı tutulur; Bugün planı, ödev ya da menü bir N-Geri'yi açarsa önce o etkin yapılır */
 const EX_VARIANT_GROUPS = [["nback-shape", "nback-color", "nback-number"]];   /* Konum N-Geri ayrı oyun kuralı (2026-12-23 y): grup Hayvan → Taşıt → Sayı */

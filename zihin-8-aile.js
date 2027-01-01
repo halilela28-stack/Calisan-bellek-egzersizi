@@ -985,7 +985,7 @@ const ONBOARD_SLIDES = 4;   /* KURAL (tanıtım dört ekran, 2026-12-07 k; kulla
 /* tanıtım panoları: uygulamanın kendi resimleri (yeni simge, Zihni, ada, Aile/Uzman ve Testler çizimleri); ilk açılışta da hazır olanlar (öncelikli paket ve kod içi çizimler) */
 function obHeroFill(){ try{ const A = (typeof ZA_ART !== "undefined") ? ZA_ART : {}, z = (m) => { try{ return zihniSVG(m); }catch(e){ return ""; } }, isl = (k) => { try{ return gimg(k) || ""; }catch(e){ return ""; } };
   const h0 = document.getElementById("obHero0"); if(h0){ const sk = [["Dikkat","c1"],["Bellek","c2"],["Dil","c3"],["Sayı","c4"],["Planlama","c5"],["Duygular","c6"]];
-    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.31-d" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
+    h0.innerHTML = `<span class="obh-ring"></span><img class="obh-icon" src="icon-512.png?v=2026.12.31-e" alt="">${sk.map(([t, c], i) => `<span class="obh-chip ${c} k${i}">${t}</span>`).join("")}`; }
   const h1 = document.getElementById("obHero1"); if(h1){ const a = isl("isl_hiz"), b = isl("isl_resim") || isl("isl_bellek"); h1.innerHTML = `${b ? `<img class="obh-isl i2" src="${b}" alt="">` : ""}${a ? `<img class="obh-isl i1" src="${a}" alt="">` : ""}<span class="obh-z">${z("wave")}</span><span class="obh-star s1">★</span><span class="obh-star s2">★</span><span class="obh-star s3">★</span>`; }
   const h2 = document.getElementById("obHero2"); if(h2) h2.innerHTML = [["uzman","Uzman","t1"],["odev","Ödev","t2"],["bugun","Bugün","t3"],["aile","Aile","t4"]].map(([k, t, c]) => `<span class="obh-tile ${c}"><span class="obh-art">${A[k] || ""}</span><b>${t}</b></span>`).join("");
   const h3 = document.getElementById("obHero3"); if(h3) h3.innerHTML = ["t_hafiza","t_hiz","t_gorsel","t_butuncul"].map(k => `<span class="obh-test">${A[k] || ""}</span>`).join("") + `<span class="obh-rep">${A.rapor || ""}</span>`;
@@ -1816,10 +1816,13 @@ function perfExOf(rec){ if(rec.exId && exerciseById(rec.exId)) return exerciseBy
 function perfCatOf(exId){ return CATEGORIES.find(c => !c.hidden && c.id !== "oyun-parki" && c.exerciseIds.includes(exId)) || null; }
 /* Kişinin son 60 günlük kayıtlarından çalışma ve alan özeti.
    Ağırlık: otomatik ölçülen çalışma 1 · elle ölçülen 0,5 · Zihin Adaları 0,5. Kanıt 3'ten azsa "veri az". */
-function perfSummary(player, opts){ opts = opts || {}; const nm = (player || "").trim().toLocaleLowerCase("tr"); const since = (opts.now || Date.now()) - PERF_DAYS * 864e5; const lvl = opts.lvl || null; const lvlOf = (r) => { if(!opts.catLvl || !lvl) return lvl; try{ const ex = perfExOf(r), c = ex && perfCatOf(ex.id); return c ? catLevelFor(c.id, player) : lvl; }catch(e){ return lvl; } };
+function perfSummary(player, opts){ opts = opts || {}; const nm = (player || "").trim().toLocaleLowerCase("tr"); const since = (opts.now || Date.now()) - PERF_DAYS * 864e5; const lvl = opts.lvl || null;
+  /* özet bir kez hesaplanırken aynı çalışma / alan / okul dönemi yeniden aranmaz (kayıt çokken sayfa ağırlaşmaz kuralı): sonuç değişmez, yalnız yinelenen arama kalkar */
+  const _mx = new Map(), _mc = new Map(), _ml = new Map(), exOfM = (r) => { const k = (r.exId || "") + "|" + (r.exerciseLabel || ""); if(!_mx.has(k)) _mx.set(k, perfExOf(r)); return _mx.get(k); }, catOfM = (id) => { if(!_mc.has(id)) _mc.set(id, perfCatOf(id)); return _mc.get(id); }, clM = (cid) => { if(!_ml.has(cid)) _ml.set(cid, catLevelFor(cid, player)); return _ml.get(cid); };
+  const lvlOf = (r) => { if(!opts.catLvl || !lvl) return lvl; try{ const ex = exOfM(r), c = ex && catOfM(ex.id); return c ? clM(c.id) : lvl; }catch(e){ return lvl; } };
   const recs = perfRecords().filter(r => { if((r.player || "").trim().toLocaleLowerCase("tr") !== nm || r.t < since) return false; const want = lvlOf(r); return !want || !r.lvl || r.lvl === want; });
   const byEx = {};
-  recs.forEach(r => { const ex = perfExOf(r); if(!ex) return; const cat = perfCatOf(ex.id); if(!cat) return; const auto = r.auto !== undefined ? !!r.auto : perfIsAuto(ex); const src = r.src || "etkinlik"; const w = (auto ? 1 : 0.5) * (src === "oyun" ? 0.5 : 1);
+  recs.forEach(r => { const ex = exOfM(r); if(!ex) return; const cat = catOfM(ex.id); if(!cat) return; const auto = r.auto !== undefined ? !!r.auto : perfIsAuto(ex); const src = r.src || "etkinlik"; const w = (auto ? 1 : 0.5) * (src === "oyun" ? 0.5 : 1);
     (byEx[ex.id] = byEx[ex.id] || { id: ex.id, cat: cat.id, auto, recs: [] }).recs.push({ t: r.t, o: perfOutcome(r), w, ti: r.ti, tier: r.tier, src, errors: r.errors || 0, n: r.n || r.itemCount }); });
   const exercises = Object.values(byEx).map(x => { const last = x.recs.sort((a, b) => b.t - a.t).slice(0, 3); const W = last.reduce((s, r) => s + r.w, 0) || 1;
     const hard = last.reduce((s, r) => s + r.w * (r.o === "hard" ? 1 : r.o === "mid" ? 0.5 : 0), 0) / W, ok = last.reduce((s, r) => s + r.w * (r.o === "ok" ? 1 : 0), 0) / W;

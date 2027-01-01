@@ -70,6 +70,8 @@ html:not(.calm) #board svg:not([fill="none"]):not(svg svg):not(.wm-wrap > svg):n
 /* KURAL (kabartma düz çizgiyi yok etmez, 2026-12-26 b): kutusu yassı olan şekil (tam dik / tam yatay çizgi) süzgeçle hiç çizilmez; böyle şekiller işaretlenir (zaKabartDuz, zihin-1-tahtalar.js) ve süzgeçsiz çizilir */
 #board svg > [data-duz]{ filter:none !important; }
 /* 27 Aralık (27-a, 27-b) tahta kuralları: tahta ve oyun stilleri dosyanın başındaki bu bölümdedir — sondaki "ÖTEKİ EKRANLAR" bloğuna yama eklenmez (madde 508) */
+/* Çantayı Hazırla eşyaları büyük kuralı (2026-12-31 e): kısa dikey ekranda dört çanta iki sütundadır; eşyalar dar çantada küçülmesin diye çantanın içinde iki sıraya dizilir */
+@media (orientation:portrait) and (max-height:711px){.pp-canta[data-k="4"] .pp-canta-ic{flex-wrap:wrap}.pp-canta[data-k="4"] [data-esya]{flex:0 0 calc(50% - 4px) !important;width:auto !important;max-width:64px}}
 /* KURAL (Yirmi Soru'da hedef ekranda yazmaz, 2026-12-27 a): "Hedefi gör" yetişkin düğmesidir — Soru +1 ve Buldu'nun altında, tam genişlikte, ince ve sakin (beyaz zemin, koyu yazı); çocuğun dikkatini çekmez ama okunur */
 html body #board .wm-btns .wm-btn.twq-hedef{ flex:1 1 100%; grid-column:1 / -1; width:100%; max-width:none; min-height:40px; height:auto; padding:6px 10px; font-size:14px; font-weight:800; line-height:1.2; background:#fff; color:#2B3A4A; border:2px solid #C9D4E0; box-shadow:none; text-shadow:none; }
 html body #board .wm-btns .wm-btn.twq-hedef.twq-dar{ flex:0 0 auto; grid-column:auto; width:auto; min-width:0; padding:6px 10px; font-size:13px; white-space:nowrap; align-self:stretch; }
@@ -2178,6 +2180,9 @@ html:not(.game-mode) #exHead #exhStage .exh-cv b,html:not(.game-mode) #exHead #e
   html:not(.game-mode) body #mainApp #exHead>*{position:relative;z-index:1}
   html:not(.game-mode) body #mainApp #exHead::before{content:"";position:absolute;left:-14px;right:-14px;top:-80px;bottom:-62px;z-index:0;background:linear-gradient(180deg,#2E93E3,#1B70C2);border-radius:0 0 28px 28px;pointer-events:none}
   html:not(.game-mode) body #mainApp #instructionBox{z-index:1;background:#F2F8FF;border:2px solid #CFE3F8}
+  /* KURAL (Bugün / ödev çubuğu mavi başlığın üstünde görünür, 2026-12-31 e; kullanıcı bildirimi — "Bugünün etkinliklerinde tahta bozuk"): dikey etkinlik sayfasında mavi başlık zemini (#exHead::before) başlığın 80 px üstüne taşar; Bugünün etkinlikleri ve ödev kipinde başlığın üstünde duran "Adım 1/4" çubuğu bu zeminin ALTINDA kalıyor, yerinde boş mavi bir alan görünüyordu. Çubuk zeminin üstünde çizilir (position + z-index); çubuk varken mavi zemin çubuğu da içine alacak kadar yukarı uzar */
+  html:not(.game-mode) body #mainApp #sessionBar{position:relative;z-index:2}
+  html.session-mode:not(.game-mode) body #mainApp #exHead::before,html.rec-mode:not(.game-mode) body #mainApp #exHead::before{top:-190px}
 }
 /* KURAL (yatay telefonda güvenli alan, 2026-12-09 h; kullanıcı bildirimi — "yatay modda üstte ve solda ciddi boşluk var"): yatay telefonda sayfa ekranın tamamını kullanır (viewport-fit=cover yalnız yatayda açılır); üstte boşluk kalmaz; sağda ve solda yalnız iPhone'un çentik / köşe payı (güvenli alan) kadar boşluk bırakılır, fazlası bırakılmaz */
 @media (orientation:landscape) and (max-height:520px){

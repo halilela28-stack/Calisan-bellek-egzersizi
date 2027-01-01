@@ -46,13 +46,20 @@ qzSay = function(tr, force){ const st = mtState; if(tr && (tr.phTones || tr.phNo
   return _phQzSay0(tr, force); };
 
 /* ===================== SES FARKINDALIĞI ===================== */
-/* --- Heceye Göre Grupla (Hece Sayısına Dokun'dan uyarlama: hece saymak yerine hece sayısına göre gruplamak). Üç resmin hece sayısı aynı, biri farklı; farklı olanı bul.
-   Kolay: hece farkı büyük (1 ile 3). Orta ve Zor: fark bir hece; okul sonrası Zor'da 3 ve 4 heceli kelimeler de var. Resimlerin adları gösterilen sırayla okunur --- */
-const PH_SO = { pre:{ k:[3, 3, 4], pairs:[[[1, 3], [3, 1]], [[1, 2], [2, 1], [2, 3], [3, 2]], [[2, 3], [3, 2], [1, 2]]] }, post:{ k:[3, 4, 4], pairs:[[[1, 3], [3, 1], [2, 4]], [[1, 2], [2, 3], [3, 2]], [[2, 3], [3, 2], [3, 4], [4, 3]]] } };
-function phSylOddTrials(){ const t = yzT(), c = PH_SO[isPre() ? "pre" : "post"], K = c.k[t], B = phBank(), by = {}, out = [], sig = new Set(); B.forEach(x => { const n = phSyl(x.w).length; (by[n] = by[n] || []).push(x); });
-  for(let g = 0; g < 300 && out.length < PH_N(); g++){ const [a, b] = randomItem(c.pairs[t]); if(!by[a] || !by[b] || by[a].length < K - 1) continue; const same = shuffleArray(by[a]).slice(0, K - 1), odd = randomItem(by[b]), key = odd.w; if(sig.has(key) && g < 200) continue; sig.add(key);
-    const items = [odd].concat(same), q = phQ("", items.map(phPic), 0, { prompt:"Hangisinin <b>hece sayısı</b> diğerlerinden farklı? El çırparak say.", replay:true, phAns: odd.w });
-    q.sayParts = ["Hangisinin hece sayısı diğerlerinden farklı?"].concat(q._ord.map(i => items[i].w)); q.gap = 420; out.push(q); }
+/* --- Heceye Göre Grupla (Hece Sayısına Dokun'dan uyarlama: hece saymak yerine hece sayısına göre gruplamak). Resimlerin hece sayısı aynı, biri farklı; farklı olanı bul (okul öncesi Başlangıç: örnekle aynı olanı bul). Düzeyler aşağıdaki kuralda --- */
+/* KURAL (Heceye Göre Grupla düzey farkı, 2026-12-31 e; kullanıcı — "zorluk seviyesi birbirine yakın; mantık ve zorlukla ilgili gözden geçir"): düzeyler görev, seçenek sayısı ve hece farkıyla belirgin ayrılır; hiçbir iki düzey aynı hece çiftini aynı seçenek sayısıyla sormaz. Okul öncesi Başlangıç: örnek resim + İKİ resim — "hangisinin hece sayısı örnekle aynı?" (fark iki hece: 1 ↔ 3); Orta: ÜÇ resim, farklı olanı bul (fark iki hece); Zor: DÖRT resim, fark bir hece (1 ↔ 2, 2 ↔ 3). Okul sonrası Başlangıç: üç resim, fark iki hece; Orta: dört resim, fark bir hece; Zor: BEŞ resim, fark bir hece, uzun kelimeler (2 ↔ 3, 3 ↔ 4). Bir oturumda aynı kelime iki soruda birden bulunmaz (kelime yettiği sürece). Resimlerin adları gösterilen sırayla okunur; örnekli soruda önce örnek okunur */
+const PH_SO = { pre:{ k:[2, 3, 4], mod:["es","fark","fark"], pairs:[[[1, 3], [3, 1]], [[1, 3], [3, 1], [2, 4]], [[1, 2], [2, 1], [2, 3], [3, 2]]] }, post:{ k:[3, 4, 5], mod:["fark","fark","fark"], pairs:[[[1, 3], [3, 1], [2, 4]], [[1, 2], [2, 1], [2, 3], [3, 2]], [[2, 3], [3, 2], [3, 4]]] } };
+const PH_SO_SORU = { es:"Hangisinin hece sayısı örnekle aynı?", fark:"Hangisinin hece sayısı diğerlerinden farklı?" };
+function phSylOddTrials(){ const t = yzT(), c = PH_SO[isPre() ? "pre" : "post"], K = c.k[t], mod = c.mod[t], B = phBank(), by = {}, out = [], sig = new Set(), kul = new Set(); B.forEach(x => { const n = phSyl(x.w).length; (by[n] = by[n] || []).push(x); });
+  for(let g = 0; g < 400 && out.length < PH_N(); g++){ const [a, b] = randomItem(c.pairs[t]), taze = (L) => { const y = shuffleArray(L.filter(x => !kul.has(x.w))); return g < 250 ? y : y.concat(shuffleArray(L.filter(x => kul.has(x.w)))); };   /* kelime bitince (uzun denemede) yeniden kullanılır */
+    if(!by[a] || !by[b]) continue;
+    if(mod === "es"){ const A = taze(by[a]), O = taze(by[b]); if(A.length < 2 || !O.length) continue; const ornek = A[0], dogru = A[1], yanlis = O[0], key = ornek.w + "|" + dogru.w + "|" + yanlis.w; if(sig.has(key)) continue; sig.add(key); [ornek, dogru, yanlis].forEach(x => kul.add(x.w));
+      const stim = `<div data-so-ornek="${ornek.w}" style="width:min(34vw, 150px, max(84px, calc((var(--zaIH,100vh) - 500px) * .5), calc((100vw - var(--zaIH,100vh)) * .3)));margin:0 auto;padding:6px;box-sizing:border-box;background:#fff;border:3px solid #C2185B;border-radius:16px"><div style="font-size:12px;font-weight:900;color:#C2185B;text-align:center;line-height:1.1;margin-bottom:2px">Örnek</div>${phPic(ornek)}</div>`;
+      const items = [dogru, yanlis], q = phQ(stim, items.map(phPic), 0, { raw:true, prompt:"Hangisinin <b>hece sayısı</b> örnekle <b>aynı</b>? El çırparak say.", replay:true, phAns: dogru.w, phMod: mod, phHece: [a, b], phKel: [ornek.w, dogru.w, yanlis.w] });
+      q.sayParts = [PH_SO_SORU.es, ornek.w].concat(q._ord.map(i => items[i].w)); q.gap = 520; out.push(q); continue; }
+    const S = taze(by[a]), O = taze(by[b]); if(S.length < K - 1 || !O.length) continue; const same = S.slice(0, K - 1), odd = O[0], key = odd.w; if(sig.has(key) && g < 300) continue; sig.add(key); same.concat([odd]).forEach(x => kul.add(x.w));
+    const items = [odd].concat(same), q = phQ("", items.map(phPic), 0, { prompt:"Hangisinin <b>hece sayısı</b> diğerlerinden farklı? El çırparak say.", replay:true, phAns: odd.w, phMod: mod, phHece: [a, b], phKel: items.map(x => x.w) });
+    q.sayParts = [PH_SO_SORU.fark].concat(q._ord.map(i => items[i].w)); q.gap = 420; out.push(q); }
   return out; }
 
 /* --- Ortadaki Ses (Aynı Sesle Başlayanı Bul'dan uyarlama: baştaki ses yerine ortadaki ses). Okul öncesi: üç heceli kelimelerin ortadaki hecesi. Okul sonrası Kolay: üç harfli kelimelerin ortadaki sesi (ünlü);
@@ -80,6 +87,7 @@ function phRhymeTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t]
   return out; }
 
 /* --- Heceleri Birleştir: kelime hece hece, aralıklı okunur (“a … ra … ba”); birleşince hangi kelime olur? Zor'da aralık uzar ve çeldiriciler aynı hece ile başlar --- */
+/* KURAL (hece ve kelime çifti kayıtları öncelikli, 2026-12-31 e; kullanıcı — "Heceleri Birleştir oyununda eski sesletimler var, düzeltileceklere ekle", "Aynı mı Duydun oyununda eski sesletimler var, kaydet"): bu iki oyunun okuduğu bütün sözler — kelime bankasındaki 2–4 heceli kelimelerin heceleri (tek ünlüden oluşan a, i, o, u, ü dâhil) ve Aynı mı Duydun kelime çiftlerinin değişmiş hâlleri (gedi, köbek …) — Ses Üretici listesindedir ve kaydı olmayanlar öncelik sırasının EN BAŞINDADIR (ilk üretimde önce bunlar kaydedilir). Kaydı gelene kadar söz cihaz sesiyle okunur (2026-12-27 kararı). Ses Üretici ğ ile başlayan heceyi (ğan, ğaç, ğıt, ğa) uygulamadaki okunuşla aynı, ğ'siz okutur. Kelime bankasına kelime eklenince heceleri ve çiftleri de listeye eklenir */
 function phBlendTrials(){ const t = yzT(), pre = isPre(), K = pre ? [2, 3, 3][t] : [3, 4, 4][t], B = phBank(), out = [], sig = new Set(), want = t === 0 ? [2] : t === 1 ? [2, 3] : pre ? [3] : [3, 4];
   for(let g = 0; g < 400 && out.length < PH_N(); g++){ const P = B.filter(x => want.includes(phSyl(x.w).length)), tgt = randomItem(P); if(sig.has(tgt.w)) continue; sig.add(tgt.w);
     let pool = B.filter(x => x !== tgt); if(t >= 1){ const same = pool.filter(x => phSyl(x.w)[0] === phSyl(tgt.w)[0]); pool = shuffleArray(same).slice(0, t === 2 ? 2 : 1).concat(shuffleArray(pool)); } else pool = shuffleArray(pool);
@@ -309,7 +317,7 @@ const _phCatIcon0 = categoryIconSVG;
 categoryIconSVG = function(id, color){ if(id === PH_CAT){ const s = `stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"`;   /* KURAL (Fonolojik İşlemleme simgesi, 2026-11-30): kulak ve ses dalgaları — çizgi simge */
   return `<svg viewBox="0 0 100 100"><path d="M34 72C26 64 26 50 30 42C34 30 50 24 60 32C70 40 66 52 58 58C53 62 54 70 48 76C44 80 37 78 34 72Z" ${s} fill="${color}22"/><path d="M74 32Q82 50 74 68M84 24Q96 50 84 76" ${s}/></svg>`; } return _phCatIcon0(id, color); };
 Object.assign(INSTR_SHORT, {
-  "ph-sylodd":[() => "Resimlerin adlarını dinle, heceleri el çırparak say. Hece sayısı diğerlerinden farklı olana dokun."],
+  "ph-sylodd":[() => { let es = false; try{ es = isPre() && currentCombo().t === 0; }catch(e){} return es ? "Resimlerin adlarını dinle, heceleri el çırparak say. Hece sayısı örnekle aynı olana dokun." : "Resimlerin adlarını dinle, heceleri el çırparak say. Hece sayısı diğerlerinden farklı olana dokun."; }],
   "ph-mid":   [() => "Söylenen sese ya da heceye kulak ver. Ortasında o ses olan kelimenin resmine dokun."],
   "ph-rhyme": [() => "Üstteki kelimeyi dinle. Sonu onunkiyle aynı olan kelimenin resmine dokun."],
   "ph-blend": [() => "Heceler ayrı ayrı okunacak. Kafanda birleştir ve oluşan kelimenin resmine dokun."],
