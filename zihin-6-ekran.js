@@ -351,6 +351,9 @@ function zaScrollHost(t){ try{ if(!t || !t.closest) return null; const p = t.clo
   document.addEventListener("touchstart", (e) => { try{ y0 = e.touches[0].clientY; }catch(err){} }, { passive: true });
   document.addEventListener("touchmove", (e) => { try{ const h = zaScrollHost(e.target); if(!h || !e.cancelable) return; if(e.target.closest("input[type='range'], select, textarea")) return; if(edge(h, e.touches[0].clientY - y0)) e.preventDefault(); }catch(err){} }, { passive: false });
   document.addEventListener("wheel", (e) => { try{ const h = zaScrollHost(e.target); if(!h || !e.cancelable) return; if(edge(h, -e.deltaY)) e.preventDefault(); }catch(err){} }, { passive: false }); })();
+/* KURAL (sayfa lastik gibi uzamaz, 2027-01-01 b): dokunulan yerin bağlı olduğu ilk dikey kaydırıcıyı bulur ve sayfa düzeyinde olup olmadığını söyler (gövde ya da ekranın en az beşte dördünü kaplayan tam ekran sayfa). Kart içindeki küçük listeler sayfa düzeyinde sayılmaz — onlara dokunulmaz */
+function zaSayfaKaydiran(t){ try{ for(let n = t; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentElement){ if(n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)){ const q = n.getBoundingClientRect(); return { sc: n, sayfa: q.height >= window.innerHeight * 0.8 && q.width >= window.innerWidth * 0.8 }; } }
+  const b = document.body; return { sc: (b.scrollHeight > b.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(b).overflowY)) ? b : (document.scrollingElement || document.documentElement), sayfa: true }; }catch(e){ return null; } }
 function exhClose(){ exhLock(false); document.querySelectorAll(".exh-pop, .exh-bd").forEach(x => x.remove()); document.querySelectorAll("#exHead [aria-expanded='true']").forEach(b => { b.setAttribute("aria-expanded", "false"); b.classList.remove("open"); }); }
 function exhMenu(anchor, items, opts){ exhClose(); opts = opts || {}; const bd = document.createElement("div"); bd.className = "exh-bd"; bd.onclick = exhClose; document.body.appendChild(bd);
   const pop = document.createElement("div"); pop.className = "exh-pop" + (opts.wide ? " wide" : ""); pop.setAttribute("role", "listbox");
@@ -1863,7 +1866,7 @@ showLevelFlash(sessionActive.idx >= 3 ? "Bugünün son adımı tamam! 🎉" : `A
 }
 
 
-const APP_VERSION = "2027.01.01-a";
+const APP_VERSION = "2027.01.01-b";
 /* Son eklenen ekranların stili uygulamayla birlikte gelir: HTML dosyası eski kalsa bile görünüm bozulmaz */
 /* RUNTIME_CSS → zihin-stil.css */
 /* Dosya sürümü denetimi: zihin-atolyesi.html ile uygulama kodu (zihin-1…8) farklı sürümdeyse uyar */
