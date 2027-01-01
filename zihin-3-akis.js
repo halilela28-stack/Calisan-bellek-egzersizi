@@ -845,6 +845,7 @@ function zaTaniOzet(){ const d = zaTaniAl(), s = d.s, n = (k) => s[k] || 0, grup
     "Cihaz sesine düşme nedeni: " + grup("ok_cihaz:", DU),
     "Ses açılışı: tamam " + n("ac_tamam") + " · reddedilen " + n("ac_ret"),
     "Durum: tür " + tur + " · oturum " + otur + " · bağlam " + bag,
+    "Yönerge kipi (sessizde duyulur): " + n("yon_ac") + " kez açıldı",
     "Sayım başlangıcı: " + saat(d.bas),
     son ? "Son olaylar:\n" + son : "Son olay yok" ].join("\n"); }
 function zaAudioPlay(fn, lateMs, onDrop){ try{ if(typeof window.__zaYonSus === "function" && window.__zaYonSus()){ zaTani("ef_sus"); if(onDrop) onDrop(); return; } }catch(e){}   /* telefon sessizdeyken yalnız yönerge duyulur kuralı (2026-12-31 a): yönerge okunurken efekt çalınmaz */
