@@ -83,7 +83,8 @@ html body #board .wm-btns:has(.twq-dar) .wm-btn:not(.twq-hedef){ min-width:0; wi
 html.calm #board .wm-info .qz-yeni{ animation:none; }
 
 /* KURAL (oyunda sayfanın altında boş pay kalmaz, 2026-12-27 b; açık bulgu — 375 × 667 ekranda Ne Eksik? oyun modunda sayfa 83 px kayıyordu): sayfanın altındaki 90 px'lik pay alttaki Önceki / Karıştır / Sonraki çubuğu içindir; oyun modunda (Zihin Adaları, Tüm Oyunlar, Testler) o çubuk yoktur, pay ise duruyordu — tahta ekrana sığdığı hâlde sayfa ekrandan uzun kalıyor ve parmakla kayıyordu. Oyun modunda dikeyde alt pay yalnız güvenli alan + 4 px'tir */
-@media (orientation: portrait){ html.game-mode #mainApp.app{ padding-bottom:calc(4px + env(safe-area-inset-bottom, 0px)); } html.game-mode.run-focus #mainApp #board{ margin-bottom:4px !important; } }   /* tahta ekrana sığacak kadar büyür (altında 10 px kalır); tahtanın 28 px alt boşluğu da sayfayı uzatıyordu */
+/* oyun sayfası başlamadan önce oynamaz (2027-01-02 a): tahta alttan 10 px bırakır; sayfanın alt payı (--zaAlt) ile tahtanın alt boşluğunun (4 px) toplamı bunu aşmaz */
+@media (orientation: portrait){ html.game-mode #mainApp.app{ padding-bottom:var(--zaAlt); } html.game-mode.run-focus #mainApp #board{ margin-bottom:4px !important; } }   /* tahta ekrana sığacak kadar büyür (altında 10 px kalır); tahtanın 28 px alt boşluğu da sayfayı uzatıyordu */
 html:not(.calm) #board :is(.rt-sw, .pln-item, .pln-cube, .target-swatch){ background-image:radial-gradient(circle at 35% 25%, rgba(255,255,255,.48), rgba(255,255,255,0) 42%) !important; }
 
 /* ===== 26 · tabUiStyle ===== */
@@ -255,7 +256,7 @@ button, input, select, textarea, option{ font-family:inherit; }
 .ex-seg{ gap:4px !important; } .ex-seg > button[data-d]{ min-height:44px; min-width:0; padding-left:0 !important; padding-right:0 !important; font-size:13px; }
 
 /* ===== 59 · kimliksiz ===== */
-.place-q-z{position:relative;padding-left:38px;padding-right:38px}.place-q-z .pq-z{position:absolute;left:0;top:50%;transform:translateY(-50%);width:34px;height:34px;display:block}#zAgain{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9500;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;background:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(16,42,67,.18);pointer-events:none;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .2s}#zAgain.on{opacity:1;transform:none}#zAgain .za-z{width:54px;height:54px;display:block}#zAgain .za-t{font-weight:900;color:#0B3D5F;font-size:15px}html.calm #zAgain,@media (prefers-reduced-motion: reduce){#zAgain{transition:none}}
+.place-q-z{position:relative;padding-left:38px;padding-right:38px}.place-q-z .pq-z{position:absolute;left:0;top:50%;transform:translateY(-50%);width:34px;height:34px;display:block}#zAgain{position:fixed;left:12px;bottom:calc(14px + var(--zaAlt));z-index:9500;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;background:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(16,42,67,.18);pointer-events:none;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .2s}#zAgain.on{opacity:1;transform:none}#zAgain .za-z{width:54px;height:54px;display:block}#zAgain .za-t{font-weight:900;color:#0B3D5F;font-size:15px}html.calm #zAgain,@media (prefers-reduced-motion: reduce){#zAgain{transition:none}}
 
 /* ===== yatay çubuk sığdırma ve başlık balonu (2026-11-09) ===== */
 
@@ -501,7 +502,7 @@ html body #board[data-hold]{min-height:var(--zaHold) !important}   /* yenilemede
 
 .ag-ic0{background:#FFF1DE}
 
-.ag-cont{position:fixed;right:max(16px, env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}
+.ag-cont{position:fixed;right:max(16px, env(safe-area-inset-right));bottom:calc(14px + var(--zaAlt));z-index:2}
 @media (max-width:520px){ .ag-cont{left:16px;justify-content:space-between}  }
 
 /* ===== 38 · za-tests (2026-11-25) ===== */
@@ -550,9 +551,13 @@ html.za-rot *,html.za-rot *::before,html.za-rot *::after{transition:none !import
 :root{--sat:env(safe-area-inset-top, 0px)}
 /* KURAL (sayfa lastik gibi uzamaz, alt çubuklar yerinde, 2027-01-01 b; kullanıcı — "Tahtalarda oyuna başlamamışken ekranı aşağı doğru çektiğinizde uzama durumu artmış. Karıştır, Önceki, Sonraki yukarı doğru gelmiş; alttaki sekmeler de yukarı gelmiş. Ekran düzen ve yapısını denetle"):
    • Hiçbir sayfa parmakla çekilince lastik gibi uzamaz: etkinlik sayfası (başlamadan önce de), Aile / Uzman etkinlik sayfası, ana sayfa, Gelişim ve öteki tam ekran sayfalar üst ya da alt kenara dayanınca yerinde durur; üstte boş şerit açılmaz, alt çubuklar oynamaz. Sayfa içeriği ekrandan uzunsa eskisi gibi kayar. (Stil: sayfa düzeyindeki kaydırıcılarda overscroll-behavior-y:none; dokunuş: zihin-8-aile.js'teki kenar kilidi — kenara dayanmış sayfayı kenarın dışına doğru sürüklemek sayfayı oynatmaz.)
-   • Alt boşluk iki kez sayılmaz: iPhone'da ana ekran çizgisi payı (--hb, 18 px) ile güvenli alan (env(safe-area-inset-bottom), 34 px) TOPLANMAZ, büyüğü alınır (--zaAlt). Önce Karıştır / Önceki / Sonraki düğmelerinin altında 62 px boşluk kalıyordu (10 + 18 + 34); şimdi 44 px (10 + 34) — çubuk 18 px aşağıdadır, tahtaya 18 px yer açılır. Alt boşluk hesabı yalnız --zaAlt ile yazılır; çizgi payı ile güvenli alan ayrı ayrı toplanmaz */
-:root{--zaAlt:max(var(--hb, 0px), env(safe-area-inset-bottom, 0px))}
-html,body,body>[id$="Screen"]{overscroll-behavior-y:none !important}   /* yalnız sayfanın kendisini kaydıran kaplar; sayfanın İÇİNDEKİ kaplara (ör. #mainApp) yazılmaz — içteki kapta "none", parmağın sayfayı kaydırmasını keser */
+   • Alt boşluk iki kez sayılmaz: iPhone'da ana ekran çizgisi payı (--hb, 18 px) ile güvenli alan (env(safe-area-inset-bottom), 34 px) TOPLANMAZ, büyüğü alınır (--zaAlt). Önce Karıştır / Önceki / Sonraki düğmelerinin altında 62 px boşluk kalıyordu (10 + 18 + 34); şimdi 44 px (10 + 34) — çubuk 18 px aşağıdadır, tahtaya 18 px yer açılır. (2027-01-02 a: kullanıcı çubukları daha da aşağıda istedi — --zaAlt artık güvenli alan − 28 px; aşağıdaki kural.) Alt boşluk hesabı yalnız --zaAlt ile yazılır; çizgi payı ile güvenli alan ayrı ayrı toplanmaz */
+:root{--zaAlt:max(0px, calc(env(safe-area-inset-bottom, 0px) - 28px))}
+html,body,body>[id$="Screen"]{overscroll-behavior:none !important}
+/* KURAL (alt düğmeler ekranın dibinde, sayfa yana kaymaz, 2027-01-02 a; kullanıcı — "ekran yana kayıyor; tüm oyun ve uygulamaları denetle", "ekran oynuyor", "Kaldığın Yerden Devam Et butonunu tamamen ekranın altına yasla", "Ödevlerim'in yer aldığı 4 butonu sayfanın en altına yasla", "Karıştır, Önceki, Sonraki butonlarını aşağı kaydır"):
+   • Alt düğmeler ekranın dibine yaslıdır: iPhone'da alt güvenli alanın (34 px) tamamı boş bırakılmaz, yalnız ana ekran çizgisinin kendisi kadar yer kalır — --zaAlt artık "güvenli alan − 28 px" (iPhone'da 6, öteki cihazlarda 0). Karıştır / Önceki / Sonraki düğmelerinin altında 18 px (önce 44), Aile / Uzman etkinlik sayfasının ve Zihin Adaları'nın alt sekmelerinin altında 20 px (önce 40–44), Tüm Oyunlar'daki "Kaldığın Yerden Devam Et" düğmesinin altında 20 px (önce 48) kalır — düğmelerin alt gölgesi çizginin hemen üstünde biter. Çizgisi olmayan cihazlarda boşluk 12–14 px'tir. Alt düğme / çubuk boşlukları yalnız --zaAlt ile yazılır.
+   • Hiçbir sayfa YANA kaymaz ve yana uzamaz: sayfa düzeyindeki kaydırıcıların içeriği ekrandan geniş olamaz (01-b'de alt sekmelerin örtüsü 14 px yana taşıp Aile / Uzman sayfasını yana kaydırıyordu); sayfa kaydırıcılarında overscroll-behavior iki yönde de none, Aile / Uzman sayfası, Tüm Oyunlar ve Testler'de overflow-x hidden. Yana kayan satırlar (kartlar, çipler) kendi içinde kayar.
+   • Oyun sayfası (Zihin Adaları, Tüm Oyunlar, Testler) başlamadan önce oynamaz: tahta ekranın altına kadar iner, sayfanın alt payı tahtanın bıraktığı boşluğu aşmaz (önce iPhone'da pay 38 px, tahtanın bıraktığı 10–17 px idi — sayfa 21–30 px kayıyordu) */   /* yalnız sayfanın kendisini kaydıran kaplar; sayfanın İÇİNDEKİ kaplara (ör. #mainApp) yazılmaz — içteki kapta "none", parmağın sayfayı kaydırmasını keser */
 @media (orientation:landscape) and (max-height:520px){:root{--sat:0px}}
 
 /* ===== ANA SAYFA · tek blok ===== */
@@ -1083,9 +1088,10 @@ html.tabui-ls #categoryScreen .category-inner{max-width:720px;margin-left:auto;m
 #categoryScreen.cat-v2 .category-card.open{max-height:none;flex:0 0 auto;align-items:flex-start}
 #categoryScreen.cat-v2 .category-card.open .cat-count{display:none}
 #categoryScreen.cat-v2 .category-card.open .category-card-text{flex:1 1 100%;max-width:100%}
-/* KURAL (sayfa lastik gibi uzamaz, alt çubuklar yerinde, 2027-01-01 b): Aile / Uzman etkinlik sayfasının alt sekmeleri (Ödevlerim · Gelişim · Bu hafta · Uzmana bağlan) güvenli alanın hemen üstünde durur (altında 40 px: 6 + 34; önce 44) ve altlarından kart görünmez — sekmelerin alt yarısından ekranın dibine kadar sayfa rengiyle örtülür (önce kayan kartlar sekmelerin altındaki boşlukta görünüyor, sekmeler havada duruyor gibiydi). Yatay telefonda sekmeler yanda durur, örtü yoktur */
-#catDock{position:sticky;bottom:0;z-index:5;display:flex;margin:0 -2px;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
-#catDock::before{content:"";position:absolute;left:-14px;right:-14px;top:46%;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(220,235,251,0) 0,#DCEBFB 34%)}
+/* KURAL (sayfa lastik gibi uzamaz, alt çubuklar yerinde, 2027-01-01 b): Aile / Uzman etkinlik sayfasının alt sekmeleri (Ödevlerim · Gelişim · Bu hafta · Uzmana bağlan) güvenli alanın hemen üstünde durur (altında 40 px: 6 + 34; önce 44 — 2027-01-02 a'da ekranın dibine alındı: 14 px + --zaAlt) ve altlarından kart görünmez — sekmelerin alt yarısından ekranın dibine kadar sayfa rengiyle örtülür (önce kayan kartlar sekmelerin altındaki boşlukta görünüyor, sekmeler havada duruyor gibiydi). Yatay telefonda sekmeler yanda durur, örtü yoktur */
+#catDock{position:sticky;bottom:0;z-index:5;display:flex;margin:0 -2px;padding:6px 0 calc(14px + var(--zaAlt))}
+#categoryScreen{overflow-x:hidden}
+#catDock::before{content:"";position:absolute;left:0;right:0;top:46%;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(220,235,251,0) 0,#DCEBFB 34%)}
 #catDock .cd-b{position:relative;flex:1;border:0;border-radius:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));color:#fff;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;font-weight:900;font-size:11.5px;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 var(--d),0 14px 16px rgba(8,40,90,.22)}
 #catDock .cd-b+.cd-b{border-left:1.5px solid rgba(255,255,255,.55)}
 #catDock .cd-b:first-child{border-radius:18px 0 0 18px}
@@ -1374,7 +1380,7 @@ html.calm .rt-step.now .rt-dot{animation:none}
 html.calm .isl-cloud{animation:none;display:none}
 html.calm .isl-play::after,html.calm .isl-island .here{animation:none}
 #gamePlayerSelect.unset{color:var(--ink-soft)}
-#islTabs.cd-like{background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;justify-content:stretch;gap:0;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#islTabs.cd-like{background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;justify-content:stretch;gap:0;padding:6px 10px calc(14px + var(--zaAlt))}
 #islTabs.cd-like .cd-b{position:relative;flex:1;min-width:0;border:0;border-radius:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));color:#fff;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;font-weight:900;font-size:11.5px;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 var(--d),0 14px 16px rgba(8,40,90,.22)}
 #islTabs.cd-like .cd-b+.cd-b{border-left:1.5px solid rgba(255,255,255,.55)}
 #islTabs.cd-like .cd-b:first-child{border-radius:18px 0 0 18px}
@@ -1466,7 +1472,7 @@ button.it-st{border:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-high
 .nb-coin{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#fff 55%,#E3F0FC 100%);box-shadow:inset 0 -3px 0 rgba(23,89,155,.18),0 5px 0 #17599B,0 9px 12px rgba(8,40,90,.35);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .nb-coin svg{margin-left:3px}
 .nb-tx{flex:1;min-width:0;display:flex;flex-direction:column;text-shadow:0 2px 0 rgba(10,60,120,.35)}
-#islTabs{position:relative;background:#fff;border-top:2px solid #E6EDF3;display:flex;justify-content:space-around;padding:5px 6px calc(3px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;box-shadow:0 -4px 14px rgba(16,42,67,.10)}
+#islTabs{position:relative;background:#fff;border-top:2px solid #E6EDF3;display:flex;justify-content:space-around;padding:5px 6px calc(9px + var(--zaAlt));border-radius:22px 22px 0 0;box-shadow:0 -4px 14px rgba(16,42,67,.10)}
 #islTabs button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-weight:900;font-size:11px;color:#1C2B39;cursor:pointer;min-width:60px}
 #islTabs button.on{color:var(--tc)}
 html.game-mode #islDock{display:none !important}
@@ -1578,7 +1584,7 @@ html.game-mode #islDock{display:none !important}
 }
 /* ===== ETKİNLİK SAYFASININ ÜSTÜ · tek blok ===== */
 /* KURAL (etkinlik sayfasının üstü tek blokta, 2026-11-27; toparlama 4): etkinlik sayfasında tahtanın dışında kalan her şeyin (başlık ve çipler, kişi / düzey / bölüm satırları, yönerge kutusu, süre ve hata satırları, alt düğmeler, oyun çubuğu, Bugün planı çubuğu, yatay düzen çubuğu) kimlik ve kendi sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu öğelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 88 tanesi durum kuralları, satır içi stili ezmesi gereken kurallar ve tahta / ortak sınıf kurallarını ezen kurallardır). Sıra: önce her ekranda geçerli kurallar, sonra ekran koşulları. Tahtanın (#board) ve çalışmaların kendi stilleri bu blokta değildir. */
-.app{max-width:520px;margin:0 auto;min-height:100%;min-width:0;display:flex;flex-direction:column;padding:14px 14px calc(90px + var(--zaAlt));overflow-x:hidden}
+.app{max-width:520px;margin:0 auto;min-height:100%;min-width:0;display:flex;flex-direction:column;padding:14px 14px calc(92px + var(--zaAlt));overflow-x:hidden}
 .gb-hint{flex:1 1 100%;order:9;background:#FFF4D6;border:2px solid #E0A100;border-radius:12px;padding:4px 10px;font-size:13px;font-weight:800;color:#7A5600}
 html.game-mode .game-bar{flex-wrap:wrap;display:flex}
 html.hide-clock #timerDisplay{visibility:hidden}
@@ -1636,7 +1642,7 @@ html.text-xl .error-label{font-size:17px}
 #sdmtKey,#sdmtKey *,#touchStatus{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 .sdmt-key{display:none;justify-content:flex-end;margin:0 0 8px}
 .sdmt-key.show{display:flex}
-.controls{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;box-sizing:border-box;display:flex;gap:6px;padding:10px 12px calc(10px + var(--zaAlt));background:var(--bg);border-top:1px solid var(--line);z-index:50}
+.controls{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;box-sizing:border-box;display:flex;gap:6px;padding:10px 12px calc(12px + var(--zaAlt));background:var(--bg);border-top:1px solid var(--line);z-index:50}
 .controls button{border:none;border-radius:14px;padding:14px 6px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn-main{flex:1.3;transition:transform .08s ease, box-shadow .08s ease, background-color .15s;border-radius:16px !important;font-weight:900 !important;font-size:17px !important;letter-spacing:.2px;background:var(--amber) !important;color:#2A1700;border:none;box-shadow:0 4px 0 var(--amber-dark)}
 .btn-main:active{background:var(--amber-dark);transform:translateY(3px);box-shadow:0 1px 0 var(--edge) !important}
@@ -2007,7 +2013,7 @@ html.game-mode.za-running #mainApp > #gameBar{display:none}
 html.za-testing.game-mode.za-running #ttClockRun{display:inline-flex;flex:0 0 auto;height:26px;margin:0 6px}
 /* KURAL (oyunda sayfa kaymaz, 2026-11-29; kullanıcı kararı — Tüm Oyunlar ve Zihin Adaları'nda oyun çalışırken tahta ekranda tam görünür, sayfa boş alt boşluk yüzünden aşağı yukarı kaymaz): dikeyde ve yatay tablette oyun çalışırken sayfanın alt boşluğu ve tahtanın alt payı kaldırılır (etkinlik ekranındaki 90 px alt boşluk oyunda gerekmez; yatay telefonun kendi 2 px kuralı yerinde kalır) */
 @media (orientation:portrait),(min-height:521px){
-  html.game-mode.za-running #mainApp.app{padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px));--rfMb:0px}
+  html.game-mode.za-running #mainApp.app{padding-bottom:calc(6px + var(--zaAlt));--rfMb:0px}
 }
 /* KURAL (Simetri yatayda yönerge tek satır, 2026-12-03): yatay telefonda Simetriyi Tamamla çalışırken yönerge kutusu tek satır (sonu …); dokununca açılır, yeniden dokununca kapanır */
 @media (orientation:landscape) and (max-height:520px){
@@ -2238,7 +2244,7 @@ body:has(#timerBtn.running) #board:not(.za-kayar) :is([data-mt],[data-mtbtn],[da
 @media (max-width: 380px){ html.game-mode .timer-btns{ margin-left:8px; } html.game-mode .timer-btns #timerResetBtn{ padding-left:12px; padding-right:12px; min-width:44px; } }
 /* ===== AÇILIR PENCERELER · tek blok ===== */
 /* KURAL (açılır pencereler tek blokta, 2026-11-27; toparlama 5): dolap, mola ekranı, ödül ve uyku pencereleri, onay / uyarı kutusu, oyun kişi listesi ve kişi ekleme penceresinin kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu pencerelerin kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 13 tanesi durum kuralları ve ortak sınıfları ezmesi gereken kurallardır). Ortak sınıflara (.mola-card, .mola-list, .gr-btn, .ex-input, .sheet-x …) bağlı kurallar bu blokta değildir. */
-#gameSleep,.game-reward{overscroll-behavior-y:none !important}   /* sayfa lastik gibi uzamaz kuralı (2027-01-01 b): tam ekran uyku ve ödül sayfaları da çekilince uzamaz */
+#gameSleep,.game-reward{overscroll-behavior:none !important}   /* sayfa lastik gibi uzamaz kuralı (2027-01-01 b): tam ekran uyku ve ödül sayfaları da çekilince uzamaz */
 .gr-line.gx{color:#7A5600}
 .gr-route{margin-top:8px;width:100%}
 .gs-sleep{background:linear-gradient(180deg,#203A63,#3B5A8C);align-items:center;justify-content:center}
@@ -2455,7 +2461,7 @@ html.tabui #whoSheet .mola-card,html.tabui #zaDlg .zd-card{zoom:var(--tabZ,1);ma
   .od-g{padding:4px 0}
 }
 /* Zihni'den kart: haritada alt çubuğun üstünde, oyunu engellemez */
-#odKart{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);opacity:0;transition:transform .3s ease,opacity .3s ease;z-index:240;width:min(360px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #FFD66B;border-radius:22px;padding:10px 40px 10px 10px;box-shadow:0 10px 28px rgba(10,40,70,.25);box-sizing:border-box;cursor:pointer}
+#odKart{position:fixed;left:50%;bottom:calc(100px + var(--zaAlt));transform:translate(-50%,24px);opacity:0;transition:transform .3s ease,opacity .3s ease;z-index:240;width:min(360px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #FFD66B;border-radius:22px;padding:10px 40px 10px 10px;box-shadow:0 10px 28px rgba(10,40,70,.25);box-sizing:border-box;cursor:pointer}
 #odKart.on{transform:translate(-50%,0);opacity:1}
 #odKart .ok-z{flex:none;width:64px;height:64px}
 #odKart .ok-z svg{width:64px;height:64px}
@@ -2693,7 +2699,7 @@ img.dl-tahta{height:30px;width:100%;object-fit:cover;object-position:center bott
 @media (prefers-reduced-motion: reduce){ .dl-tas.s2::after{animation:none;opacity:.8} #dlKart{transition:none} }
 /* ===== ÖTEKİ EKRANLAR · tek blok ===== */
 /* KURAL (öteki ekranlar tek blokta, 2026-11-27; toparlama 6): Tüm Oyunlar, Testler, Ayarlar, Hakkında, Bugün, Bu hafta, Gelişim, Raporlar, Ödevlerim ve Danışanlar ekranlarının kendi kimlik ve sınıflarına bağlı bütün stilleri yalnız bu bloktadır; dosyanın başka bir yerinde ya da HTML içindeki stil bölümünde bu ekranların kuralı yazılmaz. Her değişiklik bu blokta, ilgili kuralın kendi satırında yapılır; sona yama bölümü eklenmez, yeni !important eklenmez (kalan 98 tanesi durum kuralları, denenemeyen alt durumların kurallarıyla aynı öğeye dokunan kurallar ve ortak sınıfları ezmesi gereken kurallardır). Birden çok ekranın paylaştığı sınıflara bağlı kurallar bu blokta değildir. */
-.za-scr{overscroll-behavior-y:none}   /* sayfa lastik gibi uzamaz kuralı (2027-01-01 b): Tüm Oyunlar, Testler ve öteki tam ekran sayfalar çekilince uzamaz */
+.za-scr{overscroll-behavior:none;overflow-x:hidden}   /* sayfa lastik gibi uzamaz kuralı (2027-01-01 b): Tüm Oyunlar, Testler ve öteki tam ekran sayfalar çekilince uzamaz */
 #growthScreen{position:fixed;inset:0;z-index:420;display:none;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + var(--zaAlt));background:linear-gradient(#CFE2EF 0%,#E4EEF5 22%,#F0F5FB 48%);background-color:#F0F5FB}
 .set-sec{background:var(--panel);border-radius:18px;margin:0 0 10px;padding:2px 12px}
 .set-sec > summary{list-style:none;cursor:pointer;font-weight:900;font-size:17px;padding:12px 2px;display:flex;justify-content:space-between;align-items:center}
@@ -2939,7 +2945,7 @@ html.tabui-ls #growthScreen .adv-wrap,html.tabui-ls #todayWrap,html.tabui-ls #we
 /* KURAL (yazı boyu, 2026-11-25): yeni sayfalarda iPhone yazıları kendiliğinden büyütmez (Testler'deki açıklama iPhone'da iri görünüyordu) */
 .za-scr{position:fixed;inset:0;z-index:310;overflow-y:auto;display:none;font-family:inherit;-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #allGamesScreen{background:linear-gradient(180deg,#FFE7C2 0%,#FFF6EA 40%,#C9DFF9 100%)}
-.ag-wrap,.ts-wrap{width:min(1180px,100%);margin:0 auto;box-sizing:border-box;padding:calc(10px + var(--sat)) max(14px, env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+.ag-wrap,.ts-wrap{width:min(1180px,100%);margin:0 auto;box-sizing:border-box;padding:calc(10px + var(--sat)) max(14px, env(safe-area-inset-right)) calc(84px + var(--zaAlt)) max(14px, env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
 .ag-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ag-home{width:46px;height:46px;border-radius:14px;border:0;background:#fff;box-shadow:0 3px 0 #E2C9A4;color:#C07020;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .ag-home svg{width:24px;height:24px}
